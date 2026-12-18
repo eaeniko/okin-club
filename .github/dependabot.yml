@@ -2,7 +2,7 @@
 # cooldown = waits X days after a version is released before proposing it (a hijacked version is
 # usually found out in the meantime). SECURITY updates do not wait for the cooldown.
 # You review and merge each PR (CI must be green). Never accept them automatically.
-# Note: pnpm-workspace.yaml only accepts versions older than 3 days (minimumReleaseAge). A security
+# Note: pnpm-workspace.yaml only accepts versions older than 7 days (minimumReleaseAge). A security
 # PR with a newer version fails in CI; to apply it now, put the package in
 # minimumReleaseAgeExclude in the same PR, with the reason, and remove it later.
 version: 2
@@ -21,7 +21,7 @@ updates:
       default-days: 7
       semver-major-days: 30
       semver-minor-days: 7
-      semver-patch-days: 3
+      semver-patch-days: 7
     groups:
       # One PR for the development dependencies (minor/patch) and another for production patches.
       dev-deps:

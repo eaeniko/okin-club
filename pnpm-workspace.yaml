@@ -7,12 +7,13 @@
 #
 # Key names checked in the docs (pnpm.io/settings) and in the pnpm 11.28.9 code.
 
-# 1) Safety wait ("cooldown"): only installs versions published at least 3 days ago.
+# 1) Safety wait ("cooldown"): only installs versions published at least 7 days ago.
 #    Why: hijacked versions of popular packages are usually found and pulled
 #    within hours or a few days. Waiting avoids installing exactly those.
-#    Unit: MINUTES. 4320 = 3 days. (pnpm 11 default: 1440 = 1 day.)
-minimumReleaseAge: 4320
-# If no allowed version is 3 days old, the install FAILS instead of taking one that is too new.
+#    Unit: MINUTES. 10080 = 7 days, the same wait as the rule for adding a package by hand
+#    and as Semgrep's pnpm-minimum-release-age rule. (pnpm 11 default: 1440 = 1 day.)
+minimumReleaseAge: 10080
+# If no allowed version is 7 days old, the install FAILS instead of taking one that is too new.
 minimumReleaseAgeStrict: true
 # Exception for an urgent security patch: the package name here, with the reason in the PR. Remove it afterwards.
 minimumReleaseAgeExclude: []
