@@ -31,7 +31,8 @@ a permission or a rule change.
   every address short and clean. Still open: the login address (`id.okin.club` recommended) and the
   ADR in the root folder.
 - P-010: member number (#0001 = owner; never the internal ID) and the profile address
-  (`okin.club/@name` recommended).
+  (`okin.club/name` recommended for the owner's taste, with a reserved-name list before the first
+  sign-up).
 - P-004 (design vocabulary), P-007 (repository strategy ADR), P-009 (public study map).
 
 ## Do not
