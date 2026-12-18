@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-005
+Last number used: P-006
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -51,7 +51,8 @@ Last number used: P-005
 | P-002 | Ready-to-paste `gh` commands must always carry `--repo <owner>/<repo>`, so they never act on the wrong repository (after the old landing repository was renamed, the inferred one can be wrong) | kit | no | 2026-12-18, session | kit (global rules / skills that print `gh` commands) | owner decides |
 | P-003 | Where the ecosystem "central" lives (hub dashboard, Okin ID, back end, database). Recommendation given: this repository is the public landing only; hub and ID are separate apps with their own database and an API with minimal scopes. Includes the Okin ID URL (`id.okin.club` × `app.okin.club/login`), decided only when login comes in | Pending decision | yes | 2026-12-18, session | ADR in the root folder (after the Okin ID research in the knowledge base) | before trail item F0.7 |
 | P-004 | One design-system vocabulary for every Okin product. Recommended: Tailwind 4 `@theme` as the engine + shadcn semantic token names (`background`, `foreground`, `primary`, `muted`...) + Okin extensions (brand, per-product accent). Waiting for the owner's ok | Pending decision | no | 2026-12-18, session | ADR in the root folder, then `DESIGN.md` | before trail item F1.11 |
-| P-005 | When the `okin.club` domain moves to this repository's deploy, the current landing and its Formspree waitlist form go off the air; no sign-ups until the Resend waitlist spec, which is written last (ADR 0003) | Pending decision | no | 2026-12-18, session | spec of the "Under construction" page | before the domain moves |
+| P-005 | The `okin.club` hosting project now builds from this repository (owner, 2026-12-18). The old landing and its Formspree waitlist form stay live only until the first successful production build from here; after that, no sign-ups until the Resend waitlist spec, which is written last (ADR 0003) | Pending decision | no | 2026-12-18, session | spec of the "Under construction" page | before the first production build |
+| P-006 | Carry `ads.txt` (Google AdSense authorization of the domain) over to the first production deploy, with the same content the old site serves today: `google.com, pub-7328591460493456, DIRECT, f08c47fec0942fa0`. Showing ads later is a separate decision (cookies and personal data: privacy review) | Pending decision | no | 2026-12-18, session | spec of the "Under construction" page (`public/ads.txt`) | in the first production deploy |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |

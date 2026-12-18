@@ -15,7 +15,8 @@ without leaving the domain broken while the new landing is being made?
 ## Decision drivers
 - Build in public: the code and the process can be seen.
 - Nothing from the old repository that must stay private can leak into the new history.
-- The domain is never broken: production only shows something finished.
+- Short downtime is acceptable: the owner accepts a short "page not found" (404) on the domain while the
+  "Under construction" page is being made (2026-12-18), because it is fixed within days.
 - Follow the kit's trail from F0, with no skipped step.
 
 ## Options considered
@@ -45,7 +46,10 @@ Decisions taken together with it (owner, 2026-12-18):
 
 ### Consequences
 - Good, because the new history starts clean and public, with the kit's structure from the first commit.
-- Good, because production only changes when something finished is ready.
+- Good, because after the "Under construction" page, production only changes when something finished is
+  ready (the landing is built on previews).
+- Bad, because the domain may answer 404 for a short time before the "Under construction" page goes live,
+  and `ads.txt` must be carried over in that first deploy (P-006).
 - Bad, because the old landing's content and decisions have to be brought over by hand, one by one.
 - Bad, because while the "Under construction" page is live there is no waitlist (P-005).
 - When to revisit: when the landing replaces the "Under construction" page, or if the domain has to move
