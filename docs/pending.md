@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-008
+Last number used: P-009
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -54,7 +54,7 @@ Last number used: P-008
 | P-005 | The `okin.club` hosting project now builds from this repository (owner, 2026-12-18). The old landing and its Formspree waitlist form stay live only until the first successful production build from here; after that, no sign-ups until the Resend waitlist spec, which is written last (ADR 0003) | Pending decision | no | 2026-12-18, session | spec of the "Under construction" page | before the first production build |
 | P-006 | Carry `ads.txt` (Google AdSense authorization of the domain) over to the first production deploy, with the same content the old site serves today: `google.com, pub-7328591460493456, DIRECT, f08c47fec0942fa0`. Showing ads later is a separate decision (cookies and personal data: privacy review) | Pending decision | no | 2026-12-18, session | spec of the "Under construction" page (`public/ads.txt`) | in the first production deploy |
 | P-007 | Repository strategy across Okin products. Recommended: one repository per product; a product with two or more apps that share code (e.g. the same game on web and on mobile or desktop) becomes a monorepo inside that product; products talk only through the hub / Okin ID API (one login through OpenID Connect, minimal scopes; points and items change only in the hub, from idempotent events); shared code only as small versioned packages (design tokens, Okin ID client). Owner: ok if the API path is safe (2026-12-18). Draft in the 2026-12-18 repository-strategy research report (private studies repository) | Pending decision | yes | 2026-12-18, session | ADR in the root folder | with P-003 (before trail item F0.7) |
-| P-008 | After the bootstrap, the GitHub default branch is probably `chore/rebuild-decisions` (the first branch pushed to the empty repository; the CLI could not change it), and the hosting project's production branch must be `main` | Not verified | no | 2026-12-18, session | GitHub repository settings (default branch) and hosting project settings (production branch), in the web dashboards | before merging PR #1 |
+| P-009 | Show the owner's study progress (the private study map: courses per platform, trails, completed courses) on a public URL, as learning in public. To decide: which data goes public (e.g. course names and completed status only; never lesson lists or notes of paid courses, because of their licenses), where it lives (a page in this repository or the map published on its own) and who updates it (the AI on request until the owner has login and can mark progress). Until then, the progress is updated on request in a kit session | Pending decision | no | 2026-12-18, session | spec of its own (trail F4), after the "Under construction" page | owner decides |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
