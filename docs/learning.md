@@ -25,6 +25,7 @@ through what you explained or did.
 | Origin (same-origin policy): each subdomain is a separate place for the browser; a third-party script on one origin reaches every page of it | 1 | 2026-12-18, explained in chat (F0.1, why the hub and the login stay off the landing's origin) | 2026-12-18 (the address bar always shows the real origin: `app.okin.club` cannot look like `okin.club`) |
 | Rewrite ("invisible URL"): the address bar keeps the clean path while the server serves an internal one (`okin.club/` → `/home` when logged in); it picks the page, it does not protect it | 1 | 2026-12-18, explained in chat (F0.1, GitHub-style addresses) | 2026-12-18 ("is it dangerous?": no; never build its destination from user input, and a clean address cannot save a route from a name collision) · 2026-12-18 (owner noticed `/u/name` is not needed: a fixed page wins over the dynamic `/[name]` on its own) |
 | Sequential ID × UUID: a counting ID lets anyone guess other accounts (enumeration); a display number (member #0001) can still count, in its own column | 1 | 2026-12-18, explained in chat (P-010) | — |
+| Purpose limitation (finalidade, LGPD): an email collected for one purpose (the waitlist's launch notice) cannot be reused for another (a newsletter) without a new consent | 1 | 2026-12-18, explained in chat (F0.2, why the newsletter stays out of the MVP) | — |
 
 ## Trigger phrases
 
