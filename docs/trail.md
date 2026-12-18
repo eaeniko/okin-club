@@ -42,7 +42,8 @@ Every item says in "done when" the evidence that proves it is done. ADR = a reco
 
 ## F0 — Decide
 
-- [ ] F0.1 · fixed · Problem, audience and proposal — done when: sections Problem, Who it is for and Proposal in `docs/product.md` — ref: —
+- [x] F0.1 · fixed · Problem, audience and proposal — done when: sections Problem, Who it is for and Proposal in `docs/product.md` — ref: —
+  - proof: `docs/product.md`, sections Problem, Who it is for and Proposal, approved by the owner in the session (2026-12-18)
 - [ ] F0.2 · fixed · MVP scope and what stays out — done when: sections MVP and Out of the MVP in `docs/product.md` — ref: —
 - [ ] F0.3 · free · Name and trademark search — done when: INPI search noted — ref: A21
 - [ ] F0.4 · fixed · Visibility and license — done when: ADR `0001-visibility-and-license.md` accepted — ref: A22, A18
