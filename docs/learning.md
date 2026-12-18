@@ -16,6 +16,8 @@ through what you explained or did.
 
 | Concept | Level | Where I saw it (date + file or lesson) | Reviews |
 |---|---|---|---|
+| OWASP Top 10 / Broken Access Control | 1 | 2026-12-18, explained in chat | — |
+| Defense in depth (defesa em camadas) | 1 | 2026-12-18, explained in chat | — |
 
 ## Trigger phrases
 
