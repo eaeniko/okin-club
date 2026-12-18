@@ -19,6 +19,7 @@ through what you explained or did.
 | OWASP Top 10 / Broken Access Control | 1 | 2026-12-18, explained in chat | — |
 | Defense in depth (defesa em camadas) | 1 | 2026-12-18, explained in chat | — |
 | Monorepo × multi-repo (polyrepo) | 1 | 2026-12-18, research report (okin-studies `research/2026-12-18-repo-strategy.md`) + chat | 2026-12-18 (what Google has that we do not) |
+| Single sign-on (SSO) / OpenID Connect: one login for every Okin app | 1 | 2026-12-18, explained in chat (Okin ID across products) | — |
 
 ## Trigger phrases
 
