@@ -19,7 +19,12 @@ through what you explained or did.
 | OWASP Top 10 / Broken Access Control | 1 | 2026-12-18, explained in chat | — |
 | Defense in depth (defesa em camadas) | 1 | 2026-12-18, explained in chat | — |
 | Monorepo × multi-repo (polyrepo) | 1 | 2026-12-18, research report (okin-studies `research/2026-12-18-repo-strategy.md`) + chat | 2026-12-18 (what Google has that we do not) |
-| Single sign-on (SSO) / OpenID Connect: one login for every Okin app | 1 | 2026-12-18, explained in chat (Okin ID across products) | — |
+| Single sign-on (SSO) / OpenID Connect: one login for every Okin app | 1 | 2026-12-18, explained in chat (Okin ID across products) | 2026-12-18 (F0.1: "Entrar" on every product landing; the login address is the hard one to move) · 2026-12-18 (owner's words: "one verification for every project" ✓; "the cookies travel to each project" ✗, corrected: each product gets a signed answer and makes its own cookie) |
+| Landing × hub × Okin ID: public showcase, logged-in member area, central login (three separate pieces) | 1 | 2026-12-18, explained in chat (F0.1) | 2026-12-18 (thought the hub address was the Okin ID address; corrected) |
+| Host-only cookie (`__Host-` prefix, no `Domain=okin.club`): each subdomain keeps its own session | 1 | 2026-12-18, explained in chat (F0.1) | — |
+| Origin (same-origin policy): each subdomain is a separate place for the browser; a third-party script on one origin reaches every page of it | 1 | 2026-12-18, explained in chat (F0.1, why the hub and the login stay off the landing's origin) | 2026-12-18 (the address bar always shows the real origin: `app.okin.club` cannot look like `okin.club`) |
+| Rewrite ("invisible URL"): the address bar keeps the clean path while the server serves an internal one (`okin.club/` → `/home` when logged in); it picks the page, it does not protect it | 1 | 2026-12-18, explained in chat (F0.1, GitHub-style addresses) | 2026-12-18 ("is it dangerous?": no; never build its destination from user input, and a clean address cannot save a route from a name collision) · 2026-12-18 (owner noticed `/u/name` is not needed: a fixed page wins over the dynamic `/[name]` on its own) |
+| Sequential ID × UUID: a counting ID lets anyone guess other accounts (enumeration); a display number (member #0001) can still count, in its own column | 1 | 2026-12-18, explained in chat (P-010) | — |
 
 ## Trigger phrases
 
