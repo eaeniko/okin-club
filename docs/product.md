@@ -36,8 +36,9 @@ product's landing, on the home page of that product's subdomain (e.g. `skills.ok
 
 - Every product shows the person's own data of that product and a "see everything on Okin" link, so
   people discover the rest of the ecosystem without being pushed to use every app.
-- Later, after login, the person sees everything they have in the ecosystem in one place: the hub
-  (where it lives: P-003).
+- Later, after login, the person sees everything they have in the ecosystem in one place: the hub, on
+  `app.okin.club` (P-003). okin.club itself stays public, with no login.
+- Every address is short and clean (GitHub style): no tokens or noise in a URL anyone may share.
 
 **What it does differently:** gamification without abuse, set by each person (owner, 2026-12-18):
 - **Pause:** everything game-like disappears and stops counting.

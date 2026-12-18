@@ -13,7 +13,10 @@ a permission or a rule change.
 1. Owner: push `chore/f0-1-product`, open the PR, check that every check except the hosting preview is
    green, merge with `gh pr merge <number> --merge --repo eaeniko/okin-club --delete-branch`.
 2. Trail item F0.2 (MVP and Out of the MVP in `docs/product.md`), on a new branch from an up-to-date
-   `main`. Already decided by the owner (2026-12-18), to write down:
+   `main`. The owner's focus: the landing first, to start promoting Okin. With no login and no
+   database here, several later items are short ADRs or "does not apply" (`[-]` with a reason), e.g.
+   F0.7 (this site has no login; login is the Okin ID) and F2.3/F2.4 (no database).
+   Already decided by the owner (2026-12-18), to write down:
    - MVP in three steps: "Under construction" page with links to Discord, GitHub and X → the visual
      landing (every available app, roadmap, news) with the waitlist button **disabled** ("coming
      soon" + Discord link; never a form that accepts an email and drops it) → the working waitlist
@@ -24,9 +27,11 @@ a permission or a rule change.
      text can be refined.
 
 ## Open decisions
-- P-003: hub address. The owner prefers GitHub-style clean addresses (`okin.club` shows the hub when
-  logged in, the landing otherwise); the recommendation was `app.okin.club`. The conditions for the
-  owner's option are in the P-003 row. Login on `id.okin.club` (recommended). ADR before F0.7.
+- P-003: hub decided on `app.okin.club` (owner, 2026-12-18); `okin.club` stays public, without login;
+  every address short and clean. Still open: the login address (`id.okin.club` recommended) and the
+  ADR in the root folder.
+- P-010: member number (#0001 = owner; never the internal ID) and the profile address
+  (`okin.club/@name` recommended).
 - P-004 (design vocabulary), P-007 (repository strategy ADR), P-009 (public study map).
 
 ## Do not
