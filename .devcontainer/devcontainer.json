@@ -1,0 +1,50 @@
+// Project development environment: GitHub Codespaces and VS Code ("Reopen in Container").
+// This file goes into git: NO secret here. DEVELOPMENT secrets live in
+// github.com → Settings → Codespaces → Secrets, allowed only for this repository.
+// No production credential in the codespace.
+{
+  "name": "project",
+
+  // Explicit Node 26. The "5-26" tag gets security patches.
+  // Never use ":latest" (today it points to Node 24).
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:5-26-trixie",
+
+  "features": {
+    // GitHub CLI (gh): open PRs and make the merge commit (gh pr merge --merge).
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // Official Anthropic feature: installs Claude Code and the VS Code extension.
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+
+  // Never run as root.
+  "remoteUser": "node",
+
+  // Where scripts/setup-environment.sh installs gitleaks and lefthook.
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/home/node/.local/bin"
+  },
+
+  // When the container is created:
+  // 1) bubblewrap + socat: the Claude Code sandbox on Linux needs both;
+  // 2) scripts/setup-environment.sh: gitleaks and lefthook (checked by sha256), turns the
+  //    git hooks on and installs the dependencies if package.json already exists.
+  // Runs in the background: the terminal may open before it finishes.
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends bubblewrap socat && sh scripts/setup-environment.sh",
+
+  // Port of the app in development. In Codespaces ports are PRIVATE by default
+  // (only you, logged in to GitHub, can reach them). Never switch to "Public" with an app that has login or data.
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "app", "onAutoForward": "notify" }
+  },
+
+  // No "mounts": never mount ~/.ssh, cloud credentials or Windows folders here.
+  // No "hostRequirements": the 2-core machine (default) uses half the quota of a 4-core one.
+
+  "customizations": {
+    "vscode": {
+      // Few extensions, all from verified publishers. Adjust to your stack.
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}

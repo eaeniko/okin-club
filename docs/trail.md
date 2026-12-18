@@ -1,0 +1,139 @@
+# Project trail
+
+The project steps in order, from "decide" to "launch". The `trail` skill reads this file to tell you where you are and what the next step is. So do the hooks `prompt-trilha` (a reminder on every message) and `trilha-gate` (asks before editing a file in a risk area).
+
+## Risk areas
+
+A file in these areas should only be changed with the items under "Requires" resolved; if one is missing, the hook asks first. In "Requires", `F1` = every fixed item of phase F1 and `F2.3` = only that item. Path patterns go between backticks, as a simple glob (`*` = any name, `**` = any folder), up to 20 per area. Edit freely.
+
+| Area | Patterns | Requires |
+|---|---|---|
+| login | `**/auth/**`, `**/login/**`, `**/session*`, `**/password*`, `**/senha*`, `**/*auth*`, `**/*auth*/**`, `**/*password*/**`, `**/*session*/**` | F0.5 F0.6 F0.7 F1 F2.3 F2.5 F2.8 |
+| migration | `**/migrations/**` | F1 F2.3 F2.4 |
+| deploy | `vercel.json`, `wrangler.toml`, `.github/workflows/*deploy*` | F1.7 F2.2 F2.5 F2.9 |
+| payment | `**/billing/**`, `**/payment*`, `**/checkout*`, `**/stripe*`, `**/*payment*/**`, `**/*billing*/**`, `**/subscription*`, `**/*subscription*/**`, `**/invoice*`, `**/refund*` | F3 F0.10 |
+| email | `**/email*`, `**/mail*`, `**/*mail*/**` | F2.8 |
+
+## Legend
+
+Each item: ID · type · title — done when: the proof asked for — ref: kit reference (Axx/Bxx, in the `knowledge-base` skill).
+
+**Markers:**
+- `[ ]` open;
+- `[x]` done, with the sub-item `proof:` (command output, link, file or PR);
+- `[~]` skipped, with the sub-items `reason:`, `risk:` and `date:`;
+- `[-]` does not apply, with the sub-item `reason:`.
+
+**Types:**
+- **fixed:** depends on the fixed items of the earlier phases and on the earlier fixed items of the same phase, besides the ones named in the title. Only with them resolved or with the skip recorded.
+- **free:** free order, can be done earlier; the skill warns about the impact.
+
+Every item says in "done when" the evidence that proves it is done. ADR = a record of a decision, in `docs/adr/`. MVP = the smallest version of the product that already solves the problem.
+
+**Terms that show up in the items:**
+- **ASVS:** OWASP's list of security checks; level 1 is the basics every app needs.
+- **ZAP:** a program that scans the staging site looking for known flaws.
+- **`pg_dump`:** a command that copies the whole Postgres database to a file.
+- **k6:** a program that simulates many visitors at the same time (load test).
+- **`security.txt`:** a file on the site that says how to tell you about a flaw.
+- **Webhook:** a notice another service (e.g. payment) sends to your server.
+
+**Where the reports go:** `docs/auditorias/` for the general audit (`audit` skill, F5.1); `docs/security/` for the security ones (ASVS, scan, provider checklists).
+
+## F0 — Decide
+
+- [ ] F0.1 · fixed · Problem, audience and proposal — done when: sections Problem, Who it is for and Proposal in `docs/product.md` — ref: —
+- [ ] F0.2 · fixed · MVP scope and what stays out — done when: sections MVP and Out of the MVP in `docs/product.md` — ref: —
+- [ ] F0.3 · free · Name and trademark search — done when: INPI search noted — ref: A21
+- [ ] F0.4 · fixed · Visibility and license — done when: ADR `0001-visibility-and-license.md` accepted — ref: A22, A18
+- [ ] F0.5 · fixed · Minimum age and ECA Digital — done when: ADR (game, feed or gamification: see also the pending research on age rating) — ref: A19, B13
+- [ ] F0.6 · fixed · Personal data, purpose and legal basis — done when: `docs/privacy.md` filled in — ref: B13
+- [ ] F0.7 · fixed · Own login or Okin ID — done when: ADR — ref: B02, A22
+- [ ] F0.8 · fixed · Stack and architecture, including whether the API is separate — done when: `docs/architecture.md` + ADR — ref: A02, A04, A22, A24, A25
+- [ ] F0.9 · free · Estimated monthly cost and spending limit — done when: costs and spending limit noted in `docs/architecture.md` — ref: A10, A15
+- [ ] F0.10 · free · If you will charge: company and payment method — done when: ADR — ref: A21
+- [ ] F0.11 · free · Competitors and proof of interest — done when: 3 to 5 competitors, the 3 most common complaints in their reviews and one proof of interest (5 conversations or waitlist sign-ups) noted in `docs/product.md` (`product` skill) — ref: A21
+
+## F1 — Foundation
+
+- [ ] F1.1 · fixed · Repository created from the template — done when: link — ref: A07, B09
+- [ ] F1.2 · fixed · Environment: WSL, Node from `.node-version`, pnpm from `packageManager` — done when: `node -v` / `pnpm -v` — ref: A01
+- [ ] F1.3 · fixed · Stack installed with versions checked in the registry — done when: lockfile + versions and dates — ref: A02, B08
+- [ ] F1.4 · fixed · Folder structure described in the project's `AGENTS.md` — done when: "Structure" section of the project's `AGENTS.md` filled in — ref: A03
+- [ ] F1.5 · fixed · Lint, formatting and type checking running — done when: output of `lint`, `typecheck`, `lint:dead`, `lint:dup` and `scripts/check-constitution.mjs`, with the A05 convention rules on — ref: A05
+- [ ] F1.6 · fixed · Tests set up with 1 passing test — done when: output — ref: A06
+- [ ] F1.7 · fixed · Green CI on the first PR — done when: link to the run — ref: A08
+- [ ] F1.8 · fixed · lefthook + gitleaks active — done when: `lefthook run pre-commit` — ref: B08, B09
+- [ ] F1.9 · fixed · Project's `AGENTS.md` with learning mode and commands — done when: `Learning mode:` line and "Commands" section filled in in the project's `AGENTS.md` — ref: A16
+- [ ] F1.10 · fixed · Critical accounts protected — done when: `~/Projects/Okin-Club/docs/contas-criticas.md` reviewed (2FA, recovery codes, password manager), with the date (written in a session opened in `~/Projects/Okin-Club`, or by the user by hand: a project session cannot write there); a new account goes into the table on the day it is created (outside the Okin root folder: an equivalent list in the password manager) — ref: B09, A24
+- [ ] F1.11 · free · Visual identity and tokens — done when: `DESIGN.md` with colors, typography, spacing and base components — ref: A13
+
+## F2 — Infra
+
+- [ ] F2.1 · fixed · Domain and URLs per environment — done when: URLs of each environment noted in `docs/architecture.md` — ref: A10, B07, A24
+- [ ] F2.2 · fixed · Environments: local, staging, production — done when: the 3 environments listed in `docs/architecture.md`, with the URL of each — ref: A10, A24
+- [ ] F2.3 · fixed · Database per environment with versioned migrations — done when: migration running locally and in staging (command output) — ref: A09, A24
+- [ ] F2.4 · fixed · Database backup restored in a test — done when: date + runbook + encrypted copy outside the provider (date of the last pg_dump) — ref: B14
+- [ ] F2.5 · fixed · Secrets in the platform vault and `.env.example` up to date — done when: gitleaks clean on the repository and `.env.example` with every variable — ref: B05
+- [ ] F2.6 · fixed · "Hello world" deploy to staging and production — done when: links — ref: A10
+- [ ] F2.7 · fixed · Error and downtime monitoring — done when: test alert received (error and site down) — ref: A11
+- [ ] F2.8 · fixed · Email domain verified (SPF, DKIM, DMARC) — done when: SPF, DKIM and DMARC verified in the email provider's dashboard (link or screenshot) — ref: A15, A25
+- [ ] F2.9 · fixed · Minimum hosting configuration — done when: 2FA with an app and a passkey on the account; previews protected (curl on a preview URL → 401 or login); variables as Secret; Bot Protection and AI Bots decided; the firewall rules noted in `docs/system/hosting.md` — ref: A24, B07, B17
+
+## F3 — Identity and data
+
+- [ ] F3.1 · fixed · User model (UUID, unique and verified email) — done when: users table migration + test "duplicate email is refused" passing — ref: A09, B02
+- [ ] F3.2 · fixed · Login (a library, or an exception in an ADR) — done when: login tests passing (right, wrong, locked account) — ref: B02
+- [ ] F3.3 · fixed · Authorization with negative tests (401, 403, another user) — done when: negative tests 401, 403 and "another user" passing — ref: B03, A06
+- [ ] F3.4 · fixed · Activation and "forgot password" emails — done when: activation and "forgot password" emails received in staging — ref: B02, A15, A25
+- [ ] F3.5 · fixed · Privacy policy and terms published — done when: privacy and terms pages published (links) — ref: B13, A21
+- [ ] F3.6 · fixed · Delete and export the account — done when: delete-account and export-data tests passing — ref: B13
+- [ ] F3.7 · fixed · Permissions record filled in — done when: `docs/system/permissions.md` with everything that was granted — ref: B03, B09
+- [ ] F3.8 · fixed · Age rules applied (ADR of F0.5) — done when: age rules test passing — ref: A19, B13
+- [ ] F3.9 · fixed · System threat model — done when: `docs/system/threats.md` with what to protect, who attacks, data flow and the threat table — ref: B01, B17
+- [ ] F3.10 · fixed · Class of each route (public, with key, logged in, server only) — done when: `docs/system/routes.md` with the class of each route and Server Action, a test that fails on a route without a class and a refusal test on each non-public route — ref: B03, B17
+- [ ] F3.11 · fixed · Security events recorded — done when: a test that login, failed login, password and email change, role change, export and deletion create a record kept for 30 days or more, in the database or in an external log (the Vercel log lasts 1 h on Hobby) — ref: B14, A11
+
+## F4 — Product
+
+- [ ] F4.1 · fixed · MVP features listed, one spec per feature — done when: `specs/README.md` with one spec per MVP feature — ref: A16, A17
+- [ ] F4.2 · free · Screens and visual prototypes without data — done when: screens approved by you (links or screenshots) — ref: A13
+- [ ] F4.3 · free · First use — done when: path from sign-up to first value described in `docs/product.md` and empty state designed — ref: A13
+
+<!-- add F4.4+ per feature -->
+
+## F5 — Pre-launch
+
+- [ ] F5.1 · fixed · Audit and reviewers with no high finding left — done when: report in `docs/auditorias/` with no high finding — ref: B15, B16
+- [ ] F5.2 · fixed · Abuse limits (login, sign-up, sending) — done when: limit tests (login, sign-up, sending) passing — ref: B06
+- [ ] F5.3 · fixed · Moderation and reporting, if there is user content (otherwise `[-]`) — done when: report and removal flow tested (or `[-]` with reason) — ref: A19, B13
+- [ ] F5.4 · free · Basic accessibility and performance — done when: axe/Lighthouse with no serious error on the main screens; if there is promotion, load test (k6) in staging noted — ref: A13, A12
+- [ ] F5.5 · fixed · Runbooks reviewed — done when: runbooks read and updated (date at the top of each) + 1 timed drill of a leaked key and 1 of leaked data, with the draft of the notice to the ANPD and to users (date and time) — ref: B14
+- [ ] F5.6 · free · Landing page and waitlist (if it collects email, F3.5 and F2.8 before publishing) — done when: landing page published; if it collects email, F3.5 and F2.8 resolved — ref: A13, B13, A25
+- [ ] F5.7 · free · User documentation — done when: `docs/user/` with "Getting started" and frequently asked questions, linked from the app or the landing page — ref: A16
+- [ ] F5.8 · fixed · ASVS level 1 checklist adapted — done when: B01 checklist filled in in `docs/security/asvs-YYYY-MM.md`, with no open item — ref: B01
+- [ ] F5.9 · fixed · Scan and light penetration test in staging — done when: ZAP baseline report, headers checked and `docs/security/pentest-YYYY-MM.md` — ref: B16
+- [ ] F5.10 · fixed · SECURITY.md and security.txt live — done when: `/.well-known/security.txt` answers with Contact and Expires — ref: B16
+- [ ] F5.11 · fixed · Providers' production checklists — done when: official checklists of the hosting, the database and the payment provider noted in `docs/security/`, and `contas-criticas.md` reviewed with the accounts created after F1.10 — ref: A24, B07
+- [ ] F5.12 · fixed · Support and status — done when: support email with a response time, status page and incident notice template in `docs/user/` — ref: A11, B14
+- [ ] F5.13 · fixed · Security advisories and fix deadlines — done when: subscribed to GitHub security advisories (Dependabot alerts and "Watch → Security alerts") for the framework, login and database, and deadlines noted in `SECURITY.md` (critical and already exploited: same day; high: 7 days; others: 30) — ref: B08, B14
+- [ ] F5.14 · free · Test with people — done when: 3 to 5 people used it without help and the notes are in `docs/product.md` — ref: A13
+- [ ] F5.15 · fixed · Security pending items cleared (last item of F5) — done when: checked on the day: no open item with "Security? yes" in `docs/pending.md`, of any type, and no open high threat in `docs/system/threats.md` — ref: B01
+
+## F6 — Launch
+
+- [ ] F6.1 · fixed · Open access in waves (waitlist → invites) — done when: first wave of invites sent (date and number) — ref: A15, A25
+- [ ] F6.2 · fixed · Watch errors and costs in the first week — done when: summary of errors and costs of the first week noted — ref: A11, A10
+- [ ] F6.3 · free · Feedback channel — done when: link to the feedback channel on the landing page and in the app — ref: A16
+- [ ] F6.4 · free · Announcement and roadmap — done when: launch week done (`build-in-public` skill) and the product's items in the `okin` `roadmap.json` — ref: A22
+
+## F7 — Afterwards
+
+- [ ] F7.1 · free · Anonymous metrics by default — done when: what is measured listed in `docs/privacy.md` — ref: A15, B13, A26
+- [ ] F7.2 · free · Support and plans — done when: support link or plans page live; ads, sales or affiliates → F7.8 first (the Vercel free plan is non-commercial only) — ref: A21, A23
+- [ ] F7.3 · free · Open the code, if the ADR of F0.4 decides so — done when: ADR of F0.4 fulfilled and public repository with the B09 protections — ref: A22, B09
+- [ ] F7.4 · free · Next features (back to F4 with a spec) — done when: new feature with a spec in `specs/` — ref: —
+- [ ] F7.5 · free · Launch retro — done when: what went well, what broke and what changes, noted in the journal — ref: —
+- [ ] F7.6 · fixed · Monthly maintenance and security routine — done when: first round noted (dependencies, access, backup restored, costs, pending items) — ref: B08, B14
+- [ ] F7.7 · free · External security review, when there is revenue or sensitive data — done when: report of a hired penetration test or of a second independent reviewer — ref: B16
+- [ ] F7.8 · free · Billing ready, before charging anything (otherwise `[-]`) — done when: paid hosting plan, company opened, payment webhook tested, invoice, 7-day refund, terms updated and price range with the reason for each plan (`product` skill) — ref: A15, A21, A24

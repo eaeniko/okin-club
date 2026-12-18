@@ -1,0 +1,70 @@
+# Dependabot: opens weekly PRs updating dependencies, actions and devcontainer features.
+# cooldown = waits X days after a version is released before proposing it (a hijacked version is
+# usually found out in the meantime). SECURITY updates do not wait for the cooldown.
+# You review and merge each PR (CI must be green). Never accept them automatically.
+# Note: pnpm-workspace.yaml only accepts versions older than 3 days (minimumReleaseAge). A security
+# PR with a newer version fails in CI; to apply it now, put the package in
+# minimumReleaseAgeExclude in the same PR, with the reason, and remove it later.
+version: 2
+updates:
+  # Project packages. "npm" also covers pnpm (v7 to v12) and Yarn.
+  # Before package.json exists, Dependabot may show a "manifest not found" warning
+  # in the Insights > Dependency graph > Dependabot tab. That is expected.
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
+    groups:
+      # One PR for the development dependencies (minor/patch) and another for production patches.
+      dev-deps:
+        dependency-type: development
+        update-types: [minor, patch]
+      prod-patch:
+        dependency-type: production
+        update-types: [patch]
+    # Title in Conventional Commits: "chore(deps): ..." / "chore(deps-dev): ..."
+    commit-message:
+      prefix: chore
+      include: scope
+    open-pull-requests-limit: 5
+
+  # Workflow actions (.github/workflows). Updates the SHA and the "# vX.Y.Z" comment together.
+  # The per-semver days do not apply to github-actions: only default-days.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # Features of .devcontainer/devcontainer.json (e.g. github-cli, claude-code).
+  # The base image (typescript-node:5-26-trixie) gets patches through its own tag.
+  - package-ecosystem: devcontainers
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope

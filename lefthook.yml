@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://lefthook.dev/schema.json
+#
+# Project git hooks (lefthook 2.x). They are local "locks": they run on your computer/codespace
+# before the commit and the push. CI runs the same checks again (CI is the real gate).
+# Setup: sh scripts/setup-environment.sh (the devcontainer runs it by itself).
+# Never use --no-verify to skip them: if a hook fails, treat it as a bug and fix it.
+#
+# Scripts are called as "sh scripts/x.sh" so they do not depend on the executable bit.
+
+min_version: 2.0.0
+
+# Before each commit: looks for secrets ONLY in the files you put in the commit (staged).
+pre-commit:
+  jobs:
+    - name: gitleaks
+      # Command of the official gitleaks 8.30 hook (detect/protect are deprecated since 8.19).
+      run: gitleaks git --pre-commit --redact --staged --verbose
+      fail_text: "gitleaks found a possible secret. Take it out of the commit and, if it already leaked, follow docs/runbooks/leaked-key.md. No gitleaks? Run: sh scripts/setup-environment.sh"
+
+# Checks the commit message (Conventional Commits). {1} = file with the message.
+commit-msg:
+  jobs:
+    - name: conventional-commits
+      run: sh scripts/check-commit-msg.sh {1}
+
+# Before each push: blocks main/master, checks the constitution and runs lint, typecheck and tests.
+# piped: stops at the first error (no point testing if the push is already blocked).
+pre-push:
+  piped: true
+  jobs:
+    - name: block-main
+      run: sh scripts/block-push-to-main.sh
+      # Git passes the list of branches on standard input; without this the hook hangs.
+      use_stdin: true
+    - name: constitution
+      run: node scripts/check-constitution.mjs
+      fail_text: "A constitution rule is broken (name, barrel, utils.ts, a Portuguese term, a TODO without P-NNN, or the glossary is missing)."
+    - name: lint-typecheck-test
+      # Without package.json (template with no stack yet), the script only warns and passes.
+      run: sh scripts/run-scripts.sh lint typecheck test
+      fail_text: "lint, typecheck or tests failed. Fix them before the push."

@@ -1,0 +1,53 @@
+# Specs (spec-driven development)
+
+Every change with logic starts from a spec you approved. This file is the **index** and the
+**conventions**. What the system does today lives in `docs/system/`; the fixed principles, in
+`docs/architecture.md`.
+
+## Index
+| NNN | Title | Size | Status | Date |
+|---|---|---|---|---|
+| <001> | <email login> | <large> | <draft> | <YYYY-MM-DD> |
+
+Status: **draft** (being written) → **approved** (you approved it, it can be planned) → **in progress**
+(plan and code) → **done** (merged, `docs/system/` updated). Or **abandoned** (say why in the spec).
+
+## The size of the change decides the process
+| Size | Examples | Requires |
+|---|---|---|
+| **mini** | text, color, typo, visual tweak without logic | Branch + PR with the line `Spec: mini`. Existing tests passing. No folder in `specs/`. |
+| **normal** | feature or fix with logic | Short spec (required sections) + plan + TDD + quality reviewer |
+| **large** | login, money, personal data, database/migration, deploy/infra, AI in the app, new integration | Full spec + the areas' modules (`specs/_modules/`) + the areas' reviewers + an ADR if it is a structural decision |
+
+Fixed rule: **login, money, personal data, database and deploy are never "mini"**. In doubt, go up one
+size.
+
+## Conventions (they override the superpowers defaults)
+```
+specs/
+  README.md              this index
+  _template/spec.md      spec template (required sections)
+  _template/plan.md      plan template (TDD tasks)
+  _modules/<area>.md     extra sections per area touched
+  NNN-<slug>/spec.md     output of brainstorming (you approve it)
+  NNN-<slug>/plan.md     output of writing-plans
+```
+- **NNN** = next free number, 3 digits (001, 002...). **slug** in kebab-case, short (`email-login`).
+- Spec and plan live in the **same folder**. Do not use `docs/superpowers/specs/` or
+  `docs/superpowers/plans/`.
+- Playwright plans live in `tests/e2e/plans/`, **never** here.
+- Branch: `feat/NNN-slug` or `fix/NNN-slug`. The PR body cites `Spec: specs/NNN-slug`
+  (the CI `spec-ref` check confirms the spec exists on the branch).
+- An approved spec is not rewritten in silence: a scope change becomes a section "Changes after
+  approval" in the spec itself (with a date), or a new spec.
+
+## Step by step
+1. Create the branch from an up-to-date `main` (or a worktree in `.worktrees/`).
+2. Brainstorming with the AI → `specs/NNN-slug/spec.md` from `_template/spec.md`.
+   Read `docs/architecture.md` and `docs/system/` first.
+3. You review and approve it (status "approved" in the index).
+4. Plan → `specs/NNN-slug/plan.md` from `_template/plan.md`: small tasks, each one with the test first.
+5. TDD task by task, one commit per task.
+6. Reviewers (quality always; the areas marked in the spec).
+7. Update `docs/system/<area>.md` and this index (status "done") **in the same PR**.
+8. PR with the template filled in → green CI → you run `gh pr merge --merge`.

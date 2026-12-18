@@ -1,0 +1,119 @@
+# Security checks (kit B16). A private repo on GitHub Free has no secret scanning,
+# push protection or CodeQL: these jobs are the server-side barrier.
+#   gitleaks     -> secrets in the git history
+#   dependencies -> known vulnerabilities in the production dependencies (pnpm audit)
+#   semgrep      -> static analysis (insecure code patterns)
+# The three job names become required status checks in the main ruleset.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Every Monday: a new CVE can show up in a dependency that was already in the project.
+  schedule:
+    - cron: "17 9 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      # Official binary with a pinned version and a checked sha256 (from the release's checksums.txt).
+      # We do not use gitleaks-action: this way nothing runs unchecked.
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: a secret "deleted" in an old commit is still leaked.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download gitleaks (pinned version, sha256 checked)
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+
+      # --redact: the secret's value never shows in the CI log.
+      - name: Look for secrets in the history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 .'
+
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Detect lockfile
+        id: detect
+        run: |
+          if [[ -f package.json && -f pnpm-lock.yaml ]]; then
+            echo "has_lockfile=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_lockfile=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No package.json/pnpm-lock.yaml: nothing to audit yet."
+          fi
+
+      - name: Install pnpm
+        if: steps.detect.outputs.has_lockfile == 'true'
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Install Node (version from .node-version)
+        if: steps.detect.outputs.has_lockfile == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      # Reads only the lockfile (installs nothing). Fails on a high or critical vulnerability.
+      - name: Audit production dependencies
+        if: steps.detect.outputs.has_lockfile == 'true'
+        run: pnpm audit --prod --audit-level high
+
+  semgrep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    container:
+      # Official image pinned by digest (immutable). When updating, change the version AND the digest together
+      # (Dependabot does not update a workflow's container image).
+      image: semgrep/semgrep:1.183.0@sha256:2e45517a85e13a9cca14a2a00df6bb48affd66b8ebfae1b0991cd57578362fb0
+    defaults:
+      run:
+        # The Semgrep image may not have bash.
+        shell: sh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # --error: fails on any finding. --metrics=off: sends no project data to Semgrep.
+      # Only free registry rules (p/nextjs comes empty without a paid account, so it was left out).
+      - name: Semgrep
+        run: >-
+          semgrep scan --error --metrics=off
+          --config p/default
+          --config p/javascript
+          --config p/typescript
+          --config p/react
+          --config p/secrets

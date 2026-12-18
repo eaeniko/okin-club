@@ -1,0 +1,75 @@
+# Template .gitignore. Golden rule: secrets, credentials and generated output NEVER go into git.
+# If something here needs to be versioned, explain why in the PR.
+
+# --- Dependencies and builds (recreated with pnpm install / pnpm build) ---
+node_modules/
+.pnpm-store/
+dist/
+build/
+out/
+.next/
+.expo/
+.turbo/
+.vercel/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Tests, coverage and Playwright ---
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+# Sessions saved by Playwright hold login cookies: never version them
+playwright/.auth/
+
+# --- Environment variables: real values never go into git ---
+# Only .env.example (names, no values) is versioned.
+.env
+.env.*
+!.env.example
+.envrc
+.dev.vars*
+
+# --- Keys, certificates and credentials ---
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+service-account*.json
+firebase-adminsdk*.json
+# File that google-github-actions/auth writes in CI
+gha-creds-*.json
+# A local .npmrc often holds a registry token (in pnpm 11 the settings live in pnpm-workspace.yaml)
+.npmrc
+
+# --- Claude Code and agents: personal/local files ---
+.claude/settings.local.json
+.claude/claude-security-guidance.local.md
+CLAUDE.local.md
+.worktrees/
+.superpowers/
+
+# --- Database dumps and backups (real data does not go into git) ---
+*.dump
+backups/
+
+# --- Operating system, editor and logs ---
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

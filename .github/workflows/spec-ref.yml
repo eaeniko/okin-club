@@ -1,0 +1,183 @@
+# Process (SDD) checks on every pull request:
+#   spec-ref         -> the PR body cites a spec (specs/NNN-slug) that exists, OR has the line "Spec: mini".
+#   pr-title         -> the PR title follows Conventional Commits (it goes into the merge commit).
+#   pr-commits       -> every PR commit follows Conventional Commits (all of them land in main); no fixup!/squash!/amend!.
+#   docs-drift       -> WARNING ONLY: the code changed and docs/system/ (the living spec) did not.
+#   backend-declared -> WARNING ONLY: the PR says "Back-end: does not touch" or "Spec: mini" and changes server code.
+#   spec-ref also requires the line "Back-end: touches | does not touch".
+# spec-ref, pr-title and pr-commits become required status checks in the main ruleset.
+#
+# Security: uses pull_request (read-only token, no secrets). The PR title and body reach the
+# script ONLY through env: and are read as "$VAR", never with ${{ }} inside run: (avoids injection).
+name: spec-ref
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: spec-ref-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  spec-ref:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the spec reference
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          # A Dependabot dependency update has no spec.
+          if [[ "$PR_AUTHOR" == "dependabot[bot]" ]]; then
+            echo "Dependabot PR: no spec needed."
+            exit 0
+          fi
+
+          # Strip the PR template's <!-- --> comments before searching.
+          body=$(printf '%s' "$PR_BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs')
+
+          # The "Back-end:" line is required (touches | does not touch). The "backend-declared" job checks it against the files.
+          if ! printf '%s\n' "$body" | grep -Eiq '^[[:space:]]*Back-end:[[:space:]]*(touches|does not touch)[[:space:]]*$'; then
+            echo "::error title=spec-ref::Fill in the line 'Back-end: touches' or 'Back-end: does not touch' in the PR body."
+            exit 1
+          fi
+
+          if printf '%s\n' "$body" | grep -Eiq '^[[:space:]]*Spec:[[:space:]]*mini[[:space:]]*$'; then
+            echo "Spec: mini (text, color, typo, visual tweak without logic)."
+            echo "Reminder: login, money, personal data, database and deploy are NEVER mini."
+            exit 0
+          fi
+
+          mapfile -t specs < <(printf '%s\n' "$body" | grep -oE 'specs/[0-9]{3}-[a-z0-9-]+' | sort -u)
+          if [[ ${#specs[@]} -eq 0 ]]; then
+            echo "::error title=spec-ref::Cite the spec in the PR body (line 'Spec: specs/NNN-name') or use 'Spec: mini' for a mini change."
+            exit 1
+          fi
+
+          missing=0
+          for spec in "${specs[@]}"; do
+            if [[ -f "$spec/spec.md" ]]; then
+              echo "Spec found: $spec/spec.md"
+            else
+              echo "::error title=spec-ref::$spec/spec.md does not exist on this branch."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+  pr-title:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions: {}
+    steps:
+      - name: Check the title follows Conventional Commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+'
+          if [[ "$PR_TITLE" =~ $pattern ]]; then
+            echo "Title ok."
+          else
+            echo "::error title=pr-title::The title does not follow the pattern. Use 'type(optional scope): description', e.g. 'feat: email login'. Types: feat fix docs style refactor perf test build ci chore revert."
+            exit 1
+          fi
+
+  pr-commits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the message of each commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          sh scripts/check-pr-commits.sh "$BASE_SHA" "$HEAD_SHA" || {
+            echo "::error title=pr-commits::A commit does not follow Conventional Commits (list above). With merge commits, all of them land in main."
+            exit 1
+          }
+
+  docs-drift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Code changed without updating docs/system? (warning only, does not block)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Folders that count as "code". Adjust to your stack.
+          CODE_FOLDERS: '^(src|app|apps|packages|lib|server|api|supabase)/'
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA"...HEAD)
+          if ! printf '%s\n' "$changed" | grep -Eq "$CODE_FOLDERS"; then
+            echo "No code change: nothing to check."
+            exit 0
+          fi
+          if printf '%s\n' "$changed" | grep -q '^docs/system/'; then
+            echo "docs/system/ was updated together with the code."
+            exit 0
+          fi
+          echo "::warning title=docs-drift::The code changed and docs/system/ did not. If the behavior changed, update docs/system/<area>.md in this PR. If it was only an internal change, ignore this."
+
+  backend-declared:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 'Back-end "does not touch" or Spec mini with server code in the diff? (warning only)'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # Paths that count as back end. Adjust to your stack.
+          BACKEND_PATHS: '(^|/)(server|api|actions|db|migrations|supabase|auth)/|(^|/)(route|proxy|middleware)\.(ts|js)$|\.sql$'
+        run: |
+          body=$(printf '%s' "$PR_BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs')
+          declared_no=0
+          if printf '%s\n' "$body" | grep -Eiq '^[[:space:]]*Back-end:[[:space:]]*does not touch[[:space:]]*$'; then declared_no=1; fi
+          if printf '%s\n' "$body" | grep -Eiq '^[[:space:]]*Spec:[[:space:]]*mini[[:space:]]*$'; then declared_no=1; fi
+          if [[ "$declared_no" -eq 0 ]]; then
+            echo "The PR says it touches the back end (or cites a spec): nothing to check here."
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE_SHA"...HEAD)
+          suspects=$(printf '%s\n' "$changed" | grep -E "$BACKEND_PATHS" || true)
+          with_use_server=$(git diff "$BASE_SHA"...HEAD -G "[\"']use server[\"']" --name-only || true)
+          if [[ -z "$suspects$with_use_server" ]]; then
+            echo "No back-end file in the diff: the declaration matches."
+            exit 0
+          fi
+          printf '%s\n%s\n' "$suspects" "$with_use_server" | sort -u | sed '/^$/d' | while read -r file; do
+            echo "::warning file=$file,title=backend-declared::The PR says 'Back-end: does not touch' or 'Spec: mini', but this file is server code. If it touches the back end: change the line, run a security review (with Claude: /security-review) and record the findings."
+          done

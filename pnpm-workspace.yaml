@@ -1,0 +1,41 @@
+# pnpm 11 settings. Since pnpm 11 they live here, not in .npmrc
+# (.npmrc is only for login/registry, and it is in .gitignore).
+# This file holds even without a monorepo. If it ever becomes a monorepo, add:
+# packages:
+#   - "apps/*"
+#   - "packages/*"
+#
+# Key names checked in the docs (pnpm.io/settings) and in the pnpm 11.28.9 code.
+
+# 1) Safety wait ("cooldown"): only installs versions published at least 3 days ago.
+#    Why: hijacked versions of popular packages are usually found and pulled
+#    within hours or a few days. Waiting avoids installing exactly those.
+#    Unit: MINUTES. 4320 = 3 days. (pnpm 11 default: 1440 = 1 day.)
+minimumReleaseAge: 4320
+# If no allowed version is 3 days old, the install FAILS instead of taking one that is too new.
+minimumReleaseAgeStrict: true
+# Exception for an urgent security patch: the package name here, with the reason in the PR. Remove it afterwards.
+minimumReleaseAgeExclude: []
+
+# 2) Install scripts (preinstall/postinstall) blocked.
+#    Why: npm worms steal tokens and keys through these scripts at install time.
+#    With strictDepBuilds, pnpm install fails if a package wants to run a script without being
+#    allowed in the list below. Do not "fix" it by turning on dangerouslyAllowAllBuilds.
+strictDepBuilds: true
+dangerouslyAllowAllBuilds: false
+# Packages that may (true) or may not (false) run a script. Start empty. Allow only what
+# needs to compile (e.g. esbuild, sharp), after checking the package. Example:
+#   allowBuilds:
+#     esbuild: true
+allowBuilds: {}
+
+# 3) Indirect dependencies cannot come from git or a loose URL, only from the registry.
+#    It is already the pnpm 11 default; it stays explicit so nobody turns it off without noticing.
+blockExoticSubdeps: true
+
+# 4) Fails if a package's "trust" drops: for example, the old versions were
+#    published with provenance/trusted publishing and the new one was not. It is a classic sign of a
+#    hijacked maintainer account. If it blocks something legitimate: check the package and add
+#    "name@version" to trustPolicyExclude, with the reason in the PR.
+trustPolicy: no-downgrade
+trustPolicyExclude: []

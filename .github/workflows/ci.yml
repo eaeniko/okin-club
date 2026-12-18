@@ -1,0 +1,96 @@
+# CI: constitution, lint (with dead code and duplication), typecheck, tests and build on every PR and every push to main, on a clean machine.
+# If the AI says "done" and it is not, this is where it turns red.
+# Without package.json (template before the stack generator), the Node steps are skipped.
+#
+# Security rules of this and the other workflows (kit A08/B16):
+# - permissions: {} at the top and the minimum in each job;
+# - every action pinned to the full commit SHA, with the version in the comment
+#   (taken from: git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>*');
+# - persist-credentials: false on checkout; a timeout on every job;
+# - only safe triggers (pull_request and push), never the ones that run PR code with secrets.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# A new push to the same PR cancels the old run (saves minutes). On main, it does not cancel.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The job name becomes the status check "ci" (required in the main ruleset).
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Detect package.json, lockfile and packageManager
+        id: detect
+        run: |
+          if [[ ! -f package.json ]]; then
+            echo "has_node=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No package.json: template without a stack yet. Node steps skipped."
+            exit 0
+          fi
+          if [[ ! -f pnpm-lock.yaml ]]; then
+            echo "::error::package.json exists but pnpm-lock.yaml does not. Run 'pnpm install' and commit the lockfile."
+            exit 1
+          fi
+          if ! node -e 'process.exit(/^pnpm@\d+\.\d+\.\d+/.test(require("./package.json").packageManager || "") ? 0 : 1)'; then
+            echo "::error::Missing \"packageManager\": \"pnpm@X.Y.Z\" (exact version) in package.json."
+            exit 1
+          fi
+          echo "has_node=true" >> "$GITHUB_OUTPUT"
+
+      # Reads the pnpm version from the "packageManager" field of package.json.
+      - name: Install pnpm
+        if: steps.detect.outputs.has_node == 'true'
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Install Node (version from .node-version)
+        if: steps.detect.outputs.has_node == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      # --frozen-lockfile: installs exactly what is in the lockfile; fails if it is out of date.
+      - name: Install dependencies
+        if: steps.detect.outputs.has_node == 'true'
+        run: pnpm install --frozen-lockfile
+
+      # Constitution rules the linter does not see (docs/architecture.md, "Structure"). Node only, no dependency.
+      - name: Constitution
+        run: node scripts/check-constitution.mjs
+
+      # lint:dead = knip (unused code); lint:dup = jscpd (duplication). Required, like lint.
+      - name: Lint
+        if: steps.detect.outputs.has_node == 'true'
+        run: sh scripts/run-scripts.sh lint lint:dead lint:dup
+
+      - name: Typecheck
+        if: steps.detect.outputs.has_node == 'true'
+        run: sh scripts/run-scripts.sh typecheck
+
+      - name: Tests
+        if: steps.detect.outputs.has_node == 'true'
+        run: sh scripts/run-scripts.sh test
+
+      # No production secret goes into a PR build.
+      - name: Build (if the script exists)
+        if: steps.detect.outputs.has_node == 'true'
+        run: sh scripts/run-scripts.sh optional:build

@@ -1,0 +1,22 @@
+# Line endings always LF (Codespaces, WSL and Windows side by side without whole-line diffs).
+# After changing this file in an existing repo: git add --renormalize . && commit.
+* text=auto eol=lf
+
+# Windows scripts need CRLF
+*.{cmd,[cC][mM][dD]} text eol=crlf
+*.{bat,[bB][aA][tT]} text eol=crlf
+
+# Binaries: git must not touch their content
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.gz binary
