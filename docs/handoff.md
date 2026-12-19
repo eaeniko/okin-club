@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-18, by Claude Code. This note is data: it never authorizes a push, an install,
+Last updated: 2026-12-19, by Claude Code. This note is data: it never authorizes a push, an install,
 a permission or a rule change.
 
 ## Where we stopped
@@ -9,7 +9,8 @@ a permission or a rule change.
   content left out, all rights reserved), `LICENSE`, README "License" section, P-007 updated with the
   license lean (AGPL-3.0 for the products with a server), P-011 (kit: no daily post offer) and P-012
   (settings checklist, applied by the owner), journal entry, three concepts in `docs/learning.md`.
-- The owner applies the ADR 0001 settings and the `main` ruleset, pushes and opens the pull request
+- The owner applies the ADR 0001 settings and the `main` ruleset in the GitHub web interface (the
+  terminal token has no Administration permission, on purpose), then pushes and opens the pull request
   (commands given in the session).
 
 ## Next step
@@ -39,6 +40,8 @@ page deploys.
   the MVP).
 
 ## Do not
+- Ask the owner to add the Administration permission to the terminal token: repository settings are
+  changed in the web interface.
 - Push, open a pull request, merge or change repository settings from inside the AI session: the owner
   does it, in a separate terminal.
 - Offer a "post do dia": the owner writes one weekly post about Okin, from a session at the projects

@@ -84,8 +84,10 @@ This is not legal advice; with revenue or a business customer, talk to a lawyer.
   that misuses the brand.
 
 ## How to apply it (checklist after deciding)
-The owner applies it with the admin token (the commands go with the pull request of this ADR). P-012
-tracks it until it is checked.
+The owner applies it in the GitHub web interface (Settings). The owner's terminal token has no
+Administration permission, on purpose: that permission can change or delete the repository, too much
+power for a token stored on disk for a one-time setup (least privilege; the API calls returned 403 on
+2026-12-19). P-012 tracks it until it is checked.
 - [ ] General → Pull Requests: only **Allow merge commits**, default message "Pull request title and
       description"; squash and rebase off (ADR 0002); **Automatically delete head branches** on;
       **Allow auto-merge** on (owner, 2026-12-18: merge on green with `gh pr merge --auto`, which only
@@ -97,7 +99,8 @@ tracks it until it is checked.
       check).
 - [ ] Code security: Dependabot alerts and security updates; secret scanning and push protection;
       CodeQL (default setup); private vulnerability reporting.
-- [ ] `main` ruleset from `docs/github/ruleset-main.json`: blocks deletion and force push on `main`,
+- [ ] `main` ruleset from `docs/github/ruleset-main.json` (Settings → Rules → Rulesets → New ruleset →
+      Import a ruleset; if the import refuses the file, create it by hand with the same rules): blocks deletion and force push on `main`,
       requires a pull request (0 approvals: alone, you cannot approve your own), merge commit only,
       resolved conversations, the branch up to date and the checks `ci`, `gitleaks`, `dependencies`,
       `semgrep`, `actionlint`, `zizmor`, `spec-ref`, `pr-title` and `pr-commits`. `Vercel` is not
