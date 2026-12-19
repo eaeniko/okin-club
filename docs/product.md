@@ -51,12 +51,41 @@ product's landing, on the home page of that product's subdomain (e.g. `skills.ok
 ## MVP
 <!-- MVP = the smallest version that already solves the problem. List the features; each one becomes a
 spec in `specs/` (trail item F4.1). -->
-- <feature 1>
-- <feature 2>
+Three steps, in this order (owner, 2026-12-18). Each step reaches production only when it is finished;
+the next one is built on preview deployments (ADR 0003). English first with pt-BR from the first page;
+dark mode only.
+
+1. **"Under construction" page:** what Okin is in one sentence, and links to Discord, GitHub and X. It
+   takes the domain over from the old landing (P-005) and carries `ads.txt` (P-006). It collects no
+   data.
+2. **Visual landing**, replacing step 1:
+   - the idea: gamification in everything, under the person's control (pause, hide, ranking apart);
+   - the products: each card says who it is for and its state (available, in development, planned);
+     a card links to the product's subdomain only once it exists (today none is live);
+   - the roadmap;
+   - the news: short entries kept in the repository;
+   - the waitlist button **disabled**: "coming soon" plus the Discord link. Never a form that accepts
+     an email and drops it.
+3. **Working waitlist:** the button becomes a form (email through Resend, ADR 0003). Only after the
+   privacy policy and terms are published (F3.5) and the email domain is verified (F2.8). Its spec is
+   written last (P-005).
 
 ## Out of the MVP
 <!-- What is left for later, on purpose. Writing it here keeps "just one more thing" from coming in. -->
-- <to fill in>
+Confirmed by the owner (2026-12-18):
+- The hub on `app.okin.club`, in its own repository (P-003).
+- Login and the Okin ID, its own app (P-003, F0.7).
+- Public profiles at `okin.club/name`: they need the Okin ID (P-010).
+- The pause, hide and ranking settings themselves: they live in each product and in the hub; the
+  landing only explains them.
+- Showing ads: only `ads.txt` is carried over (P-006); ads mean cookies and personal data, a separate
+  decision with a privacy review.
+- Light mode (ADR 0003).
+- Each product's own landing: on its subdomain, in its own repository (P-007).
+- The public study map (P-009): its own spec, after the "Under construction" page.
+- Visitor metrics: later, privacy-friendly (F7.1).
+- A blog with an editor (CMS), comments or a newsletter: the news are short entries in the repository,
+  and the waitlist email is only for the launch notice.
 
 ## How to know it worked
 <!-- 2 or 3 simple signals (e.g. "10 people used it for a week and came back"). No invasive metric:
