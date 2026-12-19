@@ -87,19 +87,21 @@ This is not legal advice; with revenue or a business customer, talk to a lawyer.
 The owner applies it in the GitHub web interface (Settings). The owner's terminal token has no
 Administration permission, on purpose: that permission can change or delete the repository, too much
 power for a token stored on disk for a one-time setup (least privilege; the API calls returned 403 on
-2026-12-19). P-012 tracks it until it is checked.
-- [ ] General → Pull Requests: only **Allow merge commits**, default message "Pull request title and
+2026-12-19). Applied by the owner on 2026-12-19: the ruleset checked through
+`gh api repos/eaeniko/okin-club/rulesets` (active, no bypass, the nine checks below); the other items,
+which the read-only token cannot see, confirmed by the owner.
+- [x] General → Pull Requests: only **Allow merge commits**, default message "Pull request title and
       description"; squash and rebase off (ADR 0002); **Automatically delete head branches** on;
       **Allow auto-merge** on (owner, 2026-12-18: merge on green with `gh pr merge --auto`, which only
       merges once the required checks pass).
-- [ ] Actions → General → Workflow permissions: read only; "Allow GitHub Actions to create and approve
+- [x] Actions → General → Workflow permissions: read only; "Allow GitHub Actions to create and approve
       pull requests" off.
-- [ ] Actions → General: approval required for every external contributor; "Require actions to be
+- [x] Actions → General: approval required for every external contributor; "Require actions to be
       pinned to a full-length commit SHA" on (not verified on a personal Free account: turn it on and
       check).
-- [ ] Code security: Dependabot alerts and security updates; secret scanning and push protection;
+- [x] Code security: Dependabot alerts and security updates; secret scanning and push protection;
       CodeQL (default setup); private vulnerability reporting.
-- [ ] `main` ruleset from `docs/github/ruleset-main.json` (Settings → Rules → Rulesets → New ruleset →
+- [x] `main` ruleset from `docs/github/ruleset-main.json` (Settings → Rules → Rulesets → New ruleset →
       Import a ruleset; if the import refuses the file, create it by hand with the same rules): blocks deletion and force push on `main`,
       requires a pull request (0 approvals: alone, you cannot approve your own), merge commit only,
       resolved conversations, the branch up to date and the checks `ci`, `gitleaks`, `dependencies`,
