@@ -1,91 +1,110 @@
 # 0001 Repository visibility and license
 
-- Status: proposed <!-- change it to "accepted" after choosing -->
-- Date: YYYY-MM-DD
-- Related spec: none (a decision made when creating the project)
-
-> Fill it in when you create the repository from the template. This ADR is a decision template: read
-> the options, mark the choice under "Decision" and delete what does not apply.
+- Status: accepted
+- Date: 2026-12-18
+- Related spec: none (a decision about the repository, not a feature)
+- Supersedes: none
+- Review on: when Okin opens a company, when someone else contributes code, or after the trademark
+  search (trail item F0.3)
 
 ## Context and problem
-Where the code lives and who may reuse it. The visibility changes **which protections GitHub gives for
-free**: a **private repository on the Free plan** has no rulesets, branch protection, environments,
-secret scanning, push protection or CodeQL. The license decides whether other people may reuse the
-code.
+This repository holds the okin.club landing: its code, its documentation (specs, journal, ADRs) and the
+Okin brand content (name, logo, product texts, images). ADR 0003 already made it public, for build in
+public. Until now it had no `LICENSE`, so it was "all rights reserved": anyone could read it, nobody
+could reuse it. Which license does it get, and what stays out of it?
+
+The visibility also decides which protections GitHub gives for free: a public repository gets rulesets,
+secret scanning, push protection, CodeQL and private vulnerability reporting; a private repository on
+the Free plan gets none of them.
+
+## Decision drivers
+- Build in public: the code and the process can be read and reused.
+- The value of this repository is the brand and the content, not the code of a landing page.
+- A license protects neither an idea nor a brand (Lei 9.610/98, art. 8; Lei 9.609/98, art. 6, III):
+  the brand is protected by the trademark registration (F0.3) and by saying what forks may use.
+- Simple for a solo beginner; no custom license.
 
 ## Options considered
+Visibility:
+- A. Public on the Free plan (already decided in ADR 0003).
+- B. Private with GitHub Pro.
+- C. Private on the Free plan, with local protection only.
 
-### A. Public (Free plan)
-- Good: rulesets and protection of `main` on the server, secret scanning and push protection, CodeQL and
-  dependency review for free, free Actions minutes on the standard runners.
-- Bad: anyone sees the code (secrets never go into the repo anyway).
-- Good for: study, portfolio, a library, a project with no business secret in the code.
-- Before making an existing repo public: run `gitleaks git` over the whole history and rotate whatever
-  shows up (`docs/runbooks/leaked-key.md`).
-
-### B. Private + GitHub Pro
-- Good: rulesets, branch protection, environments and auto-merge in a private repo; closed code.
-- Bad: a monthly cost (check github.com/pricing). Secret scanning and CodeQL stay unavailable in a
-  private repo of a personal account: gitleaks + CI remain the barrier.
-- Good for: a business idea when the budget allows it.
-
-### C. Private on the Free plan, with local protection (the kit's default)
-- Good: free, closed code.
-- Bad: nothing on the server stops a push to `main`. The protection is local and by discipline:
-  - lefthook `pre-push` blocks a push to `main`/`master` (`scripts/block-push-to-main.sh`);
-  - Claude Code rules (`.claude/settings.json`) deny a push to `main`/a force push and ask for
-    confirmation on every `git push`; the kit's `guard.mjs` hook reinforces it;
-  - CI (`ci`, `security`, `workflows-lint`, `spec-ref`) runs on every PR; merging only by you, with
-    green CI, using `gh pr merge --merge` (merge commit, ADR 0002).
-- Watch out: a manual `git push --no-verify` goes over the local hook. Don't use it.
-
-## License
-| Situation | License | Practical effect |
-|---|---|---|
-| Closed product/SaaS (private repo) | No open license: "all rights reserved" | Nobody may reuse it |
-| Portfolio, example, small lib (public repo) | **MIT** | Any use, keeping the copyright notice |
-| Lib with patent risk / corporate use | **Apache-2.0** | Like MIT + a patent grant |
-| You want improvements to come back open | GPL-3.0 / AGPL-3.0 (includes use over the network) | Whoever distributes a derivative opens the code |
-
-- A **public repo without a license** is not open source: others may look, but not reuse.
-- Closed: optionally a `LICENSE` with "Copyright (c) YYYY Your Name. All rights reserved." and, in
-  `package.json`, `"private": true` and `"license": "UNLICENSED"`.
-- Open: generate the official text at choosealicense.com and save it as `LICENSE` at the root.
-- This is not legal advice; with relevant revenue or a business customer, talk to a lawyer.
+License:
+1. MIT for the code and the documentation; the Okin name and logo and the site's own content left out
+   (all rights reserved).
+2. No license (all rights reserved), opening it later.
+3. AGPL-3.0.
+4. Apache-2.0 (MIT plus a patent grant, a written trademark exclusion and a `NOTICE` file).
 
 ## Decision
-Visibility: <A | B | C>, because <...>.
-License: <none (all rights reserved) | MIT | Apache-2.0 | ...>, because <...>.
+Visibility: **A. Public**, as ADR 0003 decided: it is the only option that builds in public and keeps
+the server-side protections free.
+
+License: **1. MIT** (`LICENSE`, "Copyright (c) 2026 Nikolai Cinotti (eaeniko)") for the code and the
+documentation, because the code of a landing page is not what needs protecting and an open license
+makes build in public real. The Okin name and logo and the site's own content (product texts,
+illustrations, images, screenshots) are **not** covered: all rights reserved, stated in the README
+("License" section). A fork uses its own name and logo and does not present itself as Okin.
+
+Owner's choices (2026-12-18): option 1; copyright holder "Nikolai Cinotti (eaeniko)" (Lei 9.610/98,
+art. 12 allows the civil name, an abbreviation or a pseudonym); the rights may move to a company once
+Okin has one (trail item F0.10).
+
+This ADR covers only this repository. Each Okin repository picks its own license in its own ADR
+(P-007). The owner leans toward AGPL-3.0 for the products with a server (hub, Okin ID, apps), so that
+whoever offers a modified version over the network has to open it, plus a contributor license
+agreement (CLA) if the option to sell a separate license must stay open. To confirm in each product:
+AGPL protects less on code that is almost all AI-generated (knowledge base A22).
+
+This is not legal advice; with revenue or a business customer, talk to a lawyer.
+
+### Rejected alternatives (don't reopen without a new fact)
+- 2. No license: "look but do not use" weakens build in public and leaves outside contributions legally
+  unclear; its one gain (it can be undone) matters little for the code of a landing page.
+- 3. AGPL-3.0: made for a server with valuable logic; on a landing page it scares off reuse and
+  protects nothing that matters.
+- 4. Apache-2.0: fits "no brand, keep the credits" slightly better, but for a landing page its effect
+  equals MIT plus the README notice, and MIT is simpler. The owner chose MIT knowing this.
 
 ### Consequences
-- Good, because <...>
-- Bad, because <...>
-- When to revisit: <e.g. when you start charging, when you invite another person, when you open the code>
+- Good, because the repository is open source for real: anyone can learn from it and reuse the code,
+  keeping the copyright notice.
+- Good, because the brand and the content stay reserved, in writing; the trademark registration (F0.3)
+  gives that real force.
+- Bad, because code published under MIT stays MIT in every copy: a later license change only applies
+  to new versions.
+- Bad, because anyone may close a derivative of this code (MIT allows it); accepted, since the value is
+  not in this code.
+- Bad, because "the site's own content" is a description, not a list of folders: once the folder
+  structure exists (F1.4), the README names the folders that hold it.
+- The owner's full name is public in `LICENSE` (owner's choice).
+- When to revisit: a company (F0.10); outside contributions (then the DCO, `git commit -s`, and an AI
+  policy in `CONTRIBUTING.md`, A22); the trademark registration (then a `TRADEMARKS.md` policy); a fork
+  that misuses the brand.
 
 ## How to apply it (checklist after deciding)
-In every case, in the repository's **Settings**:
+The owner applies it in the GitHub web interface (Settings). The owner's terminal token has no
+Administration permission, on purpose: that permission can change or delete the repository, too much
+power for a token stored on disk for a one-time setup (least privilege; the API calls returned 403 on
+2026-12-19). P-012 tracks it until it is checked.
 - [ ] General → Pull Requests: only **Allow merge commits**, default message "Pull request title and
-      description"; squash and rebase unchecked (ADR 0002); **Automatically delete head branches** on.
-- [ ] Actions → General → Workflow permissions: **Read repository contents and packages
-      permissions**; "Allow GitHub Actions to create and approve pull requests" **off**.
-- [ ] Actions → General: require approval for PRs from forks ("Require approval for all external
-      contributors"); "Require actions to be pinned to a full-length commit SHA" on (on a personal
-      Free account: not verified that it works; turn it on and check).
-- [ ] Code security: Dependabot alerts and security updates on.
-
-If A (public) or B (Pro), apply the `main` ruleset in `docs/github/ruleset-main.json`:
-```bash
-gh api --method POST "repos/{owner}/{repo}/rulesets" --input docs/github/ruleset-main.json
-```
-(Or from the UI: Settings → Rules → Rulesets → New ruleset → Import a ruleset. The UI expects the JSON
-exported by GitHub; if it refuses this file, use the command above.)
-- The ruleset blocks deletion and force push on `main`, requires a PR with 0 approvals (alone, you
-  cannot approve your own PR), merge commit (ADR 0002, no linear history), resolved conversations and
-  the checks: `ci`, `gitleaks`, `dependencies`, `semgrep`, `actionlint`, `zizmor`, `spec-ref`,
-  `pr-title`, `pr-commits`.
-- Nobody has a bypass, not even you. Emergency: disable the ruleset, fix it, enable it again and record
-  it.
-- After setting up commit signing over SSH, add the rule `{ "type": "required_signatures" }` to the
-  ruleset.
-- If A (public): also turn on secret scanning, push protection, CodeQL (default setup) and Private
-  vulnerability reporting in Settings → Code security.
+      description"; squash and rebase off (ADR 0002); **Automatically delete head branches** on;
+      **Allow auto-merge** on (owner, 2026-12-18: merge on green with `gh pr merge --auto`, which only
+      merges once the required checks pass).
+- [ ] Actions → General → Workflow permissions: read only; "Allow GitHub Actions to create and approve
+      pull requests" off.
+- [ ] Actions → General: approval required for every external contributor; "Require actions to be
+      pinned to a full-length commit SHA" on (not verified on a personal Free account: turn it on and
+      check).
+- [ ] Code security: Dependabot alerts and security updates; secret scanning and push protection;
+      CodeQL (default setup); private vulnerability reporting.
+- [ ] `main` ruleset from `docs/github/ruleset-main.json` (Settings → Rules → Rulesets → New ruleset →
+      Import a ruleset; if the import refuses the file, create it by hand with the same rules): blocks deletion and force push on `main`,
+      requires a pull request (0 approvals: alone, you cannot approve your own), merge commit only,
+      resolved conversations, the branch up to date and the checks `ci`, `gitleaks`, `dependencies`,
+      `semgrep`, `actionlint`, `zizmor`, `spec-ref`, `pr-title` and `pr-commits`. `Vercel` is not
+      required while there is no app to build. Nobody has a bypass; emergency: disable the ruleset,
+      fix, enable it again and record it.
+- [ ] Later, after commit signing over SSH is set up: add `{ "type": "required_signatures" }` to the
+      ruleset.
