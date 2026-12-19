@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-018
+Last number used: P-019
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -65,6 +65,7 @@ Last number used: P-018
 | P-016 | Study this repository's GitHub Actions workflows line by line with the tutor (`.github/workflows/ci.yml` first, then `security.yml`, `spec-ref.yml`, `workflows-lint.yml`): what each step does and which of the nine required checks of the `main` ruleset it produces | Study | no | 2026-12-19, F0.5 session | a tutor session (`docs/learning.md`) | owner decides |
 | P-017 | Add a "Study" type to the pending-items template (something the owner wants to learn, tied to the project; it leaves when the study session is noted in `docs/learning.md`), as this project did for P-016 | kit | no | 2026-12-19, F0.5 session | kit (`template-projeto` `docs/pending.md`) | owner decides |
 | P-018 | Update the knowledge base with the ECA Digital research done for F0.5 (official texts read on 2026-12-19): age assurance proportional to risk (Decree 12,880/2026 art. 24), self-declaration barred only for prohibited content, bets, loot boxes and social networks (Law art. 9 §1, Decree arts. 15–19, 23), the ANPD age assurance guide of 2026-12-09, adaptation deadline 2027-03-17 and enforcement from 2027-03-18; the "ECA Digital, art. 9" item of the pending research is answered (sources in the F0.5 ADR) | kit | yes | 2026-12-19, F0.5 session | kit (knowledge base B13, A19 and "Pending research") | owner decides |
+| P-019 | Not verified in the F0.5 research (ADR 0004): the official text of Portaria MJSP 1,048/2025 (age rating) and whether it covers a plain website; the exact low, moderate and high risk criteria of the ANPD age assurance guide (December 2026); whether a forum counts as a "social network" (ECA Digital art. 2, III) and whether streaks or XP count as "rewards for time of use" (art. 17) | Not verified | no | 2026-12-19, F0.5 | a lawyer's review before okin.club or a product gains accounts; ADR 0004 | before the waitlist spec |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |

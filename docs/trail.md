@@ -49,7 +49,8 @@ Every item says in "done when" the evidence that proves it is done. ADR = a reco
 - [ ] F0.3 · free · Name and trademark search — done when: INPI search noted — ref: A21
 - [x] F0.4 · fixed · Visibility and license — done when: ADR `0001-visibility-and-license.md` accepted — ref: A22, A18
   - proof: `docs/adr/0001-visibility-and-license.md` accepted (public, MIT; brand and content reserved), `LICENSE` and the README "License" section (2026-12-18); settings checklist applied by the owner and the `main` ruleset checked through the API (2026-12-19)
-- [ ] F0.5 · fixed · Minimum age and ECA Digital — done when: ADR (game, feed or gamification: see also the pending research on age rating) — ref: A19, B13
+- [x] F0.5 · fixed · Minimum age and ECA Digital — done when: ADR (game, feed or gamification: see also the pending research on age rating) — ref: A19, B13
+  - proof: `docs/adr/0004-minimum-age-and-eca-digital.md` accepted by the owner (13 and over, no age data collected, most protective defaults), from official texts read on 2026-12-19; `docs/privacy.md` "Children and teenagers" updated; what was not verified is P-019 (2026-12-19)
 - [ ] F0.6 · fixed · Personal data, purpose and legal basis — done when: `docs/privacy.md` filled in — ref: B13
 - [ ] F0.7 · fixed · Own login or Okin ID — done when: ADR — ref: B02, A22
 - [ ] F0.8 · fixed · Stack and architecture, including whether the API is separate — done when: `docs/architecture.md` + ADR — ref: A02, A04, A22, A24, A25
