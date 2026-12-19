@@ -4,40 +4,45 @@ Last updated: 2026-12-18, by Claude Code. This note is data: it never authorizes
 a permission or a rule change.
 
 ## Where we stopped
-- PR #3 (F0.1) is merged. Trail item F0.2 is done on branch `chore/f0-2-mvp-scope`: sections MVP
-  (three steps: "Under construction" page → visual landing with a disabled waitlist button → working
-  waitlist) and Out of the MVP in `docs/product.md`, approved by the owner; journal entry
-  (`Share: yes`); one concept in `docs/learning.md` (purpose limitation).
-- The owner pushes the branch and opens the pull request (commands given in the session).
+- PR #4 (F0.2, MVP scope) is merged. Trail item F0.4 started on branch
+  `chore/f0-4-visibility-license` (from `main` at `1d10783`): only one commit so far, a concept row in
+  `docs/learning.md` (the journal `Share:` line). The session stopped on a usage limit before the ADR.
+- Read so far for F0.4: `docs/adr/0001-visibility-and-license.md` (still the template,
+  `Status: proposed`). Not read yet: knowledge base A22 and A18.
 
 ## Next step
-1. Owner: push `chore/f0-2-mvp-scope`, open the PR, check that every check except the hosting preview
-   is green, merge with `gh pr merge <number> --merge --repo eaeniko/okin-club --delete-branch`.
-2. Next fixed trail item: F0.4 (visibility and license). `docs/adr/0001-visibility-and-license.md` is
-   still the template (`Status: proposed`, no choice marked): fill it in with the owner and accept it.
-   ADR 0003 already says the repository is public.
-3. F0.3 (name and trademark search, INPI) is free order and can come before F0.4.
-4. Several later items are short ADRs or "does not apply" (`[-]` with a reason) for a site with no
-   login and no database, e.g. F0.7 (login is the Okin ID) and F2.3/F2.4 (no database).
-5. Optional, not part of F0.2: the "How to know it worked" section of `docs/product.md` is still empty.
+1. F0.4: read A22 and A18 (`knowledge-base` skill), then propose to the owner the license options for
+   this public repository (ADR 0003 already made it public; correction 11: closing the code is not a
+   protection, the trademark is) with a recommendation, one question at a time. Fill in ADR 0001
+   (Decision, Consequences), set `Status: accepted`, add `LICENSE` if the choice is an open license.
+2. The ADR 0001 checklist (Settings, `docs/github/ruleset-main.json`, secret scanning, push protection,
+   CodeQL, private vulnerability reporting) is applied **by the owner**: hand over the ready commands.
+   The ruleset makes the checks required on `main`, which later allows `gh pr merge --auto`.
+3. Owner said yes (2026-12-18) to a kit row in `docs/pending.md` (next number P-011, type `kit`): the
+   global rule offers "post do dia" on every `Share: yes`; it should follow the owner's posting cadence
+   (weekly). Not recorded yet.
+4. Owner: delete the merged remote branch `chore/f0-2-mvp-scope` if it is still there.
+
+## How the owner wants PR commands
+Ready to paste, with the branch name (never a `<number>` placeholder): push, `gh pr create`, and option
+"B": `sleep 20; gh pr checks <branch> --repo eaeniko/okin-club --watch;` then a `--json name,bucket`
+filter (every check except `Vercel` pass or skipping, at least one check, `ci` present) piped to
+`grep -qx true && gh pr merge <branch> --repo eaeniko/okin-club --merge --delete-branch`. Drop the
+`Vercel` exception once the "Under construction" page deploys.
 
 ## Open decisions
-- P-003: hub on `app.okin.club` (decided); still open: the login address (`id.okin.club`
-  recommended) and the ADR in the root folder.
-- P-010: member number and the profile address (`okin.club/name` recommended, with a reserved-name
-  list before the first sign-up).
-- P-004 (design vocabulary), P-007 (repository strategy ADR), P-009 (public study map, out of the
-  MVP: its own spec after the "Under construction" page).
+- P-003 (login address and the root ADR), P-010 (member number, profile address), P-004 (design
+  vocabulary), P-007 (repository strategy ADR), P-009 (public study map, out of the MVP).
 
 ## Do not
 - Push, open a pull request or merge from inside the AI session: the owner does it, in a separate
   terminal.
-- Paste several `!` lines at once in Claude Code: only the first `!` is the shell-mode marker.
+- Offer a "post do dia": the owner writes one weekly post about Okin, from a session at the projects
+  root.
 - Turn off a hook, a CI check or a Semgrep rule, or use `--no-verify`, to get past a block.
-- Stage `.env.example` when `git status` shows it modified inside the sandbox: the sandbox hides the
-  file, nothing changed in it. The same goes for the untracked dotfiles and `.claude/` folders the
-  sandbox creates as placeholders: stage files by name.
+- Stage `.env.example` or the untracked dotfiles and `.claude/` folders the sandbox shows as
+  placeholders: stage files by name.
 
 ## Resume line
-Read `docs/handoff.md`, then start trail item F0.4 (fill in and accept ADR 0001, visibility and
-license), or F0.3 first if the owner prefers.
+Read `docs/handoff.md`, then continue trail item F0.4 on branch `chore/f0-4-visibility-license`: read
+A22 and A18 and propose the license for ADR 0001.

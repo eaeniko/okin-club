@@ -26,6 +26,7 @@ through what you explained or did.
 | Rewrite ("invisible URL"): the address bar keeps the clean path while the server serves an internal one (`okin.club/` → `/home` when logged in); it picks the page, it does not protect it | 1 | 2026-12-18, explained in chat (F0.1, GitHub-style addresses) | 2026-12-18 ("is it dangerous?": no; never build its destination from user input, and a clean address cannot save a route from a name collision) · 2026-12-18 (owner noticed `/u/name` is not needed: a fixed page wins over the dynamic `/[name]` on its own) |
 | Sequential ID × UUID: a counting ID lets anyone guess other accounts (enumeration); a display number (member #0001) can still count, in its own column | 1 | 2026-12-18, explained in chat (P-010) | — |
 | Purpose limitation (finalidade, LGPD): an email collected for one purpose (the waitlist's launch notice) cannot be reused for another (a newsletter) without a new consent | 1 | 2026-12-18, explained in chat (F0.2, why the newsletter stays out of the MVP) | — |
+| Journal `Share:` line: a label that says whether an entry may become post material (the weekly post reads only `yes`); it publishes nothing, and in a public repository it hides nothing either | 1 | 2026-12-18, explained in chat (F0.2 journal entry) | — |
 
 ## Trigger phrases
 
