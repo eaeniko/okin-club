@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-014
+Last number used: P-018
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -42,6 +42,8 @@ Last number used: P-014
 - **kit:** something the kit must fix, raised from this project (the fix goes to the kit, not here). When the
   kit records it, the row can leave. A "Security? yes" kit item is still open in the kit when its row leaves:
   the PR lists it only as "P-NNN: reserved (security)".
+- **Study:** something the owner wants to learn, tied to this project (a concept, a file, a tool). It
+  leaves when the study session is done and noted in `docs/learning.md`.
 
 ## Table
 
@@ -59,6 +61,10 @@ Last number used: P-014
 | P-011 | The global rule offers "Quer o post do dia?" on every journal entry with `Share: yes`; it should follow the owner's posting cadence (here: one weekly post about Okin as a whole, written from the projects root), so the daily offer stops for owners who post weekly | kit | no | 2026-12-18, session | kit (global rules "Routine" and the `build-in-public` skill) | owner decides |
 | P-013 | Repository setup lessons for the template: (1) the ADR 0001 checklist suggests `gh api` for the ruleset, but a fine-grained terminal token without Administration (as it should be) gets 403: give web-interface steps; (2) add "Allow auto-merge" to the checklist and `gh pr merge <branch> --merge --auto` plus `gh pr checks <branch> --watch --required` to the branch-closing routine (auto-merge replaces the final click, not the review; back-end PRs: security review first); (3) ready commands always carry the branch name, never a `<number>` placeholder; (4) the hosting check (e.g. Vercel) stays out of the required checks until there is an app to deploy | kit | yes | 2026-12-19, F0.4 | kit (`template-projeto` ADR 0001 template, global "Routine") | owner decides |
 | P-014 | Screenshots into Claude Code on WSL: an image copied on Windows (Lightshot "copy", Win+Shift+S) does not reach Alt+V/Ctrl+V in the WSL terminal, and describing the screen in text is slow. The owner wants screenshots without saving them for good. Options to evaluate in the kit: (a) a dedicated Windows folder for temporary screenshots, readable (read only) in the sandbox `allowRead`, emptied automatically (e.g. files older than 1 day); (b) a clipboard-to-file helper through `powershell.exe`, which needs WSL interop (off in the hardened WSL, correction 6); (c) the Claude desktop or web app when a screenshot matters. Risk to weigh: screenshots may show personal data or secrets, so the folder stays out of every repository and is cleaned often | kit | yes | 2026-12-19, session | kit (WSL setup and sandbox `allowRead`) | owner decides |
+| P-015 | The owner wants to learn CI/CD: check the private study map for a course or module that covers it (e.g. GitHub Actions); if none does, add one to the study trail | kit | no | 2026-12-19, F0.5 session | kit (study map) | owner decides |
+| P-016 | Study this repository's GitHub Actions workflows line by line with the tutor (`.github/workflows/ci.yml` first, then `security.yml`, `spec-ref.yml`, `workflows-lint.yml`): what each step does and which of the nine required checks of the `main` ruleset it produces | Study | no | 2026-12-19, F0.5 session | a tutor session (`docs/learning.md`) | owner decides |
+| P-017 | Add a "Study" type to the pending-items template (something the owner wants to learn, tied to the project; it leaves when the study session is noted in `docs/learning.md`), as this project did for P-016 | kit | no | 2026-12-19, F0.5 session | kit (`template-projeto` `docs/pending.md`) | owner decides |
+| P-018 | Update the knowledge base with the ECA Digital research done for F0.5 (official texts read on 2026-12-19): age assurance proportional to risk (Decree 12,880/2026 art. 24), self-declaration barred only for prohibited content, bets, loot boxes and social networks (Law art. 9 §1, Decree arts. 15–19, 23), the ANPD age assurance guide of 2026-12-09, adaptation deadline 2027-03-17 and enforcement from 2027-03-18; the "ECA Digital, art. 9" item of the pending research is answered (sources in the F0.5 ADR) | kit | yes | 2026-12-19, F0.5 session | kit (knowledge base B13, A19 and "Pending research") | owner decides |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
