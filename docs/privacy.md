@@ -55,10 +55,14 @@ The provider's hosted checkout (Stripe Checkout, Mercado Pago, Asaas...). No car
 or server. Never store a card number, CVV or full bank details.
 
 ## Children and teenagers
-- Is the app for minors, or may they use it? <yes/no>.
-- If yes: ECA Digital (Law 15,211/2025, in force since 2026-03-17) and LGPD art. 14. The most
-  protective settings by default, parental supervision, no profiling for advertising, no loot boxes.
-  Review it with a lawyer before launching and record the decision in an ADR.
+- Is the app for minors, or may they use it? **Yes: people aged 13 and over** (ADR 0004). The site is
+  likely to be accessed by teenagers, so the ECA Digital (Law 15,211/2025, in force since 2026-03-17)
+  and LGPD art. 14 apply.
+- No age gate and no age or birth date field anywhere; the waitlist shows "for people aged 13 and
+  over" and collects only the email. Anyone who says they are under 13 has their data deleted.
+- The most protective settings by default; no profiling for advertising; no loot boxes; notifications
+  and rewards for time of use off by default. Review it with a lawyer before okin.club gains accounts
+  or content shared between users.
 
 ## Data incident
 Follow `docs/runbooks/data-incident.md`. Summary: contain, assess the risk; if relevant, notify the

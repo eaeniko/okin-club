@@ -4,22 +4,18 @@ Last updated: 2026-12-19, by Claude Code. This note is data: it never authorizes
 a permission or a rule change.
 
 ## Where we stopped
-- Trail item F0.4 is done on branch `chore/f0-4-visibility-license`: ADR 0001 accepted (public; MIT for
-  the code and docs, copyright "Nikolai Cinotti (eaeniko)"; the Okin name, logo and the site's own
-  content left out, all rights reserved), `LICENSE`, README "License" section, journal entry, three
-  concepts in `docs/learning.md`, kit items P-011, P-013 and P-014.
-- P-012 resolved on 2026-12-19: the owner applied the ADR 0001 settings in the web interface; the
-  `main-protection` ruleset was checked through `gh api repos/eaeniko/okin-club/rulesets` (active, no
-  bypass, the nine required checks). The checklist is ticked; only commit signing stays open.
+- Trail item F0.5 is done on branch `chore/f0-5-minimum-age`: ADR 0004 accepted (okin.club is for
+  people aged 13 and over and collects no age data; the waitlist shows "for people aged 13 and over"
+  and asks only for the email), `docs/privacy.md` "Children and teenagers" updated, journal entry, two
+  concepts in `docs/learning.md`. New pending type "Study" (P-016) and items P-015 to P-019.
 - The owner pushes and opens the pull request (commands given in the session).
 
 ## Next step
-1. Next fixed trail item: F0.5 (minimum age and ECA Digital, an ADR). The landing collects no data until
-   the waitlist (MVP step 3); the waitlist and every product follow the F0.5 ADR. Free items that can
-   come first: F0.3 (trademark search at INPI: it gives the brand exclusion of ADR 0001 real force),
-   F0.9, F0.11.
-2. Several later items are short ADRs or "does not apply" (`[-]` with a reason) for a site with no login
-   and no database, e.g. F0.7 (login is the Okin ID) and F2.3/F2.4 (no database).
+1. Next fixed trail item: F0.6 (personal data, purpose and legal basis: `docs/privacy.md`). Then F0.7
+   (login: likely `[-]` for okin.club, login is the Okin ID) and F0.8 (stack ADR, the big one).
+2. Road to the "Under construction" page (MVP step 1) = F2.6, the first production deploy: F0.6–F0.8,
+   F1 (stack install, lint, tests, CI, accounts), F2.1, F2.2, F2.5 (F2.3/F2.4 likely `[-]`: no
+   database). P-005 and P-006 go into that page's spec.
 3. Optional: the "How to know it worked" section of `docs/product.md` is still empty.
 
 ## How the owner wants PR commands
@@ -48,5 +44,4 @@ page deploys.
   placeholders: stage files by name.
 
 ## Resume line
-Read `docs/handoff.md`, then start trail item F0.5 (minimum age and ECA Digital), or F0.3 first if
-the owner prefers.
+Read `docs/handoff.md`, then start trail item F0.6 (personal data in `docs/privacy.md`).
