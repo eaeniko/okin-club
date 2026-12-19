@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-013
+Last number used: P-014
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -59,6 +59,7 @@ Last number used: P-013
 | P-011 | The global rule offers "Quer o post do dia?" on every journal entry with `Share: yes`; it should follow the owner's posting cadence (here: one weekly post about Okin as a whole, written from the projects root), so the daily offer stops for owners who post weekly | kit | no | 2026-12-18, session | kit (global rules "Routine" and the `build-in-public` skill) | owner decides |
 | P-012 | The "How to apply it" checklist of ADR 0001 (pull request settings with auto-merge, Actions permissions, Code security, the `main` ruleset) is applied by the owner in the GitHub web interface (the terminal token has no Administration permission, on purpose: the API calls returned 403 on 2026-12-19); the AI's read-only token cannot see most of these settings, so each item is checked by the owner (or by `gh api repos/eaeniko/okin-club/rulesets` for the ruleset) and ticked in the ADR | Not verified | yes | 2026-12-18, F0.4 | GitHub Settings (owner) and the ADR 0001 checklist | 7 days (2026-12-25) |
 | P-013 | Repository setup lessons for the template: (1) the ADR 0001 checklist suggests `gh api` for the ruleset, but a fine-grained terminal token without Administration (as it should be) gets 403: give web-interface steps; (2) add "Allow auto-merge" to the checklist and `gh pr merge <branch> --merge --auto` plus `gh pr checks <branch> --watch --required` to the branch-closing routine (auto-merge replaces the final click, not the review; back-end PRs: security review first); (3) ready commands always carry the branch name, never a `<number>` placeholder; (4) the hosting check (e.g. Vercel) stays out of the required checks until there is an app to deploy | kit | yes | 2026-12-19, F0.4 | kit (`template-projeto` ADR 0001 template, global "Routine") | owner decides |
+| P-014 | Screenshots into Claude Code on WSL: an image copied on Windows (Lightshot "copy", Win+Shift+S) does not reach Alt+V/Ctrl+V in the WSL terminal, and describing the screen in text is slow. The owner wants screenshots without saving them for good. Options to evaluate in the kit: (a) a dedicated Windows folder for temporary screenshots, readable (read only) in the sandbox `allowRead`, emptied automatically (e.g. files older than 1 day); (b) a clipboard-to-file helper through `powershell.exe`, which needs WSL interop (off in the hardened WSL, correction 6); (c) the Claude desktop or web app when a screenshot matters. Risk to weigh: screenshots may show personal data or secrets, so the folder stays out of every repository and is cleaned often | kit | yes | 2026-12-19, session | kit (WSL setup and sandbox `allowRead`) | owner decides |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
