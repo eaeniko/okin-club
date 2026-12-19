@@ -24,6 +24,15 @@ List and explanation in [`.env.example`](.env.example). Production secrets live 
 ## Documentation
 [Product](docs/product.md) · [Design](DESIGN.md) · [Architecture](docs/architecture.md) · [The system today](docs/system/) · [Threats](docs/system/threats.md) · [Pending](docs/pending.md) · [Decisions (ADR)](docs/adr/) · [Specs](specs/) · [Privacy](docs/privacy.md) · [Runbooks](docs/runbooks/) · [Security](SECURITY.md) · [Journal](docs/journal/) · [Help for users](docs/user/)
 
+## License
+The code and the documentation in this repository are under the [MIT license](LICENSE): use, change
+and share them, commercially too, keeping the copyright notice.
+
+The license does **not** cover the Okin name and logo, nor the site's own content (product texts,
+illustrations, images and screenshots): all rights reserved. A fork uses its own name and logo and
+does not present itself as Okin. Decision and reasons:
+[ADR 0001](docs/adr/0001-visibility-and-license.md).
+
 ## Learning mode
 The mode says how the AI works with you. Any project can use either one, and you can switch whenever you want.
 
@@ -48,7 +57,7 @@ What you learn goes into the notebook [`docs/learning.md`](docs/learning.md), wh
 ## First steps
 Delete this section when you are done.
 
-1. Decide public × private and the license: fill in [`docs/adr/0001-visibility-and-license.md`](docs/adr/0001-visibility-and-license.md).
+1. Decide public × private and the license: fill in [`docs/adr/0001-visibility-and-license.md`](docs/adr/0001-visibility-and-license.md). Done: public, MIT (2026-12-18).
 2. Create the stack with the official generator, at the current version (e.g. `pnpm create next-app@latest`), and check it against the knowledge base (A02). Generators usually refuse a folder with files: generate in a temporary folder outside the repo and bring the files here. Never copy the generator's `.git` folder: it would replace this project's history, remote and hooks. Do not overwrite `README.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `pnpm-workspace.yaml`: merge the content (for `AGENTS.md`, see its "Structure" section; for `pnpm-workspace.yaml`, keep this one, with its supply-chain settings, and add only the generator's build-script entries after checking each package).
 3. In `package.json`: `"packageManager": "pnpm@<exact version>"`, `"engines": { "node": ">=26 <27" }` and the scripts `lint`, `typecheck`, `test`, `lint:dead` (`knip`) and `lint:dup` (`jscpd src --threshold 3 --reporters console`), plus `build`, if the stack has one. Without them CI and pre-push fail on purpose. Turn on in `eslint.config.*` the convention rules of A05 (names, magic numbers, size, complexity, module boundaries).
 4. Run `pnpm install` and commit `pnpm-lock.yaml`.

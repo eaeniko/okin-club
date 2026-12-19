@@ -27,6 +27,9 @@ through what you explained or did.
 | Sequential ID × UUID: a counting ID lets anyone guess other accounts (enumeration); a display number (member #0001) can still count, in its own column | 1 | 2026-12-18, explained in chat (P-010) | — |
 | Purpose limitation (finalidade, LGPD): an email collected for one purpose (the waitlist's launch notice) cannot be reused for another (a newsletter) without a new consent | 1 | 2026-12-18, explained in chat (F0.2, why the newsletter stays out of the MVP) | — |
 | Journal `Share:` line: a label that says whether an entry may become post material (the weekly post reads only `yes`); it publishes nothing, and in a public repository it hides nothing either | 1 | 2026-12-18, explained in chat (F0.2 journal entry) | — |
+| Software licenses: permissive (MIT: use, change, sell, even close it, keeping the notice) × copyleft (AGPL: whoever offers a modified version over the network opens it) × source-available (FSL, BSL: may forbid commercial use, not open source); no open source license forbids making money | 1 | 2026-12-18, explained in chat (F0.4, ADR 0001) | 2026-12-18 (owner asked "can they close it? monetize?" and connected AGPL to the server products on their own) |
+| Copyright × trademark: a license covers the code (copyright); the Okin name and logo are a trademark, protected by registration (INPI), not by the license | 1 | 2026-12-18, explained in chat (F0.4) | — |
+| Dual licensing + CLA: the owner of AGPL code may sell a separate license to whoever wants to close it; with outside contributors, that needs their agreement (CLA) | 1 | 2026-12-18, explained in chat (F0.4, "closing only with my approval") | — |
 
 ## Trigger phrases
 
