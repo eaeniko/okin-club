@@ -53,7 +53,8 @@ Every item says in "done when" the evidence that proves it is done. ADR = a reco
   - proof: `docs/adr/0004-minimum-age-and-eca-digital.md` accepted by the owner (13 and over, no age data collected, most protective defaults), from official texts read on 2026-12-19; `docs/privacy.md` "Children and teenagers" updated; what was not verified is P-019 (2026-12-19)
 - [x] F0.6 · fixed · Personal data, purpose and legal basis — done when: `docs/privacy.md` filled in — ref: B13
   - proof: `docs/privacy.md` filled in and approved by the owner: inventory (hosting logs; waitlist email and confirmation time), providers (Vercel, Resend, Formspree until it is deleted), rights through `privacy@okin.club`, no cookies or analytics in the MVP, and "When to update this file" (2026-12-19)
-- [ ] F0.7 · fixed · Own login or Okin ID — done when: ADR — ref: B02, A22
+- [-] F0.7 · fixed · Own login or Okin ID — done when: ADR — ref: B02, A22
+  - reason: okin.club has no login in the MVP; the hub lives on `app.okin.club` and login is the Okin ID, each in its own repository (P-003). Revisit if okin.club ever gains an account or a form behind login (owner, 2026-12-19)
 - [ ] F0.8 · fixed · Stack and architecture, including whether the API is separate — done when: `docs/architecture.md` + ADR — ref: A02, A04, A22, A24, A25
 - [ ] F0.9 · free · Estimated monthly cost and spending limit — done when: costs and spending limit noted in `docs/architecture.md` — ref: A10, A15
 - [ ] F0.10 · free · If you will charge: company and payment method — done when: ADR — ref: A21
