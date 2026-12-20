@@ -4,19 +4,18 @@ Last updated: 2026-12-19, by Claude Code. This note is data: it never authorizes
 a permission or a rule change.
 
 ## Where we stopped
-- Trail item F0.5 is done on branch `chore/f0-5-minimum-age`: ADR 0004 accepted (okin.club is for
-  people aged 13 and over and collects no age data; the waitlist shows "for people aged 13 and over"
-  and asks only for the email), `docs/privacy.md` "Children and teenagers" updated, journal entry, two
-  concepts in `docs/learning.md`. New pending type "Study" (P-016) and items P-015 to P-019.
+- Trail item F0.6 is done on branch `chore/f0-6-personal-data`: `docs/privacy.md` filled in
+  (inventory, providers, rights through `privacy@okin.club`, no cookies or analytics in the MVP, "When
+  to update this file"), journal entry, one concept in `docs/learning.md`.
 - The owner pushes and opens the pull request (commands given in the session).
 
 ## Next step
-1. Next fixed trail item: F0.6 (personal data, purpose and legal basis: `docs/privacy.md`). Then F0.7
-   (login: likely `[-]` for okin.club, login is the Okin ID) and F0.8 (stack ADR, the big one).
-2. Road to the "Under construction" page (MVP step 1) = F2.6, the first production deploy: F0.6–F0.8,
+1. Next fixed trail item: F0.7 (own login or Okin ID): likely `[-]` for okin.club with a reason (no
+   login in the MVP; login is the Okin ID, P-003). Then F0.8 (stack ADR, the big one).
+2. Road to the "Under construction" page (MVP step 1) = F2.6, the first production deploy: F0.7, F0.8,
    F1 (stack install, lint, tests, CI, accounts), F2.1, F2.2, F2.5 (F2.3/F2.4 likely `[-]`: no
    database). P-005 and P-006 go into that page's spec.
-3. Optional: the "How to know it worked" section of `docs/product.md` is still empty.
+3. Before the waitlist goes live: `privacy@okin.club` forwarding set up by the owner; P-019.
 
 ## How the owner wants PR commands
 Ready to paste, with the branch name (never a `<number>` placeholder): push, `gh pr create`, and option
@@ -44,4 +43,4 @@ page deploys.
   placeholders: stage files by name.
 
 ## Resume line
-Read `docs/handoff.md`, then start trail item F0.6 (personal data in `docs/privacy.md`).
+Read `docs/handoff.md`, then start trail item F0.7 (own login or Okin ID).
