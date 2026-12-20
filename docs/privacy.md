@@ -13,7 +13,9 @@ Every collected field needs its purpose written here. **Without a purpose, the f
 the form or the database (CPF, birth date, phone, address "because it might be useful" stay out).
 
 okin.club has no login, no database and no analytics in the MVP (`docs/product.md`). Providers are
-confirmed by the stack ADR (F0.8); if one changes, this table changes in the same PR.
+confirmed by ADR 0005 (stack, F0.8): Vercel for hosting, Resend for email. If one changes, this table
+changes in the same PR. The waitlist spec may add a database of our own for the list (ADR 0005); if it
+does, "Where it lives" for the email changes in that PR.
 
 | Data | Purpose | Legal basis (LGPD art. 7) | Where it lives (service / country) | Retention | Who accesses it |
 |---|---|---|---|---|---|

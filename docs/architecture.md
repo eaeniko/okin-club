@@ -5,25 +5,40 @@
 > and only then update it here. What the system **does today** lives in `docs/system/`; what is going
 > to change, in `specs/`.
 >
-> Fill in the `<...>` fields. The default principles below hold until an ADR says otherwise.
+> The default principles below hold until an ADR says otherwise.
 
 ## Product
-- **What it is:** <one sentence>
-- **Who it is for:** <audience; if people under 18 may use it, say so here (it changes privacy, see `docs/privacy.md`)>
-- **Commercial?** <yes/no> (it decides the hosting plan; Vercel Hobby, for example, does not allow commercial use)
-- **Product areas** (they become feature folders and files in `docs/system/`): <e.g. account, subscriptions, projects>
+- **What it is:** okin.club, the public front door of the Okin ecosystem: what Okin is, every app, the
+  roadmap and the news, and, from MVP step 3, a waitlist (`docs/product.md`).
+- **Who it is for:** everyone aged 13 and over (ADR 0004); the site collects no age data. Teenagers are
+  likely to reach it, so the ECA Digital applies (`docs/privacy.md`).
+- **Commercial?** No: Vercel Hobby (ADR 0005). It becomes commercial, and moves to Vercel Pro first,
+  the day it shows an ad, a price, a paid plan or an affiliate link.
+- **Product areas** (they become feature folders and files in `docs/system/`): `products`, `roadmap`,
+  `news`, and `waitlist` from MVP step 3.
 
 ## Stack
-Versions checked on the day the project was created; changing one takes an ADR.
+Versions checked on the day the project was created; changing one takes an ADR. Exact versions: trail
+item F1.3.
 
 | Layer | Choice | ADR |
 |---|---|---|
 | Language / runtime | TypeScript, Node 26, pnpm 11 | — |
-| Framework | <e.g. Next.js 16 (App Router) / Hono / Expo> | <0003> |
-| Database | <e.g. Postgres on Supabase> | <0004> |
-| Authentication | <e.g. Supabase Auth / Better Auth> | <0005> |
-| Hosting | <e.g. Vercel / Cloud Run / Cloudflare> | <0006> |
-| Tests | <e.g. Vitest + Playwright (web/API) / jest-expo (Expo)> | — |
+| Framework | Next.js 16 (App Router) + React 19, static first; Tailwind 4; Zod 4; languages without a library (`app/[lang]`) | 0005 |
+| Database | None in MVP steps 1 and 2; the waitlist spec decides (Neon Postgres if it needs one) | 0005 |
+| Authentication | None: okin.club has no login (the Okin ID is its own app, P-003) | 0005 |
+| Hosting | Vercel, Hobby plan, Git integration | 0005 |
+| Email | Resend, from MVP step 3, from `mail.okin.club` | 0005 |
+| Tests | Vitest + Testing Library; Playwright for end-to-end | — |
+
+## Performance
+The site is the first impression of Okin, mostly on phones (ADR 0005, owner's priority).
+- Every page prerendered at build time; Server Components by default; `"use client"` only in the
+  smallest interactive component.
+- No third-party script, font CDN or embed; fonts with `next/font` (at most 2 families); images with
+  `next/image`, width and height set; the logo as an optimized SVG.
+- Targets on every page, on mobile: Lighthouse Performance ≥ 95, LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1.
+- `next analyze` reviewed before every production deploy.
 
 ## Structure
 A modular monolith.
@@ -58,7 +73,7 @@ A modular monolith.
   with the tests green before and after. Duplicating is cheaper than the wrong abstraction.
 - **Constitution:** `node scripts/check-constitution.mjs` blocks what the linter does not see (a generic
   name, a barrel, a name outside kebab-case, a glossary term in Portuguese, a TODO without `P-NNN`).
-- <The project's real folder tree, after the stack's generator.>
+- **Folder tree:** written here after `create-next-app` runs (trail items F1.3 and F1.4).
 
 ## Data access and API
 - **Every read and write goes through the area's data access layer (DAL)**, which always follows the
@@ -71,6 +86,8 @@ A modular monolith.
 - **API style by the question "who calls it?":** the app's own screens → thin Server Actions;
   third-party webhooks → a route that validates the signature; mobile app/third parties → REST with an
   OpenAPI contract generated from the schemas.
+- **okin.club today:** no API of its own. From MVP step 3, one Server Action for the waitlist; the public
+  profiles (P-010) read the hub's API; a REST API only when a second caller exists (ADR 0005).
 - **Errors** in the RFC 9457 format (`application/problem+json`): no stack trace, SQL or internal
   message for the client. Details only in the server log.
 - **Lists** with a maximum limit and cursor pagination. **API changes are additive only**; breaking the
@@ -83,7 +100,10 @@ A modular monolith.
 ## Data
 - Migrations versioned in the repository; **additive only** within the same deploy (expand/contract); a
   migration runs **before** the code that depends on it.
-- Dates in UTC (`timestamptz`); money in integer cents or `numeric`; IDs <e.g. UUIDv7>.
+- **No database today** (ADR 0005): products, roadmap and news are files in the repository, validated
+  with Zod at build time. If the waitlist spec adds one, the rules below apply from its first migration.
+- Dates in UTC (`timestamptz`); money in integer cents or `numeric`; IDs as UUIDs (Okin root rule 1;
+  UUIDv7 when a database comes in).
 - Customer data has `owner_id`/`tenant_id` and the DAL (or RLS) filters by it.
 - Collect the minimum; inventory and retention in `docs/privacy.md`.
 - **Personal data flow** (update it when a new piece of data or a new provider comes in; it is the base
@@ -92,11 +112,13 @@ A modular monolith.
 
 ```mermaid
 flowchart LR
-  U["Person (browser or app)"] -->|"<e.g. email, name>"| S["App server"]
-  S -->|"<e.g. everything>"| DB[("Database: <provider, region>")]
-  S -->|"<e.g. email>"| E["Email: <provider>"]
-  S -->|"<e.g. events without identification>"| M["Metrics: <provider>"]
+  U["Person (browser)"] -->|"IP, user agent (every visit)"| S["okin.club on Vercel (United States)"]
+  U -->|"email (waitlist, MVP step 3)"| S
+  S -->|"email, confirmation time (MVP step 3)"| E["Email: Resend (United States)"]
 ```
+
+No database, metrics or third-party script today. A database for the waitlist (ADR 0005) adds an arrow
+here and a row in `docs/privacy.md`, in the same pull request.
 
 ## Security
 A summary; the details per area are in `specs/_modules/`.
@@ -130,4 +152,10 @@ for the ok. `scripts/check-constitution.mjs` reads the **first column** of this 
 
 | Term (pt-BR) | Name in code and UI (en) | Meaning | Folder and table | Doc |
 |---|---|---|---|---|
-| <e.g. Projeto> | <`project`> | <what it is for the user> | <`features/projects/`, `projects`> | <`docs/system/projects.md`> |
+| Produto | `product` | an Okin app shown on the site, with who it is for and its state (available, in development, planned) | `features/products/` | `docs/system/products.md` |
+| Novidades | `news` | short entries about what is new in Okin, kept as files in this repository | `features/news/` | `docs/system/news.md` |
+| Lista de espera | `waitlist` | the people who asked for the launch notice (MVP step 3; email only) | `features/waitlist/`; a table only if its spec adds a database (ADR 0005) | `docs/system/waitlist.md` |
+
+"Roadmap" has no row on purpose: the word is the same in both languages, and the check would read the
+English folder `features/roadmap/` as a Portuguese term. It means what comes next for each product, read
+from `roadmap.json`.
