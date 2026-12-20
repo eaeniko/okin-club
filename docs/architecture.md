@@ -84,7 +84,7 @@ okin-club/
 ├─ scripts/              repository checks (constitution, commit message, push guard)
 ├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ (later)
 │                        Playwright tests; e2e/plans/ the test plans
-├─ public/               (later) files served as they are: ads.txt, the logo
+├─ public/               files served as they are: ads.txt (AdSense authorization of the domain); the logo later
 └─ src/
    ├─ app/               routes only: layout, page, globals.css, metadata files;
    │                     [lang]/ from the "Under construction" page spec (ADR 0005);
