@@ -7,23 +7,31 @@ a permission or a rule change.
 - This repository lives in `~/projects/okin-global/okin-club` (the root was renamed from
   `~/projects/okin-club` on 2026-12-20; the kit and the root `CLAUDE.md` still use the old name: P-001).
 - PR #11 ("chore: foundation setup") merged on 2026-12-20 at 18:43 UTC with every check green.
-- Branch `chore/f1-closure` (from `main` at `d98d5ad`), local commits, **not pushed**: trail items
-  F1.7, F1.8 and F1.9 marked `[x]` with their proofs, the production incident below, the learning
-  note for F1.8, the journal entry and this handoff.
+- PR #12 (`chore/f1-closure`: trail items F1.7, F1.8 and F1.9 `[x]` with their proofs, the production
+  incident below, the learning note for F1.8, the journal entry): opened by the owner on 2026-12-20,
+  checks running, merge pending.
+- Branch `chore/ads-txt` (from `chore/f1-closure` at `0e925e4`), local commits, **not pushed**:
+  `public/ads.txt` with the old site's AdSense line, the P-006 row removed from `docs/pending.md` (owner's
+  ok, 2026-12-20), the `public/` line of the folder tree in `docs/architecture.md`, and this handoff.
+  Checked: `pnpm build` then `next start`: `GET /ads.txt` → 200, `text/plain`, the expected line;
+  `GET /` → 200.
 - **Production incident (2026-12-20):** the merge of PR #11 gave the first successful production
   build from this repository, so okin.club now serves the generator's placeholder page ("Create Next
-  App", "Hello world!"), `/ads.txt` answers 404 and the old Formspree waitlist form is gone. An Instant
+  App", "Hello world!"), `/ads.txt` answers 404 (until `chore/ads-txt` merges) and the old Formspree
+  waitlist form is gone. An Instant
   Rollback to the old landing was offered; **the owner chose to keep the placeholder live and go
   straight to the "Under construction" page** (2026-12-20). Recorded in
-  `docs/runbooks/deploy-and-rollback.md` ("Record of rehearsals and incidents") and in P-005 and P-006
-  (both now type "Flaw").
+  `docs/runbooks/deploy-and-rollback.md` ("Record of rehearsals and incidents") and in P-005 (now type
+  "Flaw"); P-006 is resolved by `chore/ads-txt`.
 - Every merge into `main` now deploys to production (Vercel Git integration). A docs-only merge
   rebuilds the same placeholder page.
 - Checked on 2026-12-20: `lefthook run pre-commit` blocked a staged fake token (`github-pat`, exit 1)
   and passed a clean file (exit 0); the probe file was deleted.
 
 ## Next step: the road to the "Under construction" page
-1. Owner: push, open the PR and merge it with the command below ("PR commands").
+1. Owner: check that PR #12 merged (`gh pr view chore/f1-closure --repo eaeniko/okin-club --json
+   state`); then push, open and merge the `chore/ads-txt` PR with the command below ("PR commands").
+   After that merge, `curl -s https://okin.club/ads.txt` must print the AdSense line.
 2. Owner, outside the AI session: **F1.10** (critical accounts). Review `docs/contas-criticas.md` of the
    projects root (`~/projects/okin-global`; the path was not checked from this session) by hand or in a
    session opened at the root: 2FA with an app or a passkey plus saved recovery codes on GitHub, Vercel,
@@ -41,8 +49,8 @@ a permission or a rule change.
 5. **Spec 001, the "Under construction" page** (MVP step 1; a free item done early: F4.2/F5.6). It can
    start before F2 is done. It covers: the one-sentence description in English and pt-BR, the links,
    the logo (P-020), `/pt-br/` routing (ADR 0005), dark mode and a minimal `DESIGN.md` (F1.11, after
-   P-004), metadata in place of "Create Next App", the Content Security Policy with hashes (ADR 0005),
-   `public/ads.txt` (P-006) and P-005. It replaces the placeholder page and the F1.6 test. Reviewers:
+   P-004), metadata in place of "Create Next App", the Content Security Policy with hashes (ADR 0005)
+   and P-005. `public/ads.txt` already ships in `chore/ads-txt`: keep it. It replaces the placeholder page and the F1.6 test. Reviewers:
    front-ux and security. Before its merge: Lighthouse on mobile ≥ 95 and `next analyze`.
 6. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), then **F2.6** with links that already
    exist: the preview of PR #11 and the production deployment of `d98d5ad` (2026-12-20).
@@ -55,12 +63,13 @@ pushes, opens the PR, waits for the checks and merges only if every check except
 was skipped and `ci` is among them:
 
 ```
-git push -u origin chore/f1-closure && gh pr create --repo eaeniko/okin-club --base main --head chore/f1-closure --title "docs: close foundation items F1.7 to F1.9 and record the first production deploy" --body-file <body file> && sleep 20; gh pr checks chore/f1-closure --repo eaeniko/okin-club --watch; gh pr checks chore/f1-closure --repo eaeniko/okin-club --json name,bucket --jq '[.[] | select(.name != "Vercel")] as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/f1-closure --repo eaeniko/okin-club --merge --delete-branch
+git push -u origin chore/ads-txt && gh pr create --repo eaeniko/okin-club --base main --head chore/ads-txt --title "chore: serve ads.txt again, carried over from the old site" --body-file <body file> && sleep 20; gh pr checks chore/ads-txt --repo eaeniko/okin-club --watch; gh pr checks chore/ads-txt --repo eaeniko/okin-club --json name,bucket --jq '[.[] | select(.name != "Vercel")] as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/ads-txt --repo eaeniko/okin-club --merge --delete-branch
 ```
 
-The session of 2026-12-20 left the body in its scratchpad (`pr-body-f1-closure.md`), which a reboot
-may clear: `Spec: mini`, `Back-end: does not touch`, no pending item resolved, P-005, P-006 and P-021
-out of this PR.
+The session of 2026-12-20 left the body in its scratchpad (`pr-body-ads-txt.md`), which a reboot may
+clear: `Spec: mini`, `Back-end: does not touch`, "Pending items resolved: P-006", P-005 and P-021 out
+of this PR, and "On okin.club after this merge: `/ads.txt` answers with the AdSense line; the home
+page does not change". Run it only after PR #12 merged, so this PR shows only its own commits.
 
 ## How the owner wants PR commands
 Ready to paste, **one single line**, with the branch name (never a `<number>` placeholder): push,
@@ -71,8 +80,6 @@ eaeniko/okin-club --merge --delete-branch`. Once the ruleset and "Allow auto-mer
 Drop the `Vercel` exception from the filter once the "Under construction" page deploys.
 
 ## Open decisions
-- Whether `public/ads.txt` (P-006) ships on its own before the page spec (one static file, no logic),
-  or with the page. Asked on 2026-12-20.
 - P-021 (from 2026-12-23); P-026 (write the A05 extras and the test exemptions into the constitution,
   maybe with an ADR; before the first spec's code).
 - P-024 is marked "Security? yes" and described in a public file. The security reviewer suggested the
@@ -135,4 +142,4 @@ Drop the `Vercel` exception from the filter once the "Under construction" page d
   root outside this repository.
 
 ## Resume line
-Read `docs/handoff.md`; if PR "docs: close foundation items F1.7 to F1.9" is merged, check F1.10 with the owner, then do F2.1 to F2.5 and start spec 001 (the "Under construction" page).
+Read `docs/handoff.md`; check that PRs #12 (F1.7 to F1.9) and "chore: serve ads.txt again" are merged and that okin.club/ads.txt answers, then check F1.10 with the owner, do F2.1 to F2.5 and start spec 001 (the "Under construction" page).
