@@ -37,6 +37,7 @@ through what you explained or did.
 | "Who calls it?" before building an API: an API exists for a caller (another app, a mobile app, a third party); the site's own form uses a Server Action, and an API with no caller is only surface to protect and test | 1 | 2026-12-19, explained in chat (F0.8: owner asked about an API base "for when it grows") | — |
 | Release cooldown (`minimumReleaseAge`) × security patch: waiting 7 days skips the hijacked versions that get caught in the first days; a version with known flaws is the bigger risk, so an official security release gets an exception pinned to its exact version, removed once it is 7 days old | 1 | 2026-12-20, explained in chat (F1.3: Next.js 16.5.2, P-021) | — |
 | Trust policy (`trustPolicy: no-downgrade`): pnpm refuses a version published with less proof of origin (provenance) than an earlier one, a sign of a hijacked maintainer account; it kept `eslint-import-resolver-typescript` at 3.10.0 because 3.10.1 came out without the provenance that 4.3.2 already had | 1 | 2026-12-20, explained in chat (F1.3 install) | — |
+| Claude's automatic memory: short notes Claude keeps outside the repository, in a folder named after the project's path (`~/.claude/projects/<path with dashes>/memory/`); renaming the project folder makes Claude start with an empty one, so the old notes must be copied over; what matters lives in the repository (handoff, pending items, specs), never only in the memory | 1 | 2026-12-20, explained in chat (root folder renamed to `okin-global`) | — |
 
 ## Trigger phrases
 
