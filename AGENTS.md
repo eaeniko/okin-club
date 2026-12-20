@@ -10,6 +10,7 @@ Read `docs/architecture.md` (fixed principles, the "constitution") before propos
 ## Commands (run them before saying "done" and show the output)
 - `pnpm lint` · `pnpm typecheck` · `pnpm test` (all three: `sh scripts/run-scripts.sh lint typecheck test`)
 - `pnpm lint:dead` (knip, unused code) · `pnpm lint:dup` (jscpd, duplication) · `node scripts/check-constitution.mjs` (names, barrel, `utils.ts`, a glossary term in Portuguese, a TODO without P-NNN)
+- `pnpm format:check` (Prettier; `pnpm format` writes): only the app's code and config, the allowlist in `.prettierignore`
 - `pnpm build` when you touch the build, config or dependencies
 - Dependencies: `pnpm install --frozen-lockfile`. Never `npm install` or another package manager.
 - New package: first show that it exists, its exact name, the version date (7 days old or more) and the license.
@@ -51,7 +52,8 @@ the owner merges (`gh pr merge --merge`; merge commit, ADR 0002).
   step 3), with `server/` (`import 'server-only'`) and `schemas.ts` (Zod);
   a piece a second feature needs → `src/lib/` (pure, named by subject), `src/components/ui/` (visual)
   or `src/server/` (server-only); environment variables → read only in `src/env.ts`.
-  A feature never imports another feature; `lib`, `components` and `server` never import a feature or a route.
+  A feature never imports another feature; `lib`, `components` and `server` never import a feature or a route
+  (ESLint `import/no-restricted-paths`, in `eslint.config.mjs`).
   Tests next to the file (`x.test.ts`); end-to-end in `tests/e2e/`. A folder is created with its first file.
 - Next.js 16.2+: `create-next-app` writes its own `AGENTS.md`. Keep one `AGENTS.md`, this one: move the generated block,
   wrapped in Next's agent-rules comment markers (markers included), to the end of this file and delete the generated file; never keep two.

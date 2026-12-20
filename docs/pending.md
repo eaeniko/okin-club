@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-023
+Last number used: P-025
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -70,6 +70,8 @@ Last number used: P-023
 | P-021 | `pnpm-workspace.yaml` lets `next@16.5.2` and its `@next/*` binaries skip the 7-day wait (`minimumReleaseAgeExclude`): 16.5.2, published 2026-12-15, fixes five high-severity advisories of 16.5.1 (owner's choice, 2026-12-20). Once 16.5.2 is 7 days old, empty the list again and decide whether `eslint-config-next` (left at 16.5.1, which needs no exception) moves to the same release as `next` | Pending decision | yes | 2026-12-20, F1.3 session | `pnpm-workspace.yaml` | from 2026-12-23, before F2.6 |
 | P-022 | CI's `security` workflow audits only the production packages (`pnpm audit --prod --audit-level high`); the development ones (ESLint plugins, TypeScript, the Tailwind loader) also run code on the machine and in CI. Decide whether CI audits them too (on 2026-12-20 both audits were clean). Raised by the F1.3 security review | Pending decision | yes | 2026-12-20, F1.3 security review | `.github/workflows/security.yml` | before F1.7 |
 | P-023 | Next.js sends anonymous usage data (telemetry) to Vercel from `next dev` and `next build` by default. Decide whether to turn it off: on the machine with `pnpm exec next telemetry disable` (run by the owner: it writes the user's own Next.js config) and in CI with `NEXT_TELEMETRY_DISABLED=1` in the workflow env. AI sessions already set that variable | Pending decision | no | 2026-12-20, F1.3 session | the owner's machine and `.github/workflows/ci.yml` | before F1.7 |
+| P-024 | `scripts/check-constitution.mjs`, copied from the kit's template, trips four `eslint-plugin-sonarjs` rules: the `REEXPORT_ONLY` regex can backtrack exponentially on some inputs (`slow-regex`, `regex-complexity`, `empty-string-repetition`) and `FRAMEWORK_SEGMENT` uses a one-character alternation. This project lints `scripts/` without sonarjs until the kit fixes the script; then the `ignores` line goes away from `eslint.config.mjs` | kit | yes | 2026-12-20, F1.5 | kit (`template-projeto/scripts/check-constitution.mjs`), then this repository's `eslint.config.mjs` | owner decides |
+| P-025 | Knowledge base A05 is garbled: in "Recommended tools and configs" the ESLint snippet breaks at the `id-match` rule (the pattern stops at `'^[A-Za-z0-9_$]+`), and the rest of the snippet, followed by repeated "Legacy", "Common mistakes" and "Sources" sections, shows up after "Sources". It looks like a `$'` inside a JavaScript `String.replace` replacement, which inserts the text after the match. This project used `^[A-Za-z0-9_$]+$` (ASCII names only) | kit | no | 2026-12-20, F1.5 | kit (knowledge base A05 and the script that writes it) | owner decides |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
