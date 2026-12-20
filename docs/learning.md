@@ -33,6 +33,8 @@ through what you explained or did.
 | Likely access (ECA Digital art. 1): the law covers a product teenagers are likely to reach, judged by the product itself, not by a "18+" notice | 1 | 2026-12-19, explained in chat (F0.5, ADR 0004) | — |
 | Age assurance proportional to risk: low-risk service → the person states their age (self-declaration); social network, bets, prohibited content → a real check; data used to check age serves only that purpose | 1 | 2026-12-19, explained in chat (F0.5, ADR 0004) | — |
 | Legal basis (LGPD art. 7): the legal reason to process each piece of data; consent for what the person chooses (the waitlist), legitimate interest for what protects the service (security logs); consent must be provable (art. 8 §2: keep the confirmation time) | 1 | 2026-12-19, explained in chat (F0.6) | — |
+| Static rendering × rendering on each request: a page generated at build time runs no code per visit (fast, cheap, little to attack); Next.js still sends React to the browser to wake up the interactive parts, so performance needs written rules | 1 | 2026-12-19, explained in chat (F0.8, ADR 0005) | — |
+| "Who calls it?" before building an API: an API exists for a caller (another app, a mobile app, a third party); the site's own form uses a Server Action, and an API with no caller is only surface to protect and test | 1 | 2026-12-19, explained in chat (F0.8: owner asked about an API base "for when it grows") | — |
 
 ## Trigger phrases
 
