@@ -54,7 +54,8 @@ the owner merges (`gh pr merge --merge`; merge commit, ADR 0002).
   or `src/server/` (server-only); environment variables → read only in `src/env.ts`.
   A feature never imports another feature; `lib`, `components` and `server` never import a feature or a route
   (ESLint `import/no-restricted-paths`, in `eslint.config.mjs`).
-  Tests next to the file (`x.test.ts`); end-to-end in `tests/e2e/`. A folder is created with its first file.
+  Tests next to the file (`x.test.ts` runs in Node, `x.test.tsx` in jsdom: `vitest.config.ts`); end-to-end in
+  `tests/e2e/`. A folder is created with its first file.
 - Next.js 16.2+: `create-next-app` writes its own `AGENTS.md`. Keep one `AGENTS.md`, this one: move the generated block,
   wrapped in Next's agent-rules comment markers (markers included), to the end of this file and delete the generated file; never keep two.
   The block is always the last thing in this file: nothing of ours goes after it. `next dev` updates that block: never edit inside the markers.
