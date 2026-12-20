@@ -45,8 +45,14 @@ the owner merges (`gh pr merge --merge`; merge commit, ADR 0002).
 - A design correction the owner makes in the session: propose the rule, with the reason, under "Learned corrections" in `DESIGN.md`.
 
 ## Structure
-- <Describe the folders in up to 10 lines after the stack's generator. E.g. `src/app` routes only;
-  `src/features/<area>` with `server/` (server-only); `src/lib` generic; `src/env.ts` the only env read.>
+- Folder tree: `docs/architecture.md`, "Structure". Where a new file goes:
+  a route file → `src/app/` (a component only one route uses → that route's `_components/`);
+  code of one product area → `src/features/<area>/` (`products`, `roadmap`, `news`; `waitlist` from MVP
+  step 3), with `server/` (`import 'server-only'`) and `schemas.ts` (Zod);
+  a piece a second feature needs → `src/lib/` (pure, named by subject), `src/components/ui/` (visual)
+  or `src/server/` (server-only); environment variables → read only in `src/env.ts`.
+  A feature never imports another feature; `lib`, `components` and `server` never import a feature or a route.
+  Tests next to the file (`x.test.ts`); end-to-end in `tests/e2e/`. A folder is created with its first file.
 - Next.js 16.2+: `create-next-app` writes its own `AGENTS.md`. Keep one `AGENTS.md`, this one: move the generated block,
   wrapped in Next's agent-rules comment markers (markers included), to the end of this file and delete the generated file; never keep two.
   The block is always the last thing in this file: nothing of ours goes after it. `next dev` updates that block: never edit inside the markers.
