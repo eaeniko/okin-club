@@ -8,7 +8,7 @@ Learning mode: product
 Read `docs/architecture.md` (fixed principles, the "constitution") before proposing a change.
 
 ## Commands (run them before saying "done" and show the output)
-- `pnpm lint` · `pnpm typecheck` · `pnpm test` (all three: `sh scripts/run-scripts.sh lint typecheck test`)
+- `pnpm lint` · `pnpm typecheck` · `pnpm test` (with the formatting check, as the pre-push hook runs them: `sh scripts/run-scripts.sh lint format:check typecheck test`)
 - `pnpm lint:dead` (knip, unused code) · `pnpm lint:dup` (jscpd, duplication) · `node scripts/check-constitution.mjs` (names, barrel, `utils.ts`, a glossary term in Portuguese, a TODO without P-NNN)
 - `pnpm format:check` (Prettier; `pnpm format` writes): only the app's code and config, the allowlist in `.prettierignore`
 - `pnpm build` when you touch the build, config or dependencies
@@ -49,7 +49,7 @@ the owner merges (`gh pr merge --merge`; merge commit, ADR 0002).
 - Folder tree: `docs/architecture.md`, "Structure". Where a new file goes:
   a route file → `src/app/` (a component only one route uses → that route's `_components/`);
   code of one product area → `src/features/<area>/` (`products`, `roadmap`, `news`; `waitlist` from MVP
-  step 3), with `server/` (`import 'server-only'`) and `schemas.ts` (Zod);
+  step 3), with `components/`, `server/` (`import 'server-only'`) and `schemas.ts` (Zod);
   a piece a second feature needs → `src/lib/` (pure, named by subject), `src/components/ui/` (visual)
   or `src/server/` (server-only); environment variables → read only in `src/env.ts`.
   A feature never imports another feature; `lib`, `components` and `server` never import a feature or a route

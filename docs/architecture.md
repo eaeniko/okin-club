@@ -82,8 +82,8 @@ okin-club/
 ├─ docs/                 this file, system/, adr/, runbooks/, trail, pending items
 ├─ specs/                NNN-<slug>/spec.md + plan.md; _template/, _modules/
 ├─ scripts/              repository checks (constitution, commit message, push guard)
-├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ Playwright
-│                        tests, e2e/plans/ the test plans
+├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ (later)
+│                        Playwright tests; e2e/plans/ the test plans
 ├─ public/               (later) files served as they are: ads.txt, the logo
 └─ src/
    ├─ app/               routes only: layout, page, globals.css, metadata files;

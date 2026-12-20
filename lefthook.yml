@@ -23,7 +23,7 @@ commit-msg:
     - name: conventional-commits
       run: sh scripts/check-commit-msg.sh {1}
 
-# Before each push: blocks main/master, checks the constitution and runs lint, typecheck and tests.
+# Before each push: blocks main/master, checks the constitution and runs lint, the formatting check, typecheck and tests.
 # piped: stops at the first error (no point testing if the push is already blocked).
 pre-push:
   piped: true
@@ -37,5 +37,5 @@ pre-push:
       fail_text: "A constitution rule is broken (name, barrel, utils.ts, a Portuguese term, a TODO without P-NNN, or the glossary is missing)."
     - name: lint-typecheck-test
       # Without package.json (template with no stack yet), the script only warns and passes.
-      run: sh scripts/run-scripts.sh lint typecheck test
-      fail_text: "lint, typecheck or tests failed. Fix them before the push."
+      run: sh scripts/run-scripts.sh lint format:check typecheck test
+      fail_text: "lint, formatting, typecheck or tests failed. Fix them before the push (pnpm format fixes the formatting)."

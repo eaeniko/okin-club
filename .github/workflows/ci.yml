@@ -77,10 +77,10 @@ jobs:
       - name: Constitution
         run: node scripts/check-constitution.mjs
 
-      # lint:dead = knip (unused code); lint:dup = jscpd (duplication). Required, like lint.
+      # format:check = Prettier; lint:dead = knip (unused code); lint:dup = jscpd (duplication). Required, like lint.
       - name: Lint
         if: steps.detect.outputs.has_node == 'true'
-        run: sh scripts/run-scripts.sh lint lint:dead lint:dup
+        run: sh scripts/run-scripts.sh lint format:check lint:dead lint:dup
 
       - name: Typecheck
         if: steps.detect.outputs.has_node == 'true'

@@ -1,6 +1,9 @@
 // ESLint flat config. Later objects override earlier ones; Prettier stays last.
-// The limits below are the constitution's (docs/architecture.md, "Structure"): changing one takes an ADR.
+// File, function, nesting and parameter limits are the constitution's (docs/architecture.md,
+// "Structure"): changing one takes an ADR. The complexity and name limits and the test exemptions
+// are the kit's A05 defaults, not written in the constitution yet (P-026).
 import { existsSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
@@ -27,9 +30,11 @@ const FEATURE_ISOLATION_MESSAGE =
   "A feature does not import another feature: move the shared piece to src/lib, src/components/ui or src/server.";
 
 // One zone per feature folder, read from disk so a new feature is covered the day it is created.
+// Paths start at this file's folder, so the zones hold whatever folder ESLint is run from.
 function featureIsolationZones() {
-  if (!existsSync(FEATURES_FOLDER)) return [];
-  return readdirSync(FEATURES_FOLDER, { withFileTypes: true })
+  const featuresPath = path.join(import.meta.dirname, FEATURES_FOLDER);
+  if (!existsSync(featuresPath)) return [];
+  return readdirSync(featuresPath, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => ({
       target: `./${FEATURES_FOLDER}/${entry.name}`,
@@ -57,10 +62,17 @@ const LAYER_ZONES = [
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
+  sonarjs.configs.recommended,
   {
-    ...sonarjs.configs.recommended,
-    // scripts/ comes from the kit's template; its findings are fixed in the kit (P-024).
-    ignores: ["scripts/**"],
+    name: "okin/kit-constitution-script",
+    // Copied from the kit's template; these four findings are fixed in the kit (P-024).
+    files: ["scripts/check-constitution.mjs"],
+    rules: {
+      "sonarjs/single-character-alternation": "off",
+      "sonarjs/slow-regex": "off",
+      "sonarjs/regex-complexity": "off",
+      "sonarjs/empty-string-repetition": "off",
+    },
   },
   {
     name: "okin/tracked-work-notes",
@@ -77,12 +89,6 @@ export default defineConfig([
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
-    },
-    rules: {
-      "@typescript-eslint/ban-ts-comment": [
-        "error",
-        { "ts-expect-error": "allow-with-description" },
-      ],
     },
   },
   {
@@ -138,7 +144,10 @@ export default defineConfig([
       "import/no-cycle": "error",
       "import/no-restricted-paths": [
         "error",
-        { zones: [...LAYER_ZONES, ...featureIsolationZones()] },
+        {
+          basePath: import.meta.dirname,
+          zones: [...LAYER_ZONES, ...featureIsolationZones()],
+        },
       ],
     },
   },
@@ -192,6 +201,7 @@ export default defineConfig([
     "out/**",
     "build/**",
     "coverage/**",
+    ".worktrees/**",
     "next-env.d.ts",
   ]),
 ]);

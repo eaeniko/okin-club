@@ -16,7 +16,8 @@ pnpm dev
 List and explanation in [`.env.example`](.env.example). Production secrets live in the platform's vault, never in a file.
 
 ## Tests
-`pnpm lint` · `pnpm typecheck` · `pnpm test`. CI runs everything again on each PR.
+`pnpm lint` · `pnpm format:check` · `pnpm lint:dead` · `pnpm lint:dup` · `pnpm typecheck` · `pnpm test` ·
+`node scripts/check-constitution.mjs` (what each one checks: `AGENTS.md`, "Commands"). CI runs everything again on each PR.
 
 ## Deploy
 <Where it runs and how it goes up. E.g. Vercel through the Git integration (PR = preview, merge into main = production).> Rollback: [`docs/runbooks/deploy-and-rollback.md`](docs/runbooks/deploy-and-rollback.md).
