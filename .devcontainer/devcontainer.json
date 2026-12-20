@@ -19,6 +19,12 @@
   // Never run as root.
   "remoteUser": "node",
 
+  // Next.js sends anonymous usage data to Vercel by default; a new or rebuilt codespace
+  // starts without the user's opt-out, so the whole container opts out.
+  "containerEnv": {
+    "NEXT_TELEMETRY_DISABLED": "1"
+  },
+
   // Where scripts/setup-environment.sh installs gitleaks and lefthook.
   "remoteEnv": {
     "PATH": "${containerEnv:PATH}:/home/node/.local/bin"

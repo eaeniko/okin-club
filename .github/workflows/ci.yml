@@ -33,6 +33,10 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+    env:
+      # Next.js sends anonymous usage data to Vercel by default; CI opts out for every `next`
+      # command (typegen in Typecheck, build in Build).
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

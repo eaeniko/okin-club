@@ -8,6 +8,7 @@ Node 26 (`.node-version`) and pnpm 11 (`packageManager` in `package.json`). Or o
 ## Run
 ```bash
 sh scripts/setup-environment.sh   # first time outside Codespaces: git hooks + dependencies
+pnpm exec next telemetry disable  # once per machine outside Codespaces: no Next.js usage data to Vercel
 cp .env.example .env.local        # fill it in with DEVELOPMENT values
 pnpm dev
 ```
