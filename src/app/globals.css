@@ -1,0 +1,2 @@
+/* Scan only src/ for class names: docs/, specs/ and .claude/ would add unused CSS. */
+@import "tailwindcss" source("..");
