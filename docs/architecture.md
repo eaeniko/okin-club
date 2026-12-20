@@ -73,7 +73,32 @@ A modular monolith.
   with the tests green before and after. Duplicating is cheaper than the wrong abstraction.
 - **Constitution:** `node scripts/check-constitution.mjs` blocks what the linter does not see (a generic
   name, a barrel, a name outside kebab-case, a glossary term in Portuguese, a TODO without `P-NNN`).
-- **Folder tree:** written here after `create-next-app` runs (trail items F1.3 and F1.4).
+- **Folder tree** (trail item F1.4). A folder marked "later" is created with the first file that
+  needs it, never empty and never "for later".
+
+```
+okin-club/
+├─ .github/              CI and security workflows, PR template, Dependabot
+├─ docs/                 this file, system/, adr/, runbooks/, trail, pending items
+├─ specs/                NNN-<slug>/spec.md + plan.md; _template/, _modules/
+├─ scripts/              repository checks (constitution, commit message, push guard)
+├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ (later)
+│                        Playwright tests; e2e/plans/ the test plans
+├─ public/               (later) files served as they are: ads.txt, the logo
+└─ src/
+   ├─ app/               routes only: layout, page, globals.css, metadata files;
+   │                     [lang]/ from the "Under construction" page spec (ADR 0005);
+   │                     _components/ for a component only one route uses
+   ├─ features/<area>/   (later) products, roadmap, news; waitlist from MVP step 3:
+   │                     components/, server/ (import 'server-only'), schemas.ts (Zod)
+   ├─ components/ui/     (later) generic visual components    ┐ only when a second
+   ├─ lib/               (later) pure functions named by       │ feature needs the
+   │                     subject (format-date.ts)              │ same piece
+   ├─ server/            (later) shared server-only code       ┘
+   └─ env.ts             (later) the only reader of process.env (Zod)
+```
+
+  The content files (products, `roadmap.json`, news) get their folder in the first content spec.
 
 ## Data access and API
 - **Every read and write goes through the area's data access layer (DAL)**, which always follows the

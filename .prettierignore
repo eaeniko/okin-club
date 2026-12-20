@@ -1,0 +1,11 @@
+# Prettier formats only this app's code and its config files: the list below is an allowlist.
+# Left as written: Markdown (wrapped by hand; Prettier would re-align every table), the lockfile,
+# and the files that come from the kit's template (scripts/, .github/, root YAML), changed in the kit.
+/*
+!/src/
+!/tests/
+!/*.ts
+!/*.mjs
+!/package.json
+!/tsconfig.json
+*.md

@@ -16,7 +16,19 @@ minimumReleaseAge: 10080
 # If no allowed version is 7 days old, the install FAILS instead of taking one that is too new.
 minimumReleaseAgeStrict: true
 # Exception for an urgent security patch: the package name here, with the reason in the PR. Remove it afterwards.
-minimumReleaseAgeExclude: []
+# Next.js 16.5.2 (2026-12-15) fixes five high-severity advisories of 16.5.1 (e.g. GHSA-4f2j-f7g9-g3gf).
+# Pinned to that exact version, with the binaries of the same release. Remove from 2026-12-23 (P-021).
+minimumReleaseAgeExclude:
+  - next@16.5.2
+  - "@next/env@16.5.2"
+  - "@next/swc-darwin-arm64@16.5.2"
+  - "@next/swc-darwin-x64@16.5.2"
+  - "@next/swc-linux-arm64-gnu@16.5.2"
+  - "@next/swc-linux-arm64-musl@16.5.2"
+  - "@next/swc-linux-x64-gnu@16.5.2"
+  - "@next/swc-linux-x64-musl@16.5.2"
+  - "@next/swc-win32-arm64-msvc@16.5.2"
+  - "@next/swc-win32-x64-msvc@16.5.2"
 
 # 2) Install scripts (preinstall/postinstall) blocked.
 #    Why: npm worms steal tokens and keys through these scripts at install time.

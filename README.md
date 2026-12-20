@@ -8,6 +8,7 @@ Node 26 (`.node-version`) and pnpm 11 (`packageManager` in `package.json`). Or o
 ## Run
 ```bash
 sh scripts/setup-environment.sh   # first time outside Codespaces: git hooks + dependencies
+pnpm exec next telemetry disable  # once per machine outside Codespaces: no Next.js usage data to Vercel
 cp .env.example .env.local        # fill it in with DEVELOPMENT values
 pnpm dev
 ```
@@ -16,7 +17,8 @@ pnpm dev
 List and explanation in [`.env.example`](.env.example). Production secrets live in the platform's vault, never in a file.
 
 ## Tests
-`pnpm lint` · `pnpm typecheck` · `pnpm test`. CI runs everything again on each PR.
+`pnpm lint` · `pnpm format:check` · `pnpm lint:dead` · `pnpm lint:dup` · `pnpm typecheck` · `pnpm test` ·
+`node scripts/check-constitution.mjs` (what each one checks: `AGENTS.md`, "Commands"). CI runs everything again on each PR.
 
 ## Deploy
 <Where it runs and how it goes up. E.g. Vercel through the Git integration (PR = preview, merge into main = production).> Rollback: [`docs/runbooks/deploy-and-rollback.md`](docs/runbooks/deploy-and-rollback.md).
@@ -58,8 +60,8 @@ What you learn goes into the notebook [`docs/learning.md`](docs/learning.md), wh
 Delete this section when you are done.
 
 1. Decide public × private and the license: fill in [`docs/adr/0001-visibility-and-license.md`](docs/adr/0001-visibility-and-license.md). Done: public, MIT (2026-12-18).
-2. Create the stack with the official generator, at the current version (e.g. `pnpm create next-app@latest`), and check it against the knowledge base (A02). Generators usually refuse a folder with files: generate in a temporary folder outside the repo and bring the files here. Never copy the generator's `.git` folder: it would replace this project's history, remote and hooks. Do not overwrite `README.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `pnpm-workspace.yaml`: merge the content (for `AGENTS.md`, see its "Structure" section; for `pnpm-workspace.yaml`, keep this one, with its supply-chain settings, and add only the generator's build-script entries after checking each package).
-3. In `package.json`: `"packageManager": "pnpm@<exact version>"`, `"engines": { "node": ">=26 <27" }` and the scripts `lint`, `typecheck`, `test`, `lint:dead` (`knip`) and `lint:dup` (`jscpd src --threshold 3 --reporters console`), plus `build`, if the stack has one. Without them CI and pre-push fail on purpose. Turn on in `eslint.config.*` the convention rules of A05 (names, magic numbers, size, complexity, module boundaries).
-4. Run `pnpm install` and commit `pnpm-lock.yaml`.
+2. Create the stack with the official generator, at the current version (e.g. `pnpm create next-app@latest`), and check it against the knowledge base (A02). Generators usually refuse a folder with files: generate in a temporary folder outside the repo and bring the files here. Never copy the generator's `.git` folder: it would replace this project's history, remote and hooks. Do not overwrite `README.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `pnpm-workspace.yaml`: merge the content (for `AGENTS.md`, see its "Structure" section; for `pnpm-workspace.yaml`, keep this one, with its supply-chain settings, and add only the generator's build-script entries after checking each package). Done: `create-next-app` 16.5.1 with `--empty`, versions in trail item F1.3; the generator's build-script entries were not needed (2026-12-20).
+3. In `package.json`: `"packageManager": "pnpm@<exact version>"`, `"engines": { "node": ">=26 <27" }` and the scripts `lint`, `typecheck`, `test`, `lint:dead` (`knip`) and `lint:dup` (`jscpd src --threshold 3 --reporters console`), plus `build`, if the stack has one. Without them CI and pre-push fail on purpose. Turn on in `eslint.config.*` the convention rules of A05 (names, magic numbers, size, complexity, module boundaries). Done: `packageManager`, `engines`, `lint` and `build` (2026-12-20); `typecheck`, `lint:dead`, `lint:dup`, `format`/`format:check` and the A05 rules (trail item F1.5, 2026-12-20); `test` with Vitest (trail item F1.6, 2026-12-20).
+4. Run `pnpm install` and commit `pnpm-lock.yaml`. Done (2026-12-20).
 5. Fill in `docs/architecture.md`, the top of `AGENTS.md` and this README.
 6. First change: branch + spec in `specs/001-<slug>/` + PR.
