@@ -59,5 +59,6 @@ vercel promote <id-or-url>       # undoes the rollback (and turns automatic doma
 | Date | What happened (or "rehearsal") | Command used | Time to recover | What changed |
 |---|---|---|---|---|
 | <YYYY-MM-DD> | <rollback rehearsal on the preview> | | | |
+| 2026-12-20 | Incident: merging PR #11 (foundation setup) at 18:43 UTC gave the first successful production build from this repository, so at 18:44 UTC the generator's placeholder page ("Create Next App", "Hello world!") replaced the old landing on okin.club. `/ads.txt` answers 404 (P-006) and the old Formspree waitlist form is gone (P-005). No data exposed. Every earlier production build from here had failed, which is why the old landing had stayed up | none: offered an Instant Rollback; the owner chose to keep the placeholder live until the "Under construction" page (2026-12-20) | not rolled back | With the Git integration, every merge into `main` whose build succeeds goes to production. Before merging, check what the merge changes on the live site |
 
 > Rehearse the rollback at least once before launching and write the date down here.
