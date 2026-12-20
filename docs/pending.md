@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-020
+Last number used: P-023
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -67,6 +67,9 @@ Last number used: P-020
 | P-018 | Update the knowledge base with the ECA Digital research done for F0.5 (official texts read on 2026-12-19): age assurance proportional to risk (Decree 12,880/2026 art. 24), self-declaration barred only for prohibited content, bets, loot boxes and social networks (Law art. 9 §1, Decree arts. 15–19, 23), the ANPD age assurance guide of 2026-12-09, adaptation deadline 2027-03-17 and enforcement from 2027-03-18; the "ECA Digital, art. 9" item of the pending research is answered (sources in the F0.5 ADR) | kit | yes | 2026-12-19, F0.5 session | kit (knowledge base B13, A19 and "Pending research") | owner decides |
 | P-019 | Not verified in the F0.5 research (ADR 0004): the official text of Portaria MJSP 1,048/2025 (age rating) and whether it covers a plain website; the exact low, moderate and high risk criteria of the ANPD age assurance guide (December 2026); whether a forum counts as a "social network" (ECA Digital art. 2, III) and whether streaks or XP count as "rewards for time of use" (art. 17) | Not verified | no | 2026-12-19, F0.5 | a lawyer's review before okin.club or a product gains accounts; ADR 0004 | before the waitlist spec |
 | P-020 | The owner wants the Okin logo on the "Under construction" page (2026-12-19). To settle in that page's spec: the source file (an SVG from the archived old landing, copied by the owner, never the old repository itself, ADR 0003), optimized and with width and height set (ADR 0005 performance rules), and its alt text in both languages. The logo stays all rights reserved (ADR 0001, README "License") | Pending decision | no | 2026-12-19, F0.8 session | spec of the "Under construction" page | before that spec |
+| P-021 | `pnpm-workspace.yaml` lets `next@16.5.2` and its `@next/*` binaries skip the 7-day wait (`minimumReleaseAgeExclude`): 16.5.2, published 2026-12-15, fixes five high-severity advisories of 16.5.1 (owner's choice, 2026-12-20). Once 16.5.2 is 7 days old, empty the list again and decide whether `eslint-config-next` (left at 16.5.1, which needs no exception) moves to the same release as `next` | Pending decision | yes | 2026-12-20, F1.3 session | `pnpm-workspace.yaml` | from 2026-12-23, before F2.6 |
+| P-022 | CI's `security` workflow audits only the production packages (`pnpm audit --prod --audit-level high`); the development ones (ESLint plugins, TypeScript, the Tailwind loader) also run code on the machine and in CI. Decide whether CI audits them too (on 2026-12-20 both audits were clean). Raised by the F1.3 security review | Pending decision | yes | 2026-12-20, F1.3 security review | `.github/workflows/security.yml` | before F1.7 |
+| P-023 | Next.js sends anonymous usage data (telemetry) to Vercel from `next dev` and `next build` by default. Decide whether to turn it off: on the machine with `pnpm exec next telemetry disable` (run by the owner: it writes the user's own Next.js config) and in CI with `NEXT_TELEMETRY_DISABLED=1` in the workflow env. AI sessions already set that variable | Pending decision | no | 2026-12-20, F1.3 session | the owner's machine and `.github/workflows/ci.yml` | before F1.7 |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |

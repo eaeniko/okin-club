@@ -35,6 +35,8 @@ through what you explained or did.
 | Legal basis (LGPD art. 7): the legal reason to process each piece of data; consent for what the person chooses (the waitlist), legitimate interest for what protects the service (security logs); consent must be provable (art. 8 §2: keep the confirmation time) | 1 | 2026-12-19, explained in chat (F0.6) | — |
 | Static rendering × rendering on each request: a page generated at build time runs no code per visit (fast, cheap, little to attack); Next.js still sends React to the browser to wake up the interactive parts, so performance needs written rules | 1 | 2026-12-19, explained in chat (F0.8, ADR 0005) | — |
 | "Who calls it?" before building an API: an API exists for a caller (another app, a mobile app, a third party); the site's own form uses a Server Action, and an API with no caller is only surface to protect and test | 1 | 2026-12-19, explained in chat (F0.8: owner asked about an API base "for when it grows") | — |
+| Release cooldown (`minimumReleaseAge`) × security patch: waiting 7 days skips the hijacked versions that get caught in the first days; a version with known flaws is the bigger risk, so an official security release gets an exception pinned to its exact version, removed once it is 7 days old | 1 | 2026-12-20, explained in chat (F1.3: Next.js 16.5.2, P-021) | — |
+| Trust policy (`trustPolicy: no-downgrade`): pnpm refuses a version published with less proof of origin (provenance) than an earlier one, a sign of a hijacked maintainer account; it kept `eslint-import-resolver-typescript` at 3.10.0 because 3.10.1 came out without the provenance that 4.3.2 already had | 1 | 2026-12-20, explained in chat (F1.3 install) | — |
 
 ## Trigger phrases
 
