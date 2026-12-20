@@ -32,6 +32,7 @@ through what you explained or did.
 | Dual licensing + CLA: the owner of AGPL code may sell a separate license to whoever wants to close it; with outside contributors, that needs their agreement (CLA) | 1 | 2026-12-18, explained in chat (F0.4, "closing only with my approval") | — |
 | Likely access (ECA Digital art. 1): the law covers a product teenagers are likely to reach, judged by the product itself, not by a "18+" notice | 1 | 2026-12-19, explained in chat (F0.5, ADR 0004) | — |
 | Age assurance proportional to risk: low-risk service → the person states their age (self-declaration); social network, bets, prohibited content → a real check; data used to check age serves only that purpose | 1 | 2026-12-19, explained in chat (F0.5, ADR 0004) | — |
+| Legal basis (LGPD art. 7): the legal reason to process each piece of data; consent for what the person chooses (the waitlist), legitimate interest for what protects the service (security logs); consent must be provable (art. 8 §2: keep the confirmation time) | 1 | 2026-12-19, explained in chat (F0.6) | — |
 
 ## Trigger phrases
 

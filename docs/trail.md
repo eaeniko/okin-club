@@ -51,7 +51,8 @@ Every item says in "done when" the evidence that proves it is done. ADR = a reco
   - proof: `docs/adr/0001-visibility-and-license.md` accepted (public, MIT; brand and content reserved), `LICENSE` and the README "License" section (2026-12-18); settings checklist applied by the owner and the `main` ruleset checked through the API (2026-12-19)
 - [x] F0.5 · fixed · Minimum age and ECA Digital — done when: ADR (game, feed or gamification: see also the pending research on age rating) — ref: A19, B13
   - proof: `docs/adr/0004-minimum-age-and-eca-digital.md` accepted by the owner (13 and over, no age data collected, most protective defaults), from official texts read on 2026-12-19; `docs/privacy.md` "Children and teenagers" updated; what was not verified is P-019 (2026-12-19)
-- [ ] F0.6 · fixed · Personal data, purpose and legal basis — done when: `docs/privacy.md` filled in — ref: B13
+- [x] F0.6 · fixed · Personal data, purpose and legal basis — done when: `docs/privacy.md` filled in — ref: B13
+  - proof: `docs/privacy.md` filled in and approved by the owner: inventory (hosting logs; waitlist email and confirmation time), providers (Vercel, Resend, Formspree until it is deleted), rights through `privacy@okin.club`, no cookies or analytics in the MVP, and "When to update this file" (2026-12-19)
 - [ ] F0.7 · fixed · Own login or Okin ID — done when: ADR — ref: B02, A22
 - [ ] F0.8 · fixed · Stack and architecture, including whether the API is separate — done when: `docs/architecture.md` + ADR — ref: A02, A04, A22, A24, A25
 - [ ] F0.9 · free · Estimated monthly cost and spending limit — done when: costs and spending limit noted in `docs/architecture.md` — ref: A10, A15
