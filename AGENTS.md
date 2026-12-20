@@ -1,6 +1,6 @@
-# <PROJECT NAME>: project rules
+# okin.club: project rules
 
-<One sentence: what it is and who it is for.> Stack: <e.g. Next.js 16 + Supabase + Vercel>. Node 26, pnpm 11.
+okin.club is the public front door of the Okin ecosystem (what Okin is, every app, the roadmap and the news), for everyone aged 13 and over. Stack: Next.js 16 (App Router, static first) + React 19 + Tailwind 4 on Vercel Hobby, no database and no login (ADR 0005). Node 26, pnpm 11.
 
 Learning mode: product
 <!-- product (default) or study (you write the code, with gaps). How to switch: README, "Learning mode". -->
