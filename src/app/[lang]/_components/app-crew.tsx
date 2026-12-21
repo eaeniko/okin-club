@@ -1,5 +1,5 @@
 import { APP_LINKS } from "../links";
-import { HEXAGON_PATH } from "./character-shapes";
+import { HEXAGON_PATH, OpenEyes } from "./character-shapes";
 import { Oki } from "./oki";
 
 function SleepingApp() {
@@ -17,10 +17,11 @@ function SleepingApp() {
         strokeWidth="2.6"
         strokeDasharray="8 8"
       />
-      <g className="stroke-brand-asleep" strokeWidth="4.5">
+      <g className="app-eyes-closed stroke-brand-asleep" strokeWidth="4.5">
         <path d="M43 62Q49 69 55 62" />
         <path d="M65 62Q71 69 77 62" />
       </g>
+      <OpenEyes className="app-eyes-open fill-brand-awake" />
     </svg>
   );
 }
@@ -28,17 +29,17 @@ function SleepingApp() {
 // On a wide screen the list covers the whole row and leaves the middle column to the Oki.
 export function AppCrew({ label }: Readonly<{ label: string }>) {
   return (
-    <div className="grid w-full grid-cols-[repeat(4,minmax(0,4.75rem))] items-end justify-center gap-x-3 gap-y-5 scene:grid-cols-[repeat(2,minmax(0,6.75rem))_11.875rem_repeat(2,minmax(0,6.75rem))] scene:gap-7">
+    <div className="scene grid w-full grid-cols-[repeat(4,minmax(0,4.75rem))] items-end justify-center gap-x-3 gap-y-5 scene:grid-cols-[repeat(2,minmax(0,6.75rem))_11.875rem_repeat(2,minmax(0,6.75rem))] scene:gap-7">
       <Oki className="col-span-full w-38.5 justify-self-center scene:col-span-1 scene:col-start-3 scene:row-start-1 scene:mb-8.5 scene:w-full" />
       <ul
         aria-label={label}
         className="col-span-full grid grid-cols-subgrid scene:row-start-1"
       >
         {APP_LINKS.map(({ name, href }) => (
-          <li key={name} className="scene:nth-3:col-start-4">
+          <li key={name} className="app scene:nth-3:col-start-4">
             <a
               href={href}
-              className="flex flex-col items-center gap-2.5 rounded-lg font-medium text-muted-foreground hover:text-foreground"
+              className="app-link flex flex-col items-center gap-2.5 rounded-lg font-medium text-muted-foreground hover:text-foreground"
             >
               <SleepingApp />
               <span>{name}</span>

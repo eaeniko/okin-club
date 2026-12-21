@@ -1,0 +1,107 @@
+/* Everything that moves on the page, in CSS only, so it works with JavaScript off. With no animation
+   running, the Oki looks ahead with its eyes open and the apps sleep. */
+.app-eyes-open {
+  opacity: 0;
+}
+
+/* A state, not motion: it also holds when paused and with reduced motion. !important wins over the
+   running animation without removing it: removed, it would start over when the mouse leaves, and the
+   app would wake up again by itself. */
+.app-link:is(:hover, :focus-visible) {
+  .app-eyes-open {
+    opacity: 1 !important;
+  }
+
+  .app-eyes-closed {
+    opacity: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oki-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 3s infinite;
+  }
+
+  .oki-glance {
+    animation: glance 8s 1s ease-in-out;
+  }
+
+  .app-eyes-open {
+    animation: show-for-a-while 2.6s var(--wake-delay);
+  }
+
+  .app-eyes-closed {
+    animation: hide-for-a-while 2.6s var(--wake-delay);
+  }
+
+  /* When the Oki's eyes arrive on each side: glance delay + 7.5% and 62% of its 8 seconds. */
+  .app:nth-child(-n + 2) {
+    --wake-delay: 1.6s;
+  }
+
+  .app:nth-child(n + 3) {
+    --wake-delay: 5.96s;
+  }
+}
+
+:root:has(.pause-motion:checked) .scene * {
+  animation: none;
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* In the units of the drawing: the Oki is 80 wide. */
+@keyframes glance {
+  0%,
+  45.5%,
+  54.5%,
+  100% {
+    transform: translateX(0);
+  }
+
+  7.5%,
+  38% {
+    transform: translateX(-8px);
+  }
+
+  62%,
+  92.5% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes show-for-a-while {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  10%,
+  90% {
+    opacity: 1;
+  }
+}
+
+@keyframes hide-for-a-while {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  10%,
+  90% {
+    opacity: 0;
+  }
+}

@@ -18,8 +18,15 @@ const TAB_STOPS = [
   "X",
   "Instagram",
   "LinkedIn",
+  "pause",
 ];
-const LANGUAGE_NAMES = ["English", "Português"];
+// The two stops whose name changes with the language of the page.
+const TRANSLATED_STOPS: Record<string, string> = {
+  English: "language",
+  Português: "language",
+  "Pause animation": "pause",
+  "Pausar animação": "pause",
+};
 
 for (const address of ADDRESSES) {
   test(`AC-13: axe finds no violation on ${address}`, async ({ page }) => {
@@ -80,7 +87,7 @@ for (const address of ADDRESSES) {
       const name = await focused.evaluate(
         (element) => (element.closest("label") ?? element).textContent,
       );
-      reached.push(LANGUAGE_NAMES.includes(name) ? "language" : name);
+      reached.push(TRANSLATED_STOPS[name] ?? name);
     }
 
     expect(reached).toEqual(TAB_STOPS);

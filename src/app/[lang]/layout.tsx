@@ -3,6 +3,7 @@ import { Fredoka, Unbounded } from "next/font/google";
 import { notFound } from "next/navigation";
 import { LANGUAGE_TAGS, LOCALES } from "@/lib/locales";
 import "../globals.css";
+import "../motion.css";
 import { getDictionary, hasLocale } from "./dictionaries";
 
 const unbounded = Unbounded({

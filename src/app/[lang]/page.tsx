@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { AppCrew } from "./_components/app-crew";
 import { LanguageLinks } from "./_components/language-links";
 import { Logo } from "./_components/logo";
+import { PauseMotion } from "./_components/pause-motion";
 import { SocialLinks } from "./_components/social-links";
 import { getDictionary, hasLocale } from "./dictionaries";
 
@@ -28,6 +29,9 @@ export default async function UnderConstructionPage({
         </p>
         <SocialLinks label={texts.socialLinksLabel} />
       </main>
+      <footer className="flex justify-center">
+        <PauseMotion label={texts.pauseMotionLabel} />
+      </footer>
     </div>
   );
 }
