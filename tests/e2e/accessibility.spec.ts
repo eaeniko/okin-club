@@ -3,8 +3,14 @@ import { expect, test } from "@playwright/test";
 
 const ADDRESSES = ["/", "/pt"];
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-// The narrowest phone, then both sides of the width where the Oki joins the row of apps.
-const SCREEN_WIDTHS = [320, 759, 760];
+// A 390 px phone zoomed to 200%, the narrowest phone, then both sides of the width where the Oki joins
+// the row of apps.
+const SCREENS = [
+  { width: 195, appRows: 2 },
+  { width: 320, appRows: 1 },
+  { width: 759, appRows: 1 },
+  { width: 760, appRows: 1 },
+];
 const SCREEN_HEIGHT = 640;
 const TAB_STOPS = [
   "language",
@@ -39,7 +45,7 @@ for (const address of ADDRESSES) {
     expect(violations).toEqual([]);
   });
 
-  for (const width of SCREEN_WIDTHS) {
+  for (const { width, appRows } of SCREENS) {
     test(`AC-13: ${address} fits ${String(width)} px, with the app names apart`, async ({
       page,
     }) => {
@@ -64,9 +70,10 @@ for (const address of ADDRESSES) {
           }),
         );
       expect(names).toHaveLength(4);
-      expect(new Set(names.map(({ top }) => top)).size).toBe(1);
+      expect(new Set(names.map(({ top }) => top)).size).toBe(appRows);
       for (const [index, name] of names.entries()) {
-        const previousRight = names[index - 1]?.right ?? 0;
+        const previous = names[index - 1];
+        const previousRight = previous?.top === name.top ? previous.right : 0;
         expect(name.left).toBeGreaterThan(previousRight);
         expect(name.right).toBeLessThanOrEqual(width);
       }
