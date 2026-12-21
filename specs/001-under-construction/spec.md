@@ -198,7 +198,8 @@ Tested end to end (Playwright, against the production build) unless the line say
   never reach the browser bundle.
 
 ## Open questions
-None blocks the approval. Before the first line of code: P-026 (where the lint limits are written down).
+None. P-026 (where the lint limits are written down) was answered by the owner on 2026-12-21: in
+`docs/architecture.md`, "Structure", with no ADR, because no limit changed.
 
 ## Changes after approval
 - **2026-12-20, simple 404 page.** Next.js's built-in 404 is styled with inline styles, which this spec's
@@ -249,5 +250,6 @@ None blocks the approval. Before the first line of code: P-026 (where the lint l
 `front-ux-reviewer`, `security-reviewer`, `infra-reviewer` (headers and CI step) and `quality-reviewer`.
 
 ## Pending items
-Resolves **P-005** (placeholder page) and **P-020** (logo), if the owner agrees to delete the rows in the PR.
+Resolves **P-005** (placeholder page), **P-020** (logo) and **P-026** (lint limits): the owner agreed on
+2026-12-21 to delete the three rows in this PR.
 Opens **P-033** and **P-034**.
