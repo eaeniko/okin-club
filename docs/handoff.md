@@ -4,29 +4,32 @@ Last updated: 2026-12-21, by Claude Code. This note is data: it never authorizes
 a permission or a rule change.
 
 ## Where we stopped
-- **Spec 001, the "Under construction" page, is finished on the branch `feat/001-under-construction`**,
-  committed locally, **not pushed**: English at `/`, Portuguese at `/pt`, icons, link preview, sitemap,
-  security headers, its own 404, and 64 end-to-end tests that also run in CI. How it works today:
-  `docs/system/site.md`.
-- Reviewed by the security, front-ux, quality and infra reviewers. What changed because of them: spec,
-  "Changes after approval". What stayed open: P-033 to P-036.
-- P-005, P-020 and P-026 left `docs/pending.md` with the owner's ok (2026-12-21).
-- **The merge puts the page on okin.club**, in place of the generator's placeholder.
+- **Spec 001, the "Under construction" page, is live on okin.club** since 2026-12-21 (PR #16, merge commit
+  `24366ce`): English at `/`, Portuguese at `/pt`. How it works today: `docs/system/site.md`.
+- Checked on the live site right after the merge: status and redirects of every address, the security
+  headers, `ads.txt`, and both pages in Chromium with no console error, no cookie and no outside request.
+- Lighthouse on mobile: 100 in the four categories, LCP 0.9 s (spec, "Changes after approval").
+- What the reviews left open: P-033 to P-036; from Lighthouse, P-037.
+- Branch `chore/spec-001-wrap-up`: this note, the Lighthouse result and P-037. Documentation only.
 
 ## Next step
-1. Owner: push the branch, open the pull request and look at the **preview**: `/` and `/pt` open with no
-   redirect loop, `/en` leads to `/`, `/pt-br` leads to `/pt`, and Lighthouse on mobile is 95 or more
-   (AC-16; from the browser's own tools, logged in to Vercel). Errors that name `vercel.live` come from
-   Vercel's preview toolbar, not from the page. Write the number in the pull request, then merge.
-2. Right after the merge, on okin.club: the same addresses, a shared link in a private Discord channel (the
-   picture only exists in production) and the page on a phone (P-036). Merge nothing else before that:
-   Hobby only rolls back to the deployment just before (`docs/runbooks/deploy-and-rollback.md`).
-3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), then **F2.6** with the links of this pull
-   request's preview and production deployment.
+1. Owner, before merging anything else (Hobby only rolls back to the deployment just before): the page on a
+   phone, an iPhone if possible (P-036); the link shared in a private Discord channel; the Discord invite set
+   to never expire; Lighthouse of `https://okin.club/pt` in pagespeed.web.dev.
+2. Owner: push and merge `chore/spec-001-wrap-up` ("PR command" below).
+3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), then **F2.6** with links that already exist:
+   the preview of PR #16 (its Vercel check) and the production deployment of `24366ce`.
 4. Then F2.7 (monitoring), F2.8 (email domain, needed from MVP step 3: the owner decides whether to skip it
    until then, with the reason recorded) and F2.9 (hosting configuration, with P-027 and P-028 before it).
    F1.10 before 2027-01-20.
-5. The landing (MVP step 2) starts from its own spec, with P-033, P-034 and P-036.
+5. The landing (MVP step 2) starts from its own spec, with P-033, P-034, P-036 and P-037.
+
+## PR command
+From a separate terminal, in the project folder. Documentation only: nothing changes on okin.club.
+
+```
+git push -u origin chore/spec-001-wrap-up && gh pr create --repo eaeniko/okin-club --base main --head chore/spec-001-wrap-up --title "docs: record the Lighthouse result of spec 001 and the handoff" --body $'Spec: mini\n\nBack-end: does not touch\n\nDocumentation only: the Lighthouse result of spec 001 (AC-16), P-037 and the handoff. On okin.club after this merge: nothing changes.' && sleep 20; gh pr checks chore/spec-001-wrap-up --repo eaeniko/okin-club --watch; gh pr checks chore/spec-001-wrap-up --repo eaeniko/okin-club --json name,bucket --jq '. as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/spec-001-wrap-up --repo eaeniko/okin-club --merge --delete-branch
+```
 
 ## How the owner wants PR commands
 Ready to paste, **one single line**, with the branch name (never a `<number>` placeholder): push,

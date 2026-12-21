@@ -108,7 +108,8 @@ Conditions the spec implies and that would hurt a visitor most; each has its tes
 ## Final check (before opening the PR)
 - [x] `sh scripts/run-scripts.sh lint format:check typecheck test`, `pnpm lint:dead`, `pnpm lint:dup`,
       `node scripts/check-constitution.mjs`, `pnpm build`, `pnpm test:e2e`: output pasted
-- [ ] AC-1 to AC-15 and AC-17 each have a test (done); AC-16 measured on the preview and written in the PR
+- [ ] AC-1 to AC-15 and AC-17 each have a test (done); AC-16 measured in production on 2026-12-21 (spec,
+      "Changes after approval"); missing: `/pt`
 - [x] Reviewers: front-ux, security, infra and quality
 - [x] `specs/README.md`: status "done"
-- [ ] PR with the template, `Spec: specs/001-under-construction` and `Back-end: does not touch`
+- [x] PR with the template, `Spec: specs/001-under-construction` and `Back-end: does not touch`

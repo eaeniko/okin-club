@@ -220,6 +220,12 @@ None. P-026 (where the lint limits are written down) was answered by the owner o
     own, and everything turned black. In a browser tab it looks the same.
   - **Label for screen readers** on the social links, missing from the table of texts: "Okin links" / "Links
     do Okin".
+- **2026-12-21, AC-16 measured in production.** The owner merged before measuring on the preview, so the
+  numbers come from PageSpeed Insights (Lighthouse 13.8.0) on the live site. Mobile (Moto G Power, slow 4G):
+  Performance 100, Accessibility 100, Best Practices 100, SEO 100; LCP 0.9 s, CLS 0, Total Blocking Time
+  0 ms. Desktop: 100 in the four, LCP 0.2 s. The report does not say which of the two pages it measured
+  (taken as `/`); `/pt` still has to be measured. `next analyze` (2026-12-20): only Next.js and React reach the
+  browser, no code of ours.
 
 ## Module: Security
 **Threats in 15 minutes**

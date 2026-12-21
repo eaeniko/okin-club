@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-036
+Last number used: P-037
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -77,6 +77,7 @@ Last number used: P-036
 | P-034 | okin.club's link preview (Open Graph) uses the small Oki icon, not a large cover. The brand's 1200×630 cover promises a single login that does not exist yet, so it was left out. Needs a cover without that sentence, from the owner's brand kit | Pending decision | no | 2026-12-20, spec 001 | brand kit, then the page metadata | landing spec (MVP step 2) |
 | P-035 | `SECURITY.md` still has the template's placeholder address (`security@YOURDOMAIN`) and says new packages wait 3 days, while `pnpm-workspace.yaml` waits 7. Decide the contact (GitHub's private report alone, or also an address that exists) and correct both. Raised by the spec 001 security review | Flaw | yes | 2026-12-20, spec 001 security review | `SECURITY.md` | before trail item F5.10 |
 | P-036 | The "Under construction" page was tested only in Chromium. On a real iPhone (Safari) and in Firefox: does "Pause animation" stop everything and show its check mark, does a tap on an app open its link at the first try, does the tab icon have its colors, and does VoiceOver announce "Coming next" as a list of 4 items (Safari may drop the list when it has no markers; the fix is `role="list"`)? Raised by the spec 001 front-ux review | Not verified | no | 2026-12-21, spec 001 front-ux review | `src/app/[lang]/` | landing spec (MVP step 2) |
+| P-037 | Lighthouse gives Best Practices 100 but lists three hardening headers without scoring them: `Cross-Origin-Opener-Policy`, Trusted Types and a stronger `Strict-Transport-Security`. Decide which ones the site adopts. Care with `includeSubDomains` and `preload`: they bind every `okin.club` subdomain to HTTPS and are slow to undo | Pending decision | yes | 2026-12-21, Lighthouse on okin.club | `src/lib/security-headers.ts` | landing spec (MVP step 2), with P-033 |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
