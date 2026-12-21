@@ -81,9 +81,11 @@ at build time.
 
 ### Languages and addresses
 - The language lives in the path, never in a cookie: English at the root (`okin.club/`), pt-BR under
-  `/pt-br/`. The exact routing is in the "Under construction" page spec.
-- `en` and `pt-br` join the reserved-name list of P-010, because the public profiles will share the root
-  path.
+  `/pt`. The exact routing is in the "Under construction" page spec.
+- **Changed on 2026-12-20 (owner, spec 001):** pt-BR moved from `/pt-br/` to the shorter `/pt`, before any
+  page was live there; `/pt-br` redirects to it. `<html lang>` and `hreflang` stay `pt-BR`.
+- `en`, `pt` and `pt-br` join the reserved-name list of P-010, because the public profiles will share the
+  root path.
 
 ### Hosting: Vercel Hobby
 - Hobby is for non-commercial use only: no financial gain for anyone involved, which includes ads

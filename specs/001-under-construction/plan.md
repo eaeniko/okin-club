@@ -67,7 +67,7 @@ export const LOCALE_PATHS: Record<Locale, string>;  // en → "/", pt → "/pt"
 The mockup generator with the exact shapes and sizes is `version_mix(crew)` in the session's scratchpad; its
 path goes in the agent's prompt.
 - [ ] Failing tests, `tests/e2e/content.spec.ts`: every text of the spec's table; the four app names; exactly
-      three app links and six social links, by exact address; the language link and its `lang`
+      four app links and six social links, by exact address; the language link and its `lang`
 - [ ] Failing tests, `tests/e2e/motion.spec.ts`: the blink animation lasts 3 s and repeats forever, the glance
       runs once; pausing with the keyboard leaves no running animation (`document.getAnimations()`), and
       unpausing brings the blink back; the same with JavaScript off (computed `animation-name`); with reduced

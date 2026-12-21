@@ -51,9 +51,9 @@ other language at the top right.
 - **Scene:** the white Oki in the middle; beside it four dashed, empty hexagons named **Skills**,
   **Forum**, **Tracker** and **LIT**. On a phone the Oki is on top and the four are in a row below, with
   the names always visible. No date or order is promised.
-- **App links:** Skills `https://skills.okin.club`, Tracker `https://tracker.okin.club` and LIT
-  `https://lit.okin.club` are links (all three answered 200 on 2026-12-20). With the mouse over one, or the
-  keyboard focus on it, that app opens its eyes. Forum is only a name: the owner did not ask for its link.
+- **App links:** Skills `https://skills.okin.club`, Forum `https://forum.okin.club`, Tracker
+  `https://tracker.okin.club` and LIT `https://lit.okin.club` (all four answered 200 on 2026-12-20). With the
+  mouse over one, or the keyboard focus on it, that app opens its eyes.
 - **Social links**, in this order: Discord `https://discord.gg/f4N4YagkNQ`, GitHub
   `https://github.com/eaeniko`, YouTube `https://www.youtube.com/@eaeniko`, X `https://x.com/eaeniko`,
   Instagram `https://www.instagram.com/eaeniko/`, LinkedIn `https://www.linkedin.com/in/eaeniko/`.
@@ -76,7 +76,8 @@ Tested end to end (Playwright, against the production build) unless the line say
 
 **Content**
 - **AC-6:** Each page shows every text of the table above in its language, the four app names, and exactly
-  the three app links and six social links listed. The language link leads to the other page and carries its own `lang`.
+  the four app links and six social links listed. The language link leads to the other page and carries its
+  own `lang`.
 - **AC-7 (unit):** The two dictionaries have the same keys and no empty text.
 
 **Search**
@@ -162,7 +163,7 @@ Tested end to end (Playwright, against the production build) unless the line say
   stay `pt-BR`. ADR 0005 gets a dated note, and the reserved names of P-010 gain `pt`.
 - The page names the four next apps. `docs/product.md` had only the sentence and the links.
 - YouTube, Instagram and LinkedIn join Discord, GitHub and X. `docs/product.md` and `docs/privacy.md` follow.
-- Skills, Tracker and LIT link to their subdomains.
+- Skills, Forum, Tracker and LIT link to their subdomains.
 - The favicon, the home-screen icon and the link preview are part of this page. The preview uses the brand's
   square icon with a small card, so it needs no new artwork.
 - A visible pause control. WCAG 2.2.2 (level A) asks for a way to pause automatic motion longer than 5
