@@ -162,7 +162,20 @@ The essentials of the twelve-factor app.
   memory); structured logs on stdout, with no secret and no unnecessary personal data.
 - Slow work (email, AI, report) outside the request: a queue or an idempotent job.
 - Cache only public data, or with a key that includes the user/tenant.
-- Three separate environments: local, preview (fake data, protected) and production.
+- Three separate environments: local, preview (fake data, protected) and production (trail items F2.1
+  and F2.2, checked on 2026-12-20):
+
+| Environment | Runs | URL | Who can open it |
+|---|---|---|---|
+| Local (development) | `pnpm dev` on the owner's machine | `http://localhost:3000` | that machine only |
+| Preview (the trail's "staging") | Vercel, one deployment per pull request (ADR 0005) | the `*.vercel.app` URL in the pull request's Vercel check | the owner only: Vercel Authentication (Standard Protection) sends anyone without a login to the login page |
+| Production | Vercel, on every merge into `main` | `https://okin.club` | everyone |
+
+- `okinclub.com.br`, `www.okinclub.com.br` and the Vercel project's own domain redirect to
+  `https://okin.club` with a permanent 308. `www.okin.club` answers a temporary 307 from a rule outside
+  the project's domain list (P-027).
+- Staging is the preview: custom environments are a Vercel Pro feature. If a fixed staging address is
+  ever needed, it is a `staging` branch with its own domain assigned to Preview (A24).
 
 ## Quality
 - TDD: a failing test first, then the code. Every acceptance criterion of the spec has a test.
