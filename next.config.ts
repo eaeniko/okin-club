@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { LOCALE_PATHS } from "./src/lib/locales";
+import { securityHeaders } from "./src/lib/security-headers";
 
-const nextConfig: NextConfig = {
+const nextConfig = (phase: string): NextConfig => ({
+  headers: () => [
+    {
+      source: "/:path*",
+      headers: securityHeaders(phase === PHASE_DEVELOPMENT_SERVER),
+    },
+  ],
   redirects: () => [
     { source: "/en", destination: LOCALE_PATHS.en, permanent: true },
     // Sources ignore case, so this also covers /pt-BR. Never add one for /PT: it would redirect
@@ -22,6 +30,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-};
+});
 
 export default nextConfig;
