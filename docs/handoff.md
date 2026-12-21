@@ -19,14 +19,15 @@ a permission or a rule change.
   Stack, Sentry (only with code of ours on a server). The public status page is P-038.
 - **F2.8 (email domain): the Google Workspace part is done** (SPF, DKIM and DMARC `p=quarantine` on `okin.club`); the
   Resend part waits for the waitlist (reason and date in `docs/trail.md`).
-- Branch `chore/f2-8-email-domain`. Documentation only.
+- `www.okin.club` redirects with 308 (P-027 closed); the DNS stays on Vercel (ADR 0006, P-028 closed).
+- Branch `chore/dns-decisions`. Documentation only.
 
 ## Next step
-1. Owner: push and merge `chore/f2-8-email-domain` ("PR command" below).
-   P-039 (reserved): the owner has the steps from the session of 2026-12-21.
+1. Owner: push and merge `chore/dns-decisions` ("PR command" below).
 2. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request,
    and the review of Dependabot's PR #19.
-3. **F2.9** (hosting configuration), with P-027 and P-028 before it.
+3. **F2.9** (hosting configuration): the owner's steps in the Vercel dashboard, then fill in
+   `docs/system/hosting.md`. It does not wait for P-021.
    F1.10 before 2027-01-20.
 4. The landing (MVP step 2) starts from its own spec, with P-033, P-034, P-036, P-037, F2.7 and P-038.
 
@@ -34,7 +35,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder. Documentation only: nothing changes on okin.club.
 
 ```
-git push -u origin chore/f2-8-email-domain && gh pr create --repo eaeniko/okin-club --base main --head chore/f2-8-email-domain --title "docs: record the email domain check of trail item F2.8" --body $'Spec: mini\n\nBack-end: does not touch\n\nDocumentation only: trail item F2.8 (okin.club email authenticated; the Resend part waits for the waitlist), the journal, the notebook and the handoff. On okin.club after this merge: nothing changes.' && sleep 20; gh pr checks chore/f2-8-email-domain --repo eaeniko/okin-club --watch; gh pr checks chore/f2-8-email-domain --repo eaeniko/okin-club --json name,bucket --jq '. as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/f2-8-email-domain --repo eaeniko/okin-club --merge --delete-branch
+git push -u origin chore/dns-decisions && gh pr create --repo eaeniko/okin-club --base main --head chore/dns-decisions --title "docs: record the DNS decision (ADR 0006) and the www redirect" --body $'Spec: mini\n\nBack-end: does not touch\n\nDocumentation only: ADR 0006 (the DNS stays on Vercel), the permanent redirect of www.okin.club and the handoff.\n\nPending items resolved: P-027, P-028, P-039: reserved (security). On okin.club after this merge: nothing changes.' && sleep 20; gh pr checks chore/dns-decisions --repo eaeniko/okin-club --watch; gh pr checks chore/dns-decisions --repo eaeniko/okin-club --json name,bucket --jq '. as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/dns-decisions --repo eaeniko/okin-club --merge --delete-branch
 ```
 
 ## How the owner wants PR commands
@@ -51,7 +52,7 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 ```
 
 ## Open decisions
-- P-021 (from 2026-12-23); P-027 and P-028 (before F2.9); P-035 (contact in `SECURITY.md`, before F5.10).
+- P-021 (from 2026-12-23); P-035 (contact in `SECURITY.md`, before F5.10).
 - P-024 is marked "Security? yes" and described in a public file. The security reviewer suggested the
   owner choose between "Security? no" (the script only reads the repository's own files; a fork PR can
   already run any code in CI through its own tests) and "reserved (security)". Left as it is until the
@@ -109,4 +110,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   root outside this repository.
 
 ## Resume line
-Read `docs/handoff.md`; check that `chore/f2-8-email-domain` is merged, then P-027 and P-028, before F2.9; from 2026-12-23, P-021.
+Read `docs/handoff.md`; check that `chore/dns-decisions` is merged, then F2.9; from 2026-12-23, P-021.

@@ -175,9 +175,9 @@ The essentials of the twelve-factor app.
 | Preview (the trail's "staging") | Vercel, one deployment per pull request (ADR 0005) | the `*.vercel.app` URL in the pull request's Vercel check | the owner only: Vercel Authentication (Standard Protection) sends anyone without a login to the login page |
 | Production | Vercel, on every merge into `main` | `https://okin.club` | everyone |
 
-- `okinclub.com.br`, `www.okinclub.com.br` and the Vercel project's own domain redirect to
-  `https://okin.club` with a permanent 308. `www.okin.club` answers a temporary 307 from a rule outside
-  the project's domain list (P-027).
+- `www.okin.club`, `okinclub.com.br`, `www.okinclub.com.br` and the Vercel project's own domain redirect to
+  `https://okin.club` with a permanent 308, all set in the project's domain list (checked on 2026-12-21).
+- The DNS is on Vercel's nameservers, without DNSSEC, until there is a login or a payment (ADR 0006).
 - Staging is the preview: custom environments are a Vercel Pro feature. If a fixed staging address is
   ever needed, it is a `staging` branch with its own domain assigned to Preview (A24).
 
