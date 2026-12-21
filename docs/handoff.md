@@ -9,13 +9,14 @@ a permission or a rule change.
 - Checked on the live site right after the merge: status and redirects of every address, the security
   headers, `ads.txt`, and both pages in Chromium with no console error, no cookie and no outside request.
 - Lighthouse on mobile: 100 in the four categories, LCP 0.9 s (spec, "Changes after approval").
+- Owner's check on an Android phone: pause, app links and tab icon fine; the link preview shows on WhatsApp
+  and Instagram. iPhone, Firefox and screen reader not tested (P-036).
 - What the reviews left open: P-033 to P-036; from Lighthouse, P-037.
-- Branch `chore/spec-001-wrap-up`: this note, the Lighthouse result and P-037. Documentation only.
+- Branch `chore/spec-001-wrap-up`: this note, the Lighthouse result, the phone check and P-037. Documentation only.
 
 ## Next step
-1. Owner, before merging anything else (Hobby only rolls back to the deployment just before): the page on a
-   phone, an iPhone if possible (P-036); the link shared in a private Discord channel; the Discord invite set
-   to never expire; Lighthouse of `https://okin.club/pt` in pagespeed.web.dev.
+1. Owner: confirm that the Discord invite on the page is set to never expire (not confirmed yet; it does not
+   hold the merge). The other checks of the live page are done (spec 001, "Changes after approval").
 2. Owner: push and merge `chore/spec-001-wrap-up` ("PR command" below).
 3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), then **F2.6** with links that already exist:
    the preview of PR #16 (its Vercel check) and the production deployment of `24366ce`.
@@ -103,4 +104,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   root outside this repository.
 
 ## Resume line
-Read `docs/handoff.md`; check that PRs #14 (F2.1 to F2.5) and "docs: record four kit suggestions" are merged, then start spec 001 (the "Under construction" page) with brainstorming, asking the owner for the logo SVG, the links and the P-004 ok.
+Read `docs/handoff.md`; check that `chore/spec-001-wrap-up` is merged, then, from 2026-12-23, do P-021 and F2.6.
