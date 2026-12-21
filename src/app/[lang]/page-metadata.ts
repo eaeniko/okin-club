@@ -13,8 +13,17 @@ const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
   pt: "pt_BR",
 };
 
-// The preview image is the file beside this one: kept in src/app/, like the icons, it would be dropped,
-// because this openGraph replaces everything an outer folder adds to it.
+// A plain file in public/, not Next.js's opengraph-image file: in this folder that one would answer
+// under any first segment (/xx/opengraph-image.png), running code on every visit.
+const PREVIEW_IMAGE_SIZE = 512;
+const PREVIEW_IMAGE = {
+  url: "/link-preview.png",
+  type: "image/png",
+  width: PREVIEW_IMAGE_SIZE,
+  height: PREVIEW_IMAGE_SIZE,
+  alt: "Okin Club",
+};
+
 export function pageMetadata(
   locale: Locale,
   title: string,
@@ -38,7 +47,13 @@ export function pageMetadata(
       alternateLocale: LOCALES.filter((other) => other !== locale).map(
         (other) => OPEN_GRAPH_LOCALES[other],
       ),
+      images: [PREVIEW_IMAGE],
     },
-    twitter: { card: "summary", title, description },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+      images: [PREVIEW_IMAGE],
+    },
   };
 }

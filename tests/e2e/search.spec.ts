@@ -51,11 +51,10 @@ const ICONS = [
     source: "src/app/apple-icon.png",
   },
 ];
-// Next.js serves an image kept in app/[lang] from one address for all the languages.
 const PREVIEW_IMAGE = {
-  path: "/-/opengraph-image.png",
+  path: "/link-preview.png",
   contentType: "image/png",
-  source: "src/app/[lang]/opengraph-image.png",
+  source: "public/link-preview.png",
 };
 
 function readMeta(page: Page, attribute: "name" | "property", prefix: string) {
@@ -117,7 +116,7 @@ for (const expected of PAGES) {
       const imageUrl =
         openGraph.find(([property]) => property === "og:image")?.[1] ?? "";
 
-      expect(imageUrl).toContain(`${ENGLISH_URL}${PREVIEW_IMAGE.path}`);
+      expect(imageUrl).toBe(`${ENGLISH_URL}${PREVIEW_IMAGE.path}`);
       expectTags(openGraph, {
         "og:type": "website",
         "og:site_name": "Okin Club",
@@ -231,4 +230,15 @@ test("AC-9: ads.txt answers exactly the file of the repository", async ({
 
   expect(response.status()).toBe(200);
   expect(await response.body()).toEqual(await readFile("public/ads.txt"));
+});
+
+// Opened on its own, the file gets the site's policy too, which blocks the <style> inside it.
+test("AC-17: the SVG icon keeps its colors when its style is blocked", async ({
+  page,
+}) => {
+  await page.goto("/icon.svg");
+
+  await expect(page.locator("path")).toHaveCSS("fill", "rgb(20, 18, 31)");
+  for (const eye of await page.locator("rect").all())
+    await expect(eye).toHaveCSS("fill", "rgb(244, 241, 255)");
 });

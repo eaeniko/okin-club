@@ -68,7 +68,18 @@ for (const { source, target } of REDIRECTS) {
   });
 }
 
-for (const address of ["/xx", "/pt/xx"]) {
+for (const address of ["/", "/pt"]) {
+  test(`AC-5: ${address} is served from the build, not rendered on each visit`, async ({
+    request,
+  }) => {
+    const response = await request.get(address);
+
+    // Next.js sends this header only for a page it prerendered.
+    expect(response.headers()["x-nextjs-cache"]).toBe("HIT");
+  });
+}
+
+for (const address of ["/xx", "/pt/xx", "/PT", "/xx/opengraph-image.png"]) {
   test(`AC-3: ${address} answers 404`, async ({ request }) => {
     const response = await request.get(address);
 
