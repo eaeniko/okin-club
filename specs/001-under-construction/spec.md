@@ -27,8 +27,8 @@ base (languages, brand, headers) that the landing of step 2 reuses.
 - Any form, email field, waitlist, cookie, analytics or browser storage.
 - Choosing the language for the visitor (by browser language, country or an earlier visit).
 - Product cards, roadmap, news and light mode (step 2 or later).
-- A 404 page with the Okin look: with one layout per language, Next.js only offers it as an experimental
-  feature. The built-in 404 stays.
+- A 404 page with the full Okin look (fonts, Oki): with one layout per language, Next.js only offers it as an
+  experimental feature. See "Changes after approval" for the simple one.
 - A large cover (1200×630) for link previews: the brand's cover promises a single login that does not exist
   yet (P-034). The preview uses the Oki icon.
 - A Content Security Policy without `'unsafe-inline'` (P-033).
@@ -170,7 +170,7 @@ Tested end to end (Playwright, against the production build) unless the line say
   seconds beside other content, with no exception for decoration.
 
 **Technical decisions (proposed; approved with this spec)**
-- **`'unsafe-inline'` for scripts, for now.** Next.js puts 5 inline scripts in each static page. Allowing
+- **`'unsafe-inline'` for scripts, for now.** Next.js puts several inline scripts in each static page. Allowing
   them by hash is experimental and covers only external files, and a nonce would make the pages dynamic. The
   risk is low because the page takes no input, and everything else in the policy is closed. This goes
   against the B04 checklist and postpones the hash policy ADR 0005 expected here: P-033, before any form.
@@ -200,6 +200,13 @@ Tested end to end (Playwright, against the production build) unless the line say
 ## Open questions
 None blocks the approval. Before the first line of code: P-026 (where the lint limits are written down).
 
+## Changes after approval
+- **2026-12-20, simple 404 page.** Next.js's built-in 404 is styled with inline styles, which this spec's
+  policy blocks, so it showed as raw text (security review). Loosening the policy for it would be the wrong
+  trade. `src/app/not-found.tsx` replaces it, with no experimental feature: dark, system font, one line and
+  one link to the home page in each language. Limit: Next.js writes the `<html>` of that page without a
+  `lang`, so each text carries its own.
+
 ## Module: Security
 **Threats in 15 minutes**
 - **Spoofing:** not applicable, no identity. Another site framing the page is stopped by
@@ -217,8 +224,7 @@ None blocks the approval. Before the first line of code: P-026 (where the lint l
 - **Main device and network:** a phone on 4G, arriving from a Discord, YouTube or LinkedIn link.
 - **Search:** both pages are public and indexed. Previews stay behind Vercel's login.
 - **Design source:** the approved mockup and the brand kit; `DESIGN.md` is filled in this change.
-- **States:** the page is static, so there is no loading, empty or error state. The error case is the
-  built-in 404.
+- **States:** the page is static, so there is no loading, empty or error state. The error case is the 404.
 - **Accessibility:** WCAG 2.2 AA. The Oki and the hexagons are decorative (hidden from screen readers); the
   app names are real text in a labelled list. The logo has the text alternative "Okin Club" in both
   languages.

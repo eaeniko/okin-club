@@ -18,6 +18,7 @@ List and explanation in [`.env.example`](.env.example). Production secrets live 
 
 ## Tests
 `pnpm lint` · `pnpm format:check` · `pnpm lint:dead` · `pnpm lint:dup` · `pnpm typecheck` · `pnpm test` ·
+`pnpm build && pnpm test:e2e` (in a real browser) ·
 `node scripts/check-constitution.mjs` (what each one checks: `AGENTS.md`, "Commands"). CI runs everything again on each PR.
 
 ## Deploy

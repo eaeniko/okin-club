@@ -82,17 +82,17 @@ okin-club/
 ├─ docs/                 this file, system/, adr/, runbooks/, trail, pending items
 ├─ specs/                NNN-<slug>/spec.md + plan.md; _template/, _modules/
 ├─ scripts/              repository checks (constitution, commit message, push guard)
-├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ (later)
-│                        Playwright tests; e2e/plans/ the test plans
-├─ public/               files served as they are: ads.txt (AdSense authorization of the domain); the logo later
+├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ Playwright
+│                        tests; e2e/plans/ the test plans
+├─ public/               files served as they are: ads.txt (AdSense authorization of the domain)
 └─ src/
    ├─ app/               routes only: layout, page, globals.css, metadata files;
-   │                     [lang]/ from the "Under construction" page spec (ADR 0005);
+   │                     [lang]/ one page tree for both languages (spec 001);
    │                     _components/ for a component only one route uses
    ├─ features/<area>/   (later) products, roadmap, news; waitlist from MVP step 3:
    │                     components/, server/ (import 'server-only'), schemas.ts (Zod)
    ├─ components/ui/     (later) generic visual components    ┐ only when a second
-   ├─ lib/               (later) pure functions named by       │ feature needs the
+   ├─ lib/               pure functions and constants named by  │ feature needs the
    │                     subject (format-date.ts)              │ same piece
    ├─ server/            (later) shared server-only code       ┘
    └─ env.ts             (later) the only reader of process.env (Zod)
