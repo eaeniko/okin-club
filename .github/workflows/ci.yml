@@ -102,6 +102,7 @@ jobs:
       # Chromium only, headless; --with-deps installs the system libraries it needs.
       - name: Install Chromium for the end-to-end tests
         if: steps.detect.outputs.has_node == 'true'
+        timeout-minutes: 5
         run: pnpm exec playwright install --with-deps --only-shell chromium
 
       # Against the production build of the step above (playwright.config.ts starts the server).
