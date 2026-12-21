@@ -2,7 +2,7 @@
 
 Last checked: 2026-12-21 · Plan: Hobby
 
-How the hosting is protected **today**. Trail item F2.9 (still open: see "Firewall" and "Bots"). Base: B17
+How the hosting is protected **today**. Trail item F2.9 (still open: the "Scanning" rule in "Firewall"). Base: B17
 (firewall), B07 (platform), A24 (plans). No secret, token, anyone's IP or internal URL.
 
 ## Account
@@ -27,9 +27,8 @@ route that takes a POST.
 
 ## Bots
 - **Bot Protection:** Log since 2026-12-21 (set by the owner). Decide on Challenge after looking at what it logs.
-- **AI Bots:** available on Hobby. The owner turned it on in the dashboard on 2026-12-21, but the active
-  configuration does not have it yet (a change only counts after "Publish"), so AI crawlers can read the site.
-  Still to decide: Log (recommended: they read the site, and the owner sees which ones) or Deny.
+- **AI Bots:** Log since 2026-12-21, for both groups (crawlers that train models and assistants that answer people).
+  Reason: okin.club is Okin's public front door, so AIs may read it, and the owner sees which ones do.
 - **Attack Mode:** off. It is the emergency button during an attack.
 
 ## DNS and email
