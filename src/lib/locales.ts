@@ -11,3 +11,9 @@ export const LOCALE_PATHS: Record<Locale, string> = {
   en: "/",
   pt: "/pt",
 };
+
+// Each language by its own name, whatever the language of the page.
+export const LANGUAGE_NAMES: Record<Locale, string> = {
+  en: "English",
+  pt: "Português",
+};

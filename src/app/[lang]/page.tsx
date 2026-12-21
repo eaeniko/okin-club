@@ -1,4 +1,8 @@
 import { notFound } from "next/navigation";
+import { AppCrew } from "./_components/app-crew";
+import { LanguageLinks } from "./_components/language-links";
+import { Logo } from "./_components/logo";
+import { SocialLinks } from "./_components/social-links";
 import { getDictionary, hasLocale } from "./dictionaries";
 
 export default async function UnderConstructionPage({
@@ -9,9 +13,21 @@ export default async function UnderConstructionPage({
   const texts = await getDictionary(lang);
 
   return (
-    <main>
-      <h1>{texts.mainSentence}</h1>
-      <p>{texts.state}</p>
-    </main>
+    <div className="flex min-h-svh flex-col px-[clamp(1.25rem,4vw,3rem)] py-[clamp(1rem,3vw,2.25rem)]">
+      <header className="flex items-center justify-between gap-4">
+        <Logo />
+        <LanguageLinks current={lang} />
+      </header>
+      <main className="flex flex-1 flex-col items-center justify-center gap-[clamp(1.375rem,2.4vw,1.875rem)] py-8 text-center">
+        <AppCrew label={texts.appListLabel} />
+        <h1 className="max-w-232 font-brand text-display font-extrabold text-balance">
+          {texts.mainSentence}
+        </h1>
+        <p className="text-lg text-balance text-muted-foreground">
+          {texts.state}
+        </p>
+        <SocialLinks label={texts.socialLinksLabel} />
+      </main>
+    </div>
   );
 }
