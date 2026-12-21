@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-032
+Last number used: P-034
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -76,6 +76,8 @@ Last number used: P-032
 | P-030 | The size table in the template's `specs/README.md` could have a "foundation" row: setup work such as installing the stack (PR #11 here) has no spec but is far more than a mini change, and today it fits no row | kit | no | 2026-12-20, F1.7 session | kit (`template-projeto` `specs/README.md`) | owner decides |
 | P-031 | The kit's first-deploy guidance could warn that, with the hosting's Git integration, the first pull request whose build succeeds goes to production on merge: here PR #11 replaced the old landing with the generator's placeholder page (2026-12-20, P-005). Before that merge, check what it changes on the live site | kit | no | 2026-12-20, F1.7 | kit (knowledge base A10 and A24, the template's deploy runbook) | owner decides |
 | P-032 | F1.10 and F5.11 could default to the critical-accounts inventory as a secure note in the password manager instead of a plain-text `contas-criticas.md`, so no file on disk maps the accounts; the proof becomes the owner's "reviewed on <date>". The kit could also teach the recovery chain without a circle: the master password in the owner's head, the manager's recovery code with someone outside every account, and the 2FA codes in a separate authenticator app | kit | yes | 2026-12-20, F1.10 | kit (`template-projeto` `docs/trail.md` F1.10 and F5.11, knowledge base B09) | owner decides |
+| P-033 | The site's Content Security Policy allows inline scripts (`'unsafe-inline'`), because Next.js 16.5 puts inline scripts in static pages and only offers hashes as an experimental feature for external files. Accepted for the "Under construction" page, which takes no input (owner, 2026-12-20, spec 001). Replace it with a policy by hash, or whatever Next.js offers by then, so an injected script does not run | Pending decision | yes | 2026-12-20, spec 001 | `next.config.ts` and the landing spec (MVP step 2) | in the landing spec; at the latest before the waitlist form (MVP step 3) |
+| P-034 | okin.club's link preview (Open Graph) uses the small Oki icon, not a large cover. The brand's 1200×630 cover promises a single login that does not exist yet, so it was left out. Needs a cover without that sentence, from the owner's brand kit | Pending decision | no | 2026-12-20, spec 001 | brand kit, then the page metadata | landing spec (MVP step 2) |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
