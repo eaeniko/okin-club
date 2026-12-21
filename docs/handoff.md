@@ -26,7 +26,8 @@ a permission or a rule change.
   same placeholder page.
 
 ## Next step
-1. Owner: push and merge `chore/f2-infra-basics` (command below).
+1. Owner: merge PR #14 (`chore/f2-infra-basics`), then push and merge `chore/kit-suggestions` (P-029 to
+   P-032, documentation only).
 2. **Spec 001, the "Under construction" page** (MVP step 1; a free item done early: F4.2/F5.6). It
    covers: the one-sentence description in English and pt-BR, the links, the logo (P-020), `/pt-br/`
    routing (ADR 0005), dark mode and a minimal `DESIGN.md` (F1.11, after P-004), metadata in place of
@@ -43,14 +44,14 @@ a permission or a rule change.
    P-027 and P-028 before it). F1.10 before 2027-01-20.
 
 ## PR commands
-One line, from a separate terminal (not the `!` prefix: it inherits the read-only `gh` token). It
-pushes, opens the PR, waits for the checks and merges only if every check except `Vercel` passed or
-was skipped and `ci` is among them. The body file is in the session's scratchpad, which a reboot may
-clear: `Spec: mini`, `Back-end: does not touch`, the P-027 and P-028 rows, and "On okin.club after
-this merge: nothing changes".
+One line, from a separate terminal (not the `!` prefix: it inherits the read-only `gh` token), run only
+after PR #14 merged, so this PR shows only its own commit. It pushes, opens the PR, waits for the checks
+and merges only if every check except `Vercel` passed or was skipped and `ci` is among them. The body
+file is in the session's scratchpad, which a reboot may clear: `Spec: mini`, `Back-end: does not
+touch`, the P-029 to P-032 rows, and "On okin.club after this merge: nothing changes".
 
 ```
-git push -u origin chore/f2-infra-basics && gh pr create --repo eaeniko/okin-club --base main --head chore/f2-infra-basics --title "docs: map the environments and check secrets (F2.1-F2.5), skip F1.10 for now" --body-file <body file> && sleep 20; gh pr checks chore/f2-infra-basics --repo eaeniko/okin-club --watch; gh pr checks chore/f2-infra-basics --repo eaeniko/okin-club --json name,bucket --jq '[.[] | select(.name != "Vercel")] as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/f2-infra-basics --repo eaeniko/okin-club --merge --delete-branch
+git push -u origin chore/kit-suggestions && gh pr create --repo eaeniko/okin-club --base main --head chore/kit-suggestions --title "docs: record four kit suggestions (P-029 to P-032)" --body-file <body file> && sleep 20; gh pr checks chore/kit-suggestions --repo eaeniko/okin-club --watch; gh pr checks chore/kit-suggestions --repo eaeniko/okin-club --json name,bucket --jq '[.[] | select(.name != "Vercel")] as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/kit-suggestions --repo eaeniko/okin-club --merge --delete-branch
 ```
 
 ## How the owner wants PR commands
@@ -68,13 +69,8 @@ Drop the `Vercel` exception from the filter once the "Under construction" page d
   owner choose between "Security? no" (the script only reads the repository's own files; a fork PR can
   already run any code in CI through its own tests) and "reserved (security)". Left as it is until the
   owner decides.
-- Kit suggestions to offer the owner once, one line each ("Isso serve para o kit: ... Anoto?"):
-  (1) the template's CI and pre-push could run `optional:format:check`; (2) the `specs/README.md` size
-  table could have a "foundation" row; (3) the kit's first-deploy guidance could warn that, with a
-  hosting Git integration, the first PR with a buildable app goes to production on merge (as happened
-  here on 2026-12-20); (4) F1.10 and F5.11 could default to the critical-accounts inventory as a secure
-  note in the password manager instead of a plain-text `contas-criticas.md`. All four offered on
-  2026-12-20 in the F2.1–F2.5 session; record only what the owner accepts.
+- The four kit suggestions offered on 2026-12-20 were accepted by the owner and recorded as P-029 to
+  P-032 (type `kit`), in the `chore/kit-suggestions` pull request.
 - Older: P-003, P-010, P-004 (design vocabulary, before F1.11), P-007, P-009, P-020.
 
 ## Left as the generator wrote it, on purpose
@@ -126,4 +122,4 @@ Drop the `Vercel` exception from the filter once the "Under construction" page d
   root outside this repository.
 
 ## Resume line
-Read `docs/handoff.md`; check that the `chore/f2-infra-basics` PR (F2.1 to F2.5) is merged, then start spec 001 (the "Under construction" page) with brainstorming, asking the owner for the logo SVG, the links and the P-004 ok.
+Read `docs/handoff.md`; check that PRs #14 (F2.1 to F2.5) and "docs: record four kit suggestions" are merged, then start spec 001 (the "Under construction" page) with brainstorming, asking the owner for the logo SVG, the links and the P-004 ok.
