@@ -6,6 +6,7 @@ import { LANGUAGE_TAGS, LOCALES } from "@/lib/locales";
 import "../globals.css";
 import "../motion.css";
 import { getDictionary, hasLocale } from "./dictionaries";
+import { pageMetadata } from "./page-metadata";
 
 // Written out instead of Next's global LayoutProps: that one is generated, and lint runs before it
 // exists on a clean machine (CI).
@@ -40,7 +41,7 @@ export async function generateMetadata({
   if (!hasLocale(lang)) notFound();
   const { pageTitle, pageDescription } = await getDictionary(lang);
 
-  return { title: pageTitle, description: pageDescription };
+  return pageMetadata(lang, pageTitle, pageDescription);
 }
 
 export default async function RootLayout({
