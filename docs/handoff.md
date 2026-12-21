@@ -20,22 +20,27 @@ a permission or a rule change.
 - **F2.8 (email domain): the Google Workspace part is done** (SPF, DKIM and DMARC `p=quarantine` on `okin.club`); the
   Resend part waits for the waitlist (reason and date in `docs/trail.md`).
 - `www.okin.club` redirects with 308 (P-027 closed); the DNS stays on Vercel (ADR 0006, P-028 closed).
-- Branch `chore/dns-decisions`. Documentation only.
+- **F2.9 (hosting) is almost done** (`docs/system/hosting.md`): account, previews and Bot Protection (Log) are set.
+  Missing: the "Scanning" firewall rule and the AI Bots decision. The owner's dashboard showed both as Pro only;
+  Vercel's documentation says Hobby has them (3 custom rules; AI Bots on every plan).
+- Branch `chore/f2-9-hosting`. Documentation only. The owner paused here on 2026-12-21.
 
 ## Next step
-1. Owner: push and merge `chore/dns-decisions` ("PR command" below).
-2. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request,
-   and the review of Dependabot's PR #19.
-3. **F2.9** (hosting configuration): the owner's steps in the Vercel dashboard, then fill in
-   `docs/system/hosting.md`. It does not wait for P-021.
-   F1.10 before 2027-01-20.
-4. The landing (MVP step 2) starts from its own spec, with P-033, P-034, P-036, P-037, F2.7 and P-038.
+1. Owner: push and merge `chore/f2-9-hosting` ("PR command" below).
+2. **Spec 002, the landing (MVP step 2)**, starting with brainstorming (no code before the owner approves the spec).
+   It needs P-004 (the design vocabulary) decided first, and takes in P-033, P-034, P-036, P-037, F2.7 and P-038.
+   It does not wait for the items below.
+3. F2.9: open the firewall screen with the owner (project → Firewall → ⋯ → Configure → Add New → Rule; a change
+   only counts after "Publish") and find out what asks for Pro; then the AI Bots decision.
+4. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and the review of
+   Dependabot's PR #19.
+5. F1.10 before 2027-01-20.
 
 ## PR command
 From a separate terminal, in the project folder. Documentation only: nothing changes on okin.club.
 
 ```
-git push -u origin chore/dns-decisions && gh pr create --repo eaeniko/okin-club --base main --head chore/dns-decisions --title "docs: record the DNS decision (ADR 0006) and the www redirect" --body $'Spec: mini\n\nBack-end: does not touch\n\nDocumentation only: ADR 0006 (the DNS stays on Vercel), the permanent redirect of www.okin.club and the handoff.\n\nPending items resolved: P-027, P-028, P-039: reserved (security). On okin.club after this merge: nothing changes.' && sleep 20; gh pr checks chore/dns-decisions --repo eaeniko/okin-club --watch; gh pr checks chore/dns-decisions --repo eaeniko/okin-club --json name,bucket --jq '. as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/dns-decisions --repo eaeniko/okin-club --merge --delete-branch
+git push -u origin chore/f2-9-hosting && gh pr create --repo eaeniko/okin-club --base main --head chore/f2-9-hosting --title "docs: record the hosting protections and the handoff" --body $'Spec: mini\n\nBack-end: does not touch\n\nDocumentation only: docs/system/hosting.md filled in with what is set today (F2.9 stays open), the journal and the handoff. On okin.club after this merge: nothing changes.' && sleep 20; gh pr checks chore/f2-9-hosting --repo eaeniko/okin-club --watch; gh pr checks chore/f2-9-hosting --repo eaeniko/okin-club --json name,bucket --jq '. as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/f2-9-hosting --repo eaeniko/okin-club --merge --delete-branch
 ```
 
 ## How the owner wants PR commands
@@ -110,4 +115,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   root outside this repository.
 
 ## Resume line
-Read `docs/handoff.md`; check that `chore/dns-decisions` is merged, then F2.9; from 2026-12-23, P-021.
+Read `docs/handoff.md`; check that `chore/f2-9-hosting` is merged, then start spec 002 (the landing) with brainstorming, deciding P-004 first.
