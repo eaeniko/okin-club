@@ -23,7 +23,6 @@ a permission or a rule change.
 
 ## Next step
 1. Owner: push and merge `chore/f2-8-email-domain` ("PR command" below).
-   P-039 (reserved): the owner has the steps from the session of 2026-12-21.
 2. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request,
    and the review of Dependabot's PR #19.
 3. **F2.9** (hosting configuration), with P-027 and P-028 before it.
