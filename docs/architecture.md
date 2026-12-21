@@ -66,8 +66,11 @@ A modular monolith.
   commented-out code: Git keeps the history.
 - **A modular monolith is not monolithic code:** one app and one deploy, yes; a file, function or module
   that does everything, no. Limits (the linter enforces them): files up to 300 lines, functions up to 60
-  (100 in a screen), up to 3 levels of `if`/loop, up to 4 parameters. A limit is exceeded: split the
-  code, don't turn off the rule. Changing a limit takes an ADR.
+  (100 in any `.tsx` file), not counting blank and comment lines; up to 3 levels of `if`/loop; up to 4
+  parameters; cyclomatic complexity (paths through a function) up to 12 and cognitive complexity (how
+  hard it is to follow) up to 15; names of at least 2 characters (`_` excepted). Test files have no
+  limit on file or function size. Magic numbers are checked in `src/**/*.ts`, not in `.tsx` or tests. A
+  limit is exceeded: split the code, don't turn off the rule. Changing a limit takes an ADR.
 - **Reuse without abstracting early:** a business rule (price, permission, limit) lives in one place from
   the first time. Code that only looks alike: on the 3rd repetition, extract it, in its own refactor PR,
   with the tests green before and after. Duplicating is cheaper than the wrong abstraction.
