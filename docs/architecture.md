@@ -177,6 +177,7 @@ The essentials of the twelve-factor app.
 
 - `www.okin.club`, `okinclub.com.br`, `www.okinclub.com.br` and the Vercel project's own domain redirect to
   `https://okin.club` with a permanent 308, all set in the project's domain list (checked on 2026-12-21).
+- The DNS is on Vercel's nameservers, without DNSSEC, until there is a login or a payment (ADR 0006).
 - Staging is the preview: custom environments are a Vercel Pro feature. If a fixed staging address is
   ever needed, it is a `staging` branch with its own domain assigned to Preview (A24).
 
