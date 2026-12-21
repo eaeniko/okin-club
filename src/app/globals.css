@@ -1,2 +1,42 @@
 /* Scan only src/ for class names: docs/, specs/ and .claude/ would add unused CSS. */
 @import "tailwindcss" source("..");
+
+/* The names and the intent of these values are in DESIGN.md. */
+@theme {
+  --color-background: #0a0910;
+  --color-foreground: #f4f1ff;
+  --color-muted-foreground: #d2cee8;
+  --color-secondary: #211e33;
+  --color-border: #6a6494;
+  --color-ring: #ffc53d;
+  --color-brand-ink: #14121f;
+  --color-brand-cheek: #ff5fa2;
+  --color-brand-asleep: #8e87bd;
+  --color-brand-awake: #c9c3ee;
+
+  --text-display: clamp(1.6875rem, 3.5vw, 2.75rem);
+  --text-display--line-height: 1.17;
+
+  /* 760px: from here the Oki stands in the row of apps; below, above them. */
+  --breakpoint-scene: 47.5rem;
+}
+
+/* Inline: next/font sets these variables on <html>, with the fallback font already in them. */
+@theme inline {
+  --font-brand: var(--font-unbounded), system-ui, sans-serif;
+  --font-sans: var(--font-fredoka), system-ui, sans-serif;
+}
+
+@layer base {
+  /* Here and not in the layout: the 404 page has no layout of ours around it. */
+  :root {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    color-scheme: dark;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+}

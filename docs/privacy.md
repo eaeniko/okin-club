@@ -54,8 +54,8 @@ with redaction.
 
 ## Cookies and tracking
 - **None in the MVP:** no cookies, no analytics, no pixels, no session replay, so no banner.
-- Links to Discord, GitHub and X are plain links, never embeds (an embed loads a third-party script
-  that receives the visitor's IP and may set cookies).
+- Links to Discord, GitHub, YouTube, X, Instagram and LinkedIn are plain links, never embeds (an embed
+  loads a third-party script that receives the visitor's IP and may set cookies).
 - Fonts and images served by the site itself, never from a third-party CDN such as Google Fonts (it
   receives every visitor's IP).
 - Adding analytics or ads later: a decision of its own (A26), then a banner with **"Reject all" as

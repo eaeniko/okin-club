@@ -7,7 +7,7 @@
 
 ## Problem
 <!-- Which pain exists today, for whom, and how people get by without the product. 2 to 4 sentences. -->
-People who meet Okin through the owner's content (Discord, GitHub, X) or through one of its apps have
+People who meet Okin through the owner's content (Discord, GitHub, YouTube, X, Instagram, LinkedIn) or through one of its apps have
 no single place to understand what Okin is, find the other projects and follow what is new and what
 comes next: today they follow profiles and links one by one, and only see the piece they ran into. Beyond that, the owner sees many complaints
 about gamified apps that push engagement at any cost (fear of losing a streak, guilt notifications,
@@ -55,13 +55,14 @@ Three steps, in this order (owner, 2026-12-18). Each step reaches production onl
 the next one is built on preview deployments (ADR 0003). English first with pt-BR from the first page;
 dark mode only.
 
-1. **"Under construction" page:** what Okin is in one sentence, and links to Discord, GitHub and X. It
-   takes the domain over from the old landing (P-005) and carries `ads.txt` (P-006). It collects no
-   data.
+1. **"Under construction" page** (spec 001): what Okin is in one sentence, the names of the next apps
+   (Skills, Forum, Tracker and LIT), and links to Discord, GitHub, YouTube, X, Instagram and LinkedIn. It
+   takes the domain over from the old landing and carries `ads.txt` (P-006). It collects no data.
 2. **Visual landing**, replacing step 1:
    - the idea: gamification in everything, under the person's control (pause, hide, ranking apart);
    - the products: each card says who it is for and its state (available, in development, planned);
-     a card links to the product's subdomain only once it exists (today none is live);
+     a card links to the product's subdomain only once it exists (on 2026-12-20 the `lit`, `skills`,
+     `tracker` and `forum` subdomains answer; Skills and Forum still say "Under construction");
    - the roadmap;
    - the news: short entries kept in the repository;
    - the waitlist button **disabled**: "coming soon" plus the Discord link. Never a form that accepts

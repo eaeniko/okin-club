@@ -1,4 +1,4 @@
-# CI: constitution, lint (with dead code and duplication), typecheck, tests and build on every PR and every push to main, on a clean machine.
+# CI: constitution, lint (with dead code and duplication), typecheck, tests, build and end-to-end tests on every PR and every push to main, on a clean machine.
 # If the AI says "done" and it is not, this is where it turns red.
 # Without package.json (template before the stack generator), the Node steps are skipped.
 #
@@ -98,3 +98,14 @@ jobs:
       - name: Build (if the script exists)
         if: steps.detect.outputs.has_node == 'true'
         run: sh scripts/run-scripts.sh optional:build
+
+      # Chromium only, headless; --with-deps installs the system libraries it needs.
+      - name: Install Chromium for the end-to-end tests
+        if: steps.detect.outputs.has_node == 'true'
+        timeout-minutes: 5
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      # Against the production build of the step above (playwright.config.ts starts the server).
+      - name: End-to-end tests
+        if: steps.detect.outputs.has_node == 'true'
+        run: sh scripts/run-scripts.sh test:e2e

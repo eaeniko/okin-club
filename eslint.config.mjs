@@ -1,7 +1,6 @@
 // ESLint flat config. Later objects override earlier ones; Prettier stays last.
-// File, function, nesting and parameter limits are the constitution's (docs/architecture.md,
-// "Structure"): changing one takes an ADR. The complexity and name limits and the test exemptions
-// are the kit's A05 defaults, not written in the constitution yet (P-026).
+// The size, nesting, parameter, complexity and name limits and the test exemptions are the constitution's
+// (docs/architecture.md, "Structure"): changing one takes an ADR.
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, globalIgnores } from "eslint/config";

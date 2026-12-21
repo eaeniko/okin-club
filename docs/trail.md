@@ -83,7 +83,7 @@ Every item says in "done when" the evidence that proves it is done. ADR = a reco
   - proof: `AGENTS.md` has `Learning mode: product`, the "Commands" section filled in (F1.5) and, since this item, the project's name, its one-sentence purpose and its stack in place of the template placeholders (2026-12-20)
 - [~] F1.10 · fixed · Critical accounts protected — done when: `~/Projects/Okin-Club/docs/contas-criticas.md` reviewed (2FA, recovery codes, password manager), with the date (written in a session opened in `~/Projects/Okin-Club`, or by the user by hand: a project session cannot write there); a new account goes into the table on the day it is created (outside the Okin root folder: an equivalent list in the password manager) — ref: B09, A24
   - reason: the owner keeps the critical-accounts inventory as a secure note in the password manager instead of a plain-text `contas-criticas.md` (owner's decision, 2026-12-20) and fills it in bit by bit; F2.1 to F2.5 only touch documentation and need no account change
-  - risk: until every account is reviewed, a taken-over GitHub or Vercel account can publish anything on okin.club, because every merge into `main` goes to production; Vercel requires 2FA with an authenticator app from 2027-01-20
+  - risk: reserved (security)
   - date: 2026-12-20; come back before 2027-01-20. Proof then: "inventory in the password manager reviewed on <date>", given by the owner (the AI never reads the note)
 - [ ] F1.11 · free · Visual identity and tokens — done when: `DESIGN.md` with colors, typography, spacing and base components — ref: A13
 
