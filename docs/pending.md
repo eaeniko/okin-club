@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-038
+Last number used: P-039
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -79,6 +79,7 @@ Last number used: P-038
 | P-036 | The "Under construction" page was tested in Chromium and, by the owner on 2026-12-21, on an Android phone (pause, taps and tab icon fine; no screen reader). Still to check, on a real iPhone (Safari) and in Firefox: does "Pause animation" stop everything and show its check mark, does a tap on an app open its link at the first try, does the tab icon have its colors, and does VoiceOver announce "Coming next" as a list of 4 items (Safari may drop the list when it has no markers; the fix is `role="list"`)? Raised by the spec 001 front-ux review | Not verified | no | 2026-12-21, spec 001 front-ux review | `src/app/[lang]/` | landing spec (MVP step 2) |
 | P-037 | Lighthouse gives Best Practices 100 but lists three hardening headers without scoring them: `Cross-Origin-Opener-Policy`, Trusted Types and a stronger `Strict-Transport-Security`. Decide which ones the site adopts. Care with `includeSubDomains` and `preload`: they bind every `okin.club` subdomain to HTTPS and are slow to undo | Pending decision | yes | 2026-12-21, Lighthouse on okin.club | `src/lib/security-headers.ts` | landing spec (MVP step 2), with P-033 |
 | P-038 | A public status page for the whole ecosystem: one address where anyone sees whether each Okin app, API and feature is up, plus past incidents (owner's idea, 2026-12-21). Recommended: `status.okin.club`, hosted by a service outside Vercel, so it stays up when okin.club or Vercel is down; okin.club only links to it. To decide: the tool (it may be the same one as the F2.7 monitor), what is listed and from when (useful once a first app has users) | Pending decision | no | 2026-12-21, F2.7 | ADR in the root folder (it holds for every product), then trail item F5.12 | with F2.7, when the landing is ready |
+| **P-039** | **reserved (security)** | Security flaw | yes | 2026-12-21 | (private) | 2027-01-20 |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |

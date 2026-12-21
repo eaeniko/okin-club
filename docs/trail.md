@@ -105,7 +105,10 @@ Every item says in "done when" the evidence that proves it is done. ADR = a reco
   - reason: the owner sees no point in monitoring the "Under construction" page and leaves it for when the landing is ready
   - risk: if okin.club goes down or opens broken before then, nobody is warned; the owner finds out by chance or from a visitor
   - date: 2026-12-21; come back with the landing (MVP step 2)
-- [ ] F2.8 · fixed · Email domain verified (SPF, DKIM, DMARC) — done when: SPF, DKIM and DMARC verified in the email provider's dashboard (link or screenshot) — ref: A15, A25
+- [~] F2.8 · fixed · Email domain verified (SPF, DKIM, DMARC) — done when: SPF, DKIM and DMARC verified in the email provider's dashboard (link or screenshot) — ref: A15, A25
+  - reason: `okin.club` itself, which sends through Google Workspace, is done (2026-12-21): SPF and DMARC (`p=quarantine`) answer in two public resolvers, and a real message arrived with SPF, DKIM and DMARC as `pass` (sent while DMARC was still `p=none`). What waits for the waitlist (MVP step 3) is the sending domain of the site, `mail.okin.club` on Resend: nothing sends from it yet
+  - risk: none for the visitor while the site sends no email; F5.6 cannot collect an email before this item is closed
+  - date: 2026-12-21; come back in the waitlist spec, with `mail.okin.club` verified in the Resend dashboard
 - [ ] F2.9 · fixed · Minimum hosting configuration — done when: 2FA with an app and a passkey on the account; previews protected (curl on a preview URL → 401 or login); variables as Secret; Bot Protection and AI Bots decided; the firewall rules noted in `docs/system/hosting.md` — ref: A24, B07, B17
 
 ## F3 — Identity and data
