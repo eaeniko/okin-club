@@ -36,7 +36,13 @@ typography:
     fontSize: clamp(1.6875rem, 3.5vw, 2.75rem)
     fontFamily: Unbounded
     fontWeight: 800
+    lineHeight: 1.17
+  logo:
+    fontSize: 1.625rem  # 26px
+    fontFamily: Unbounded
+    fontWeight: 800
 rounded:
+  link: 0.5rem          # the focus outline of a link that is not a button
   pill: 9999px          # buttons
 spacing:
   base: 0.25rem         # the Tailwind scale (1 = 0.25rem)
@@ -66,7 +72,9 @@ page title; **Fredoka** for everything else (400 for text, 500 for names, 600 fo
 
 ## Layout
 One centered column, title up to 58rem wide. A fluid layout: it works from 320px wide (the WCAG reflow
-criterion) up to a large screen, with no horizontal scroll. On a phone the Oki goes above the apps.
+criterion) up to a large screen, with no horizontal scroll, and a phone zoomed to 200% (195px) still shows
+everything. The Oki stands in the row of apps from 47.5rem (760px, the `scene` breakpoint); below it goes
+above them, and below 19rem the apps take two columns.
 
 ## Elevation & Depth
 Flat: no shadow and no gradient. A layer stands out by its background color.
@@ -78,6 +86,8 @@ Buttons are pills.
 ## Components
 - **Button (secondary):** 48px high, pill, `secondary` background, the site's name as text. Hover: lighter
   text or background; focus: a 3px `ring` outline.
+- **Checkbox (pause control):** 16px, filled with `border` when on, so a white check mark shows in every
+  browser.
 - **App in the list:** dashed hexagon with closed eyes and the name below. If it has a link, hover and focus
   open its eyes.
 - **Logo:** the "O" with eyes, then "KIN" in Unbounded 800 and "CLUB" in 300. The "O" is 0.78 of the font
@@ -121,7 +131,10 @@ value.
 | `typography.ui` | `--text-sm` (0.875rem) | `text-sm` |
 | `typography.body` | `--text-base` (1rem) | `text-base` |
 | `typography.lead` | `--text-lg` (1.125rem) | `text-lg` |
-| `typography.heading-1` | `--text-display` | `text-display` |
+| `typography.heading-1` | `--text-display`, `--text-display--line-height` | `text-display` |
+| `typography.logo` | none: only the logo uses it | `text-[1.625rem]` in `logo.tsx` |
+| `scene` breakpoint | `--breakpoint-scene` (47.5rem) | `scene:` |
+| `rounded.link` | Tailwind's own | `rounded-lg` |
 | `fontFamily: Unbounded` | `--font-brand` | `font-brand` |
 | `fontFamily: Fredoka` | `--font-sans` | `font-sans` |
 | `rounded.pill` | Tailwind's own | `rounded-full` |

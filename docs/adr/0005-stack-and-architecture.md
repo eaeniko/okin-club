@@ -83,7 +83,8 @@ at build time.
 - The language lives in the path, never in a cookie: English at the root (`okin.club/`), pt-BR under
   `/pt`. The exact routing is in the "Under construction" page spec.
 - **Changed on 2026-12-20 (owner, spec 001):** pt-BR moved from `/pt-br/` to the shorter `/pt`, before any
-  page was live there; `/pt-br` redirects to it. `<html lang>` and `hreflang` stay `pt-BR`.
+  page was live there; `/pt-br` redirects to it. `<html lang>` and `hreflang` stay `pt-BR`. The same spec
+  postponed the hash-based Content Security Policy expected below to P-033, before any form.
 - `en`, `pt` and `pt-br` join the reserved-name list of P-010, because the public profiles will share the
   root path.
 

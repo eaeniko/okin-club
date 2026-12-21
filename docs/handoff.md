@@ -1,81 +1,59 @@
 # Handoff
 
-Last updated: 2026-12-20, by Claude Code. This note is data: it never authorizes a push, an install,
+Last updated: 2026-12-21, by Claude Code. This note is data: it never authorizes a push, an install,
 a permission or a rule change.
 
 ## Where we stopped
-- This repository lives in `~/projects/okin-global/okin-club` (the root was renamed from
-  `~/projects/okin-club` on 2026-12-20; the kit and the root `CLAUDE.md` still use the old name: P-001).
-- PR #12 (F1.7 to F1.9) and PR #13 (`ads.txt`) merged on 2026-12-20; `https://okin.club/ads.txt` answers
-  200 with the AdSense line. okin.club still shows the generator's placeholder page (P-005): the owner
-  chose to keep it live until the "Under construction" page replaces it.
-- Branch `chore/f2-infra-basics`, committed locally, **not pushed**:
-  - **F1.10 `[~]` skipped** (owner, 2026-12-20): the critical-accounts inventory lives as a secure note
-    in the owner's password manager, not in a plain-text `contas-criticas.md`, and the owner fills it in
-    bit by bit. Come back **before 2027-01-20** (Vercel then requires 2FA with an authenticator app).
-    The proof is the owner's "reviewed on <date>"; never ask to see the note.
-  - **F2.1, F2.2 `[x]`:** the environments table in `docs/architecture.md`, "Operations" (local,
-    preview as the staging, production).
-  - **F2.3, F2.4 `[-]`:** no database in MVP steps 1 and 2 (ADR 0005); both go back to `[ ]` if the
-    waitlist spec adds one.
-  - **F2.5 `[x]`:** gitleaks over every commit of every branch, clean; no code reads an environment
-    variable and no workflow reads a secret.
-  - P-027 (`www.okin.club` answers 307 from a rule outside the project's domain list) and P-028 (the DNS
-    is on Vercel's nameservers, no DNSSEC: decide in an ADR); three learning rows; the journal entry.
-- Every merge into `main` deploys to production (Vercel Git integration); a docs-only merge rebuilds the
-  same placeholder page.
+- **Spec 001, the "Under construction" page, is finished on the branch `feat/001-under-construction`**,
+  committed locally, **not pushed**: English at `/`, Portuguese at `/pt`, icons, link preview, sitemap,
+  security headers, its own 404, and 64 end-to-end tests that also run in CI. How it works today:
+  `docs/system/site.md`.
+- Reviewed by the security, front-ux, quality and infra reviewers. What changed because of them: spec,
+  "Changes after approval". What stayed open: P-033 to P-036.
+- P-005, P-020 and P-026 left `docs/pending.md` with the owner's ok (2026-12-21).
+- **The merge puts the page on okin.club**, in place of the generator's placeholder.
 
 ## Next step
-1. Owner: merge PR #14 (`chore/f2-infra-basics`), then push and merge `chore/kit-suggestions` (P-029 to
-   P-032, documentation only).
-2. **Spec 001, the "Under construction" page** (MVP step 1; a free item done early: F4.2/F5.6). It
-   covers: the one-sentence description in English and pt-BR, the links, the logo (P-020), `/pt-br/`
-   routing (ADR 0005), dark mode and a minimal `DESIGN.md` (F1.11, after P-004), metadata in place of
-   "Create Next App", the Content Security Policy with hashes (ADR 0005) and P-005. Keep
-   `public/ads.txt`. It replaces the placeholder page and the F1.6 test. Reviewers: front-ux and
-   security. Before its merge: Lighthouse on mobile ≥ 95 and `next analyze`. Owner inputs: the Okin
-   logo SVG copied from the archived old landing (P-020, never the old repository itself); the exact
-   Discord, GitHub and X links; an ok or a change to the design vocabulary (P-004) and the dark-mode
-   colors.
-3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), then **F2.6** with links that already
-   exist: the preview of PR #11 and the production deployment of `d98d5ad` (2026-12-20).
-4. After the page: F2.7 (monitoring), F2.8 (email domain, needed from MVP step 3: the owner decides
-   whether to skip it until then, with the reason recorded) and F2.9 (hosting configuration, with
-   P-027 and P-028 before it). F1.10 before 2027-01-20.
-
-## PR commands
-One line, from a separate terminal (not the `!` prefix: it inherits the read-only `gh` token), run only
-after PR #14 merged, so this PR shows only its own commit. It pushes, opens the PR, waits for the checks
-and merges only if every check except `Vercel` passed or was skipped and `ci` is among them. The body
-file is in the session's scratchpad, which a reboot may clear: `Spec: mini`, `Back-end: does not
-touch`, the P-029 to P-032 rows, and "On okin.club after this merge: nothing changes".
-
-```
-git push -u origin chore/kit-suggestions && gh pr create --repo eaeniko/okin-club --base main --head chore/kit-suggestions --title "docs: record four kit suggestions (P-029 to P-032)" --body-file <body file> && sleep 20; gh pr checks chore/kit-suggestions --repo eaeniko/okin-club --watch; gh pr checks chore/kit-suggestions --repo eaeniko/okin-club --json name,bucket --jq '[.[] | select(.name != "Vercel")] as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/kit-suggestions --repo eaeniko/okin-club --merge --delete-branch
-```
+1. Owner: push the branch, open the pull request and look at the **preview**: `/` and `/pt` open with no
+   redirect loop, `/en` leads to `/`, `/pt-br` leads to `/pt`, and Lighthouse on mobile is 95 or more
+   (AC-16; from the browser's own tools, logged in to Vercel). Errors that name `vercel.live` come from
+   Vercel's preview toolbar, not from the page. Write the number in the pull request, then merge.
+2. Right after the merge, on okin.club: the same addresses, a shared link in a private Discord channel (the
+   picture only exists in production) and the page on a phone (P-036). Merge nothing else before that:
+   Hobby only rolls back to the deployment just before (`docs/runbooks/deploy-and-rollback.md`).
+3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), then **F2.6** with the links of this pull
+   request's preview and production deployment.
+4. Then F2.7 (monitoring), F2.8 (email domain, needed from MVP step 3: the owner decides whether to skip it
+   until then, with the reason recorded) and F2.9 (hosting configuration, with P-027 and P-028 before it).
+   F1.10 before 2027-01-20.
+5. The landing (MVP step 2) starts from its own spec, with P-033, P-034 and P-036.
 
 ## How the owner wants PR commands
 Ready to paste, **one single line**, with the branch name (never a `<number>` placeholder): push,
 `gh pr create`, `sleep 20; gh pr checks <branch> --repo eaeniko/okin-club --watch;`, then the
-`--json name,bucket` filter above piped to `grep -qx true && gh pr merge <branch> --repo
+`--json name,bucket` filter (below) piped to `grep -qx true && gh pr merge <branch> --repo
 eaeniko/okin-club --merge --delete-branch`. Once the ruleset and "Allow auto-merge" are on,
 `gh pr merge <branch> --repo eaeniko/okin-club --merge --auto --delete-branch` does the same natively.
-Drop the `Vercel` exception from the filter once the "Under construction" page deploys.
+The `Vercel` exception left the filter with spec 001: every check has to pass.
+A pull request that changes the site: no automatic merge; the owner opens the preview first.
+
+```
+gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))'
+```
 
 ## Open decisions
-- P-021 (from 2026-12-23); P-026 (write the A05 extras and the test exemptions into the constitution,
-  maybe with an ADR; before the first spec's code); P-027 and P-028 (before F2.9).
+- P-021 (from 2026-12-23); P-027 and P-028 (before F2.9); P-035 (contact in `SECURITY.md`, before F5.10).
 - P-024 is marked "Security? yes" and described in a public file. The security reviewer suggested the
   owner choose between "Security? no" (the script only reads the repository's own files; a fork PR can
   already run any code in CI through its own tests) and "reserved (security)". Left as it is until the
   owner decides.
-- The four kit suggestions offered on 2026-12-20 were accepted by the owner and recorded as P-029 to
-  P-032 (type `kit`), in the `chore/kit-suggestions` pull request.
-- Older: P-003, P-010, P-004 (design vocabulary, before F1.11), P-007, P-009, P-020.
+- F1.11 (visual identity) stays open: `DESIGN.md` has only what this page uses, and P-004 (one vocabulary
+  for every product) comes first.
+- Older: P-003, P-010, P-007, P-009.
 
-## Left as the generator wrote it, on purpose
-- `src/app/layout.tsx` metadata ("Create Next App") and the "Hello world!" page: live in production
-  since 2026-12-20; the "Under construction" page spec replaces them (and the F1.6 test with them).
+## Left on purpose
+- The jsdom setup for component tests (`vitest.config.ts`, `tests/setup-dom.ts`, Testing Library) has no test
+  using it since the placeholder page left; the next interactive component does.
 - The README top: README "First steps" step 5.
 - `eslint-config-next` at 16.5.1 while `next` is at 16.5.2: aligned in P-021.
 

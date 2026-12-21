@@ -69,7 +69,7 @@ Tested end to end (Playwright, against the production build) unless the line say
   and the address stays `/`. When they open `/pt`, then 200, `<html lang="pt-BR">` and the Portuguese texts.
 - **AC-2:** When someone opens `/en`, then one 308 leads to `/`. When they open `/pt-br` or `/pt-BR`, then
   one 308 leads to `/pt`. No address redirects to itself.
-- **AC-3:** When someone opens an address that does not exist (`/xx`, `/pt/xx`), then 404.
+- **AC-3:** When someone opens an address that does not exist (`/xx`, `/pt/xx`, `/PT`), then 404.
 - **AC-4:** Given a browser set to Portuguese, when it opens `/`, then it still gets English. No response
   sets a cookie, and nothing is written to `localStorage` or `sessionStorage`.
 - **AC-5:** Both pages are prerendered: the build lists them as static, and no function answers them.
@@ -207,6 +207,19 @@ None. P-026 (where the lint limits are written down) was answered by the owner o
   trade. `src/app/not-found.tsx` replaces it, with no experimental feature: dark, system font, one line and
   one link to the home page in each language. Limit: Next.js writes the `<html>` of that page without a
   `lang`, so each text carries its own.
+- **2026-12-21, after the front-ux, quality and infra reviews:**
+  - **Phone zoom.** The page fits down to 195 px wide (a 390 px phone at 200% zoom): there the four apps
+    stand in two columns, and the header and the title wrap. It used to scroll sideways.
+  - **Link preview image.** It is a plain file, `public/link-preview.png`. As Next.js's `opengraph-image`
+    file it also answered under any invented address (`/xx/opengraph-image.png`), running code on every
+    visit.
+  - **Turning "Pause animation" off** plays the opening glance once more, then only the blink. Accepted: it
+    happens only when the visitor asks for motion again.
+  - **`icon.svg`** differs from the brand kit's file in one thing: the shapes also carry their light-mode
+    colors as attributes, because the policy blocks the `<style>` inside the file when it is opened on its
+    own, and everything turned black. In a browser tab it looks the same.
+  - **Label for screen readers** on the social links, missing from the table of texts: "Okin links" / "Links
+    do Okin".
 
 ## Module: Security
 **Threats in 15 minutes**
@@ -252,4 +265,4 @@ None. P-026 (where the lint limits are written down) was answered by the owner o
 ## Pending items
 Resolves **P-005** (placeholder page), **P-020** (logo) and **P-026** (lint limits): the owner agreed on
 2026-12-21 to delete the three rows in this PR.
-Opens **P-033** and **P-034**.
+Opens **P-033**, **P-034**, **P-035** and **P-036**.

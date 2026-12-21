@@ -87,10 +87,11 @@ okin-club/
 ├─ scripts/              repository checks (constitution, commit message, push guard)
 ├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ Playwright
 │                        tests; e2e/plans/ the test plans
-├─ public/               files served as they are: ads.txt (AdSense authorization of the domain)
+├─ public/               files served as they are: ads.txt (AdSense authorization of the domain),
+│                        link-preview.png (the picture of a shared link)
 └─ src/
-   ├─ app/               routes only: layout, page, globals.css, metadata files;
-   │                     [lang]/ one page tree for both languages (spec 001);
+   ├─ app/               routes only: globals.css, icons, metadata files, the 404;
+   │                     [lang]/ layout and pages, one tree for both languages (spec 001);
    │                     _components/ for a component only one route uses
    ├─ features/<area>/   (later) products, roadmap, news; waitlist from MVP step 3:
    │                     components/, server/ (import 'server-only'), schemas.ts (Zod)
