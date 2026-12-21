@@ -12,15 +12,16 @@ a permission or a rule change.
 - Owner's check on an Android phone: pause, app links and tab icon fine; the link preview shows on WhatsApp
   and Instagram. iPhone, Firefox and screen reader not tested (P-036).
 - What the reviews left open: P-033 to P-036; from Lighthouse, P-037.
-- Branch `chore/spec-001-wrap-up`: this note, the Lighthouse result, the phone check and P-037. Documentation only.
+- The Discord invite on the page never expires (owner, 2026-12-21).
+- **F2.6 is done**: preview of PR #16 and the production deployments of 2026-12-21 (proof in `docs/trail.md`).
+- Branch `chore/f2-6-first-deploy`: F2.6, the P-021 deadline and this note. Documentation only.
 
 ## Next step
-1. Owner: confirm that the Discord invite on the page is set to never expire (not confirmed yet; it does not
-   hold the merge). The other checks of the live page are done (spec 001, "Changes after approval").
-2. Owner: push and merge `chore/spec-001-wrap-up` ("PR command" below).
-3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), then **F2.6** with links that already exist:
-   the preview of PR #16 (its Vercel check) and the production deployment of `24366ce`.
-4. Then F2.7 (monitoring), F2.8 (email domain, needed from MVP step 3: the owner decides whether to skip it
+1. Owner: push and merge `chore/f2-6-first-deploy` ("PR command" below).
+2. **F2.7** (monitoring): the owner chooses the tool among the options compared in the session of 2026-12-21;
+   the owner creates the account.
+3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request.
+4. Then F2.8 (email domain, needed from MVP step 3: the owner decides whether to skip it
    until then, with the reason recorded) and F2.9 (hosting configuration, with P-027 and P-028 before it).
    F1.10 before 2027-01-20.
 5. The landing (MVP step 2) starts from its own spec, with P-033, P-034, P-036 and P-037.
@@ -29,7 +30,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder. Documentation only: nothing changes on okin.club.
 
 ```
-git push -u origin chore/spec-001-wrap-up && gh pr create --repo eaeniko/okin-club --base main --head chore/spec-001-wrap-up --title "docs: record the Lighthouse result of spec 001 and the handoff" --body $'Spec: mini\n\nBack-end: does not touch\n\nDocumentation only: the Lighthouse result of spec 001 (AC-16), P-037 and the handoff. On okin.club after this merge: nothing changes.' && sleep 20; gh pr checks chore/spec-001-wrap-up --repo eaeniko/okin-club --watch; gh pr checks chore/spec-001-wrap-up --repo eaeniko/okin-club --json name,bucket --jq '. as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/spec-001-wrap-up --repo eaeniko/okin-club --merge --delete-branch
+git push -u origin chore/f2-6-first-deploy && gh pr create --repo eaeniko/okin-club --base main --head chore/f2-6-first-deploy --title "docs: close trail item F2.6 (first deploy to preview and production)" --body $'Spec: mini\n\nBack-end: does not touch\n\nDocumentation only: trail item F2.6 with its links, the P-021 deadline, the journal and the handoff. On okin.club after this merge: nothing changes.' && sleep 20; gh pr checks chore/f2-6-first-deploy --repo eaeniko/okin-club --watch; gh pr checks chore/f2-6-first-deploy --repo eaeniko/okin-club --json name,bucket --jq '. as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/f2-6-first-deploy --repo eaeniko/okin-club --merge --delete-branch
 ```
 
 ## How the owner wants PR commands
@@ -104,4 +105,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   root outside this repository.
 
 ## Resume line
-Read `docs/handoff.md`; check that `chore/spec-001-wrap-up` is merged, then, from 2026-12-23, do P-021 and F2.6.
+Read `docs/handoff.md`; check that `chore/f2-6-first-deploy` is merged, then F2.7 (monitoring); from 2026-12-23, P-021.
