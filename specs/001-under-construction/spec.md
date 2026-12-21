@@ -220,6 +220,17 @@ None. P-026 (where the lint limits are written down) was answered by the owner o
     own, and everything turned black. In a browser tab it looks the same.
   - **Label for screen readers** on the social links, missing from the table of texts: "Okin links" / "Links
     do Okin".
+- **2026-12-21, AC-16 measured in production.** The owner merged before measuring on the preview, so the
+  numbers come from PageSpeed Insights (Lighthouse 13.8.0) on the live site. Mobile (Moto G Power, slow 4G):
+  Performance 100, Accessibility 100, Best Practices 100, SEO 100; LCP 0.9 s, CLS 0, Total Blocking Time
+  0 ms. Desktop: 100 in the four, LCP 0.2 s. The report does not say which of the two pages it measured
+  (taken as `/`). Asked about `/pt`, the owner answered that it was already tested, with 100 in everything;
+  no separate LCP or CLS was noted for it. `next analyze` (2026-12-20): only Next.js and React reach the
+  browser, no code of ours.
+- **2026-12-21, live page checked by the owner on an Android phone:** "Pause animation" stops everything and
+  shows its check mark, a tap on an app opens its link at the first try, and the tab icon has its colors. The
+  link shared on WhatsApp and Instagram shows the icon with the texts beside it. Not checked: iPhone (Safari),
+  Firefox, a screen reader (P-036) and the preview on Discord.
 
 ## Module: Security
 **Threats in 15 minutes**
