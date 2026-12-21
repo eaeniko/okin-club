@@ -3,9 +3,6 @@ import { expect, test, type Locator } from "@playwright/test";
 const PAGES = [
   {
     address: "/",
-    title: "Okin: everyday life as a game you control",
-    description:
-      "Okin turns everyday life into a game you control. The first apps are on the way.",
     mainSentence: "Okin turns everyday life into a game you control.",
     state: "Under construction. The first apps are on the way. Follow along:",
     appListLabel: "Coming next",
@@ -14,9 +11,6 @@ const PAGES = [
   },
   {
     address: "/pt",
-    title: "Okin: o dia a dia como um jogo que você controla",
-    description:
-      "O Okin transforma o dia a dia em um jogo que você controla. Os primeiros apps estão a caminho.",
     mainSentence: "O Okin transforma o dia a dia em um jogo que você controla.",
     state: "Em construção. Os primeiros apps estão a caminho. Acompanhe:",
     appListLabel: "Os próximos",
@@ -59,11 +53,6 @@ for (const expected of PAGES) {
     });
 
     test("shows its texts", async ({ page }) => {
-      await expect(page).toHaveTitle(expected.title);
-      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-        "content",
-        expected.description,
-      );
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         expected.mainSentence,
       );

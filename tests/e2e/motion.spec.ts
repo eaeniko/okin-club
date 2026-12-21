@@ -7,6 +7,9 @@ const GLANCE_MS = 8000;
 const ANIMATION_NAME = "animation-name";
 const PAUSE_LABEL = "Pause animation";
 const OKI_EYES = ".oki-blink";
+const OKI_GAZE = ".oki-glance";
+const LOOKING_LEFT = "matrix(1, 0, 0, 1, -8, 0)";
+const LOOKING_RIGHT = "matrix(1, 0, 0, 1, 8, 0)";
 const OPEN_EYES = ".app-eyes-open";
 const CLOSED_EYES = ".app-eyes-closed";
 
@@ -49,7 +52,7 @@ async function expectAsleep(page: Page, name: string) {
 
 async function expectOkiEyesOpen(page: Page) {
   await expect(page.locator(OKI_EYES)).toHaveCSS("transform", "none");
-  await expect(page.locator(".oki-glance")).toHaveCSS("transform", "none");
+  await expect(page.locator(OKI_GAZE)).toHaveCSS("transform", "none");
 }
 
 for (const { address, label } of [
@@ -89,9 +92,19 @@ test("AC-10: the apps on each side wake up while the Oki looks at them", async (
 }) => {
   await page.goto("/");
 
-  for (const { atMs, awake, asleep } of [
-    { atMs: 3000, awake: ["Skills", "Forum"], asleep: ["Tracker", "LIT"] },
-    { atMs: 7000, awake: ["Tracker", "LIT"], asleep: ["Skills", "Forum"] },
+  for (const { atMs, gaze, awake, asleep } of [
+    {
+      atMs: 3000,
+      gaze: LOOKING_LEFT,
+      awake: ["Skills", "Forum"],
+      asleep: ["Tracker", "LIT"],
+    },
+    {
+      atMs: 7000,
+      gaze: LOOKING_RIGHT,
+      awake: ["Tracker", "LIT"],
+      asleep: ["Skills", "Forum"],
+    },
   ]) {
     await page.evaluate((time) => {
       for (const animation of document.getAnimations()) {
@@ -99,6 +112,7 @@ test("AC-10: the apps on each side wake up while the Oki looks at them", async (
         animation.currentTime = time;
       }
     }, atMs);
+    await expect(page.locator(OKI_GAZE)).toHaveCSS("transform", gaze);
     for (const name of awake) await expectAwake(page, name);
     for (const name of asleep) await expectAsleep(page, name);
   }
@@ -117,11 +131,12 @@ test("AC-10: leaving an app does not play the glance again", async ({
   expect(await readAnimationNames(page)).toEqual(["blink"]);
 });
 
-test("AC-11: the keyboard pauses all motion with the eyes open, and brings the blink back", async ({
+test("AC-11: the keyboard pauses all motion with the eyes open, and starts it again", async ({
   page,
 }) => {
   await page.goto("/");
   const pause = page.getByRole("checkbox", { name: PAUSE_LABEL });
+  const namesOnOpening = await readAnimationNames(page);
 
   await pause.press("Space");
   await expect(pause).toBeChecked();
@@ -130,7 +145,7 @@ test("AC-11: the keyboard pauses all motion with the eyes open, and brings the b
 
   await pause.press("Space");
   await expect(pause).not.toBeChecked();
-  expect(await readAnimationNames(page)).toContain("blink");
+  expect(await readAnimationNames(page)).toEqual(namesOnOpening);
 });
 
 test("AC-11: pausing in the middle of a blink opens the eyes", async ({
@@ -191,6 +206,7 @@ for (const name of APP_NAMES) {
     page,
   }) => {
     await page.goto("/");
+    await finishTheGlance(page);
     const app = page.getByRole("link", { name, exact: true });
     await expectAsleep(page, name);
 
