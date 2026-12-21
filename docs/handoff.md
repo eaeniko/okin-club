@@ -6,70 +6,52 @@ a permission or a rule change.
 ## Where we stopped
 - This repository lives in `~/projects/okin-global/okin-club` (the root was renamed from
   `~/projects/okin-club` on 2026-12-20; the kit and the root `CLAUDE.md` still use the old name: P-001).
-- PR #11 ("chore: foundation setup") merged on 2026-12-20 at 18:43 UTC with every check green.
-- PR #12 (`chore/f1-closure`: trail items F1.7, F1.8 and F1.9 `[x]` with their proofs, the production
-  incident below, the learning note for F1.8, the journal entry): opened by the owner on 2026-12-20,
-  checks running, merge pending.
-- Branch `chore/ads-txt` (from `chore/f1-closure` at `0e925e4`), local commits, **not pushed**:
-  `public/ads.txt` with the old site's AdSense line, the P-006 row removed from `docs/pending.md` (owner's
-  ok, 2026-12-20), the `public/` line of the folder tree in `docs/architecture.md`, and this handoff.
-  Checked: `pnpm build` then `next start`: `GET /ads.txt` → 200, `text/plain`, the expected line;
-  `GET /` → 200.
-- **Production incident (2026-12-20):** the merge of PR #11 gave the first successful production
-  build from this repository, so okin.club now serves the generator's placeholder page ("Create Next
-  App", "Hello world!"), `/ads.txt` answers 404 (until `chore/ads-txt` merges) and the old Formspree
-  waitlist form is gone. An Instant
-  Rollback to the old landing was offered; **the owner chose to keep the placeholder live and go
-  straight to the "Under construction" page** (2026-12-20). Recorded in
-  `docs/runbooks/deploy-and-rollback.md` ("Record of rehearsals and incidents") and in P-005 (now type
-  "Flaw"); P-006 is resolved by `chore/ads-txt`.
-- Every merge into `main` now deploys to production (Vercel Git integration). A docs-only merge
-  rebuilds the same placeholder page.
-- Checked on 2026-12-20: `lefthook run pre-commit` blocked a staged fake token (`github-pat`, exit 1)
-  and passed a clean file (exit 0); the probe file was deleted.
+- PR #12 (F1.7 to F1.9) and PR #13 (`ads.txt`) merged on 2026-12-20; `https://okin.club/ads.txt` answers
+  200 with the AdSense line. okin.club still shows the generator's placeholder page (P-005): the owner
+  chose to keep it live until the "Under construction" page replaces it.
+- Branch `chore/f2-infra-basics`, committed locally, **not pushed**:
+  - **F1.10 `[~]` skipped** (owner, 2026-12-20): the critical-accounts inventory lives as a secure note
+    in the owner's password manager, not in a plain-text `contas-criticas.md`, and the owner fills it in
+    bit by bit. Come back **before 2027-01-20** (Vercel then requires 2FA with an authenticator app).
+    The proof is the owner's "reviewed on <date>"; never ask to see the note.
+  - **F2.1, F2.2 `[x]`:** the environments table in `docs/architecture.md`, "Operations" (local,
+    preview as the staging, production).
+  - **F2.3, F2.4 `[-]`:** no database in MVP steps 1 and 2 (ADR 0005); both go back to `[ ]` if the
+    waitlist spec adds one.
+  - **F2.5 `[x]`:** gitleaks over every commit of every branch, clean; no code reads an environment
+    variable and no workflow reads a secret.
+  - P-027 (`www.okin.club` answers 307 from a rule outside the project's domain list) and P-028 (the DNS
+    is on Vercel's nameservers, no DNSSEC: decide in an ADR); three learning rows; the journal entry.
+- Every merge into `main` deploys to production (Vercel Git integration); a docs-only merge rebuilds the
+  same placeholder page.
 
-## Next step: the road to the "Under construction" page
-1. Owner: check that PR #12 merged (`gh pr view chore/f1-closure --repo eaeniko/okin-club --json
-   state`); then push, open and merge the `chore/ads-txt` PR with the command below ("PR commands").
-   After that merge, `curl -s https://okin.club/ads.txt` must print the AdSense line.
-2. Owner, outside the AI session: **F1.10** (critical accounts). Review `docs/contas-criticas.md` of the
-   projects root (`~/projects/okin-global`; the path was not checked from this session) by hand or in a
-   session opened at the root: 2FA with an app or a passkey plus saved recovery codes on GitHub, Vercel,
-   the domain registrar and the Google account that holds AdSense, everything in the password manager,
-   with the date. It is the last fixed item of F1: F2 waits for it (or for a recorded skip).
-3. Owner, inputs for the page spec: the Okin logo SVG copied from the archived old landing (P-020, never
-   the old repository itself); the exact Discord, GitHub and X links; an ok or a change to the design
-   vocabulary (P-004) and the dark-mode colors.
-4. Next AI session, F2 items:
-   - **F2.1 + F2.2:** the URL of each environment in `docs/architecture.md`: local
-     (`http://localhost:3000`), preview (Vercel preview URLs) and production (`okin.club`; check in the
-     Vercel project whether `www.okin.club` redirects to it).
-   - **F2.3 + F2.4:** `[-]` with reason "no database in MVP steps 1 and 2 (ADR 0005)".
-   - **F2.5:** gitleaks over the whole repository and `.env.example` reviewed (no variable is used today).
-5. **Spec 001, the "Under construction" page** (MVP step 1; a free item done early: F4.2/F5.6). It can
-   start before F2 is done. It covers: the one-sentence description in English and pt-BR, the links,
-   the logo (P-020), `/pt-br/` routing (ADR 0005), dark mode and a minimal `DESIGN.md` (F1.11, after
-   P-004), metadata in place of "Create Next App", the Content Security Policy with hashes (ADR 0005)
-   and P-005. `public/ads.txt` already ships in `chore/ads-txt`: keep it. It replaces the placeholder page and the F1.6 test. Reviewers:
-   front-ux and security. Before its merge: Lighthouse on mobile ≥ 95 and `next analyze`.
-6. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), then **F2.6** with links that already
+## Next step
+1. Owner: push and merge `chore/f2-infra-basics` (command below).
+2. **Spec 001, the "Under construction" page** (MVP step 1; a free item done early: F4.2/F5.6). It
+   covers: the one-sentence description in English and pt-BR, the links, the logo (P-020), `/pt-br/`
+   routing (ADR 0005), dark mode and a minimal `DESIGN.md` (F1.11, after P-004), metadata in place of
+   "Create Next App", the Content Security Policy with hashes (ADR 0005) and P-005. Keep
+   `public/ads.txt`. It replaces the placeholder page and the F1.6 test. Reviewers: front-ux and
+   security. Before its merge: Lighthouse on mobile ≥ 95 and `next analyze`. Owner inputs: the Okin
+   logo SVG copied from the archived old landing (P-020, never the old repository itself); the exact
+   Discord, GitHub and X links; an ok or a change to the design vocabulary (P-004) and the dark-mode
+   colors.
+3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), then **F2.6** with links that already
    exist: the preview of PR #11 and the production deployment of `d98d5ad` (2026-12-20).
-7. After the page: F2.7 (monitoring), F2.8 (email domain, needed from MVP step 3: the owner decides
-   whether to skip it until then, with the reason recorded) and F2.9 (hosting configuration).
+4. After the page: F2.7 (monitoring), F2.8 (email domain, needed from MVP step 3: the owner decides
+   whether to skip it until then, with the reason recorded) and F2.9 (hosting configuration, with
+   P-027 and P-028 before it). F1.10 before 2027-01-20.
 
 ## PR commands
 One line, from a separate terminal (not the `!` prefix: it inherits the read-only `gh` token). It
 pushes, opens the PR, waits for the checks and merges only if every check except `Vercel` passed or
-was skipped and `ci` is among them:
+was skipped and `ci` is among them. The body file is in the session's scratchpad, which a reboot may
+clear: `Spec: mini`, `Back-end: does not touch`, the P-027 and P-028 rows, and "On okin.club after
+this merge: nothing changes".
 
 ```
-git push -u origin chore/ads-txt && gh pr create --repo eaeniko/okin-club --base main --head chore/ads-txt --title "chore: serve ads.txt again, carried over from the old site" --body-file <body file> && sleep 20; gh pr checks chore/ads-txt --repo eaeniko/okin-club --watch; gh pr checks chore/ads-txt --repo eaeniko/okin-club --json name,bucket --jq '[.[] | select(.name != "Vercel")] as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/ads-txt --repo eaeniko/okin-club --merge --delete-branch
+git push -u origin chore/f2-infra-basics && gh pr create --repo eaeniko/okin-club --base main --head chore/f2-infra-basics --title "docs: map the environments and check secrets (F2.1-F2.5), skip F1.10 for now" --body-file <body file> && sleep 20; gh pr checks chore/f2-infra-basics --repo eaeniko/okin-club --watch; gh pr checks chore/f2-infra-basics --repo eaeniko/okin-club --json name,bucket --jq '[.[] | select(.name != "Vercel")] as $c | ($c | length > 0) and ($c | all(.bucket == "pass" or .bucket == "skipping")) and ($c | any(.name == "ci"))' | grep -qx true && gh pr merge chore/f2-infra-basics --repo eaeniko/okin-club --merge --delete-branch
 ```
-
-The session of 2026-12-20 left the body in its scratchpad (`pr-body-ads-txt.md`), which a reboot may
-clear: `Spec: mini`, `Back-end: does not touch`, "Pending items resolved: P-006", P-005 and P-021 out
-of this PR, and "On okin.club after this merge: `/ads.txt` answers with the AdSense line; the home
-page does not change". Run it only after PR #12 merged, so this PR shows only its own commits.
 
 ## How the owner wants PR commands
 Ready to paste, **one single line**, with the branch name (never a `<number>` placeholder): push,
@@ -81,7 +63,7 @@ Drop the `Vercel` exception from the filter once the "Under construction" page d
 
 ## Open decisions
 - P-021 (from 2026-12-23); P-026 (write the A05 extras and the test exemptions into the constitution,
-  maybe with an ADR; before the first spec's code).
+  maybe with an ADR; before the first spec's code); P-027 and P-028 (before F2.9).
 - P-024 is marked "Security? yes" and described in a public file. The security reviewer suggested the
   owner choose between "Security? no" (the script only reads the repository's own files; a fork PR can
   already run any code in CI through its own tests) and "reserved (security)". Left as it is until the
@@ -90,7 +72,9 @@ Drop the `Vercel` exception from the filter once the "Under construction" page d
   (1) the template's CI and pre-push could run `optional:format:check`; (2) the `specs/README.md` size
   table could have a "foundation" row; (3) the kit's first-deploy guidance could warn that, with a
   hosting Git integration, the first PR with a buildable app goes to production on merge (as happened
-  here on 2026-12-20).
+  here on 2026-12-20); (4) F1.10 and F5.11 could default to the critical-accounts inventory as a secure
+  note in the password manager instead of a plain-text `contas-criticas.md`. All four offered on
+  2026-12-20 in the F2.1–F2.5 session; record only what the owner accepts.
 - Older: P-003, P-010, P-004 (design vocabulary, before F1.11), P-007, P-009, P-020.
 
 ## Left as the generator wrote it, on purpose
@@ -142,4 +126,4 @@ Drop the `Vercel` exception from the filter once the "Under construction" page d
   root outside this repository.
 
 ## Resume line
-Read `docs/handoff.md`; check that PRs #12 (F1.7 to F1.9) and "chore: serve ads.txt again" are merged and that okin.club/ads.txt answers, then check F1.10 with the owner, do F2.1 to F2.5 and start spec 001 (the "Under construction" page).
+Read `docs/handoff.md`; check that the `chore/f2-infra-basics` PR (F2.1 to F2.5) is merged, then start spec 001 (the "Under construction" page) with brainstorming, asking the owner for the logo SVG, the links and the P-004 ok.
