@@ -8,7 +8,7 @@ import { getDictionary, hasLocale } from "./dictionaries";
 
 export default async function UnderConstructionPage({
   params,
-}: Readonly<PageProps<"/[lang]">>) {
+}: Readonly<{ params: Promise<{ lang: string }> }>) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const texts = await getDictionary(lang);
