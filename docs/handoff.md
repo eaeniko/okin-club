@@ -21,8 +21,8 @@ a permission or a rule change.
   Resend part waits for the waitlist (reason and date in `docs/trail.md`).
 - `www.okin.club` redirects with 308 (P-027 closed); the DNS stays on Vercel (ADR 0006, P-028 closed).
 - **F2.9 (hosting) is almost done** (`docs/system/hosting.md`): account, previews and Bot Protection (Log) are set.
-  Missing: the "Scanning" firewall rule and the AI Bots decision. The owner's dashboard showed both as Pro only;
-  Vercel's documentation says Hobby has them (3 custom rules; AI Bots on every plan).
+  Missing: the "Scanning" firewall rule, and AI Bots published as Log or Deny (turned on in the dashboard, not in
+  the active configuration yet). Hobby has both; only the AI part of a custom rule asks for Pro.
 - Branch `chore/f2-9-hosting`. Documentation only. The owner paused here on 2026-12-21.
 
 ## Next step
@@ -31,7 +31,7 @@ a permission or a rule change.
    It needs P-004 (the design vocabulary) decided first, and takes in P-033, P-034, P-036, P-037, F2.7 and P-038.
    It does not wait for the items below.
 3. F2.9: open the firewall screen with the owner (project → Firewall → ⋯ → Configure → Add New → Rule; a change
-   only counts after "Publish") and find out what asks for Pro; then the AI Bots decision.
+   only counts after "Publish"), create "Scanning" and publish the AI Bots choice; then close F2.9.
 4. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and the review of
    Dependabot's PR #19.
 5. F1.10 before 2027-01-20.

@@ -19,16 +19,17 @@ None today: the site reads no environment variable (F2.5). The first one goes in
 different value in production and in preview.
 
 ## Firewall
-No custom rule yet. The owner's dashboard offered new rules only with Pro (2026-12-21), but Vercel's page of the
-Hobby plan lists up to 3 custom rules; to look at again together. First rule planned, in Log for about 10
+No custom rule yet (active configuration read on 2026-12-21). Hobby allows up to 3; in the screen of a new rule
+only the AI part asks for Pro (owner, 2026-12-21). First rule planned, in Log for about 10
 minutes and then Deny: "Scanning", for paths the site does not have (environment files, the Git folder,
 WordPress pages, and PHP, SQL or backup files; the list is in B17). No rate limit: the site has no form or
 route that takes a POST.
 
 ## Bots
 - **Bot Protection:** Log since 2026-12-21 (set by the owner). Decide on Challenge after looking at what it logs.
-- **AI Bots:** not set, so AI crawlers can read the site. The dashboard showed it as Pro only, while Vercel's
-  documentation says every plan has it. Whether to allow or block them is still the owner's decision.
+- **AI Bots:** available on Hobby. The owner turned it on in the dashboard on 2026-12-21, but the active
+  configuration does not have it yet (a change only counts after "Publish"), so AI crawlers can read the site.
+  Still to decide: Log (recommended: they read the site, and the owner sees which ones) or Deny.
 - **Attack Mode:** off. It is the emergency button during an attack.
 
 ## DNS and email
