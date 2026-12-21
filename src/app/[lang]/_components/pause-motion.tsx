@@ -5,7 +5,7 @@ export function PauseMotion({ label }: Readonly<{ label: string }>) {
     <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 px-2 text-sm text-muted-foreground hover:text-foreground motion-reduce:hidden">
       <input
         type="checkbox"
-        className="pause-motion size-4 cursor-pointer accent-foreground"
+        className="pause-motion size-4 cursor-pointer accent-border"
       />
       {label}
     </label>

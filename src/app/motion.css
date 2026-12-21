@@ -7,13 +7,26 @@
 /* A state, not motion: it also holds when paused and with reduced motion. !important wins over the
    running animation without removing it: removed, it would start over when the mouse leaves, and the
    app would wake up again by itself. */
-.app-link:is(:hover, :focus-visible) {
+.app-link:focus-visible {
   .app-eyes-open {
     opacity: 1 !important;
   }
 
   .app-eyes-closed {
     opacity: 0 !important;
+  }
+}
+
+/* Only with a mouse: on a touch screen the hover stays after the tap. */
+@media (hover: hover) {
+  .app-link:hover {
+    .app-eyes-open {
+      opacity: 1 !important;
+    }
+
+    .app-eyes-closed {
+      opacity: 0 !important;
+    }
   }
 }
 

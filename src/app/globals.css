@@ -28,6 +28,13 @@
 }
 
 @layer base {
+  /* Here and not in the layout: the 404 page has no layout of ours around it. */
+  :root {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    color-scheme: dark;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-ring);
     outline-offset: 3px;

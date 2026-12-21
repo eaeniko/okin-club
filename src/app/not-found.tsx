@@ -22,7 +22,7 @@ const TEXTS: Record<Locale, { message: string; homeLink: string }> = {
 // around it, so the brand fonts are not here.
 export default function NotFound() {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-8 bg-background px-5 text-center font-[system-ui] text-foreground">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-8 px-5 text-center font-[system-ui]">
       <h1 className="text-display font-extrabold">404</h1>
       {LOCALES.map((locale) => (
         <div key={locale} lang={LANGUAGE_TAGS[locale]}>

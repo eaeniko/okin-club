@@ -17,10 +17,9 @@ for (const address of ["/xx", "/pt/xx"]) {
     const response = await page.goto(address, { waitUntil: "networkidle" });
 
     expect(response?.status()).toBe(404);
-    await expect(page.getByRole("main")).toHaveCSS(
-      "background-color",
-      BACKGROUND,
-    );
+    const html = page.locator("html");
+    await expect(html).toHaveCSS("background-color", BACKGROUND);
+    await expect(html).toHaveCSS("color-scheme", "dark");
     await expect(
       page.getByRole("link", { name: "Go to the home page" }),
     ).toHaveAttribute("href", "/");

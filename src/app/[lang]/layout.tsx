@@ -54,7 +54,7 @@ export default async function RootLayout({
   return (
     <html
       lang={LANGUAGE_TAGS[lang]}
-      className={`${unbounded.variable} ${fredoka.variable} scheme-dark bg-background font-sans text-foreground antialiased`}
+      className={`${unbounded.variable} ${fredoka.variable} font-sans antialiased`}
     >
       <body>{children}</body>
     </html>
