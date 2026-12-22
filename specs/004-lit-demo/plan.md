@@ -90,7 +90,7 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 **Motion rule to propose for `DESIGN.md`:** "The object itself tells the result: a digit rolls, a button becomes its own
 answer. One thing moves per action, and it settles like something with weight (2026-12-22)."
 
-**Rows for `docs/pending.md`:** Skills and Tracker move from `ChoiceButtons` to `DemoTabs` · opening a demo on a chosen tab by
+**Rows for `docs/pending.md`:** a skill for interface animation, type `kit` (owner, 2026-12-22: yes; it is written from the look the owner approves) · Skills and Tracker move from `ChoiceButtons` to `DemoTabs` · opening a demo on a chosen tab by
 address · the LIT weekly boss without made-up users · what the real Forum needs (moderation, reports, minors, one vote per
 account, how points are earned and spent) · what the real Creators needs: moderation of the videos sent, their copyright,
 minors sending them, payment of campaigns and its legal side, the platforms' API terms · P-045 updated (two modes,

@@ -120,6 +120,9 @@ Security and data: not applicable, no trigger. No input leaves the page, no rout
 - **The demo starts in Challenge (AI),** so going down at once and the rest are both visible.
 - **The landing section is a principle of Okin with LIT as the first example (owner, 2026-12-22)**, placed before the
   ideas (AI), built like the effects control (radio buttons with `autocomplete="off"`), so it costs no JavaScript.
+- **Look first (owner, 2026-12-22).** The owner judges a playable prototype, outside the repository, before any more
+  screen is built; the security and performance rounds come after the look is approved. The fixed security rules hold in
+  every round. Tasks 5 to 9 of the plan wait for that answer.
 - **Motion learned from a reference, rebuilt here (owner asked; AI chose the three pieces).** The owner sent a video of
   interface animations. What makes it good is not the amount of motion: the object itself tells the result (a digit
   rolls, a button becomes its own answer) and settles like something with weight. No code or drawing was copied.
