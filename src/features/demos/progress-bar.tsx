@@ -7,11 +7,7 @@ export function ProgressBar({ percent }: Readonly<{ percent: number }>) {
       preserveAspectRatio="none"
       className="block h-2 w-full rounded-full bg-secondary"
     >
-      <rect
-        width={percent}
-        height="1"
-        className="fill-product transition-[width] duration-200"
-      />
+      <rect width={percent} height="1" className="springy-bar fill-product" />
     </svg>
   );
 }

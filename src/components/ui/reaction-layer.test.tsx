@@ -12,6 +12,7 @@ import type { Locale } from "@/lib/locales";
 import { EffectsControl } from "./effects-control";
 import { ReactionLayer, useReaction } from "./reaction-layer";
 
+const RESULT = "Task done: 20 XP";
 const LONGEST_LIFE_MS = 1500;
 const EFFECTS_TEXTS = {
   label: "Effects",
@@ -35,7 +36,7 @@ function ActionButton({ kind }: Readonly<{ kind: ReactionKind }>) {
         react(currentTarget, {
           kind,
           gain: "+20 XP",
-          message: "Task done: 20 XP",
+          message: RESULT,
         });
       }}
     >
@@ -85,7 +86,7 @@ describe("ReactionLayer", () => {
 
       clickAction();
 
-      expect(screen.getByRole("status").textContent).toBe("Task done: 20 XP");
+      expect(screen.getByRole("status").textContent).toBe(RESULT);
     },
   );
 
@@ -168,5 +169,32 @@ describe("ReactionLayer", () => {
 
     expect(stop).toHaveBeenCalled();
     expect(document.querySelector("canvas")).toBeNull();
+  });
+
+  it("spec 003, AC-1: the landing of a demo, which says nothing, keeps the last result", () => {
+    function Landing() {
+      const react = useReaction();
+      return (
+        <button
+          type="button"
+          onClick={({ currentTarget }) => {
+            react(currentTarget, { kind: "land", message: "" });
+          }}
+        >
+          Land
+        </button>
+      );
+    }
+    render(
+      <ReactionLayer locale="en">
+        <ActionButton kind="complete" />
+        <Landing />
+      </ReactionLayer>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Do it" }));
+    fireEvent.click(screen.getByRole("button", { name: "Land" }));
+
+    expect(screen.getByRole("status").textContent).toBe(RESULT);
   });
 });

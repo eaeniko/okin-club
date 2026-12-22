@@ -55,7 +55,8 @@ export function ReactionLayer({ locale, children }: ReactionLayerProps) {
     (target, { kind, gain, message }) => {
       lastIdRef.current += 1;
       const id = lastIdRef.current;
-      setAnnouncement({ id, message });
+      // A drawing with nothing to say does not silence the last result.
+      if (message !== "") setAnnouncement({ id, message });
       // The newest reaction of a button takes the place of the one before.
       setGains((shown) => shown.filter((other) => other.target !== target));
       const engine = engineRef.current;
