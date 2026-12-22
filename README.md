@@ -18,7 +18,7 @@ List and explanation in [`.env.example`](.env.example). Production secrets live 
 
 ## Tests
 `pnpm lint` · `pnpm format:check` · `pnpm lint:dead` · `pnpm lint:dup` · `pnpm typecheck` · `pnpm test` ·
-`pnpm build && pnpm test:e2e` (in a real browser; the first time, `pnpm exec playwright install --with-deps --only-shell chromium`) ·
+`pnpm build && pnpm test:e2e` (in a real browser; the first time, `pnpm exec playwright install --with-deps chromium-headless-shell firefox webkit`) ·
 `node scripts/check-constitution.mjs` (what each one checks: `AGENTS.md`, "Commands"). CI runs everything again on each PR.
 
 ## Deploy

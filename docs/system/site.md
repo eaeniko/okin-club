@@ -1,50 +1,55 @@
 # Site (addresses, languages, look, headers)
-Last updated: 2026-12-21 · Specs that changed this area: specs/001-under-construction
+Last updated: 2026-12-22 · Specs that changed this area: specs/001-under-construction, specs/002-landing
 
 ## What it does
-okin.club shows one page, "Under construction", in English and in Portuguese: what Okin is in one sentence,
-the four next apps with links to their subdomains, and six social links. Both pages are prerendered at build
-time. The site collects nothing: no form, cookie, storage, analytics or environment variable.
+okin.club shows one page, the landing, in English and in Portuguese: what Okin is, five apps that can be tried for a
+moment, ideas, principles, roadmap, news, a waitlist button that is still off, and the social links. Both pages are
+prerendered at build time. The site collects nothing: no form that sends, cookie, storage, analytics or environment
+variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, `effects.md`.
 
 ## Addresses
 | Address | Answer |
 |---|---|
 | `/` | English page, 200 (internally `/en`, by a rewrite) |
 | `/pt` | Portuguese page, 200 |
+| `/#try-<app>`, `/pt#try-<app>` | the page with that app's demo open; an unknown name opens only the page |
 | `/en` | 308 to `/` |
 | `/pt-br`, in any letter case | 308 to `/pt` |
 | `/sitemap.xml`, `/robots.txt` | generated at build time |
 | `/ads.txt` | the file in `public/` (P-006) |
-| `/link-preview.png` | the file in `public/`: the picture of a shared link |
+| `/link-cover-en.png`, `/link-cover-pt.png` | the picture of a shared link, one per language |
 | anything else, `/PT` included | 404 in both languages (`src/app/not-found.tsx`) |
 
 ## Rules
 - The language comes only from the address. The browser's language, cookies and earlier visits never change it.
 - `src/lib/locales.ts` is the one place with the site address, the languages, their paths and their tags. A
   new language is a line in each of its lists (`LANGUAGE_ALTERNATES` too: nothing warns if it is forgotten,
-  and the page ships without its `hreflang`), a dictionary, its line in `dictionaries.ts`,
-  `page-metadata.ts` and `not-found.tsx`, and a redirect if it has a common variant.
+  and the page ships without its `hreflang`), a dictionary, its line in `dictionaries.ts`, `page-metadata.ts` and
+  `not-found.tsx`, its texts in `content/` and in each demo's `<app>-texts.ts`, a cover, and a redirect if it has a
+  common variant.
 - Redirects in `next.config.ts` ignore letter case: a rule for `/PT` would redirect `/pt` to itself.
-- Texts live in `src/app/[lang]/dictionaries/` (the 404's in `src/app/not-found.tsx`), app and social
-  addresses in `src/app/[lang]/links.ts`.
-- **Motion** is CSS only (`src/app/motion.css`): one glance when the page opens, then a blink every 3 seconds.
-  "Pause animation" is a checkbox read by the CSS, so it works with JavaScript off; turning it off plays the
-  glance once more. With "reduce motion" on in the system nothing moves and the control is hidden.
+- The page's texts live in `src/app/[lang]/dictionaries/` (the 404's in `src/app/not-found.tsx`), the social addresses
+  in `src/app/[lang]/links.ts`. `SUPPORT_LINKS`, in the same file, is empty: the footer shows Ko-fi when it gets the
+  address (P-047).
+- A new main sentence needs new covers: they are screenshots with the site's fonts and Okis.
 - **No code runs on a visit.** Inside `src/app/[lang]/` a Next.js image file (`opengraph-image.png`) would
   answer under any first segment and run on each request: images go in `public/` or in `src/app/`.
-- **Response headers** (`src/lib/security-headers.ts`) go out on every address: Content Security Policy,
-  `nosniff`, referrer and permissions policies. The policy blocks every outside origin and every `style`
-  attribute, so all styles go in CSS files (Next.js's built-in 404 needs inline styles: that is why the site
-  has its own). It still allows inline scripts, which Next.js needs in a static page (P-033).
-  `Strict-Transport-Security` (HTTPS only) comes from Vercel, not from this code: checked on
-  okin.club on 2026-12-20.
+
+## Response headers and the build in two passes
+- `src/lib/security-headers.ts` goes out on every address: Content Security Policy, `Cross-Origin-Opener-Policy`,
+  `nosniff`, referrer and permissions policies. `Strict-Transport-Security` comes from Vercel.
+- The policy blocks every other origin, every `style` attribute in the HTML, and **every inline script that is not on the
+  list**. Next.js writes inline scripts in static pages, so `scripts/build-site.mjs` builds twice with the same build ID:
+  the first pass gives the hashes (`.site-build.json`, out of git), the second sends them in the policy, and the build
+  fails if the two differ. `next build` alone skips this: always `pnpm build`.
+- One list serves the whole site, because Next.js ignores letter case when it picks the headers of an address.
 
 ## Who can do what
 | Action | Anonymous | Logged-in user | Admin |
 |---|---|---|---|
-| View the pages and the text files | yes | not applicable, no login | not applicable |
+| View the pages and try the demos | yes | not applicable, no login | not applicable |
 
 ## Tests
-- `pnpm test`: dictionaries and headers. `pnpm build && pnpm test:e2e`: addresses, content, motion,
-  accessibility, search and headers in Chromium against the production build, also in CI.
-- Not covered: Safari and Firefox, and a real screen reader (P-036).
+- `pnpm test`: content, headers, demo rules and reactions. `pnpm build && pnpm test:e2e`: everything in Chromium, and the
+  tests tagged `@every-browser` in Firefox and WebKit too, also in CI.
+- Not covered: a real iPhone and a real screen reader (P-036).

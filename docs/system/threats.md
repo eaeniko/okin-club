@@ -1,6 +1,6 @@
 # System threat model
 
-Last review: YYYY-MM-DD · Next: <date or trigger>
+Last review: 2026-12-22 (spec 002) · Next: the waitlist spec, or the public launch (F5.15)
 
 The spec of each feature already asks "how would someone use this for harm" (threats in 15 minutes, in
 `specs/_modules/security.md`). This file looks at the **whole system**: what adds up across features
@@ -10,9 +10,10 @@ No secret, internal URL or real personal data. Describe the risk and the defense
 recipe.
 
 ## What to protect
-<!-- From most to least serious. E.g. users' personal data, accounts (login), money and credits, keys
-of paid services, reputation (spam sent from your domain), availability. -->
-- <...>
+- What the page says and runs: a visitor trusts that a page on okin.club comes from Okin.
+- The domain and the hosting account: whoever controls them controls the page and the email.
+- The visitor's privacy: today only the IP and the user agent, in the hosting's log.
+- Availability: a static page, with little at stake while there is no login.
 
 ## Who attacks
 | Who | What they want | Example |
@@ -42,7 +43,11 @@ P-NNN in `docs/pending.md`).
 
 | Threat | Where | Defense (file) | Test | Likelihood × damage | State |
 |---|---|---|---|---|---|
-| <e.g. reading another account's data by swapping the ID> | `/api/projects/[id]` | `src/features/projects/server/dal.ts` checks the owner | `dal.test.ts` "returns 404 for another user" | medium × high | closed |
+| A script injected in the page | every page | only our own scripts run, by hash: `src/lib/security-headers.ts`, `scripts/build-site.mjs` | `security-headers.spec.ts` "refuses an added one" | low × high | closed |
+| Text typed in a demo running as code | LIT and Tracker demos | React shows it as text; 60 characters; it never leaves the browser | `lit-demo.test.tsx` | low × medium | closed |
+| Another site showing okin.club inside a frame | every page | `frame-ancestors 'none'`, `Cross-Origin-Opener-Policy` | `security-headers.spec.ts` | low × medium | closed |
+| A malicious package in the build | CI, Vercel build | 7-day wait, lockfile, exact versions (`pnpm-workspace.yaml`) | CI installs with a frozen lockfile | low × high | closed |
+| A false or wrong claim published in the content files | roadmap, news | reviewed pull request, checked format | the schema tests check only the format | low × medium | closed |
 
 ## When to redo it
 - A large feature (a "large" spec).

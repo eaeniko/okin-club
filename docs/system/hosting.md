@@ -15,7 +15,7 @@ How the hosting is protected **today**. Trail item F2.9 (still open: the "Scanni
 - **Bypass for automation:** not used
 
 ## Variables
-None today: the site reads no environment variable (F2.5). The first one goes in as a **Secret**, with a
+None today: the site reads no environment variable (F2.5). `pnpm build` builds twice (`site.md`). The first one goes in as a **Secret**, with a
 different value in production and in preview.
 
 ## Firewall
@@ -37,4 +37,4 @@ route that takes a POST.
   `okinclub.com.br` sends none: SPF `-all` and DMARC `p=reject`. Subdomains inherit the DMARC policy.
 
 ## What the hosting does not do
-- Warn when the site is down: monitoring (F2.7) comes with the landing.
+- Warn when the site is down: monitoring (F2.7) comes right after the landing is live, with the status page (P-038).
