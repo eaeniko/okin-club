@@ -39,13 +39,13 @@ export default function LitDemo({ locale }: DemoProps) {
     });
   }
 
-  function toggle(task: LitTask, box: HTMLInputElement) {
+  function toggle(task: LitTask, row: HTMLSpanElement) {
     const next = toggleTask(tasks, task.id);
     setTasks(next);
     const attribute = texts.attributes[task.attribute];
     const score = readScore(next);
     if (task.isDone) {
-      react(box, {
+      react(row, {
         kind: "undo",
         gain: GIVEN_BACK,
         message: `${texts.reopened(task.text, attribute)} ${texts.score(score)}`,
@@ -54,14 +54,14 @@ export default function LitDemo({ locale }: DemoProps) {
     }
     const completed = texts.completed(task.text, attribute);
     if (score.level > readScore(tasks).level) {
-      react(box, {
+      react(row, {
         kind: "unlock",
         gain: `${texts.level} ${String(score.level)}`,
         message: `${completed} ${texts.levelUp(score.level)}`,
       });
       return;
     }
-    react(box, {
+    react(row, {
       kind: "complete",
       gain: GAINED,
       message: `${completed} ${texts.score(score)}`,
@@ -94,8 +94,8 @@ export default function LitDemo({ locale }: DemoProps) {
                 key={task.id}
                 locale={locale}
                 task={task}
-                onToggle={(box) => {
-                  toggle(task, box);
+                onToggle={(row) => {
+                  toggle(task, row);
                 }}
                 onChangeAttribute={(chip) => {
                   correctAttribute(task, chip);

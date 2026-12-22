@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useReaction } from "@/components/ui/reaction-layer";
 import { ActionButton } from "../action-button";
 import type { DemoProps } from "../demo-registry";
+import { useSettledText } from "../use-settled-text";
 import { TitleResults } from "./title-results";
 import { TitleSearch } from "./title-search";
 import { TitleShelf } from "./title-shelf";
@@ -16,15 +17,15 @@ import {
 } from "./tracker-state";
 import { TRACKER_TEXTS } from "./tracker-texts";
 import { useExampleSearch } from "./use-example-search";
-import { useSettledText } from "./use-settled-text";
+
+// A screen reader hears the result, not every letter.
+const WRITING_PAUSE_MS = 700;
 
 export default function TrackerDemo({ locale }: DemoProps) {
   const texts = TRACKER_TEXTS[locale];
   const react = useReaction();
-  const { query, isTyping, stop, write, enterField } = useExampleSearch(
-    texts.examples,
-    texts.examples[1],
-  );
+  const search = useExampleSearch(texts.examples, texts.examples[1]);
+  const { query, isUntouched } = search;
   const [shelf, setShelf] = useState(INITIAL_SHELF);
   const [suggestedQuery, setSuggestedQuery] = useState("");
 
@@ -33,9 +34,12 @@ export default function TrackerDemo({ locale }: DemoProps) {
   const isMissing = !isBlank && titles.length === 0;
   const isSuggested = isMissing && query === suggestedQuery;
   const outcome = isMissing
-    ? texts.notFound(query)
-    : texts.found(titles.length);
-  const announcement = useSettledText(isTyping || isBlank ? "" : outcome);
+    ? texts.notFound(query.trim())
+    : texts.found(titles.length, query.trim());
+  const announcement = useSettledText(
+    isUntouched || isBlank ? "" : outcome,
+    WRITING_PAUSE_MS,
+  );
 
   function toggle({ id, kind, names }: Title, button: HTMLButtonElement) {
     const next = toggleSaved(shelf, id);
@@ -61,15 +65,17 @@ export default function TrackerDemo({ locale }: DemoProps) {
   }
 
   return (
-    <div onFocus={stop} className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+    <div onFocus={search.stop} className="grid gap-8 lg:grid-cols-2 lg:gap-14">
       {/* The height of three results: the shelf below stays in place while the examples type. */}
       <div className="flex min-h-105 min-w-0 flex-col gap-4">
         <TitleSearch
           locale={locale}
           query={query}
-          isTyping={isTyping}
-          onWrite={write}
-          onEnterField={enterField}
+          isExample={search.isExample}
+          isTyping={search.isTyping}
+          onWrite={search.write}
+          onEnterField={search.completeExample}
+          onKeepExample={search.keepExample}
         />
         {isBlank && <p className="text-muted-foreground">{texts.hint}</p>}
         {titles.length > 0 && (

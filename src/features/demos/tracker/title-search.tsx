@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import type { DemoProps } from "../demo-registry";
 import { MagnifyingGlass } from "./magnifying-glass";
 import { TRACKER_TEXTS } from "./tracker-texts";
@@ -7,17 +8,21 @@ const QUERY_MAX_LENGTH = 60;
 type TitleSearchProps = DemoProps &
   Readonly<{
     query: string;
+    isExample: boolean;
     isTyping: boolean;
     onWrite: (query: string) => void;
     onEnterField: () => void;
+    onKeepExample: () => void;
   }>;
 
 export function TitleSearch({
   locale,
   query,
+  isExample,
   isTyping,
   onWrite,
   onEnterField,
+  onKeepExample,
 }: TitleSearchProps) {
   const texts = TRACKER_TEXTS[locale];
 
@@ -33,7 +38,17 @@ export function TitleSearch({
           maxLength={QUERY_MAX_LENGTH}
           autoComplete="off"
           enterKeyHint="search"
-          onFocus={onEnterField}
+          onFocus={({ currentTarget }) => {
+            // The whole word has to be in the field before it is selected.
+            flushSync(onEnterField);
+            currentTarget.select();
+          }}
+          onClick={({ currentTarget }) => {
+            // A click puts the cursor in the word after the focus: selected again, once.
+            if (!isExample) return;
+            currentTarget.select();
+            onKeepExample();
+          }}
           onChange={({ target }) => {
             onWrite(target.value);
           }}

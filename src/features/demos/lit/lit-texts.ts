@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/locales";
 import type { Attribute } from "./guess-attribute";
-import type { SampleTaskId, Score } from "./lit-state";
+import { LEVEL_XP, TASK_XP, type SampleTaskId, type Score } from "./lit-state";
 
 type LitTexts = {
   level: string;
@@ -11,6 +11,8 @@ type LitTexts = {
   add: string;
   // Over the four attributes, while the person types.
   guess: string;
+  // Said when the person picks an example.
+  guessed: (task: string, attribute: string) => string;
   guessHint: string;
   tasksTitle: string;
   tasks: Record<SampleTaskId, string>;
@@ -37,6 +39,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     examples: ["Study English", "Drink water", "Tidy the desk"],
     add: "Add",
     guess: "Goes to",
+    guessed: (task, attribute) => `${task}: goes to ${attribute}`,
     guessHint: "LIT picks the attribute from your words.",
     tasksTitle: "Today's tasks",
     tasks: {
@@ -47,12 +50,13 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     },
     changeAttribute: (task) => `change the attribute of ${task}`,
     score: ({ level, xp }) =>
-      `Level ${String(level)}, ${String(xp)} of 100 XP.`,
+      `Level ${String(level)}, ${String(xp)} of ${String(LEVEL_XP)} XP.`,
     added: (task, attribute) => `Task added to ${attribute}: ${task}.`,
-    completed: (task, attribute) => `${task}: done, +20 XP in ${attribute}.`,
+    completed: (task, attribute) =>
+      `${task}: done, +${String(TASK_XP)} XP in ${attribute}.`,
     levelUp: (level) => `You reached level ${String(level)}!`,
     reopened: (task, attribute) =>
-      `${task}: open again, −20 XP in ${attribute}.`,
+      `${task}: open again, −${String(TASK_XP)} XP in ${attribute}.`,
     moved: (task, attribute) => `${task}: now in ${attribute}.`,
   },
   pt: {
@@ -68,6 +72,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     examples: ["Estudar inglês", "Beber água", "Arrumar a mesa"],
     add: "Adicionar",
     guess: "Vai para",
+    guessed: (task, attribute) => `${task}: vai para ${attribute}`,
     guessHint: "O LIT escolhe o atributo pelas suas palavras.",
     tasksTitle: "Tarefas de hoje",
     tasks: {
@@ -78,12 +83,13 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     },
     changeAttribute: (task) => `trocar o atributo de ${task}`,
     score: ({ level, xp }) =>
-      `Nível ${String(level)}, ${String(xp)} de 100 XP.`,
+      `Nível ${String(level)}, ${String(xp)} de ${String(LEVEL_XP)} XP.`,
     added: (task, attribute) => `Tarefa adicionada em ${attribute}: ${task}.`,
-    completed: (task, attribute) => `${task}: feita, +20 XP em ${attribute}.`,
+    completed: (task, attribute) =>
+      `${task}: feita, +${String(TASK_XP)} XP em ${attribute}.`,
     levelUp: (level) => `Você chegou ao nível ${String(level)}!`,
     reopened: (task, attribute) =>
-      `${task}: aberta de novo, −20 XP em ${attribute}.`,
+      `${task}: aberta de novo, −${String(TASK_XP)} XP em ${attribute}.`,
     moved: (task, attribute) => `${task}: agora em ${attribute}.`,
   },
 };

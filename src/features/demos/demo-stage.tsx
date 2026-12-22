@@ -36,6 +36,7 @@ function DemoDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
+  const noticeId = useId();
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -47,6 +48,7 @@ function DemoDialog({
       ref={dialogRef}
       data-app={app}
       aria-labelledby={titleId}
+      aria-describedby={noticeId}
       // Esc closes the dialog by itself: the address follows it.
       onClose={leaveDemoAddress}
       className="demo-dialog m-0 h-dvh max-h-none w-full max-w-none flex-col bg-background text-foreground open:flex"
@@ -63,7 +65,9 @@ function DemoDialog({
             </h2>
           </div>
           <div className="order-1 flex w-full flex-wrap items-center gap-x-6 gap-y-1 lg:order-none lg:w-auto">
-            <p className="text-sm text-muted-foreground">{texts.notice}</p>
+            <p id={noticeId} className="text-sm text-muted-foreground">
+              {texts.notice}
+            </p>
             <EffectsControl texts={effectsTexts} />
           </div>
           <button
@@ -76,7 +80,7 @@ function DemoDialog({
           </button>
         </div>
       </div>
-      <DemoContent app={app} locale={locale} texts={texts} />
+      <DemoContent app={app} locale={locale} titleId={titleId} texts={texts} />
     </dialog>
   );
 }

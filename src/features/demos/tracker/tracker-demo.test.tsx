@@ -19,6 +19,11 @@ function field() {
   return screen.getByRole<HTMLInputElement>("textbox");
 }
 
+function selectedText() {
+  const { value, selectionStart, selectionEnd } = field();
+  return value.slice(selectionStart ?? 0, selectionEnd ?? 0);
+}
+
 function search(query: string) {
   fireEvent.change(field(), { target: { value: query } });
 }
@@ -37,6 +42,10 @@ function watchField(milliseconds: number) {
     seen.add(field().value);
   }
   return [...seen];
+}
+
+function announcement() {
+  return document.querySelector("[aria-live]")?.textContent;
 }
 
 function shelfTitles() {
@@ -113,7 +122,55 @@ describe("TrackerDemo", () => {
     expect(screen.getByText(/show up together/)).toBeDefined();
   });
 
-  it("AC-12: in Anime the three examples type themselves, without taking the focus or being announced", () => {
+  it("AC-10, AC-15: one title on the shelf is counted in the singular", () => {
+    render(<TrackerDemo locale="en" />);
+    const inTheShelf = ["Witcher", "Spirited", "Stardew", "Hobbit"];
+    for (const query of inTheShelf) {
+      search(query);
+      fireEvent.click(screen.getByRole("button", { name: /^Saved/ }));
+    }
+
+    expect(shelfTitles()).toEqual(["Arcane"]);
+    expect(react.mock.lastCall?.[1]).toMatchObject({
+      message: "The Hobbit (Book) left your shelf. 1 title in all.",
+    });
+  });
+
+  it.each([
+    {
+      locale: "en",
+      first: "Dune",
+      results: ["2 titles found for “Dune”", "2 titles found for “Zelda”"],
+      one: "1 title found for “Arcane”",
+    },
+    {
+      locale: "pt",
+      first: "Duna",
+      results: [
+        "2 títulos encontrados para “Duna”",
+        "2 títulos encontrados para “Zelda”",
+      ],
+      one: "1 título encontrado para “Arcane”",
+    },
+  ] as const)(
+    "AC-17: in $locale two searches with the same count are two different messages",
+    ({ locale, first, results, one }) => {
+      render(<TrackerDemo locale={locale} />);
+
+      const heard = [first, "Zelda"].map((example) => {
+        fireEvent.click(screen.getByRole("button", { name: example }));
+        wait(1000);
+        return announcement();
+      });
+      expect(heard).toEqual(results);
+
+      search(" Arcane ");
+      wait(1000);
+      expect(announcement()).toBe(one);
+    },
+  );
+
+  it("AC-12: in Anime the three examples type themselves once and rest on the last, without taking the focus or being announced", () => {
     render(<TrackerDemo locale="en" />);
 
     const seen = watchField(LONG_WAIT_MS);
@@ -121,7 +178,10 @@ describe("TrackerDemo", () => {
     expect(seen).toEqual(expect.arrayContaining(["D", "Dun", "Dune"]));
     expect(seen).toEqual(expect.arrayContaining(["Witcher", "Zelda"]));
     expect(document.activeElement).toBe(document.body);
-    expect(document.querySelector("[aria-live]")?.textContent).toBe("");
+    expect(announcement()).toBe("");
+    expect(watchField(LONG_WAIT_MS)).toEqual(["Zelda"]);
+    expect(screen.queryByText("example")).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it.each([
@@ -145,20 +205,38 @@ describe("TrackerDemo", () => {
     expect(watchField(LONG_WAIT_MS)).toHaveLength(1);
   });
 
-  it("AC-12: entering the field clears the example and leaves what the person writes", () => {
+  it("AC-12, AC-21: entering the field completes and selects the example, keeps its results and leaves what the person writes", () => {
     render(<TrackerDemo locale="en" />);
-    wait(3000);
+    // Long enough for the first letters of the first example only.
+    wait(1800);
+    expect("Dune".startsWith(field().value)).toBe(true);
+    expect(field().value).not.toBe("Dune");
 
     act(() => {
       field().focus();
     });
-    expect(field().value).toBe("");
+    expect(field().value).toBe("Dune");
+    expect(selectedText()).toBe("Dune");
+    expect(
+      screen.getByRole("button", { name: "Save Dune (Book)" }),
+    ).toBeDefined();
     search("zel");
 
     expect(watchField(LONG_WAIT_MS)).toEqual(["zel"]);
-    expect(document.querySelector("[aria-live]")?.textContent).toBe(
-      "2 titles found",
-    );
+    expect(announcement()).toBe("2 titles found for “zel”");
+  });
+
+  it("AC-12: a click selects the example once, and the next one leaves the cursor where it falls", () => {
+    render(<TrackerDemo locale="en" />);
+    const placeCursor = () => {
+      field().setSelectionRange(2, 2);
+      fireEvent.click(field());
+    };
+
+    placeCursor();
+    expect(selectedText()).toBe("Witcher");
+    placeCursor();
+    expect(selectedText()).toBe("");
   });
 
   it.each(["Simple", "Paused"])("AC-12: nothing types itself in %s", (mode) => {

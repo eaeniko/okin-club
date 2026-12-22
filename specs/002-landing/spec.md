@@ -107,10 +107,11 @@ Tested end to end (Playwright, against the production build) unless the line say
   back exactly what the action gave.
 - **AC-11 (unit):** The LIT guess: "Estudar inglês" and "Study English" → Intelligence; "Correr 3 km" and "Run 3 km" →
   Vigor; a word with no clue → Focus. Accents and capitals do not matter.
-- **AC-12:** Inside the open demo, and only in Anime, the Tracker types example searches by itself until the first
-  interaction.
-- **AC-13:** A demo's code is downloaded when the person opens it, not before. If the download fails, the dialog says
-  so and offers "Try again".
+- **AC-12:** Inside the open demo, and only in Anime, the Tracker types its three example searches by itself, once: until
+  the first interaction, or after the three examples, when it rests on the last one. Entering the field completes and
+  selects the example, and its results stay.
+- **AC-13:** A demo's code is downloaded when the person opens it, not before. While it downloads, the
+  dialog says so. If the download fails, or takes more than 15 seconds, the dialog says so and offers "Try again".
 
 **Effects**
 - **AC-14:** The mode starts as Anime; as Simple with "save data" on or a very slow connection, where the browser
@@ -118,9 +119,9 @@ Tested end to end (Playwright, against the production build) unless the line say
   The choice wins over the system's setting, lasts until the page is reloaded and is not stored.
 - **AC-15:** Every action of a demo has its reaction, including the negative ones (down vote, undo). The words follow the
   language ("PÁ!" / "POW!"). Each mode does what the table "The three modes" says.
-- **AC-16 (unit):** For a button up to 480 px wide, anywhere on a screen from 320 px, the reaction leaves the button's text
-  visible and the gain ("+20 XP") stands off the button, next to the word; both stay inside the screen. The word may
-  shrink, and the gain may go under it.
+- **AC-16 (unit):** For a button up to 480 px wide, anywhere on a screen from 320 px, the reaction leaves the button's text,
+  the name of a task and the count of votes visible, and the gain ("+20 XP") stands off the button, next to the word;
+  both stay inside the screen. The word may shrink, and the gain may go under it.
 - **AC-17:** In Paused nothing moves on the whole page, and the result of each action still shows in text. In every
   mode, a screen reader hears the result.
 - **AC-18 (unit):** No reaction lasts more than 1.5 s. Each one brightens once and fades, and at most three start in the same

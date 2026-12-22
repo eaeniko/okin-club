@@ -10,6 +10,8 @@ type DemoAction = Readonly<{
   role?: "button" | "checkbox";
   before?: string;
   action: string;
+  // The part of the screen the drawing never covers, around the control: its text or its count.
+  clearArea?: string;
   gain: string;
   // Part of what a screen reader hears.
   result: string;
@@ -28,6 +30,7 @@ const DEMOS: DemoAction[] = [
     role: "checkbox",
     before: "Go to the gym",
     action: "Pay the electricity bill",
+    clearArea: "label > span",
     gain: "Level 5",
     result: "You reached level 5!",
   },
@@ -42,6 +45,7 @@ const DEMOS: DemoAction[] = [
     app: "forum",
     kind: "undo",
     action: "Vote down the reply of @ana",
+    clearArea: "div",
     gain: "−1",
     result: "The reply of @ana has 13 votes.",
   },
@@ -85,68 +89,73 @@ async function openDemo(page: Page, demo: DemoAction | undefined) {
 type Paint = { ageMs: number; all: number; onButton: number };
 
 // Clicks the action and looks at the canvas about twelve times a second until it is empty again.
-function recordReaction(action: Locator) {
-  return action.evaluate(async (button, longestMs) => {
-    const canvas = document.querySelector("canvas");
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || !(button instanceof HTMLElement))
-      throw new Error("No canvas");
-    const countPainted = (area: DOMRect) => {
-      const ratio = canvas.width / canvas.clientWidth;
-      const { data } = ctx.getImageData(
-        Math.round(area.x * ratio),
-        Math.round(area.y * ratio),
-        Math.round(area.width * ratio),
-        Math.round(area.height * ratio),
-      );
-      return data.filter((value, index) => index % 4 === 3 && value > 0).length;
-    };
-    const nextFrame = () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(resolve);
-      });
-
-    const isEmptyBefore = canvas.width === 0;
-    const start = performance.now();
-    button.click();
-    const paints: Paint[] = [];
-    let lastLook = 0;
-    let ageMs = 0;
-    do {
-      await nextFrame();
-      ageMs = performance.now() - start;
-      if (canvas.width > 0 && ageMs - lastLook > 80) {
-        lastLook = ageMs;
-        const box = button.getBoundingClientRect();
-        // The largest box that fits inside the round corners.
-        const { borderTopLeftRadius } = getComputedStyle(button);
-        const radius = Math.min(
-          Number.parseFloat(borderTopLeftRadius),
-          box.width / 2,
-          box.height / 2,
+function recordReaction(action: Locator, clearArea = "*") {
+  return action.evaluate(
+    async (button, { longestMs, area }) => {
+      const canvas = document.querySelector("canvas");
+      const ctx = canvas?.getContext("2d");
+      const clearElement = button.closest(area);
+      if (!canvas || !ctx || !clearElement || !(button instanceof HTMLElement))
+        throw new Error("No canvas");
+      const countPainted = (box: DOMRect) => {
+        const ratio = canvas.width / canvas.clientWidth;
+        const { data } = ctx.getImageData(
+          Math.round(box.x * ratio),
+          Math.round(box.y * ratio),
+          Math.round(box.width * ratio),
+          Math.round(box.height * ratio),
         );
-        const inset = radius * (1 - Math.SQRT1_2) + 1;
-        const text = new DOMRect(
-          box.x + inset,
-          box.y + inset,
-          box.width - 2 * inset,
-          box.height - 2 * inset,
-        );
-        const screen = new DOMRect(
-          0,
-          0,
-          canvas.clientWidth,
-          canvas.clientHeight,
-        );
-        paints.push({
-          ageMs,
-          all: countPainted(screen),
-          onButton: countPainted(text),
+        return data.filter((value, index) => index % 4 === 3 && value > 0)
+          .length;
+      };
+      const nextFrame = () =>
+        new Promise((resolve) => {
+          requestAnimationFrame(resolve);
         });
-      }
-    } while (canvas.width > 0 && ageMs < longestMs * 2);
-    return { isEmptyBefore, paints, lifeMs: ageMs };
-  }, LONGEST_LIFE_MS);
+
+      const isEmptyBefore = canvas.width === 0;
+      const start = performance.now();
+      button.click();
+      const paints: Paint[] = [];
+      let lastLook = 0;
+      let ageMs = 0;
+      do {
+        await nextFrame();
+        ageMs = performance.now() - start;
+        if (canvas.width > 0 && ageMs - lastLook > 80) {
+          lastLook = ageMs;
+          const box = clearElement.getBoundingClientRect();
+          // The largest box that fits inside the round corners.
+          const { borderTopLeftRadius } = getComputedStyle(clearElement);
+          const radius = Math.min(
+            Number.parseFloat(borderTopLeftRadius),
+            box.width / 2,
+            box.height / 2,
+          );
+          const inset = radius * (1 - Math.SQRT1_2) + 1;
+          const text = new DOMRect(
+            box.x + inset,
+            box.y + inset,
+            box.width - 2 * inset,
+            box.height - 2 * inset,
+          );
+          const screen = new DOMRect(
+            0,
+            0,
+            canvas.clientWidth,
+            canvas.clientHeight,
+          );
+          paints.push({
+            ageMs,
+            all: countPainted(screen),
+            onButton: countPainted(text),
+          });
+        }
+      } while (canvas.width > 0 && ageMs < longestMs * 2);
+      return { isEmptyBefore, paints, lifeMs: ageMs };
+    },
+    { longestMs: LONGEST_LIFE_MS, area: clearArea },
+  );
 }
 
 function readCanvasSize(page: Page) {
@@ -158,12 +167,15 @@ function readCanvasSize(page: Page) {
 }
 
 for (const demo of DEMOS) {
-  test(`AC-15, AC-16, AC-18: ${demo.kind} is drawn around the button, never over it, and goes away`, async ({
+  test(`AC-15, AC-16, AC-18: ${demo.kind} is drawn around the button and its text, never over them, and goes away`, async ({
     page,
   }) => {
     const button = await openDemo(page, demo);
 
-    const { isEmptyBefore, paints, lifeMs } = await recordReaction(button);
+    const { isEmptyBefore, paints, lifeMs } = await recordReaction(
+      button,
+      demo.clearArea,
+    );
 
     expect(isEmptyBefore).toBe(true);
     expect(paints.length).toBeGreaterThan(5);

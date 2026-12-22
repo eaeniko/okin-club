@@ -5,6 +5,10 @@ const EVERY_BROWSER = { tag: "@every-browser" };
 const MOST_TAB_STOPS = 40;
 const TRACKER_ADDRESS = "/#try-tracker";
 const SHELF_TITLE = "Your shelf";
+// On the screen when the demo opens.
+const FIRST_EXAMPLE = "Witcher";
+const LAST_EXAMPLE = "Zelda";
+const LONG_AFTER_MS = 10_000;
 
 // Walks with Tab, as a person without a mouse does, until the element has the focus.
 async function tabTo(page: Page, target: Locator) {
@@ -93,7 +97,11 @@ test("AC-10, AC-21: Tracker, with the keyboard: one word finds the book, the gam
   await expect(shelf).toHaveCount(5);
 
   await tabTo(page, field);
-  await expect(field).toHaveValue("");
+  await expect(field).toHaveValue(FIRST_EXAMPLE);
+  await expect(
+    dialog.getByRole("button", { name: /^Saved? The Witcher/ }),
+  ).toHaveCount(3);
+  // The example is selected: writing takes its place.
   await page.keyboard.type("  WITCHER ");
   await expect(
     dialog.getByRole("button", { name: /^Saved? The Witcher/ }),
@@ -118,10 +126,6 @@ test("AC-10, AC-21: Tracker, with the keyboard: one word finds the book, the gam
   await expect(dialog).toHaveCount(0);
 });
 
-const LONG_AFTER_MS = 10_000;
-// On the screen when the demo opens.
-const FIRST_EXAMPLE = "Witcher";
-
 test("AC-12: the Tracker types its examples in Anime, with the focus still on Close, until the first click", async ({
   page,
 }) => {
@@ -138,6 +142,26 @@ test("AC-12: the Tracker types its examples in Anime, with the focus still on Cl
   await page.clock.runFor(LONG_AFTER_MS);
   await expect(field).toHaveValue(FIRST_EXAMPLE);
 });
+
+test(
+  "AC-12: left alone, the Tracker rests on its last example, and a click selects it",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.clock.install();
+    await page.goto(TRACKER_ADDRESS);
+    const field = page.getByRole("dialog").getByRole("textbox");
+    await expect(field).toHaveValue(FIRST_EXAMPLE);
+
+    await page.clock.runFor(2 * LONG_AFTER_MS);
+    await expect(field).toHaveValue(LAST_EXAMPLE);
+    await page.clock.runFor(LONG_AFTER_MS);
+    await expect(field).toHaveValue(LAST_EXAMPLE);
+
+    await field.click();
+    await page.keyboard.type("dune");
+    await expect(field).toHaveValue("dune");
+  },
+);
 
 test(
   "AC-12, AC-14: with reduced motion the Tracker types nothing by itself",

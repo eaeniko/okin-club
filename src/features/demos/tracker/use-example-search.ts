@@ -5,17 +5,30 @@ import { typingFrames } from "./typing-frames";
 const FIRST_HOLD_MS = 1600;
 const INTERACTIONS = ["pointerdown", "click", "keydown"] as const;
 
-type Search = Readonly<{ query: string; isFromExample: boolean }>;
+// The example is the whole word the query comes from; null when the person chose or wrote it.
+type Search = Readonly<{ query: string; example: string | null }>;
 
-// The examples type themselves, only in Anime, until the person does anything (AC-12).
+function listenForInteraction(onInteract: () => void) {
+  const listening = new AbortController();
+  for (const interaction of INTERACTIONS)
+    document.addEventListener(interaction, onInteract, {
+      signal: listening.signal,
+    });
+  return () => {
+    listening.abort();
+  };
+}
+
+// The examples type themselves once, only in Anime, until the person does anything (AC-12).
 export function useExampleSearch(words: readonly string[], firstWord: string) {
   const [mode] = useEffectsMode();
   const [isUntouched, setIsUntouched] = useState(true);
+  const [hasTypedAll, setHasTypedAll] = useState(false);
   const [search, setSearch] = useState<Search>({
     query: firstWord,
-    isFromExample: true,
+    example: firstWord,
   });
-  const isTyping = isUntouched && mode === "anime";
+  const isTyping = isUntouched && !hasTypedAll && mode === "anime";
 
   function stop() {
     setIsUntouched(false);
@@ -23,14 +36,7 @@ export function useExampleSearch(words: readonly string[], firstWord: string) {
 
   useEffect(() => {
     if (!isUntouched) return;
-    const listening = new AbortController();
-    for (const interaction of INTERACTIONS)
-      document.addEventListener(interaction, stop, {
-        signal: listening.signal,
-      });
-    return () => {
-      listening.abort();
-    };
+    return listenForInteraction(stop);
   }, [isUntouched]);
 
   useEffect(() => {
@@ -39,10 +45,13 @@ export function useExampleSearch(words: readonly string[], firstWord: string) {
     let position = 0;
     let timer = setTimeout(showNext, FIRST_HOLD_MS);
     function showNext() {
-      const frame = frames[position % frames.length];
-      if (!frame) return;
+      const frame = frames[position];
+      if (!frame) {
+        setHasTypedAll(true);
+        return;
+      }
       position += 1;
-      setSearch({ query: frame.text, isFromExample: true });
+      setSearch({ query: frame.text, example: frame.word });
       timer = setTimeout(showNext, frame.holdMs);
     }
     return () => {
@@ -52,16 +61,27 @@ export function useExampleSearch(words: readonly string[], firstWord: string) {
 
   function write(query: string) {
     stop();
-    setSearch({ query, isFromExample: false });
+    setSearch({ query, example: null });
   }
 
-  // The person writes from an empty field, not over an example.
-  function enterField() {
+  // The results stay for whoever walks through them with the keyboard.
+  function completeExample() {
     stop();
-    setSearch((current) =>
-      current.isFromExample ? { query: "", isFromExample: false } : current,
-    );
+    setSearch(({ query, example }) => ({ query: example ?? query, example }));
   }
 
-  return { query: search.query, isTyping, stop, write, enterField };
+  function keepExample() {
+    setSearch(({ query }) => ({ query, example: null }));
+  }
+
+  return {
+    query: search.query,
+    isExample: search.example !== null,
+    isUntouched,
+    isTyping,
+    stop,
+    write,
+    completeExample,
+    keepExample,
+  };
 }

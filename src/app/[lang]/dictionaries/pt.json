@@ -25,6 +25,7 @@
   "demo": {
     "notice": "Demonstração: nada é salvo",
     "close": "Fechar",
+    "loading": "Carregando a demonstração…",
     "failed": "A demonstração não carregou. Confira sua conexão.",
     "tryAgain": "Tentar de novo"
   },

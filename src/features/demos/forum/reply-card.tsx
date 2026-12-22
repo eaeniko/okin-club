@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { DemoProps } from "../demo-registry";
 import {
   countVotes,
@@ -12,7 +13,7 @@ type VoteButtonProps = Readonly<{
   direction: VoteDirection;
   isOn: boolean;
   label: string;
-  onVote: (direction: VoteDirection, button: HTMLButtonElement) => void;
+  onVote: () => void;
 }>;
 
 function VoteButton({ direction, isOn, label, onVote }: VoteButtonProps) {
@@ -21,9 +22,7 @@ function VoteButton({ direction, isOn, label, onVote }: VoteButtonProps) {
       type="button"
       aria-label={label}
       aria-pressed={isOn}
-      onClick={({ currentTarget }) => {
-        onVote(direction, currentTarget);
-      }}
+      onClick={onVote}
       className="group/vote size-11 cursor-pointer rounded-xl"
     >
       <VoteArrow
@@ -39,7 +38,7 @@ type ReplyCardProps = DemoProps &
   Readonly<{
     replyId: ReplyId;
     reply: Reply;
-    onVote: VoteButtonProps["onVote"];
+    onVote: (direction: VoteDirection, votes: Element) => void;
     onToggleHelpful: (button: HTMLButtonElement) => void;
   }>;
 
@@ -53,6 +52,11 @@ export function ReplyCard({
   const texts = FORUM_TEXTS[locale];
   const author = REPLY_AUTHORS[replyId];
   const { ownVote, isHelpful } = reply;
+  const votesRef = useRef<HTMLDivElement>(null);
+
+  function castVote(direction: VoteDirection) {
+    if (votesRef.current) onVote(direction, votesRef.current);
+  }
 
   return (
     <li
@@ -63,13 +67,15 @@ export function ReplyCard({
         {texts.replies[replyId]}
       </p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-2">
-        {/* In a row, with room around the count: a reaction is drawn above and around its button. */}
-        <div className="flex items-center gap-1">
+        {/* The reaction is drawn around the three, so it never covers the count. */}
+        <div ref={votesRef} className="flex items-center gap-1 rounded-xl">
           <VoteButton
             direction="up"
             isOn={ownVote === "up"}
             label={texts.voteButtons.up(author)}
-            onVote={onVote}
+            onVote={() => {
+              castVote("up");
+            }}
           />
           <span className="min-w-12 max-[19rem]:min-w-9 scene:min-w-16 text-center text-lg font-semibold">
             {countVotes(reply)}
@@ -78,7 +84,9 @@ export function ReplyCard({
             direction="down"
             isOn={ownVote === "down"}
             label={texts.voteButtons.down(author)}
-            onVote={onVote}
+            onVote={() => {
+              castVote("down");
+            }}
           />
         </div>
         <button

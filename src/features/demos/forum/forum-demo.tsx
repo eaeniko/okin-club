@@ -27,7 +27,7 @@ export default function ForumDemo({ locale }: DemoProps) {
   function castVote(
     replyId: ReplyId,
     direction: VoteDirection,
-    button: HTMLButtonElement,
+    votes: Element,
   ) {
     const next = vote(state, replyId, direction);
     setState(next);
@@ -35,7 +35,7 @@ export default function ForumDemo({ locale }: DemoProps) {
     const count = countVotes(next[replyId]);
     const result =
       ownVote === null ? texts.voteTakenBack : texts.voted[ownVote];
-    react(button, {
+    react(votes, {
       kind: ownVote === "up" ? "complete" : "undo",
       gain: writeChange(count - countVotes(state[replyId])),
       message: `${result} ${texts.votes(REPLY_AUTHORS[replyId], count)}`,
@@ -72,8 +72,8 @@ export default function ForumDemo({ locale }: DemoProps) {
             locale={locale}
             replyId={replyId}
             reply={state[replyId]}
-            onVote={(direction, button) => {
-              castVote(replyId, direction, button);
+            onVote={(direction, votes) => {
+              castVote(replyId, direction, votes);
             }}
             onToggleHelpful={(button) => {
               markHelpful(replyId, button);

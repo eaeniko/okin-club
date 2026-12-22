@@ -10,6 +10,7 @@ vi.mock("@/components/ui/reaction-layer", () => ({
 const GYM = "Go to the gym";
 const STUDY = "Study English";
 const WATER = "Drink water";
+const WATER_PT = "Beber água";
 const LONGER_WATER = `${WATER} and walk`;
 
 function field() {
@@ -144,15 +145,44 @@ describe("LitDemo", () => {
   it("AC-10: an example fills the field", () => {
     render(<LitDemo locale="pt" />);
 
-    press("Beber água");
+    press(WATER_PT);
 
     expect(
       screen.getByRole<HTMLInputElement>("textbox", {
         name: "O que tem para hoje?",
       }).value,
-    ).toBe("Beber água");
+    ).toBe(WATER_PT);
     expect(chosenAttribute("Vai para")).toBe("Vigor");
   });
+
+  it.each([
+    {
+      locale: "en",
+      example: STUDY,
+      said: "Study English: goes to Intelligence",
+    },
+    { locale: "pt", example: WATER_PT, said: "Beber água: vai para Vigor" },
+  ] as const)(
+    "AC-17: in $locale an example says where it goes, and typing or adding says nothing",
+    ({ locale, example, said }) => {
+      const { container } = render(<LitDemo locale={locale} />);
+      const guess = container.querySelector("[aria-live=polite]");
+      const input = screen.getByRole("textbox");
+      const button = screen.getByRole("button", { name: example });
+      expect(guess?.textContent).toBe("");
+
+      button.focus();
+      fireEvent.click(button);
+      expect(guess?.textContent).toBe(said);
+      expect(document.activeElement).toBe(button);
+
+      fireEvent.change(input, { target: { value: `${example} a` } });
+      expect(guess?.textContent).toBe("");
+      fireEvent.click(button);
+      fireEvent.submit(input);
+      expect(guess?.textContent).toBe("");
+    },
+  );
 
   it("AC-10: only spaces add nothing", () => {
     render(<LitDemo locale="en" />);
@@ -177,13 +207,15 @@ describe("LitDemo", () => {
   it("AC-10, AC-15: completing gives 20 XP, and completing again gives them back", () => {
     render(<LitDemo locale="en" />);
     const box = screen.getByRole<HTMLInputElement>("checkbox", { name: GYM });
+    const row = box.closest("label > span");
+    expect(row?.textContent).toBe(GYM);
     expect(attribute("Strength").getByText("40 XP")).toBeDefined();
 
     fireEvent.click(box);
     expect(box.checked).toBe(true);
     expect(screen.getByText("80 / 100 XP")).toBeDefined();
     expect(attribute("Strength").getByText("60 XP")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(box, {
+    expect(react).toHaveBeenLastCalledWith(row, {
       kind: "complete",
       gain: "+20 XP",
       message:
@@ -194,7 +226,7 @@ describe("LitDemo", () => {
     expect(box.checked).toBe(false);
     expect(screen.getByText("60 / 100 XP")).toBeDefined();
     expect(attribute("Strength").getByText("40 XP")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(box, {
+    expect(react).toHaveBeenLastCalledWith(row, {
       kind: "undo",
       gain: "−20 XP",
       message:
@@ -212,7 +244,7 @@ describe("LitDemo", () => {
     fireEvent.click(box);
 
     expect(screen.getByText("Level 5")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(box, {
+    expect(react).toHaveBeenLastCalledWith(box.closest("label > span"), {
       kind: "unlock",
       gain: "Level 5",
       message:

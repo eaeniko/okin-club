@@ -77,6 +77,16 @@
   );
 }
 
+/* The chosen option, when the person's own colors take the place of the site's (forced colors).
+   !important: it wins over the site's color, whatever the order of the classes. */
+@utility forced-selected {
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: SelectedItem !important;
+    color: SelectedItemText !important;
+  }
+}
+
 @layer base {
   /* Here and not in the layout: the 404 page has no layout of ours around it. */
   :root {
