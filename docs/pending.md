@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-053
+Last number used: P-054
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -91,6 +91,7 @@ Last number used: P-053
 | P-051 | A short privacy notice at `/privacy`, in both languages, linked in the footer: who is responsible, what the hosting logs (IP and user agent, at Vercel in the United States) and for how long, no cookies, the demos keep nothing, and a contact that works (`privacy@okin.club` is only planned). It must not say "we collect nothing": the hosting logs every visit. Raised by the spec 002 privacy review, which did not hold the merge for it: the page live before had the same logs. A lawyer's check of the text is recommended | Pending decision | no | 2026-12-22, spec 002 privacy review | trail item F3.5 | before the public launch or the waitlist, whichever comes first |
 | P-052 | The landing sends people aged 13 and over to the owner's Discord server, where people talk to each other, and no decision covers it. To write: the server's rules, who moderates, how to report, and advice on direct messages for teenagers | Pending decision | no | 2026-12-22, spec 002 privacy review | the Discord server; a note in `docs/privacy.md` | before the public launch |
 | P-053 | Vercel Web Analytics shows as enabled in the project (since 2026-04, from the old site; read on 2026-12-22). This site loads no analytics script and its security policy blocks third-party ones, so nothing should be collected, but the setting says the opposite of `docs/privacy.md`. Turn it off in the dashboard until F7.1 decides on metrics | Not verified | no | 2026-12-22, spec 002 | Vercel project, Analytics tab (the owner, by hand) | before the public launch |
+| P-054 | Commits and pull requests show only the owner, without the "Co-Authored-By: Claude" line (owner, 2026-12-22). New commits: turn the attribution off in Claude Code's settings (`attribution`), here or for every project through the kit. The commits already published keep the line: removing it would rewrite `main`'s history, which the rules forbid. Check it against ADR 0001 and the base (A22, talking about AI use) | Pending decision | no | 2026-12-22, PR #24 | `.claude/settings.json` or the kit | right after the landing is live |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
