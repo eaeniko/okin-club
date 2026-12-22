@@ -1,44 +1,45 @@
 import type { Locale } from "@/lib/locales";
 import { ProgressBar } from "../progress-bar";
+import {
+  CREATOR_LEVEL_XP,
+  INITIAL_VIDEOS,
+  readCreatorScore,
+  VIDEO_IDS,
+} from "./creators-state";
 import { CREATORS_TEXTS } from "./creators-texts";
-
-// The stage of each video, in the order of the videos in creators-texts.ts.
-const VIDEO_STAGES = [2, 1, 0];
+import { StageSteps } from "./stage-steps";
 
 export function CreatorsShowcase({ locale }: Readonly<{ locale: Locale }>) {
-  const { level, stages, videos, nextStage } = CREATORS_TEXTS[locale];
+  const texts = CREATORS_TEXTS[locale];
+  const { level, xp } = readCreatorScore(INITIAL_VIDEOS);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <p className="flex flex-wrap justify-between gap-x-3">
-          <span className="font-semibold">{level} 3</span>
-          <span className="text-muted-foreground">150 / 200 XP</span>
+          <span className="font-semibold">
+            {texts.level} {level}
+          </span>
+          <span className="text-muted-foreground">
+            {xp} / {CREATOR_LEVEL_XP} XP
+          </span>
         </p>
-        <ProgressBar percent={75} />
+        <ProgressBar percent={(xp / CREATOR_LEVEL_XP) * 100} />
       </div>
-      {VIDEO_STAGES.map((currentStage, index) => (
+      {VIDEO_IDS.map((videoId) => (
         <div
-          key={videos[index]}
+          key={videoId}
           className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <span className="text-base font-semibold">{videos[index]}</span>
+            <span className="text-base font-semibold">
+              {texts.videos[videoId]}
+            </span>
             <span className="rounded-full border border-brand-outline px-3 py-1 text-xs font-semibold">
-              {nextStage}
+              {texts.nextStage}
             </span>
           </div>
-          <div className="grid grid-cols-4 gap-1.5">
-            {stages.map((stage, position) => (
-              <span
-                key={stage}
-                className={`h-2 rounded-full ${position <= currentStage ? "bg-product" : "bg-secondary"}`}
-              />
-            ))}
-          </div>
-          <span className="text-xs font-semibold text-product-text">
-            {stages[currentStage]} · {currentStage + 1}/{stages.length}
-          </span>
+          <StageSteps locale={locale} stage={INITIAL_VIDEOS[videoId]} />
         </div>
       ))}
     </div>
