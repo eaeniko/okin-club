@@ -1,9 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { effectsButton, openEffects } from "./effects-panel";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
-const ADDRESSES = ["/", "/pt"];
+const LANDINGS = ["/", "/pt"];
+const ADDRESSES = [...LANDINGS, "/roadmap", "/pt/roadmap"];
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // A 390 px phone zoomed to 200%, the narrowest phone, both sides of the width where the header fits in
 // one line, and both sides of the width where a showcase stands beside its text.
@@ -16,25 +18,43 @@ const DESKTOP = { width: 1280, height: SCREEN_HEIGHT };
 const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
 const DEMO_WIDTHS = [195, 320];
 const MOST_TAB_STOPS = 40;
+const FOOTER = ["Discord", "GitHub", "YouTube", "X", "Instagram", "LinkedIn"];
+// The order of the roadmap page.
+const ROADMAP_APPS = ["Skills", "Forum", "LIT", "Tracker", "Creators"];
 const TAB_STOPS: Record<string, string[]> = {
-  "/": [
+  "/roadmap": [
+    "KINCLUB",
+    "Roadmap",
     "Português",
-    "Anime",
+    ...ROADMAP_APPS.map((app) => `Try the demo: ${app}`),
+    ...FOOTER,
+    "Effects: Anime",
+  ],
+  "/pt/roadmap": [
+    "KINCLUB",
+    "Roadmap",
+    "English",
+    ...ROADMAP_APPS.map((app) => `Testar a demonstração: ${app}`),
+    ...FOOTER,
+    "Efeitos: Anime",
+  ],
+  "/": [
+    "KINCLUB",
+    "Roadmap",
+    "Português",
     ...APPS.map((app) => `#${app.toLowerCase()}`),
     "Call the Okis",
     ...APPS.flatMap((app) => [`Try ${app}`, `Open the ${app} demo`]),
     "tell us on Discord which one you want first.",
+    "See the whole roadmap",
     "Meanwhile, follow along on Discord.",
-    "Discord",
-    "GitHub",
-    "YouTube",
-    "X",
-    "Instagram",
-    "LinkedIn",
+    ...FOOTER,
+    "Effects: Anime",
   ],
   "/pt": [
+    "KINCLUB",
+    "Roadmap",
     "English",
-    "Anime",
     ...APPS.map((app) => `#${app.toLowerCase()}`),
     "Chamar os Okis",
     ...APPS.flatMap((app) => [
@@ -42,42 +62,50 @@ const TAB_STOPS: Record<string, string[]> = {
       `Abrir a demonstração do ${app}`,
     ]),
     "conte no Discord qual você quer primeiro.",
+    "Ver o roadmap completo",
     "Enquanto isso, acompanhe no Discord.",
-    "Discord",
-    "GitHub",
-    "YouTube",
-    "X",
-    "Instagram",
-    "LinkedIn",
+    ...FOOTER,
+    "Efeitos: Anime",
   ],
 };
 
-// The name of the focused element, and whether the header, which stays at the top, hides it. A showcase
-// taller than the space left under the header cannot fit whole: some of it has to show.
-function readFocused(page: Page) {
-  return page.locator(":focus").evaluate((element) => {
+function readFocusedName(focused: Locator) {
+  return focused.evaluate((element) => {
     const href = element.getAttribute("href") ?? "";
-    const isSectionLink = href.startsWith("#") && !href.startsWith("#try-");
-    const spokenText = [...element.childNodes]
-      .filter(
-        (node) =>
-          !(node instanceof Element) ||
-          node.getAttribute("aria-hidden") !== "true",
-      )
-      .map((node) => node.textContent)
-      .join("");
-
-    const { top, bottom, height } = element.getBoundingClientRect();
-    const headerBottom =
-      document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-    const hasRoom = height <= window.innerHeight - headerBottom;
-    const isInHeader = element.closest("header") !== null;
-    return {
-      name:
-        element.closest("label")?.textContent ??
-        (isSectionLink ? href : spokenText),
-      isCovered: !isInHeader && (hasRoom ? top : bottom) < headerBottom,
+    if (href.startsWith("#") && !href.startsWith("#try-")) return href;
+    const readText = (node: Node): string => {
+      const isHidden =
+        node instanceof Comment ||
+        (node instanceof Element &&
+          (node.getAttribute("aria-hidden") === "true" ||
+            !node.checkVisibility()));
+      if (isHidden) return "";
+      return node.childNodes.length === 0
+        ? (node.textContent ?? "")
+        : [...node.childNodes].map(readText).join("");
     };
+    return readText(element);
+  });
+}
+
+// Whether the header, which stays at the top, or the floating effects button hides the focused element. A
+// showcase taller than the space left between the two cannot fit whole: some of it has to show.
+function isCovered(focused: Locator) {
+  return focused.evaluate((element) => {
+    const header = document.querySelector("header");
+    const button = document.querySelector("[popovertarget]");
+    if (!header || !button) throw new Error("No header or effects button");
+    if (header.contains(element) || button === element) return false;
+
+    const own = element.getBoundingClientRect();
+    const floating = button.getBoundingClientRect();
+    const headerBottom = header.getBoundingClientRect().bottom;
+    const hasRoom = own.height <= floating.top - headerBottom;
+    if (!hasRoom) return own.bottom < headerBottom;
+    return (
+      own.top < headerBottom ||
+      (own.right > floating.left && own.bottom > floating.top)
+    );
   });
 }
 
@@ -113,6 +141,19 @@ async function openDemo(page: Page, address: string, app: string) {
   // Only a demo that is already there has titles of its own.
   await expect(dialog.getByRole("heading", { level: 3 }).first()).toBeVisible();
   return dialog;
+}
+
+// Runs the check on the first screen of a demo and on each of the others, if it has them.
+async function checkEachScreen(dialog: Locator, check: () => Promise<void>) {
+  await check();
+  const others = dialog
+    .getByRole("group", { name: /^(Screens of|Telas do) / })
+    .locator("button[aria-pressed=false]");
+  const names = await others.allTextContents();
+  for (const name of names) {
+    await dialog.getByRole("button", { name, exact: true }).click();
+    await check();
+  }
 }
 
 for (const address of ADDRESSES) {
@@ -157,8 +198,11 @@ for (const address of ADDRESSES) {
         const focused = page.locator(":focus");
         await expect(focused).toHaveCSS("outline-style", "solid");
         await expect(focused).toHaveCSS("outline-width", "3px");
-        const { name, isCovered } = await readFocused(page);
-        expect(isCovered, `${name} is under the header`).toBe(false);
+        const name = await readFocusedName(page.locator(":focus"));
+        expect(
+          await isCovered(page.locator(":focus")),
+          `${name} is covered`,
+        ).toBe(false);
         reached.push(name);
       }
 
@@ -171,6 +215,7 @@ for (const address of ADDRESSES) {
   }) => {
     await page.setViewportSize(PHONE);
     await page.goto(address);
+    await openEffects(page);
 
     expect(
       await readLowTargets(page.locator("button, label, a:not(p a)")),
@@ -198,55 +243,50 @@ test("AC-21: going back with Shift+Tab, the header covers nothing either", async
 
   for (let step = 0; step < APPS.length * 2 + 2; step += 1) {
     await page.keyboard.press("Shift+Tab");
-    const { name, isCovered } = await readFocused(page);
-    expect(isCovered, `${name} is under the header`).toBe(false);
+    const name = await readFocusedName(page.locator(":focus"));
+    expect(await isCovered(page.locator(":focus")), `${name} is covered`).toBe(
+      false,
+    );
   }
 });
 
-for (const { screen, isLogoVisible } of [
-  { screen: DESKTOP, isLogoVisible: true },
-  { screen: PHONE, isLogoVisible: false },
-]) {
+for (const screen of [DESKTOP, PHONE])
   test(
-    `AC-14: at ${String(screen.width)} px the effects control stays at the top, in one line, while the page scrolls`,
+    `spec 003, AC-4, AC-5: at ${String(screen.width)} px the header, in one line, and the effects button stay on the screen`,
     EVERY_BROWSER,
     async ({ page }) => {
       await page.setViewportSize(screen);
-      await page.goto("/");
-      await page.getByRole("heading", { name: "Ideas on the way" }).focus();
+      await page.goto("/pt");
       await page.evaluate(() => {
         window.scrollTo(0, 3000);
       });
 
-      const control = page.getByRole("group", { name: "Effects" });
-      await expect(control).toBeInViewport({ ratio: 1 });
-      const height = await control.evaluate(
-        (element) => element.getBoundingClientRect().height,
-      );
-      expect(height).toBeLessThan(MIN_TARGET_HEIGHT * 2);
-      const logo = page.getByRole("img", { name: "Okin Club" });
-      if (isLogoVisible) await expect(logo).toBeInViewport();
-      else await expect(logo).not.toBeInViewport();
+      await expect(effectsButton(page)).toBeInViewport({ ratio: 1 });
+      const header = page.getByRole("banner");
+      await expect(header).toBeInViewport({ ratio: 1 });
+      const box = await header.boundingBox();
+      expect(box?.height).toBeLessThan(MIN_TARGET_HEIGHT * 2);
     },
   );
-}
 
 test.describe("with a demo open", () => {
   // Paused from the start: nothing is caught halfway through a transition.
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  for (const address of ADDRESSES)
+  for (const address of LANDINGS)
     for (const app of APPS) {
       test(`AC-20: axe finds no violation on ${address} with ${app} open`, async ({
         page,
       }) => {
-        await openDemo(page, address, app);
+        const dialog = await openDemo(page, address, app);
 
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(WCAG_TAGS)
-          .analyze();
+        await checkEachScreen(dialog, async () => {
+          const { violations } = await new AxeBuilder({ page })
+            .withTags(WCAG_TAGS)
+            .analyze();
 
-        expect(violations).toEqual([]);
+          expect(violations).toEqual([]);
+        });
       });
 
       test(`AC-21: ${app} fits a narrow phone on ${address}, with nothing cut and every button 44 px high`, async ({
@@ -257,22 +297,26 @@ test.describe("with a demo open", () => {
           const dialog = await openDemo(page, address, app);
           await page.evaluate(() => document.fonts.ready);
 
-          const rightmost = await dialog
-            .locator("*")
-            .evaluateAll((elements) =>
-              Math.max(
-                ...elements.map(
-                  (element) => element.getBoundingClientRect().right,
+          await checkEachScreen(dialog, async () => {
+            const rightmost = await dialog
+              .locator("*")
+              .evaluateAll((elements) =>
+                Math.max(
+                  ...elements.map(
+                    (element) => element.getBoundingClientRect().right,
+                  ),
+                ),
+              );
+            expect(rightmost).toBeLessThanOrEqual(width);
+            expect(await readCutTexts(dialog.locator("*"))).toEqual([]);
+            expect(
+              await readLowTargets(
+                dialog.locator(
+                  "button:visible, label:has(input):visible, input[type=text]:visible",
                 ),
               ),
-            );
-          expect(rightmost).toBeLessThanOrEqual(width);
-          expect(await readCutTexts(dialog.locator("*"))).toEqual([]);
-          expect(
-            await readLowTargets(
-              dialog.locator("button, label:has(input), input[type=text]"),
-            ),
-          ).toEqual([]);
+            ).toEqual([]);
+          });
           await page.goto("about:blank");
         }
       });
@@ -310,34 +354,51 @@ test.describe("with a demo open", () => {
     }
   });
 
+  test("AC-21: with the colors of the system, the chosen screen still stands out", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const dialog = await openDemo(page, "/", "Skills");
+    const readBackground = (name: string) =>
+      dialog
+        .getByRole("button", { name, exact: true })
+        .evaluate((button) => getComputedStyle(button).backgroundColor);
+
+    expect(await readBackground("Courses")).not.toBe(
+      await readBackground("Skill tree"),
+    );
+  });
+
   for (const app of APPS) {
     test(`AC-21: Tab reaches every control of ${app}, each with a visible focus`, async ({
       page,
     }) => {
       const dialog = await openDemo(page, "/", app);
-      const reached = new Set<string>();
-      for (let step = 0; step < MOST_TAB_STOPS; step += 1) {
-        await page.keyboard.press("Tab");
-        const focused = dialog.locator(":focus");
-        // Between the last control and the first, the focus passes through the browser's own bar.
-        if ((await focused.count()) === 0) continue;
-        await expect(focused).toHaveCSS("outline-style", "solid");
-        await expect(focused).toHaveCSS("outline-width", "3px");
-        await expect(focused).toBeInViewport();
-        reached.add(
-          await focused.evaluate((element) =>
-            String([...document.querySelectorAll("*")].indexOf(element)),
-          ),
-        );
-      }
+      await checkEachScreen(dialog, async () => {
+        const reached = new Set<string>();
+        for (let step = 0; step < MOST_TAB_STOPS; step += 1) {
+          await page.keyboard.press("Tab");
+          const focused = dialog.locator(":focus");
+          // Between the last control and the first, the focus passes through the browser's own bar.
+          if ((await focused.count()) === 0) continue;
+          await expect(focused).toHaveCSS("outline-style", "solid");
+          await expect(focused).toHaveCSS("outline-width", "3px");
+          await expect(focused).toBeInViewport();
+          reached.add(
+            await focused.evaluate((element) =>
+              String([...document.querySelectorAll("*")].indexOf(element)),
+            ),
+          );
+        }
 
-      // A group of radio buttons is one stop.
-      const expected = await dialog
-        .locator(
-          "button, a, input:not([type=radio]), input:checked[type=radio]",
-        )
-        .count();
-      expect(reached.size).toBe(expected);
+        // A group of radio buttons is one stop.
+        const expected = await dialog
+          .locator(
+            "button:visible, a:visible, input:not([type=radio]):visible, input:checked[type=radio]",
+          )
+          .count();
+        expect(reached.size).toBe(expected);
+      });
     });
   }
 });

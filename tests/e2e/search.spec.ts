@@ -9,7 +9,12 @@ const ALTERNATES = [
   { language: "x-default", href: ENGLISH_URL },
 ];
 
-const PAGES = [
+const ROADMAP_ALTERNATES = ALTERNATES.map(({ language, href }) => ({
+  language,
+  href: `${href}/roadmap`,
+}));
+
+const LANDING_PAGES = [
   {
     address: "/",
     url: ENGLISH_URL,
@@ -92,6 +97,25 @@ function readPath(address: string | null) {
   return new URL(address ?? "", ENGLISH_URL).pathname;
 }
 
+const ROADMAP_DESCRIPTIONS = {
+  en: "What we are making now in each Okin app, what comes next and what is already live.",
+  pt: "O que estamos fazendo agora em cada app do Okin, o que vem depois e o que já está no ar.",
+};
+const PAGES = [
+  ...LANDING_PAGES.map((landing) => ({ ...landing, alternates: ALTERNATES })),
+  ...LANDING_PAGES.map((landing) => ({
+    ...landing,
+    address: landing.address === "/" ? "/roadmap" : "/pt/roadmap",
+    url: `${landing.url}/roadmap`,
+    title: "Roadmap | Okin",
+    description:
+      landing.locale === "en_US"
+        ? ROADMAP_DESCRIPTIONS.en
+        : ROADMAP_DESCRIPTIONS.pt,
+    alternates: ROADMAP_ALTERNATES,
+  })),
+];
+
 for (const expected of PAGES) {
   test.describe(expected.address, () => {
     test.beforeEach(async ({ page }) => {
@@ -119,7 +143,7 @@ for (const expected of PAGES) {
             href: link.getAttribute("href"),
           })),
         );
-      expect(alternates).toEqual(ALTERNATES);
+      expect(alternates).toEqual(expected.alternates);
     });
 
     test("AC-22: a shared link shows the large cover, in its language", async ({
@@ -203,7 +227,7 @@ for (const expected of PAGES) {
   });
 }
 
-test("AC-22: the sitemap lists the two pages with their alternates", async ({
+test("AC-22: the sitemap lists every page with their alternates", async ({
   page,
   request,
 }) => {
@@ -232,6 +256,16 @@ test("AC-22: the sitemap lists the two pages with their alternates", async ({
   expect(entries).toEqual([
     { tags, address: ENGLISH_URL, alternates: ALTERNATES },
     { tags, address: PORTUGUESE_URL, alternates: ALTERNATES },
+    {
+      tags,
+      address: `${ENGLISH_URL}/roadmap`,
+      alternates: ROADMAP_ALTERNATES,
+    },
+    {
+      tags,
+      address: `${PORTUGUESE_URL}/roadmap`,
+      alternates: ROADMAP_ALTERNATES,
+    },
   ]);
 });
 

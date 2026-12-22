@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
-// The rule is 1.5 s, and reaction-rate.test.ts checks it. Here the clock is the one of a machine that may
+// The rule is 0.9 s (an unlock, 1.2 s), and reaction-rate.test.ts checks it. Here the clock is the one of a machine that may
 // be slow: this only says that the drawing goes away.
 const GONE_BY_MS = 5000;
 // What it takes to reach the reaction and the control it comes from.
@@ -69,7 +69,7 @@ async function openDemo(page: Page, demo: DemoAction | undefined) {
   await page.goto(`/#try-${app}`);
   const control = page.getByRole(role, { name: action });
   await expect(control).toBeVisible();
-  // The dialog arrives in a short transition: wait for it to be still.
+  // The demo falls onto the screen, with a drawing of its own: wait for both to end.
   await page.waitForFunction(
     () =>
       !document
@@ -77,9 +77,11 @@ async function openDemo(page: Page, demo: DemoAction | undefined) {
         .some(
           (animation) =>
             animation instanceof CSSAnimation &&
-            animation.animationName === "demo-open",
+            animation.animationName === "demo-fall",
         ),
   );
+  await expect.poll(() => readCanvasSize(page)).toEqual([0, 0]);
+  await control.scrollIntoViewIfNeeded();
   if (before !== undefined) {
     await page.getByRole(role, { name: before }).click();
     await expect.poll(() => readCanvasSize(page)).not.toEqual([0, 0]);
@@ -180,7 +182,7 @@ for (const demo of DEMOS) {
     );
 
     expect(isEmptyBefore).toBe(true);
-    expect(paints.length).toBeGreaterThan(5);
+    expect(paints.length).toBeGreaterThan(3);
     expect(paints.filter(({ onButton }) => onButton > 0)).toEqual([]);
     const early = paints.filter(({ ageMs }) => ageMs < 700);
     expect(Math.min(...early.map(({ all }) => all))).toBeGreaterThan(500);

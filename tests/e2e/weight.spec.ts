@@ -51,7 +51,7 @@ async function weigh(responses: Response[]) {
   };
 }
 
-for (const address of ["/", "/pt"]) {
+for (const address of ["/", "/pt", "/roadmap"]) {
   test(`AC-27: our own JavaScript in the first load of ${address} is at most 15 KB`, async ({
     page,
   }) => {
