@@ -3,9 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import type { AppId } from "@/lib/app-ids";
 import type { Locale } from "@/lib/locales";
-import { DEMO_LOADERS, type DemoComponent } from "./demo-registry";
+import { DEMO_LOADERS } from "./demo-registry";
+
+// The effects come with the demo, so the page itself does not carry them.
+async function loadDemo(app: AppId) {
+  const [{ default: Demo }, { ReactionLayer }] = await Promise.all([
+    DEMO_LOADERS[app](),
+    import("@/components/ui/reaction-layer"),
+  ]);
+  return { Demo, ReactionLayer };
+}
 
 export type DemoContentTexts = Readonly<{ failed: string; tryAgain: string }>;
+
+type LoadedDemo = Awaited<ReturnType<typeof loadDemo>>;
 
 type DemoContentProps = Readonly<{
   app: AppId;
@@ -17,13 +28,13 @@ export function DemoContent({ app, locale, texts }: DemoContentProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [hasFailed, setHasFailed] = useState(false);
-  const [Demo, setDemo] = useState<DemoComponent | null>(null);
+  const [loaded, setLoaded] = useState<LoadedDemo | null>(null);
 
   useEffect(() => {
     let isOpen = true;
-    DEMO_LOADERS[app]()
-      .then((module) => {
-        if (isOpen) setDemo(() => module.default);
+    loadDemo(app)
+      .then((demo) => {
+        if (isOpen) setLoaded(demo);
       })
       .catch((error: unknown) => {
         console.warn("The demo did not load", error);
@@ -45,11 +56,15 @@ export function DemoContent({ app, locale, texts }: DemoContentProps) {
     <div
       ref={contentRef}
       tabIndex={-1}
-      aria-busy={Demo === null && !hasFailed}
+      aria-busy={loaded === null && !hasFailed}
       className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
     >
       <div className="page-width py-6 scene:py-10">
-        {Demo && <Demo locale={locale} />}
+        {loaded && (
+          <loaded.ReactionLayer locale={locale}>
+            <loaded.Demo locale={locale} />
+          </loaded.ReactionLayer>
+        )}
         {hasFailed && (
           <div role="alert" className="flex flex-col items-start gap-4">
             <p className="text-lg">{texts.failed}</p>

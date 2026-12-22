@@ -162,15 +162,15 @@ type Reaction = { kind: ReactionKind; gain?: string; message: string }; // messa
 useReaction(): (target: Element, reaction: Reaction) => void;  // from <ReactionLayer locale>, inside the dialog
 placeReaction(input: { button: Rect; screen: Size; word: Size; gain: Size | null }): { word: Rect; gain: Rect | null; wordScale: number };
 ```
-- [ ] Unit test of `placeReaction` over a grid: screens 320×568, 390×844 and 1280×860; buttons 44 to 480 px wide in nine
+- [x] Unit test of `placeReaction` over a grid: screens 320×568, 390×844 and 1280×860; buttons 44 to 480 px wide in nine
   positions; word and gain never touch the button nor each other, and both stay inside the screen.
-- [ ] Unit test of the rate: the fourth reaction inside one second gives only the gain; every life is at most 1500 ms.
-- [ ] Component tests: the live region says the message in the three modes; in Simple and Paused the gain is an element, and
+- [x] Unit test of the rate: the fourth reaction inside one second gives only the gain; every life is at most 1500 ms.
+- [x] Component tests: the live region says the message in the three modes; in Simple and Paused the gain is an element, and
   no canvas is painted; the words follow the language (`texts.md`, "Sound words").
-- [ ] Shapes, from the prototype's anime style and written again: burst (complete), bigger burst (unlock), sparkles (save),
+- [x] Shapes, from the prototype's anime style and written again: burst (complete), bigger burst (unlock), sparkles (save),
   speed lines (next), puff (undo). Each is drawn whole and then the button's own rounded rectangle is erased. 12 drawings
   per second. Each shape fades once. The layer follows the window's size.
-- [ ] Commit `feat(site): draw the reactions of the demos`
+- [x] Commit `feat(site): draw the reactions of the demos`
 
 ### Tasks 7 to 11: the five demos (AC-9, AC-10, AC-11, AC-12, AC-15)
 Each one: `src/features/demos/<app>/` with `<app>-state.ts` (a pure reducer) + test, `<app>-texts.ts`

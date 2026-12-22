@@ -1,4 +1,13 @@
-// Placeholder until the real demo (specs/002-landing, plan tasks 7 to 11).
-export default function SkillsDemo() {
-  return <p>Demo Skills</p>;
+import type { DemoProps } from "../demo-registry";
+import { PlaceholderDemo } from "../placeholder-demo";
+
+export default function SkillsDemo({ locale }: DemoProps) {
+  return (
+    <PlaceholderDemo
+      locale={locale}
+      name="Skills"
+      kind="complete"
+      gain="+20 XP"
+    />
+  );
 }
