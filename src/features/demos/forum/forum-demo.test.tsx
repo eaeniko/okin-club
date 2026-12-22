@@ -23,9 +23,9 @@ describe("ForumDemo", () => {
   it("AC-10, AC-15: a vote up, taken back, then a vote down", () => {
     render(<ForumDemo locale="en" />);
     const ana = reply("@ana");
-    const up = ana.getByRole("button", { name: "Vote up the reply of @ana" });
+    const up = ana.getByRole("button", { name: "Upvote @ana's reply" });
     const down = ana.getByRole("button", {
-      name: "Vote down the reply of @ana",
+      name: "Downvote @ana's reply",
     });
 
     // The two arrows and the count between them: the reaction covers none of the three.
@@ -39,7 +39,7 @@ describe("ForumDemo", () => {
     expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "complete",
       gain: "+1",
-      message: "You voted up. The reply of @ana has 15 votes.",
+      message: "You upvoted. @ana's reply has 15 votes.",
     });
 
     fireEvent.click(up);
@@ -48,7 +48,7 @@ describe("ForumDemo", () => {
     expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "undo",
       gain: "−1",
-      message: "Vote taken back. The reply of @ana has 14 votes.",
+      message: "Vote removed. @ana's reply has 14 votes.",
     });
 
     fireEvent.click(down);
@@ -56,7 +56,7 @@ describe("ForumDemo", () => {
     expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "undo",
       gain: "−1",
-      message: "You voted down. The reply of @ana has 13 votes.",
+      message: "You downvoted. @ana's reply has 13 votes.",
     });
   });
 
@@ -95,8 +95,8 @@ describe("ForumDemo", () => {
     expect(ana.queryByText(THANKS)).toBeNull();
     expect(react).toHaveBeenLastCalledWith(button, {
       kind: "undo",
-      gain: "Taken back",
-      message: "The reply of @ana is no longer marked as helpful.",
+      gain: "Removed",
+      message: "@ana's reply is no longer marked as helpful.",
     });
   });
 });

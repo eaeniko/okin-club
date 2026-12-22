@@ -15,7 +15,7 @@ const PAGES = [
     url: ENGLISH_URL,
     title: "Okin: everyday life as a game you control",
     description:
-      "Okin turns everyday life into a game you control. Five apps, each one for a part of your life.",
+      "Okin turns everyday life into a game you control. Five apps in the making: try a demo of each one.",
     locale: "en_US",
     alternateLocale: "pt_BR",
     cover: "/link-cover-en.png",
@@ -27,7 +27,7 @@ const PAGES = [
     url: PORTUGUESE_URL,
     title: "Okin: o dia a dia como um jogo que você controla",
     description:
-      "O Okin transforma o dia a dia em um jogo que você controla. São cinco apps, cada um para uma parte da sua vida.",
+      "O Okin transforma o dia a dia em um jogo que você controla. Cinco apps em construção: experimente uma demonstração de cada um.",
     locale: "pt_BR",
     alternateLocale: "en_US",
     cover: "/link-cover-pt.png",

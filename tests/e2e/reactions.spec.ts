@@ -20,9 +20,9 @@ const DEMOS: DemoAction[] = [
   {
     app: "skills",
     kind: "complete",
-    action: "Continue React from zero",
+    action: "Continue React from scratch",
     gain: "+1 lesson",
-    result: "React from zero: 26 of 40 lessons.",
+    result: "React from scratch: 26 of 40 lessons.",
   },
   {
     app: "lit",
@@ -44,10 +44,10 @@ const DEMOS: DemoAction[] = [
   {
     app: "forum",
     kind: "undo",
-    action: "Vote down the reply of @ana",
+    action: "Downvote @ana's reply",
     clearArea: "div",
     gain: "−1",
-    result: "The reply of @ana has 13 votes.",
+    result: "@ana's reply has 13 votes.",
   },
   {
     app: "creators",

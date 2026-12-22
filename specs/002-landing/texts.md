@@ -7,7 +7,8 @@ Accepted with the spec on 2026-12-21; the owner reviews them on the preview (P-0
 | Part | English (`/`) | Portuguese (`/pt`) |
 |---|---|---|
 | Main sentence (`h1`, unchanged) | Okin turns everyday life into a game you control. | O Okin transforma o dia a dia em um jogo que você controla. |
-| Lead | Five apps, each one for a part of your life. Use one or all of them: what you do in one can count in the others, if you let it. | São cinco apps, cada um para uma parte da sua vida. Use um só ou todos: o que você faz em um pode contar nos outros, se você deixar. |
+| Description (search and shared links, after the main sentence) | Five apps in the making: try a demo of each one. | Cinco apps em construção: experimente uma demonstração de cada um. |
+| Lead | Five apps in the making, each one for a part of your life. You will use one or all of them: what you do in one will count in the others, if you let it. | São cinco apps em construção, cada um para uma parte da sua vida. Você vai usar um só ou todos: o que fizer em um vai poder contar nos outros, se você deixar. |
 | Try button | Try {app} | Testar o {app} |
 | Notice inside a demo | Demo: nothing is saved | Demonstração: nada é salvo |
 | States | Available · In development · Planned | Disponível · Em desenvolvimento · Planejado |
@@ -28,7 +29,7 @@ Accepted with the spec on 2026-12-21; the owner reviews them on the preview (P-0
 | Support link | Support on Ko-fi. It unlocks nothing in the apps. | Apoie no Ko-fi. Não libera nada nos apps. |
 
 ## Apps
-| App | State | Sentence (en) | Sentence (pt) | For whom (en) | Para quem (pt) |
+| App | State | Sentence (en) | Sentence (pt) | Who it's for (en) | Para quem (pt) |
 |---|---|---|---|---|---|
 | Skills | In development | All your courses, from every platform, on one shelf. | Todos os seus cursos, de todas as plataformas, numa estante só. | people with courses spread over several platforms | quem tem cursos espalhados por várias plataformas |
 | LIT | Planned | Your real life becomes an RPG, and the game forgives. | Sua vida real vira um RPG, e o jogo perdoa. | people who want to get through the day without guilt and like RPGs | quem quer dar conta do dia sem culpa e gosta de RPG |
@@ -54,25 +55,25 @@ app" / "Como desenhamos todos os apps".
 | Okin Walk | Your steps become an adventure on a map. | Seus passos viram uma aventura num mapa. |
 | Okin profile / Perfil Okin | One profile for everything: level, achievements and your year in review. | Um perfil para tudo: nível, conquistas e a retrospectiva do seu ano. |
 | Focus room / Sala de foco | Study or work next to other people, in silence. | Estude ou trabalhe ao lado de outras pessoas, em silêncio. |
-| Seasons / Temporadas | Events that run through every app at once. | Eventos que passam por todos os apps ao mesmo tempo. |
+| Seasons / Temporadas | Events that run through every app at once, and nothing is lost if you skip one. | Eventos que passam por todos os apps ao mesmo tempo, e quem pular uma não perde nada. |
 | Desk Oki / Oki de mesa | A little friend on your screen that remembers your tasks without scolding. | Um bichinho na tela que lembra das suas tarefas sem dar bronca. |
 | Guilds / Guildas | Groups that face a boss together, and nobody loses anything because of the others. | Grupos que enfrentam um chefe juntos, e ninguém perde nada por causa dos outros. |
 
 ## Roadmap
 | App | State | English | Portuguese |
 |---|---|---|---|
-| Okin | Doing now | A new home page, with apps you can try | Uma página inicial nova, com apps que dá para testar |
 | Skills | Doing now | First version: your courses on one shelf | Primeira versão: seus cursos numa estante só |
 | Forum | Doing now | First version of the community's forum | Primeira versão do fórum da comunidade |
 | LIT | Planned | Tasks that give XP to your attributes | Tarefas que dão XP aos seus atributos |
 | Tracker | Planned | One search for books, films and games | Uma busca só para livros, filmes e jogos |
 | Creators | Planned | Follow a video from idea to published | Acompanhe um vídeo da ideia à publicação |
-| Okin | Done | okin.club on the air, in English and Portuguese | okin.club no ar, em inglês e português |
+| Okin | Done | A new home page, with a demo of each app | Uma página inicial nova, com uma demonstração de cada app |
+| Okin | Done | okin.club is live, in English and Portuguese | okin.club no ar, em inglês e português |
 
 ## News
 | Date | English | Portuguese |
 |---|---|---|
-| 2026-12-21 | okin.club is on the air. | O okin.club está no ar. |
+| 2026-12-21 | okin.club is live. | O okin.club está no ar. |
 
 ## Sound words
 Portuguese / English: PÁ! / POW! (complete), TCHAN! / TA-DA! (open, unlock), PLIM! / DING! (save, helpful), VUSH! / WHOOSH!

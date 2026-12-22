@@ -63,6 +63,7 @@ typography:
 rounded:
   link: 0.5rem          # the focus outline of a link that is not a button
   pill: 9999px          # buttons
+  input: 1rem           # text fields
   card: 1.5rem          # cards and showcases
   section: 2rem         # the section of an app
 spacing:
@@ -70,7 +71,8 @@ spacing:
 components:
   button-secondary: { backgroundColor: "{colors.secondary}", textColor: "{colors.foreground}", typography: "{typography.body}", rounded: "{rounded.pill}" }
   button-product: { backgroundColor: "{colors.product-skills}", textColor: "{colors.on-product}", typography: "{typography.body}", rounded: "{rounded.pill}" }
-  # input: to decide with the demos
+  input: { backgroundColor: "{colors.card}", textColor: "{colors.foreground}", typography: "{typography.body}", rounded: "{rounded.input}", height: 3rem }
+  input-search: { backgroundColor: "{colors.card}", textColor: "{colors.foreground}", typography: "{typography.lead}", rounded: "{rounded.input}", height: 3.5rem }
 ---
 
 # DESIGN.md
@@ -122,6 +124,11 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
 - **Button (secondary):** 48px high, pill, `secondary` background, the site's name as text. Hover: lighter
   text or background; focus: a 3px `ring` outline.
 - **Button (product):** the same, with `product` behind and `on-product` as text.
+- **Input:** two sizes, both with the `card` background and round corners of 1rem. A field inside a form (LIT) is
+  48px high, with text of 16px and a `brand-outline` border. The search that is the main action of its screen
+  (Tracker) is 56px high, with text of 18px, the magnifying glass inside and a `product` border. Text is never
+  smaller than 16px: below it, an iPhone zooms in. Focus: the 3px `ring` outline of every control, with the border as
+  it is.
 - **Effects control:** three radio buttons in a `secondary` pill, 44px high; the chosen one is `foreground`
   with dark text. It lives in the header and never floats over the content.
 - **Oki in costume:** the same white body for every app; only the costume and the eyes change. Skills: graduation
@@ -184,6 +191,7 @@ value.
 | `rounded.link` | Tailwind's own | `rounded-lg` |
 | `fontFamily: Unbounded` | `--font-brand` | `font-brand` |
 | `fontFamily: Fredoka` | `--font-sans` | `font-sans` |
+| `rounded.input` | Tailwind's own | `rounded-2xl` |
 | `rounded.card`, `rounded.section` | Tailwind's own | `rounded-3xl`, `rounded-4xl` |
 | the light of an app | utility `product-light` | `product-light`; `--light-x` moves it to the other side |
 | `rounded.pill` | Tailwind's own | `rounded-full` |

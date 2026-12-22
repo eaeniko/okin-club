@@ -22,7 +22,7 @@ export const SKILLS_TEXTS: Record<Locale, SkillsTexts> = {
     platform: "Platform",
     shelf: "Your shelf",
     courses: {
-      react: "React from zero",
+      react: "React from scratch",
       english: "Everyday English",
       databases: "Databases",
       drawing: "Drawing basics",

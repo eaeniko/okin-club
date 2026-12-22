@@ -11,17 +11,22 @@ describe("getRoadmap", () => {
       "done",
     ]);
     expect(groups.map(({ items }) => items.map(({ app }) => app))).toEqual([
-      ["okin", "skills", "forum"],
+      ["skills", "forum"],
       ["lit", "tracker", "creators"],
-      ["okin"],
+      ["okin", "okin"],
     ]);
   });
 
   it("AC-4: gives each title in the language asked for", () => {
     expect(getRoadmap("en")[2]?.items).toEqual([
-      { app: "okin", title: "okin.club on the air, in English and Portuguese" },
+      { app: "okin", title: "A new home page, with a demo of each app" },
+      { app: "okin", title: "okin.club is live, in English and Portuguese" },
     ]);
     expect(getRoadmap("pt")[2]?.items).toEqual([
+      {
+        app: "okin",
+        title: "Uma página inicial nova, com uma demonstração de cada app",
+      },
       { app: "okin", title: "okin.club no ar, em inglês e português" },
     ]);
   });

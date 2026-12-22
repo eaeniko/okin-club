@@ -187,7 +187,7 @@ test("AC-10, AC-21: Forum, with the keyboard: a vote up, its undo, a vote down a
   const reply = dialog.getByRole("listitem").filter({ hasText: "@ana" });
   await expect(reply.getByText("14", { exact: true })).toBeVisible();
 
-  await tabTo(page, reply.getByRole("button", { name: /^Vote up/ }));
+  await tabTo(page, reply.getByRole("button", { name: /^Upvote/ }));
   await page.keyboard.press("Enter");
   await expect(reply.getByText("15", { exact: true })).toBeVisible();
   await page.keyboard.press("Enter");
@@ -197,7 +197,7 @@ test("AC-10, AC-21: Forum, with the keyboard: a vote up, its undo, a vote down a
   await page.keyboard.press("Space");
   await expect(reply.getByText("13", { exact: true })).toBeVisible();
   await expect(dialog.getByRole("status")).toHaveText(
-    "You voted down. The reply of @ana has 13 votes.",
+    "You downvoted. @ana's reply has 13 votes.",
   );
 
   await page.keyboard.press("Tab");

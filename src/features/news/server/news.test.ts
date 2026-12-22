@@ -25,7 +25,7 @@ describe("getLatestNews", () => {
   it("AC-4: gives the entries of the real file in the language asked for", () => {
     expect(getLatestNews("en")).toContainEqual({
       date: "2026-12-21",
-      title: "okin.club is on the air.",
+      title: "okin.club is live.",
     });
     expect(getLatestNews("pt")).toContainEqual({
       date: "2026-12-21",

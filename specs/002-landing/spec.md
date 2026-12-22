@@ -87,7 +87,7 @@ Tested end to end (Playwright, against the production build) unless the line say
 - **AC-2:** The five apps show in the order Skills, LIT, Tracker, Forum, Creators, each with sentence, audience, state,
   showcase and "Try" button. An app's own address shows only when its state is `available`.
 - **AC-3 (unit):** A product, roadmap or news entry with a missing translation, an unknown state, an unknown app or an
-  unknown field (a date in the roadmap, for example) fails the build with the name of the entry.
+  unknown field (a date in the roadmap, for example) fails the build with the position of the entry in its file.
 - **AC-4:** The roadmap groups its items by state. News shows the three latest entries, newest first, with the date in
   the page's language. With no entry, the section does not show.
 - **AC-5:** The waitlist button is disabled and says "coming soon". Outside the demos the page has no field to type in.
@@ -203,7 +203,7 @@ Tested end to end (Playwright, against the production build) unless the line say
 - **Hashes by building twice** (`research.md`): keeps the pages static, needs no experimental option and no package. A
   nonce would run code on every visit, which ADR 0005 avoids.
 - **P-037:** `Cross-Origin-Opener-Policy` comes in. Trusted Types is tried in the tests and adopted only if React and
-  Next.js pass without an exception. HSTS stays as Vercel sends it: `includeSubDomains` would bind every Okin app, so it
+  Next.js pass without an exception: tried, and not adopted (`research.md`). HSTS stays as Vercel sends it: `includeSubDomains` would bind every Okin app, so it
   belongs in a decision of the root folder.
 - **"Try" is a link** to `#try-<app>`, not a script button: the address, sharing and Back come from the browser.
 - **The demo is a native `<dialog>`:** Esc and the inert background come from the browser, with no library. Giving the
