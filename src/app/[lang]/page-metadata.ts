@@ -6,6 +6,7 @@ import {
   SITE_URL,
   type Locale,
 } from "@/lib/locales";
+import type { Dictionary } from "./dictionaries";
 
 // Open Graph writes language and country with an underscore and always asks for the country.
 const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
@@ -13,22 +14,22 @@ const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
   pt: "pt_BR",
 };
 
-// A plain file in public/, not Next.js's opengraph-image file: in this folder that one would answer
+// A screenshot of a page made with the site's fonts and Okis: a new main sentence needs new pictures.
+// Plain files in public/, not Next.js's opengraph-image file: in this folder that one would answer
 // under any first segment (/xx/opengraph-image.png), running code on every visit.
-const PREVIEW_IMAGE_SIZE = 512;
-const PREVIEW_IMAGE = {
-  url: "/link-preview.png",
-  type: "image/png",
-  width: PREVIEW_IMAGE_SIZE,
-  height: PREVIEW_IMAGE_SIZE,
-  alt: "Okin Club",
-};
+const COVER_SIZE = { width: 1200, height: 630 };
 
 export function pageMetadata(
   locale: Locale,
-  title: string,
-  description: string,
+  { pageTitle: title, pageDescription: description, coverAlt }: Dictionary,
 ): Metadata {
+  const cover = {
+    url: `/link-cover-${locale}.png`,
+    type: "image/png",
+    ...COVER_SIZE,
+    alt: coverAlt,
+  };
+
   return {
     metadataBase: new URL(SITE_URL),
     title,
@@ -47,13 +48,13 @@ export function pageMetadata(
       alternateLocale: LOCALES.filter((other) => other !== locale).map(
         (other) => OPEN_GRAPH_LOCALES[other],
       ),
-      images: [PREVIEW_IMAGE],
+      images: [cover],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
-      images: [PREVIEW_IMAGE],
+      images: [cover],
     },
   };
 }

@@ -8,7 +8,6 @@ const ALTERNATES = [
   { language: "pt-BR", href: PORTUGUESE_URL },
   { language: "x-default", href: ENGLISH_URL },
 ];
-const IMAGE_ALT = "Okin Club";
 
 const PAGES = [
   {
@@ -19,6 +18,9 @@ const PAGES = [
       "Okin turns everyday life into a game you control. Five apps, each one for a part of your life.",
     locale: "en_US",
     alternateLocale: "pt_BR",
+    cover: "/link-cover-en.png",
+    coverAlt:
+      "Okin turns everyday life into a game you control. Five white Okis, each one dressed for its app.",
   },
   {
     address: "/pt",
@@ -28,6 +30,9 @@ const PAGES = [
       "O Okin transforma o dia a dia em um jogo que você controla. São cinco apps, cada um para uma parte da sua vida.",
     locale: "pt_BR",
     alternateLocale: "en_US",
+    cover: "/link-cover-pt.png",
+    coverAlt:
+      "O Okin transforma o dia a dia em um jogo que você controla. Cinco Okis brancos, cada um vestido para o seu app.",
   },
 ];
 
@@ -51,11 +56,9 @@ const ICONS = [
     source: "src/app/apple-icon.png",
   },
 ];
-const PREVIEW_IMAGE = {
-  path: "/link-preview.png",
-  contentType: "image/png",
-  source: "public/link-preview.png",
-};
+const COVER = { contentType: "image/png", width: 1200, height: 630 };
+// Some of the apps that show a link leave out a heavier picture.
+const COVER_MAX_BYTES = 300_000;
 
 function readMeta(page: Page, attribute: "name" | "property", prefix: string) {
   return page
@@ -74,6 +77,15 @@ function expectTags(
 ) {
   expect(Object.fromEntries(tags)).toEqual(expected);
   expect(tags).toHaveLength(Object.keys(expected).length);
+}
+
+function readImageSize(page: Page, address: string) {
+  return page.evaluate(async (source) => {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    return { width: image.naturalWidth, height: image.naturalHeight };
+  }, address);
 }
 
 function readPath(address: string | null) {
@@ -110,13 +122,15 @@ for (const expected of PAGES) {
       expect(alternates).toEqual(ALTERNATES);
     });
 
-    test("AC-22: has a link preview with the Oki icon", async ({ page }) => {
+    test("AC-22: a shared link shows the large cover, in its language", async ({
+      page,
+    }) => {
       const openGraph = await readMeta(page, "property", "og:");
       const card = await readMeta(page, "name", "twitter:");
       const imageUrl =
         openGraph.find(([property]) => property === "og:image")?.[1] ?? "";
 
-      expect(imageUrl).toBe(`${ENGLISH_URL}${PREVIEW_IMAGE.path}`);
+      expect(imageUrl).toBe(`${ENGLISH_URL}${expected.cover}`);
       expectTags(openGraph, {
         "og:type": "website",
         "og:site_name": "Okin Club",
@@ -126,24 +140,24 @@ for (const expected of PAGES) {
         "og:locale": expected.locale,
         "og:locale:alternate": expected.alternateLocale,
         "og:image": imageUrl,
-        "og:image:alt": IMAGE_ALT,
-        "og:image:type": PREVIEW_IMAGE.contentType,
-        "og:image:width": "512",
-        "og:image:height": "512",
+        "og:image:alt": expected.coverAlt,
+        "og:image:type": COVER.contentType,
+        "og:image:width": String(COVER.width),
+        "og:image:height": String(COVER.height),
       });
       expectTags(card, {
-        "twitter:card": "summary",
+        "twitter:card": "summary_large_image",
         "twitter:title": expected.title,
         "twitter:description": expected.description,
         "twitter:image": imageUrl,
-        "twitter:image:alt": IMAGE_ALT,
-        "twitter:image:type": PREVIEW_IMAGE.contentType,
-        "twitter:image:width": "512",
-        "twitter:image:height": "512",
+        "twitter:image:alt": expected.coverAlt,
+        "twitter:image:type": COVER.contentType,
+        "twitter:image:width": String(COVER.width),
+        "twitter:image:height": String(COVER.height),
       });
     });
 
-    test("AC-22: every icon and the preview image load under the policy", async ({
+    test("AC-22: every icon and the cover load under the policy", async ({
       page,
       request,
     }) => {
@@ -159,20 +173,32 @@ for (const expected of PAGES) {
         icons.map(({ rel, href }) => ({ rel, path: readPath(href) })),
       ).toEqual(ICONS.map(({ rel, path }) => ({ rel, path })));
 
-      for (const { path, contentType, source } of [...ICONS, PREVIEW_IMAGE]) {
+      const cover = {
+        path: expected.cover,
+        contentType: COVER.contentType,
+        source: `public${expected.cover}`,
+      };
+      for (const { path, contentType, source } of [...ICONS, cover]) {
         const response = await request.get(path);
         expect(response.status()).toBe(200);
         expect(response.headers()["content-type"]).toBe(contentType);
         expect(await response.body()).toEqual(await readFile(source));
 
-        const width = await page.evaluate(async (address) => {
-          const image = new Image();
-          image.src = address;
-          await image.decode();
-          return image.naturalWidth;
-        }, path);
-        expect(width).toBeGreaterThan(0);
+        expect((await readImageSize(page, path)).width).toBeGreaterThan(0);
       }
+    });
+
+    test("AC-22: the cover is 1200×630 and light enough to be shown", async ({
+      page,
+      request,
+    }) => {
+      const { width, height } = COVER;
+      expect(await readImageSize(page, expected.cover)).toEqual({
+        width,
+        height,
+      });
+      const picture = await (await request.get(expected.cover)).body();
+      expect(picture.byteLength).toBeLessThan(COVER_MAX_BYTES);
     });
   });
 }

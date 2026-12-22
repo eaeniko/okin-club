@@ -200,9 +200,9 @@ of each demo", and nothing else. One commit each: `feat(demos): add the <app> de
 
 ### Task 13: search and the shared picture (AC-22)
 **Files:** `public/link-cover-{en,pt}.png`, `page-metadata.ts`, `tests/e2e/search.spec.ts`; deleted `public/link-preview.png`.
-- [ ] Test: `og:image` 1200×630 in each language, `twitter:card` `summary_large_image`, the file answers 200.
-- [ ] The picture is a screenshot of a page made with the site's fonts and Okis: the main sentence and the five Okis.
-- [ ] Commit `feat(site): add a cover for shared links in each language`
+- [x] Test: `og:image` 1200×630 in each language, `twitter:card` `summary_large_image`, the file answers 200.
+- [x] The picture is a screenshot of a page made with the site's fonts and Okis: the main sentence and the five Okis.
+- [x] Commit `feat(site): add a cover for shared links in each language`
 
 ### Task 14: browsers, accessibility and weight (AC-20, AC-21, AC-26, AC-27, AC-28)
 **Files:** `playwright.config.ts`, `.github/workflows/ci.yml`, `tests/e2e/{accessibility,weight}.spec.ts`.
