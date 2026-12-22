@@ -14,7 +14,8 @@ Last updated: 2026-12-22 · Specs that changed this area: specs/002-landing
 ## Reactions
 - `src/components/ui/reaction-layer.tsx` and `src/lib/effects/`. Five kinds: `complete`, `unlock`, `save`, `next`, `undo`.
 - Drawn on a canvas that exists only while a reaction is alive. The button's own shape is erased from the drawing, so its
-  text stays visible; the word and the gain never touch the button.
+  text stays visible; the word and the gain never touch the button. In LIT the protected area includes the task's name, in
+  the Forum the vote count.
 - At most 1.5 s each and three in the same second; beyond that only the gain shows (WCAG 2.3.1).
 - A `role="status"` region says the result in every mode.
 

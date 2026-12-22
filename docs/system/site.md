@@ -41,7 +41,10 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - The policy blocks every other origin, every `style` attribute in the HTML, and **every inline script that is not on the
   list**. Next.js writes inline scripts in static pages, so `scripts/build-site.mjs` builds twice with the same build ID:
   the first pass gives the hashes (`.site-build.json`, out of git), the second sends them in the policy, and the build
-  fails if the two differ. `next build` alone skips this: always `pnpm build`.
+  fails if the two differ, if the policy that ships is not exactly those hashes, or if a page has an inline script that is
+  not one of Next.js's known shapes (`scripts/`). `next build` alone skips this: always `pnpm build`.
+- The policy has a size limit in the build (8,000 characters; 4,273 on 2026-12-22), because it grows with the page's text.
+  The files under `/_next/static/` get a policy without hashes.
 - One list serves the whole site, because Next.js ignores letter case when it picks the headers of an address.
 
 ## Who can do what
