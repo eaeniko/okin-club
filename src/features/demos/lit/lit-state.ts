@@ -34,14 +34,18 @@ export function createTasks(
   return SAMPLE_TASKS.map((task) => ({ ...task, text: texts[task.id] }));
 }
 
-export function addTask(tasks: readonly LitTask[], typed: string) {
+export function addTask(
+  tasks: readonly LitTask[],
+  typed: string,
+  attribute = guessAttribute(typed),
+) {
   const text = Array.from(typed.trim()).slice(0, TASK_MAX_LENGTH).join("");
   if (text === "") return tasks;
   const task: LitTask = {
     // No task ever leaves the list, so its size never repeats.
     id: `task-${String(tasks.length)}`,
     text,
-    attribute: guessAttribute(text),
+    attribute,
     isDone: false,
   };
   return [task, ...tasks];

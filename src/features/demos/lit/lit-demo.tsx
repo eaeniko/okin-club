@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useReaction } from "@/components/ui/reaction-layer";
 import type { DemoProps } from "../demo-registry";
+import type { Attribute } from "./guess-attribute";
 import { LitScore } from "./lit-score";
 import {
   addTask,
@@ -25,8 +26,8 @@ export default function LitDemo({ locale }: DemoProps) {
   const react = useReaction();
   const [tasks, setTasks] = useState(() => createTasks(texts.tasks));
 
-  function add(typed: string, button: HTMLButtonElement) {
-    const next = addTask(tasks, typed);
+  function add(typed: string, chosen: Attribute, button: HTMLButtonElement) {
+    const next = addTask(tasks, typed, chosen);
     const [added] = next;
     if (next === tasks || !added) return;
     setTasks(next);

@@ -8,6 +8,9 @@ vi.mock("@/components/ui/reaction-layer", () => ({
 }));
 
 const GYM = "Go to the gym";
+const STUDY = "Study English";
+const WATER = "Drink water";
+const LONGER_WATER = `${WATER} and walk`;
 
 function field() {
   return screen.getByRole<HTMLInputElement>("textbox", {
@@ -21,6 +24,12 @@ function write(text: string) {
 
 function press(name: string) {
   fireEvent.click(screen.getByRole("button", { name }));
+}
+
+function chosenAttribute(group = "Goes to") {
+  const choices = within(screen.getByRole("group", { name: group }));
+  return choices.getByRole("radio", { checked: true }).closest("label")
+    ?.textContent;
 }
 
 function taskTexts() {
@@ -44,23 +53,78 @@ describe("LitDemo", () => {
     render(<LitDemo locale="en" />);
 
     write("Study");
-    expect(screen.getByText(/^Goes to/).textContent).toBe(
-      "Goes to Intelligence",
-    );
-    write("Drink water");
-    expect(screen.getByText(/^Goes to/).textContent).toBe("Goes to Vigor");
+    expect(chosenAttribute()).toBe("Intelligence");
+    write(WATER);
+    expect(chosenAttribute()).toBe("Vigor");
     write("   ");
-    expect(screen.queryByText(/^Goes to/)).toBeNull();
+    expect(screen.queryByRole("group", { name: "Goes to" })).toBeNull();
+  });
+
+  it.each(["Strength", "Intelligence", "Focus"])(
+    "AC-10: one tap corrects the guess to %s, the task keeps it while its text changes, and the next one is guessed again",
+    (corrected) => {
+      render(<LitDemo locale="en" />);
+      write(WATER);
+
+      fireEvent.click(screen.getByRole("radio", { name: corrected }));
+      expect(chosenAttribute()).toBe(corrected);
+      write(LONGER_WATER);
+      expect(chosenAttribute()).toBe(corrected);
+      press("Add");
+
+      expect(taskTexts()[0]).toBe(LONGER_WATER);
+      expect(
+        screen.getByRole("button", {
+          name: `${corrected} change the attribute of Drink water and walk`,
+        }),
+      ).toBeDefined();
+      expect(react).toHaveBeenCalledExactlyOnceWith(
+        screen.getByRole("button", { name: "Add" }),
+        {
+          kind: "save",
+          gain: corrected,
+          message: `Task added to ${corrected}: Drink water and walk.`,
+        },
+      );
+      write(WATER);
+      expect(chosenAttribute()).toBe("Vigor");
+    },
+  );
+
+  it("AC-10: another task in the field, an example or an emptied field, is guessed again", () => {
+    render(<LitDemo locale="en" />);
+    write(WATER);
+    fireEvent.click(screen.getByRole("radio", { name: "Focus" }));
+
+    press(STUDY);
+    expect(chosenAttribute()).toBe("Intelligence");
+    fireEvent.click(screen.getByRole("radio", { name: "Focus" }));
+    write("");
+    write("Run");
+    expect(chosenAttribute()).toBe("Vigor");
+  });
+
+  it("AC-10, AC-17: the field is described by the attribute the task goes to", () => {
+    render(<LitDemo locale="en" />);
+    const readDescription = () =>
+      (field().getAttribute("aria-describedby") ?? "")
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent)
+        .join(" ");
+
+    expect(readDescription()).toBe("LIT picks the attribute from your words.");
+    write(WATER);
+    expect(readDescription()).toBe("Goes to Vigor");
   });
 
   it("AC-10, AC-15: a written task comes first in the list, with its reaction, and the field empties", () => {
     render(<LitDemo locale="en" />);
 
-    write("Study English");
+    write(STUDY);
     press("Add");
 
     expect(taskTexts()).toEqual([
-      "Study English",
+      STUDY,
       "Read ten pages",
       "Run 3 km",
       "Pay the electricity bill",
@@ -87,7 +151,7 @@ describe("LitDemo", () => {
         name: "O que tem para hoje?",
       }).value,
     ).toBe("Beber água");
-    expect(screen.getByText(/^Vai para/).textContent).toBe("Vai para Vigor");
+    expect(chosenAttribute("Vai para")).toBe("Vigor");
   });
 
   it("AC-10: only spaces add nothing", () => {

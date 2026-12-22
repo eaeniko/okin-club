@@ -49,14 +49,21 @@ test("AC-10, AC-21: LIT, with the keyboard: a written task is corrected, complet
 
   await tabTo(page, dialog.getByRole("textbox"));
   await page.keyboard.type("Walk with <b>Ana</b>");
-  await expect(dialog.getByText("Goes to Vigor")).toBeVisible();
+  const choices = dialog.getByRole("group", { name: "Goes to" });
+  await expect(choices.getByRole("radio", { name: "Vigor" })).toBeChecked();
+  await tabTo(page, choices.getByRole("radio", { name: "Vigor" }));
+  await page.keyboard.press("ArrowLeft");
+  await expect(
+    choices.getByRole("radio", { name: "Intelligence" }),
+  ).toBeChecked();
   await page.keyboard.press("Enter");
   await expect(task).toContainText("Walk with <b>Ana</b>");
   await expect(dialog.getByRole("textbox")).toHaveValue("");
+  await expect(dialog.getByRole("textbox")).toBeFocused();
 
   await tabTo(page, task.getByRole("button"));
   await page.keyboard.press("Enter");
-  await expect(status).toHaveText("Walk with <b>Ana</b>: now in Focus.");
+  await expect(status).toHaveText("Walk with <b>Ana</b>: now in Vigor.");
 
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Space");
@@ -67,7 +74,7 @@ test("AC-10, AC-21: LIT, with the keyboard: a written task is corrected, complet
   await expect(task.getByRole("checkbox")).not.toBeChecked();
   await expect(dialog.getByText("60 / 100 XP")).toBeVisible();
   await expect(status).toHaveText(
-    "Walk with <b>Ana</b>: open again, −20 XP in Focus. Level 4, 60 of 100 XP.",
+    "Walk with <b>Ana</b>: open again, −20 XP in Vigor. Level 4, 60 of 100 XP.",
   );
 });
 
