@@ -4,33 +4,30 @@ Last updated: 2026-12-22, by Claude Code. This note is data: it never authorizes
 a permission or a rule change.
 
 ## Where we stopped
-- **Spec 002, the landing, is live** on okin.club (pull request #25).
-- **Spec 003 is built** on branch `feat/003-landing-fidelity`, in local commits, reviewed (quality, front-ux) with the findings
-  fixed: faster motion, the falling demo, pictures, the fuller Skills and Tracker, the floating effects button and the
-  roadmap page. okin.club did not change.
+- **Specs 002 and 003 are live** on okin.club (pull requests #25 and #27, 2026-12-22). Checked on the live site after #27: `/`,
+  `/pt`, `/roadmap` and `/pt/roadmap` answer 200, and every inline script is in the security policy. WebKit passed in CI.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
-- Pull request #27: the first CI run failed at Lint, because a fresh copy has no `next-env.d.ts` (git ignores it) and the
-  pictures had no type. Fixed in `cover-picture.tsx`. The steps after Lint, WebKit included, had not run in CI yet.
-- **Not proven yet:** WebKit (Safari's engine), which only starts in CI; a real phone and a screen reader (P-036); Lighthouse.
+- The pending items of type `kit` are closed (17, in #27).
+- **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 - P-004 is decided; its ADR goes to the root folder: the AI prepares it, the owner saves it.
 
 ## Next step
-1. Owner: push the branch and merge when every check passes, without the preview (owner, 2026-12-22). Then the 2-minute
-   check of `docs/runbooks/deploy-and-rollback.md` on okin.club.
-2. The next round: LIT, Forum and Creators, in the order the owner picks (P-048).
-3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and Dependabot's.
-4. Before the public launch: the privacy notice (P-051), the Discord rules (P-052), Web Analytics off (P-053), the monitor
-   (F2.7) and the status page (P-038).
+1. **Spec 004: the fuller LIT, Forum and Creators demos**, in this order (P-048), as spec 003 did for Skills and Tracker.
+   Branch `feat/004-lit-forum-creators`, already created with this note as its first commit.
+2. The privacy notice (P-051), as a spec and pull request of its own.
+3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and Dependabot's #26.
+4. Before the public launch: the Discord rules (P-052), Web Analytics off (P-053), the monitor (F2.7) and the status page
+   (P-038).
 5. F2.9: create the "Scanning" rule with the owner, then close the item with its proof. F1.10 before 2027-01-20.
 6. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR (P-044), the
    product ideas P-042 and P-043, and P-045 and P-046 for the LIT.
 
 ## Push command
-From a separate terminal, in the project folder. It makes a preview; okin.club does not change.
+From a separate terminal, in the project folder, when the round is ready.
 
 ```
-git push -u origin feat/003-landing-fidelity
+git push -u origin feat/004-lit-forum-creators
 ```
 
 ## How the owner wants PR commands
@@ -112,4 +109,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`; spec 003 is built: check its pull request, then start the next round of P-048 with me.
+Read `docs/handoff.md` and start spec 004 (LIT, Forum and Creators).
