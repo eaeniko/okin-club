@@ -1,16 +1,14 @@
 import type { Locale } from "@/lib/locales";
 import { ProgressBar } from "../progress-bar";
+import { CourseCover } from "./course-cover";
+import {
+  ACHIEVEMENT_IDS,
+  COURSES,
+  coursePercent,
+  INITIAL_LESSONS,
+  openAchievements,
+} from "./skills-state";
 import { SKILLS_TEXTS } from "./skills-texts";
-
-// In the order of the courses in skills-texts.ts.
-const COURSE_DETAILS = [
-  { platform: "A", percent: 63, symbol: "</>", cover: "bg-product/25" },
-  { platform: "B", percent: 95, symbol: "Aa", cover: "bg-product/35" },
-  { platform: "C", percent: 38, symbol: "DB", cover: "bg-product/15" },
-  { platform: "A", percent: 20, symbol: "~~", cover: "bg-product/30" },
-  { platform: "B", percent: 0, symbol: "[+]", cover: "bg-product/15" },
-  { platform: "C", percent: 100, symbol: "Tt", cover: "bg-product/35" },
-];
 
 function Achievement({
   name,
@@ -30,38 +28,45 @@ function Achievement({
 }
 
 export function SkillsShowcase({ locale }: Readonly<{ locale: Locale }>) {
-  const { platform, courses, achievements } = SKILLS_TEXTS[locale];
+  const texts = SKILLS_TEXTS[locale];
+  const open = openAchievements(INITIAL_LESSONS);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-3 @min-[15rem]:grid-cols-2 @lg:grid-cols-3">
-        {COURSE_DETAILS.map((course, index) => (
-          <div
-            key={courses[index]}
-            className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
-          >
+        {COURSES.map(({ id, platform }) => {
+          const percent = coursePercent(INITIAL_LESSONS, id);
+          return (
             <div
-              className={`flex h-14 items-center justify-center font-brand text-lg font-extrabold text-product-text ${course.cover}`}
+              key={id}
+              className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
             >
-              {course.symbol}
-            </div>
-            <div className="flex flex-1 flex-col gap-2 p-3">
-              <p className="leading-snug font-semibold">{courses[index]}</p>
-              <p className="mt-auto text-xs text-muted-foreground">
-                {platform} {course.platform}
-              </p>
-              <div className="flex items-center gap-2 text-xs">
-                <ProgressBar percent={course.percent} />
-                <span className="whitespace-nowrap">{course.percent}%</span>
+              <CourseCover course={id} className="h-14" />
+              <div className="flex flex-1 flex-col gap-2 p-3">
+                <p className="leading-snug font-semibold">
+                  {texts.courses[id]}
+                </p>
+                <p className="mt-auto text-xs text-muted-foreground">
+                  {texts.platform} {platform}
+                </p>
+                <div className="flex items-center gap-2 text-xs">
+                  <ProgressBar percent={percent} />
+                  <span className="whitespace-nowrap">{percent}%</span>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 font-semibold">{achievements.title}</span>
-        <Achievement name={achievements.firstCourse} isUnlocked />
-        <Achievement name={achievements.twoOnTheShelf} isUnlocked={false} />
+        <span className="mr-1 font-semibold">{texts.achievementsTitle}</span>
+        {ACHIEVEMENT_IDS.map((id) => (
+          <Achievement
+            key={id}
+            name={texts.achievements[id].name}
+            isUnlocked={open.includes(id)}
+          />
+        ))}
       </div>
     </div>
   );
