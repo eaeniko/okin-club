@@ -11,6 +11,7 @@ import { AppSection } from "./_components/app-section";
 import { FloatingEffects } from "./_components/floating-effects";
 import { Ideas } from "./_components/ideas";
 import { Opening } from "./_components/opening";
+import { OwnPace } from "./_components/own-pace";
 import { Principles } from "./_components/principles";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
@@ -59,6 +60,7 @@ export default async function LandingPage({ params }: LandingPageProps) {
             />
           ))}
         </div>
+        <OwnPace texts={texts.ownPace} />
         <Ideas texts={texts.ideas} />
         <Principles texts={texts.principles} />
         <RoadmapPreview

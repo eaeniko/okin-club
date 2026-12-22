@@ -33,6 +33,25 @@
     "failed": "The demo did not load. Check your connection. If that does not help, reload the page.",
     "tryAgain": "Try again"
   },
+  "ownPace": {
+    "title": "At your own pace",
+    "lead": "Every Okin app is designed so you choose how much it pushes you. LIT, still planned, will be the first with two modes.",
+    "question": "How much does the game ask of you?",
+    "badDayQuestion": "What if today goes wrong?",
+    "modes": {
+      "relaxed": {
+        "name": "Relaxed",
+        "asks": "Nothing is ever lost. Good to start, or for a hard phase.",
+        "badDay": "Nothing changes. Tomorrow you go on from where you stopped."
+      },
+      "challenge": {
+        "name": "Challenge",
+        "asks": "Rests hold your streak. A missed day without one costs life, and at zero life, XP and a level.",
+        "badDay": "A rest you kept covers it. Without one: −20 life."
+      }
+    },
+    "demoLink": "See it in the LIT demo"
+  },
   "ideas": {
     "title": "Ideas on the way",
     "lead": "Okin is an ecosystem that grows. These ideas have no date yet:",

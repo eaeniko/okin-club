@@ -113,6 +113,13 @@
   }
 }
 
+/* "At your own pace": only the card of the chosen pace shows. Out of any layer, so it wins over the card's own
+   display. A browser without :has() shows both cards. */
+.own-pace:has(.pace-relaxed:checked) .challenge-card,
+.own-pace:has(.pace-challenge:checked) .relaxed-card {
+  display: none;
+}
+
 @layer base {
   /* Here and not in the layout: the 404 page has no layout of ours around it. */
   :root {

@@ -33,6 +33,25 @@
     "failed": "A demonstração não carregou. Confira sua conexão. Se não resolver, recarregue a página.",
     "tryAgain": "Tentar de novo"
   },
+  "ownPace": {
+    "title": "No seu ritmo",
+    "lead": "Todo app do Okin é pensado para você escolher o quanto ele te cobra. O LIT, ainda planejado, vai ser o primeiro com dois modos.",
+    "question": "Quanto o jogo cobra de você?",
+    "badDayQuestion": "E se hoje der tudo errado?",
+    "modes": {
+      "relaxed": {
+        "name": "Tranquilo",
+        "asks": "Nada se perde, nunca. Bom para começar ou para uma fase difícil.",
+        "badDay": "Nada muda. Amanhã você continua de onde parou."
+      },
+      "challenge": {
+        "name": "Desafio",
+        "asks": "Folgas seguram sua sequência. Um dia perdido sem folga custa vida e, com a vida zerada, XP e um nível.",
+        "badDay": "Uma folga guardada cobre o dia. Sem folga: −20 de vida."
+      }
+    },
+    "demoLink": "Ver na demonstração do LIT"
+  },
   "ideas": {
     "title": "Ideias a caminho",
     "lead": "O Okin é um ecossistema que cresce. Estas ideias ainda não têm data:",
