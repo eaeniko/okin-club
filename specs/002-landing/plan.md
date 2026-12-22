@@ -213,14 +213,14 @@ of each demo", and nothing else. One commit each: `feat(demos): add the <app> de
 - [x] Commit `test(site): check the landing in three browsers`
 
 ### Task 15: documents
-- [ ] `docs/system/`: `site.md`, `products.md`, `roadmap.md`, `news.md`, `effects.md`, `hosting.md`, `threats.md`;
+- [x] `docs/system/`: `site.md`, `products.md`, `roadmap.md`, `news.md`, `effects.md`, `hosting.md`, `threats.md`;
   `docs/product.md` (five apps, product pages at `okin.club/<product>`); `docs/privacy.md`; `docs/architecture.md` (glossary
   and folder tree); `docs/learning.md`; `docs/journal/2026-12.md`; `docs/pending.md`; `docs/handoff.md`.
-- [ ] Commit `docs: describe the landing`
+- [x] Commit `docs: describe the landing`
 
 ## Final check (before opening the PR)
 - [ ] `pnpm lint` · `pnpm format:check` · `pnpm lint:dead` · `pnpm lint:dup` · `pnpm typecheck` · `pnpm test` · `pnpm build` ·
   `pnpm test:e2e` · `node scripts/check-constitution.mjs`
 - [ ] Every acceptance criterion has a test, or a line in the PR saying who checks it by hand (AC-26, the iPhone of AC-28)
-- [ ] Reviewers, one at a time: quality, front-ux, security, infra, privacy
+- [x] Reviewers, one at a time: quality, front-ux, security, infra, privacy
 - [ ] `specs/README.md`: "done" only when it is live. The owner goes through P-049 on the preview

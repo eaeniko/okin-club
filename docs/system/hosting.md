@@ -15,8 +15,13 @@ How the hosting is protected **today**. Trail item F2.9 (still open: the "Scanni
 - **Bypass for automation:** not used
 
 ## Variables
-None today: the site reads no environment variable (F2.5). `pnpm build` builds twice (`site.md`). The first one goes in as a **Secret**, with a
+None today: the site reads no environment variable (F2.5). The first one goes in as a **Secret**, with a
 different value in production and in preview.
+
+## Build
+Vercel runs `pnpm run build` with pnpm 11 and Node 26, both from `package.json` (build log of 2026-12-21; the project
+setting still says Node 22 and does not apply). It uses its own Next.js adapter, so the built pages are not in the folder
+a local build uses. The build itself: `site.md`.
 
 ## Firewall
 No custom rule yet (active configuration read on 2026-12-21). Hobby allows up to 3; in the screen of a new rule

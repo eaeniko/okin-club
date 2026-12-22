@@ -5,22 +5,31 @@
 > Claude prepares the deploy; you are the one who triggers production.
 
 ## How this project goes to production
-Fill in:
-- **Where it runs:** <e.g. Vercel (app) + Supabase (database)>
-- **How it goes up:** <e.g. Vercel's Git integration: a PR makes a preview, a merge into `main` goes to production>
-- **Deploy credential:**
-  - GCP (Cloud Run) and AWS: OIDC, with no long-lived key stored in GitHub.
-  - Vercel, Cloudflare, Supabase, Firebase: the platform's native Git integration, or a token with the
-    minimum scope and an expiry date, stored in GitHub secrets. Never a personal token pasted into the
-    agent's terminal.
-- **Preview:** protected by login and without real data; it never uses the production database or keys.
-- **Variables:** production values different from preview/dev ones, in the platform's vault.
+- **Where it runs:** Vercel, Hobby plan. No database and no variable (`docs/system/hosting.md`).
+- **How it goes up:** Vercel's Git integration. A pushed branch makes a preview; **a merge into `main` goes to
+  production**, documentation merges included.
+- **Build:** Vercel runs `pnpm run build`, with the pnpm and Node versions of `package.json` (read in the build log of
+  2026-12-21). It builds twice and stops if the script lists differ (`docs/system/site.md`).
+- **Deploy credential:** none of ours: the Git integration.
+- **Preview:** behind Vercel's login.
 
 ## Before each production deploy
 - [ ] Green CI on `main` (ci, security, workflows-lint).
 - [ ] Database migration, if any: **additive only** (expand/contract) and applied **before** the code.
       Never a `reset`, a `DROP` or a "force push" of the schema in production.
 - [ ] You know which deploy is current (where to go back to if it goes wrong).
+- [ ] A change to the site: the preview was opened and passes the check below.
+
+## After each deploy that changes the site (2 minutes)
+A fault in the security policy looks like a normal page whose buttons do nothing, so look for it:
+- [ ] `/`, `/pt` and an address that does not exist open with their texts.
+- [ ] One demo opens and reacts to a click.
+- [ ] The browser's console shows no "Content Security Policy" error. On a preview, ignore the ones that name
+      `vercel.live` (Vercel's own toolbar).
+- [ ] No other merge until this is done: on Hobby, each merge uses up the one deployment you can go back to.
+
+**"Build failed" on Vercel:** production is untouched. Read the end of the log: a message about scripts, pages or the policy
+comes from `scripts/build-site.mjs`.
 
 ## Rollback
 Going back to the previous version.
@@ -31,7 +40,8 @@ vercel rollback                  # takes production back to the previous deploym
 vercel rollback status           # follows the rollback in progress
 vercel promote <id-or-url>       # undoes the rollback (and turns automatic domain assignment back on)
 ```
-- On the Hobby plan you can only go back to the **immediately previous** deployment.
+- On the Hobby plan you can only go back to the **immediately previous** deployment. If another merge came after the bad
+  one, that is the bad one too: open a pull request that reverts the merge (`git revert -m 1 <merge>`).
 - It also works from the dashboard: Deployments → previous deployment → Instant Rollback.
 - Docs: <https://vercel.com/docs/cli/rollback> and <https://vercel.com/docs/instant-rollback>
 
@@ -52,8 +62,10 @@ vercel promote <id-or-url>       # undoes the rollback (and turns automatic doma
 
 ## After a problem in production
 1. Rollback first (section "Rollback" above), investigation after.
-2. Fix it with a test that reproduces the problem, a normal PR, green CI, deploy again.
-3. Record it below.
+2. Fix it with a test that reproduces the problem, a normal PR, green CI.
+3. After a rollback, a merge does **not** reach okin.club by itself: promote the new deployment (`vercel promote`, or
+   Deployments → Promote), then do the 2-minute check.
+4. Record it below.
 
 ## Record of rehearsals and incidents
 | Date | What happened (or "rehearsal") | Command used | Time to recover | What changed |

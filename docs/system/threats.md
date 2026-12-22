@@ -43,11 +43,13 @@ P-NNN in `docs/pending.md`).
 
 | Threat | Where | Defense (file) | Test | Likelihood × damage | State |
 |---|---|---|---|---|---|
-| A script injected in the page | every page | only our own scripts run, by hash: `src/lib/security-headers.ts`, `scripts/build-site.mjs` | `security-headers.spec.ts` "refuses an added one" | low × high | closed |
-| Text typed in a demo running as code | LIT and Tracker demos | React shows it as text; 60 characters; it never leaves the browser | `lit-demo.test.tsx` | low × medium | closed |
-| Another site showing okin.club inside a frame | every page | `frame-ancestors 'none'`, `Cross-Origin-Opener-Policy` | `security-headers.spec.ts` | low × medium | closed |
-| A malicious package in the build | CI, Vercel build | 7-day wait, lockfile, exact versions (`pnpm-workspace.yaml`) | CI installs with a frozen lockfile | low × high | closed |
+| A script added to the page after the build | every page | only the scripts present in the build run, by hash: `src/lib/security-headers.ts`, `scripts/build-site.mjs` | `security-headers.spec.ts` "refuses an added one"; still to check on a Vercel preview (P-033) | low × high | open (P-033) |
+| Text typed in a demo running as code | LIT and Tracker demos | React shows it as text; 60 characters; it never leaves the browser | `lit-demo.test.tsx`, `tracker-demo.test.tsx` | low × medium | closed |
+| Another site showing okin.club inside a frame | every page | `frame-ancestors 'none'` | `security-headers.spec.ts` | low × medium | closed |
+| A malicious package in the build | CI, Vercel build | 7-day wait (one exact version exempt until P-021 is done), no install scripts by default, lockfile, exact versions (`pnpm-workspace.yaml`) | CI installs with a frozen lockfile; the wait itself has no test | low × high | open (P-021) |
 | A false or wrong claim published in the content files | roadmap, news | reviewed pull request, checked format | the schema tests check only the format | low × medium | closed |
+| Someone taking over the domain or the hosting account | Vercel, the DNS | 2FA with an app and a passkey, recovery codes saved (`hosting.md`) | checked by the owner on 2026-12-21 | low × high | open (F2.9) |
+| The Discord invite expiring and being taken by another server | ideas, waitlist and footer links | an invite that never expires, never deleted | the owner checks it in Discord (P-049) | low × medium | open (P-049) |
 
 ## When to redo it
 - A large feature (a "large" spec).
