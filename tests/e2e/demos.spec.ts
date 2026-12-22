@@ -25,8 +25,19 @@ const APPS = [
 ];
 const SCRIPTS = "**/_next/static/chunks/*.js";
 
+// A text only that demo has, in the language of the address the test opens.
+const DEMO_TEXTS: Record<string, string> = {
+  Skills: "Achievements",
+  LIT: "Demo LIT",
+  Tracker: "Demo Tracker",
+  Forum: "Demo Forum",
+  Creators: "Demo Creators",
+};
+
 function demoText(page: Page, name: string) {
-  return page.getByRole("dialog").getByText(`Demo ${name}`);
+  return page
+    .getByRole("dialog")
+    .getByText(DEMO_TEXTS[name] ?? name, { exact: true });
 }
 
 async function openByClick(page: Page, name: string) {

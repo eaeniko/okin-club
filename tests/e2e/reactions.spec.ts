@@ -1,17 +1,21 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const LONGEST_LIFE_MS = 1500;
+const PLACEHOLDER_ACTION = "Try the reaction";
+const SKILLS_ACTION = "Continue React from zero";
 const DEMOS = [
-  { app: "skills", kind: "complete" },
-  { app: "lit", kind: "unlock" },
-  { app: "tracker", kind: "save" },
-  { app: "forum", kind: "undo" },
-  { app: "creators", kind: "next" },
+  { app: "skills", kind: "complete", action: SKILLS_ACTION },
+  { app: "lit", kind: "unlock", action: PLACEHOLDER_ACTION },
+  { app: "tracker", kind: "save", action: PLACEHOLDER_ACTION },
+  { app: "forum", kind: "undo", action: PLACEHOLDER_ACTION },
+  { app: "creators", kind: "next", action: PLACEHOLDER_ACTION },
 ];
 
-async function openDemo(page: Page, app: string) {
+// Opens a demo and gives the button that reacts.
+async function openDemo(page: Page, app: string, action: string) {
   await page.goto(`/#try-${app}`);
-  await expect(actionButton(page)).toBeVisible();
+  const button = page.getByRole("button", { name: action });
+  await expect(button).toBeVisible();
   // The dialog arrives in a short transition: wait for it to be still.
   await page.waitForFunction(
     () =>
@@ -23,17 +27,14 @@ async function openDemo(page: Page, app: string) {
             animation.animationName === "demo-open",
         ),
   );
-}
-
-function actionButton(page: Page) {
-  return page.getByRole("button", { name: "Try the reaction" });
+  return button;
 }
 
 type Paint = { ageMs: number; all: number; onButton: number };
 
 // Clicks the action and looks at the canvas about twelve times a second until it is empty again.
-function recordReaction(page: Page) {
-  return actionButton(page).evaluate(async (button, longestMs) => {
+function recordReaction(action: Locator) {
+  return action.evaluate(async (button, longestMs) => {
     const canvas = document.querySelector("canvas");
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx || !(button instanceof HTMLElement))
@@ -65,12 +66,19 @@ function recordReaction(page: Page) {
       if (canvas.width > 0 && ageMs - lastLook > 80) {
         lastLook = ageMs;
         const box = button.getBoundingClientRect();
-        // Inside the round corners, where the text is.
+        // The largest box that fits inside the round corners.
+        const { borderTopLeftRadius } = getComputedStyle(button);
+        const radius = Math.min(
+          Number.parseFloat(borderTopLeftRadius),
+          box.width / 2,
+          box.height / 2,
+        );
+        const inset = radius * (1 - Math.SQRT1_2) + 1;
         const text = new DOMRect(
-          box.x + box.height / 2,
-          box.y + 1,
-          box.width - box.height,
-          box.height - 2,
+          box.x + inset,
+          box.y + inset,
+          box.width - 2 * inset,
+          box.height - 2 * inset,
         );
         const screen = new DOMRect(
           0,
@@ -97,13 +105,13 @@ function readCanvasSize(page: Page) {
   });
 }
 
-for (const { app, kind } of DEMOS) {
+for (const { app, kind, action } of DEMOS) {
   test(`AC-15, AC-16, AC-18: ${kind} is drawn around the button, never over it, and goes away`, async ({
     page,
   }) => {
-    await openDemo(page, app);
+    const button = await openDemo(page, app, action);
 
-    const { isEmptyBefore, paints, lifeMs } = await recordReaction(page);
+    const { isEmptyBefore, paints, lifeMs } = await recordReaction(button);
 
     expect(isEmptyBefore).toBe(true);
     expect(paints.length).toBeGreaterThan(5);
@@ -125,9 +133,9 @@ test("AC-18: no frame is asked for while nothing reacts", async ({ page }) => {
   });
   const readFrames = () =>
     page.evaluate(() => Number(document.documentElement.dataset.frames ?? 0));
-  await openDemo(page, "skills");
+  const button = await openDemo(page, "skills", SKILLS_ACTION);
   const framesBefore = await readFrames();
-  await recordReaction(page);
+  await recordReaction(button);
   const framesAfter = await readFrames();
   expect(framesAfter).toBeGreaterThan(framesBefore);
 
@@ -147,8 +155,8 @@ test("AC-18: no frame is asked for while nothing reacts", async ({ page }) => {
 test("AC-16: the drawing follows a window that changes size, and nothing stays painted", async ({
   page,
 }) => {
-  await openDemo(page, "lit");
-  await actionButton(page).click();
+  const button = await openDemo(page, "skills", SKILLS_ACTION);
+  await button.click();
   await expect.poll(() => readCanvasSize(page)).toEqual([1280, 720]);
 
   await page.setViewportSize({ width: 390, height: 700 });
@@ -161,20 +169,20 @@ for (const mode of ["Simple", "Paused"]) {
   test(`AC-15, AC-17: in ${mode} only the gain shows, still and off the button`, async ({
     page,
   }) => {
-    await openDemo(page, "skills");
+    const button = await openDemo(page, "skills", SKILLS_ACTION);
     const dialog = page.getByRole("dialog");
     await dialog.getByText(mode, { exact: true }).click();
 
-    await actionButton(page).click();
+    await button.click();
 
-    const gain = dialog.getByText("+20 XP", { exact: true });
+    const gain = dialog.getByText("+1 lesson", { exact: true });
     await expect(gain).toBeVisible();
     await expect(dialog.getByRole("status")).toHaveText(
-      "The reaction gave +20 XP",
+      "React from zero: 26 of 40 lessons.",
     );
     await expect(page.locator("canvas")).toHaveCount(0);
     const gainBox = await gain.boundingBox();
-    const buttonBox = await actionButton(page).boundingBox();
+    const buttonBox = await button.boundingBox();
     if (!gainBox || !buttonBox) throw new Error("Not on the screen");
     const isAbove = gainBox.y + gainBox.height <= buttonBox.y;
     const isBelow = gainBox.y >= buttonBox.y + buttonBox.height;

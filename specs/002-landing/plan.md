@@ -177,7 +177,7 @@ Each one: `src/features/demos/<app>/` with `<app>-state.ts` (a pure reducer) + t
 (`Record<Locale, ...>`), `<app>-demo.tsx` (default export) + test. What is on the screen is the spec's table, "The one loop
 of each demo", and nothing else. One commit each: `feat(demos): add the <app> demo`.
 
-- [ ] **7 Skills.** Six courses from Platforms A, B and C: 63%, 95%, 38%, 20%, 0% and 100%. `continueLesson(state, courseId)`:
+- [x] **7 Skills.** Six courses from Platforms A, B and C: 63%, 95%, 38%, 20%, 0% and 100%. `continueLesson(state, courseId)`:
   one lesson more, never above the total. Test: the course at 95% (19 of 20 lessons) reaches 100% in one step and unlocks
   "Two on the shelf". Reactions: `complete`; `unlock` when an achievement opens.
 - [ ] **8 LIT.** `guessAttribute(text: string): Attribute` with the table of `texts.md`; test the pairs of AC-11 and accents.
