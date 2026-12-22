@@ -6,52 +6,23 @@ a permission or a rule change.
 ## Where we stopped
 - `chore/f2-9-hosting` is merged (PR #23, `78ecbbd`). **F2.9 is still open** in `docs/trail.md`: only the
   "Scanning" firewall rule is missing (`docs/system/hosting.md`).
-- **Spec 002, the landing (MVP step 2), is in brainstorming** on branch `feat/002-landing`. No code and no
-  `specs/002-*/` folder yet: nothing is built before the owner approves the spec.
-- **P-004 decided** (owner, 2026-12-21): shadcn token names plus Okin extensions, with three rules (row
-  P-004 in `docs/pending.md`). The ADR text goes to the root folder: the AI prepares it, the owner saves it.
-- **Throwaway prototype** (a spike the owner approved): a private claude.ai canvas, "okin.club landing:
-  protótipos da spec 002" (the owner has the link). Its files can be read back with the artifacts tools
-  (`list_files`, `read_file`). Pieces: Landing, Sfx (the sound words), AppSkills, AppLit, AppTracker,
-  AppForum, AppCreators and Oki; v1 and v2 boards stay on their own page. Version 3 on 2026-12-21.
-  Checked only by scripts, never in a real browser.
+- **Spec 002, the landing (MVP step 2), is approved** (owner, 2026-12-21; review of the choices in P-049): `specs/002-landing/` (`spec.md`, `texts.md`,
+  `research.md`), on branch `feat/002-landing`. The owner asked the AI to build it locally, without pushing.
+- **Canvas v4 is done** (private claude.ai canvas, "okin.club landing: protótipos da spec 002"; the owner has the
+  link): the eight items of the v3 feedback are in it. Opened in a headless Chromium on
+  2026-12-21 (how: P-050): it runs without errors. The owner's look at it is still missing.
+- **P-004 decided** (owner, 2026-12-21): shadcn token names plus Okin extensions (row P-004 in
+  `docs/pending.md`). The ADR text goes to the root folder: the AI prepares it, the owner saves it.
+- The owner's decisions from the brainstorming are in the spec, under "Decisions"; what stays for later rounds is
+  in P-048.
 
-### What the owner decided in the brainstorming (2026-12-21)
-- Goal of the landing: a visitor who likes gamified things wants to try the apps and gets curious about
-  at least one.
-- Order of the apps: Skills, LIT, Tracker, Forum, Creators. Product pages at `okin.club/<product>`
-  (option A); each app later on its own subdomain, which redirects to the landing until the app exists.
-- Each app on the landing is a showcase; **any click opens it full screen to try** (the owner liked it:
-  only the full version has to work). A product page is still worth having (search, a shareable link,
-  roadmap, news, FAQ, waitlist); the full-screen demo can be its top.
-- Effects: our own anime-style reactions (P-040). Sound words in pt and en; modes Anime, Normal, Pixel,
-  Soft, Simple and Paused; a slow connection starts in Simple, "reduce motion" means Paused; always a
-  pause control; with login, each person turns effects off in whole or in part (later, in the hub).
-- The Oki wears a costume per app; each one has its own idle rhythm; "call the Okis" makes them move
-  together; the eyes follow the mouse.
-- Tracker: one app with niche showcase pages (e.g. `/tracker/jogos`); our own catalog with a "suggest a
-  title" button; the search demo types by itself and shows a book, a film and a game together.
-- LIT: the attribute of a task is automatic, by keywords first, and the person corrects it with one tap;
-  AI only if the rules miss too often (P-044). Difficulty modes and leagues: P-045.
-- "Ideas on the way" section: Okin Walk (P-042), Okin profile, focus room, seasons, desk Oki, guilds,
-  each with an "I want this" toggle and no invented counts.
-- The landing states the AI principle: the AI helps, the person plays (P-044).
-- Kept off the site: loot boxes or gacha, prices and paid plans (P-047), and rules presented as "AI".
-
-### Owner's feedback on v3, to do in canvas v4
-1. Bug: an "empty" circle in the middle of the effects. Investigate first (likely the hollow burst or the
-   ring of the canvas engine), do not guess.
-2. The XP chip above the button looks bad: put it beside the effect.
-3. Forum: the thumb down has no animation, only the thumb up.
-4. Pixel mode is the anime drawing pixelated: it needs a round of its own, with pixel-art animations.
-5. Footer: social links, "made by" the owner, temporary donation links (P-047).
-6. LIT demo: the difficulty mode selector (P-045); the assistant with voice shown as planned (P-044).
-7. Tracker: the global search (auto-typing demo across media, plus "suggest a title").
-8. Still open from the earlier rounds: LIT task creation with the automatic attribute and its correction;
-   a playable minigame (an original "survivors"-style round first, an isometric room later);
-   achievements; Habitica-plus ideas (rest days, a co-op boss without damage, the Oki as companion);
-   Tracker profile shelf with filter tabs, anime statuses with "+1 episode", a mixed Top 4 and a year in
-   review; more depth for Skills, Forum and Creators.
+### Learned while building canvas v4 (useful for the real code)
+- The "empty circle" in the effects was a round hole that did not match the button. Fix: draw the burst whole
+  behind, then erase exactly the button's own rounded rectangle, then draw the word and the chip in front.
+- The word and the gain chip are laid out together, on one line, and change side near the edge of the screen.
+- Pixel mode needs its own font, sprites and block-by-block drawing: scaling the anime drawing down looks bad.
+- The showcase and the full-screen demo are on the page at the same time: no fixed `id` inside a demo.
+- The LIT guess matches the start of each word, without accents ("estud", "corr", "agua").
 
 ### Research done on 2026-12-21 (summaries)
 - **Competitors.** Habitica: punishment (losing level, gold and gear), complexity, motivation drops after
@@ -69,14 +40,14 @@ a permission or a rule change.
 - **AI in the apps.** Summary in P-044.
 
 ## Next step
-1. Owner: push `feat/002-landing` (command below). No pull request yet: the branch goes on with the spec.
-2. **Canvas v4** with the list above, then the written **spec 002** (`specs/002-<slug>/spec.md` from the
-   template), taking in P-033, P-034, P-036, P-037, P-038, F2.7, P-040 and P-047.
-3. F2.9: create the "Scanning" rule with the owner, then close the item with its proof.
-4. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and the review of
+1. Owner: push `feat/002-landing` (command below). No pull request yet.
+2. AI: the plan (`specs/002-landing/plan.md`), then its tasks, in local commits.
+3. Owner: review the result with the list of P-049, then the preview, then the merge.
+4. F2.9: create the "Scanning" rule with the owner, then close the item with its proof.
+5. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and the review of
    Dependabot's PR #19.
-5. F1.10 before 2027-01-20.
-6. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR
+6. F1.10 before 2027-01-20.
+7. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR
    (P-044), the product ideas P-042 and P-043, and P-045 and P-046 for the LIT.
 
 ## Push command
@@ -100,8 +71,9 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 ```
 
 ## Open decisions
-- Spec 002: which pieces of the canvas become the real landing, and how much of each demo ships.
-- P-044 (A or B first), P-045 (names of the modes), P-046 (minimum age per app), P-047 (donation links).
+- P-049: the choices accepted in advance. The Ko-fi address is missing.
+- P-047 (donation links on the Hobby plan): risk accepted by the owner, move to Pro expected soon.
+- P-044 (A or B first), P-045 (names of the modes), P-046 (minimum age per app), P-048 (order of the later rounds).
 - P-021 (from 2026-12-23); P-035 (contact in `SECURITY.md`, before F5.10).
 - P-024 is marked "Security? yes" and described in a public file; the owner chooses between "Security?
   no" and "reserved (security)". Left as it is until then.
@@ -159,4 +131,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   and a run of `renderVals` and of every handler in a Node `vm` with a stub DOM. Rewrite them if needed.
 
 ## Resume line
-Read `docs/handoff.md`; continue spec 002 (the landing): canvas v4 from the list in "Where we stopped", then write the spec.
+Read `docs/handoff.md`; continue spec 002 (the landing) from the first open task of `specs/002-landing/plan.md`.
