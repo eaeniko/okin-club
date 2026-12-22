@@ -41,6 +41,7 @@ Read `docs/architecture.md` (fixed principles, the "constitution") before propos
 branch → spec (by size) → plan → TDD (failing test first) → review → PR → green CI →
 the owner merges (`gh pr merge --merge`; merge commit, ADR 0002).
 - Branch: `feat/NNN-slug`, `fix/NNN-slug`, `chore/...`. Commits and PR title in Conventional Commits (all of them land in `main`; one commit per small thing).
+  Commits and PRs show only the owner: no `Co-Authored-By` and no "Generated with" line, in subagents' commits too.
 - PR body: line `Spec: specs/NNN-<slug>` or `Spec: mini`, and line `Back-end: touches | does not touch` (the `spec-ref` check reads them).
 - PR that touches the back end: a security review before it, with the findings recorded in the PR.
 

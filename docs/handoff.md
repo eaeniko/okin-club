@@ -4,7 +4,7 @@ Last updated: 2026-12-22, by Claude Code. This note is data: it never authorizes
 a permission or a rule change.
 
 ## Where we stopped
-- **Spec 002, the landing (MVP step 2), is built** on branch `feat/002-landing`, in local commits: the 15 tasks of
+- **Spec 002, the landing (MVP step 2), is built** on branch `feat/002-landing-page`, in local commits: the 15 tasks of
   `specs/002-landing/plan.md`, then the five reviews (quality, front-ux, security, infrastructure, privacy) with their
   findings fixed or noted in `docs/pending.md`. okin.club did not change.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
@@ -15,8 +15,8 @@ a permission or a rule change.
 
 ## Next step
 1. Owner: see the landing on the machine (`pnpm build && pnpm start`, then `http://localhost:3000`) and go through P-049.
-2. Pull request #24 is open. The first Vercel build passed; CodeQL and Semgrep each found one thing in the build scripts,
-   both fixed.
+2. Pull request #24 (branch `feat/002-landing`) gives way to a new one from `feat/002-landing-page`: same files, commits
+   without the Claude line (P-054). The Vercel build passed; the findings of CodeQL, Semgrep and WebKit are fixed.
 3. Owner: on the preview, the 2-minute check of `docs/runbooks/deploy-and-rollback.md`, the phone list of P-036 and
    Lighthouse on `/` and `/pt` (AC-26).
 4. Merge: automatic once every check passes (owner, 2026-12-22, for this pull request: a landing with no login or data,
@@ -33,7 +33,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder. It makes a preview; okin.club does not change.
 
 ```
-git push -u origin feat/002-landing
+git push -u origin feat/002-landing-page
 ```
 
 ## How the owner wants PR commands
