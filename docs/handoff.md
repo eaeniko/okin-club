@@ -14,7 +14,8 @@ a permission or a rule change.
 - P-004 is decided; its ADR goes to the root folder: the AI prepares it, the owner saves it.
 
 ## Next step
-1. Owner: push the branch, look at the preview and only then merge: it changes okin.club.
+1. Owner: push the branch and merge when every check passes, without the preview (owner, 2026-12-22). Then the 2-minute
+   check of `docs/runbooks/deploy-and-rollback.md` on okin.club.
 2. The next round: LIT, Forum and Creators, in the order the owner picks (P-048).
 3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and Dependabot's.
 4. Before the public launch: the privacy notice (P-051), the Discord rules (P-052), Web Analytics off (P-053), the monitor
@@ -51,8 +52,6 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - P-047 (donation links on the Hobby plan): risk accepted by the owner, move to Pro expected soon.
 - P-044 (A or B first), P-045 (names of the modes), P-046 (minimum age per app), P-048 (order of the later rounds).
 - P-021 (from 2026-12-23); P-035 (contact in `SECURITY.md`, before F5.10).
-- P-024 is marked "Security? yes" and described in a public file; the owner chooses between "Security?
-  no" and "reserved (security)". Left as it is until then.
 - F1.11 (visual identity): `DESIGN.md` grew with spec 002; close it with the owner after P-049.
 - Older: P-003, P-010, P-007, P-009.
 
@@ -72,8 +71,8 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - Go back to `pnpm audit --prod`, or add `continue-on-error` to the audit, when a high advisory in a
   development package blocks CI. If its fix is younger than 7 days: an exact-version
   `minimumReleaseAgeExclude` exception with the reason in the PR.
-- Widen `.prettierignore` to Markdown, or turn sonarjs off for more than the four P-024 rules.
-- Fix `scripts/check-constitution.mjs` here: it is the kit's (P-024).
+- Widen `.prettierignore` to Markdown, or turn sonarjs off for more than the four P-056 rules.
+- Fix `scripts/check-constitution.mjs` here: it is the kit's (P-056).
 - Add a placeholder script or turn a check off to get CI or a hook to pass.
 - Widen `minimumReleaseAgeExclude` beyond exact versions, add `eslint-import-resolver-typescript@3.10.1`
   to `trustPolicyExclude`, or turn off `trustPolicy` or `strictDepBuilds` to get an install through.
@@ -100,7 +99,10 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - The shell cannot read `~/.claude/projects` or the projects root outside this repository; the file
   tools read only the working folders. Private repositories: `gh` needs `api.github.com` and `git clone`
   needs `github.com` in the command's allowed domains.
-- Seeing the screen and running the browser tests: P-050. Firefox runs in the sandbox; WebKit does not.
+- Seeing the screen and running the browser tests: Playwright's headless shell runs in the sandbox. Once per project:
+  `PLAYWRIGHT_BROWSERS_PATH=$PWD/node_modules/.cache/ms-playwright pnpm exec playwright install --only-shell chromium`
+  (needs the domain `cdn.playwright.dev`), then the same variable on every run. Server and browser go in the same command,
+  because each command has its own network. Save pictures in the session's scratchpad. Firefox runs too; WebKit does not.
 - `pnpm lint:dead` fails in place on the empty `.mcp.json` placeholder: run knip on a copy of the committed files, or let
   CI run it.
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.

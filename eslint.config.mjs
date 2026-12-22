@@ -64,7 +64,7 @@ export default defineConfig([
   sonarjs.configs.recommended,
   {
     name: "okin/kit-constitution-script",
-    // Copied from the kit's template; these four findings are fixed in the kit (P-024).
+    // Copied from the kit's template; these four findings are fixed in the kit (P-056).
     files: ["scripts/check-constitution.mjs"],
     rules: {
       "sonarjs/single-character-alternation": "off",
