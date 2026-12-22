@@ -1,120 +1,82 @@
-/* Everything that moves on the page, in CSS only, so it works with JavaScript off. With no animation
-   running, the Oki looks ahead with its eyes open and the apps sleep. */
-.app-eyes-open {
-  opacity: 0;
+/* Everything that moves by itself on the page, in CSS only, so it works with JavaScript off. The mode
+   is the radio chosen in the effects control (src/components/ui/effects-control.tsx). */
+.oki-breathe {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe var(--oki-breath, 3.4s) ease-in-out infinite;
 }
 
-/* A state, not motion: it also holds when paused and with reduced motion. !important wins over the
-   running animation without removing it: removed, it would start over when the mouse leaves, and the
-   app would wake up again by itself. */
-.app-link:focus-visible {
-  .app-eyes-open {
-    opacity: 1 !important;
-  }
+.oki-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink var(--oki-blink, 4.6s) infinite;
+}
 
-  .app-eyes-closed {
-    opacity: 0 !important;
+/* Different paces, so a row of Okis never moves in step. */
+[data-app="skills"] {
+  --oki-breath: 3.1s;
+  --oki-blink: 4.3s;
+}
+
+[data-app="lit"] {
+  --oki-breath: 2.9s;
+  --oki-blink: 5.9s;
+}
+
+[data-app="tracker"] {
+  --oki-breath: 3.7s;
+  --oki-blink: 5.1s;
+}
+
+[data-app="forum"] {
+  --oki-breath: 4.2s;
+  --oki-blink: 3.7s;
+}
+
+[data-app="creators"] {
+  --oki-breath: 4.6s;
+  --oki-blink: 6.4s;
+}
+
+/* !important: these win over every animation and transition of the page, wherever it is written. */
+:root:has(.effects-paused:checked) *,
+:root:has(.effects-paused:checked) *::before,
+:root:has(.effects-paused:checked) *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+:root:has(.effects-simple:checked) *:not(.oki-blink),
+:root:has(.effects-simple:checked) *::before,
+:root:has(.effects-simple:checked) *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Until the script marks the root, the system's setting decides; after it, only the radios do. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-effects-ready]) *,
+  :root:not([data-effects-ready]) *::before,
+  :root:not([data-effects-ready]) *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
-/* Only with a mouse: on a touch screen the hover stays after the tap. */
-@media (hover: hover) {
-  .app-link:hover {
-    .app-eyes-open {
-      opacity: 1 !important;
-    }
-
-    .app-eyes-closed {
-      opacity: 0 !important;
-    }
+@keyframes breathe {
+  50% {
+    transform: translateY(-3px) scale(0.985, 1.02);
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .oki-blink {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: blink 3s infinite;
-  }
-
-  .oki-glance {
-    animation: glance 8s 1s ease-in-out;
-  }
-
-  .app-eyes-open {
-    animation: show-for-a-while 2.6s var(--wake-delay);
-  }
-
-  .app-eyes-closed {
-    animation: hide-for-a-while 2.6s var(--wake-delay);
-  }
-
-  /* When the Oki's eyes arrive on each side: glance delay + 7.5% and 62% of its 8 seconds. */
-  .app:nth-child(-n + 2) {
-    --wake-delay: 1.6s;
-  }
-
-  .app:nth-child(n + 3) {
-    --wake-delay: 5.96s;
-  }
-}
-
-:root:has(.pause-motion:checked) .scene * {
-  animation: none;
 }
 
 @keyframes blink {
   0%,
-  92%,
+  93%,
   100% {
     transform: scaleY(1);
   }
 
   96% {
     transform: scaleY(0.1);
-  }
-}
-
-/* In the units of the drawing: the Oki is 80 wide. */
-@keyframes glance {
-  0%,
-  45.5%,
-  54.5%,
-  100% {
-    transform: translateX(0);
-  }
-
-  7.5%,
-  38% {
-    transform: translateX(-8px);
-  }
-
-  62%,
-  92.5% {
-    transform: translateX(8px);
-  }
-}
-
-@keyframes show-for-a-while {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  10%,
-  90% {
-    opacity: 1;
-  }
-}
-
-@keyframes hide-for-a-while {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  10%,
-  90% {
-    opacity: 0;
   }
 }

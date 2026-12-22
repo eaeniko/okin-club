@@ -5,5 +5,10 @@
   "state": "Em construção. Os primeiros apps estão a caminho. Acompanhe:",
   "appListLabel": "Os próximos",
   "socialLinksLabel": "Links do Okin",
-  "pauseMotionLabel": "Pausar animação"
+  "effects": {
+    "label": "Efeitos",
+    "anime": "Anime",
+    "simple": "Simples",
+    "paused": "Pausado"
+  }
 }

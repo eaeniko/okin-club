@@ -5,18 +5,28 @@
 # Units in rem (1rem = 16px). Reference to another token: {colors.primary}.
 version: alpha
 name: okin.club
-description: Visual identity of okin.club. Only what the "Under construction" page uses (spec 001); the rest stays commented out until the landing (trail item F1.11).
+description: Visual identity of okin.club. Only what the landing uses (spec 002, which closes trail item F1.11); a token is created when a screen needs it.
 colors:
   background: "#0A0910"
   foreground: "#F4F1FF"        # text and the white Oki
   muted-foreground: "#D2CEE8"  # secondary text
   secondary: "#211E33"         # buttons
-  border: "#6A6494"            # dashed outline of an app that is not ready
+  card: "#14121F"              # cards, app sections and showcases
+  border: "#2B2740"            # discreet divider; never the only sign of a control
   ring: "#FFC53D"              # keyboard focus; the brand's crown yellow
   brand-ink: "#14121F"         # the Oki's eyes
   brand-cheek: "#FF5FA2"       # the Oki's cheeks, at 30%
-  brand-asleep: "#8E87BD"      # closed eyes of an app that is not ready
-  brand-awake: "#C9C3EE"       # the same eyes, open
+  brand-outline: "#6A6494"     # strong outline: the dashed hexagon of an idea, the brim of the cap
+  brand-lens-red: "#FF4F5E"    # the Tracker's glasses, left lens
+  brand-lens-cyan: "#22D3EE"   # the Tracker's glasses, right lens
+  # product: the color of the app around it, read from data-app. Outside an app: foreground.
+  product-skills: "#FF9A3D"
+  product-lit: "#3D8BFF"
+  product-tracker: "#1FC28A"
+  product-forum: "#7C5CFF"
+  product-creators: "#FF4FA3"
+  on-product: "#0A0910"        # text on any product color: always the dark ink
+  # product-text: 60% product, 40% foreground. The product color as text on a dark background.
   # primary: to decide with the landing (its main action)
   # success, warning, danger: to decide with the first form
 typography:
@@ -24,7 +34,7 @@ typography:
     fontSize: 0.75rem   # the kit's floor: 12px, captions only
     fontFamily: Fredoka
   ui:
-    fontSize: 0.875rem  # 14px: the pause control
+    fontSize: 0.875rem  # 14px: the effects control
     fontFamily: Fredoka
   body:
     fontSize: 1rem      # 16px: app names, buttons, language link
@@ -48,7 +58,8 @@ spacing:
   base: 0.25rem         # the Tailwind scale (1 = 0.25rem)
 components:
   button-secondary: { backgroundColor: "{colors.secondary}", textColor: "{colors.foreground}", typography: "{typography.body}", rounded: "{rounded.pill}" }
-  # button-primary, input, card: to decide with the landing
+  button-product: { backgroundColor: "{colors.product-skills}", textColor: "{colors.on-product}", typography: "{typography.body}", rounded: "{rounded.pill}" }
+  # input: to decide with the demos
 ---
 
 # DESIGN.md
@@ -57,13 +68,22 @@ This project's visual identity, for people and for agents. Read it before creati
 Design tools look for this file at the project root.
 
 ## Overview
-Calm, dark and playful: one white character on an almost black page, a lot of empty space and a single
-sentence. For anyone aged 13 and over, mostly on a phone.
+Calm, dark and playful: a white character on an almost black page, dressed for each app, with that app's color
+as a soft light behind its section. For anyone aged 13 and over, mostly on a phone.
 
 ## Colors
-Dark mode only (ADR 0003). White on almost black does the work; color is a detail, never a decoration.
-`ring` is the only strong color and marks the keyboard focus. Minimum WCAG AA contrast: 4.5:1 for normal
-text, 3:1 for large text, icons and outlines (`border` on `background` is 3.7:1).
+Dark mode only (ADR 0003). White on almost black does the work. Each app has **one** color, `product`, used
+only on its button, its costume and its light (and on what is drawn inside its showcase and its demo). `ring`
+is the brand's own strong color and marks the keyboard focus.
+
+- `product` comes from the closest `data-app` attribute (`skills`, `lit`, `tracker`, `forum`, `creators`): a
+  component never names an app's color.
+- Text on `product` is always `on-product`: white on the Forum purple is only 3.9:1.
+- Colored text on a dark background is `product-text`, never `product`: the Forum purple on a card is only 4.2:1.
+- `border` only divides; an outline that means something is `brand-outline`.
+
+Minimum WCAG AA contrast: 4.5:1 for normal text, 3:1 for large text, icons and outlines (`brand-outline` on
+`background` is 3.7:1).
 
 ## Typography
 Two families, self-hosted with `next/font`: **Unbounded** for the logo (800, and 300 for "CLUB") and the
@@ -77,34 +97,39 @@ everything. The Oki stands in the row of apps from 47.5rem (760px, the `scene` b
 above them, and below 19rem the apps take two columns.
 
 ## Elevation & Depth
-Flat: no shadow and no gradient. A layer stands out by its background color.
+The brand is flat: no gradient and no shadow on the logo, the Oki or a button. Two exceptions, both from the
+page and not from the brand: a soft light in the app's color behind its own card or section, and a shadow under
+a demo that is open over the page.
 
 ## Shapes
-The hexagon with soft corners is the character; a dashed, empty hexagon is an app that is not ready.
-Buttons are pills.
+The hexagon with soft corners is the character; a dashed, empty hexagon is something that does not exist yet
+(an idea). Buttons are pills.
 
 ## Components
 - **Button (secondary):** 48px high, pill, `secondary` background, the site's name as text. Hover: lighter
   text or background; focus: a 3px `ring` outline.
-- **Checkbox (pause control):** 16px, filled with `border` when on, so a white check mark shows in every
-  browser.
-- **App in the list:** dashed hexagon with closed eyes and the name below. If it has a link, hover and focus
-  open its eyes.
+- **Button (product):** the same, with `product` behind and `on-product` as text.
+- **Effects control:** three radio buttons in a `secondary` pill, 44px high; the chosen one is `foreground`
+  with dark text. It lives in the header and never floats over the content.
+- **Oki in costume:** the same white body for every app; only the costume and the eyes change. Skills: graduation
+  cap; LIT: a bolt and focused eyes; Tracker: cinema glasses; Forum: speech bubble; Creators: headphones and
+  happy eyes. Without a costume it is the Okin itself.
 - **Logo:** the "O" with eyes, then "KIN" in Unbounded 800 and "CLUB" in 300. The "O" is 0.78 of the font
   size high and sits on the baseline.
 
 ## Do's and Don'ts
-- Do: one character in focus per screen; the others wait in outline.
-- Don't: several mascots in different colors on the same screen (owner, 2026-12-20).
+- Do: one large Oki per section. The five small ones in the opening are the only group.
+- Don't: a body in another color. Every Oki is white; only the costume carries the app's color.
 - Don't: the logo's "O" and the hexagon character side by side as if both were the logo.
 - Don't: gradients as brand.
 - Don't copy the DESIGN.md of a real brand: it is a third party's identity.
 
 ## Motion
-The character may blink forever (every 3 seconds) and make one short gesture when the page opens. Nothing
-else moves by itself. Any motion that lasts more than 5 seconds needs a visible pause control (WCAG 2.2.2),
-and pausing leaves the character with open eyes. With `prefers-reduced-motion` nothing moves. Interface
-transitions: 150 to 250 ms.
+The Okis blink and breathe, each at its own pace. Everything else moves only as an answer to the person, except
+the Tracker's example search (spec 002, AC-12). Any motion that lasts more than 5 seconds needs a visible pause
+control (WCAG 2.2.2), and pausing leaves the eyes open. Three modes: **Anime** (everything), **Simple** (only
+the blink) and **Paused** (nothing). With `prefers-reduced-motion` the page starts Paused; only the person's own
+choice, on this page, turns motion on. Interface transitions: 150 to 250 ms, only in Anime.
 
 ## Voice and tone
 Short, warm and concrete, with no hype and no promise of a date. In Portuguese the brand is masculine ("o
@@ -127,6 +152,8 @@ value.
 | Name in DESIGN.md | Variable in `@theme` | Class |
 |---|---|---|
 | `colors.<name>` | `--color-<name>` | `bg-<name>`, `text-<name>`, `stroke-<name>`, `fill-<name>` |
+| `colors.product-<app>` | `--color-product`, set by `[data-app="<app>"]` | `bg-product`, `stroke-product`, `fill-product` |
+| `colors.product-text` | `--color-product-text`, mixed under each `[data-app]` | `text-product-text` |
 | `typography.caption` | `--text-xs` (0.75rem) | `text-xs` |
 | `typography.ui` | `--text-sm` (0.875rem) | `text-sm` |
 | `typography.body` | `--text-base` (1rem) | `text-base` |
@@ -144,4 +171,6 @@ value.
 <!-- When you correct something about design in a session, the AI adds the rule and the reason here, so it
 does not repeat. E.g. "A secondary button without a border disappears on a light background: use border
 (2026-11-12)". -->
-- Mascots in several colors together look messy: one white character, the rest in outline (2026-12-20).
+- Mascots in several colors together look messy: every Oki has the same white body, and only the costume has
+  color (2026-12-20, changed by spec 002 on 2026-12-21).
+- A bar floating over the page covered the cards on a phone: controls stay in the header (2026-12-21).

@@ -7,17 +7,24 @@
   --color-foreground: #f4f1ff;
   --color-muted-foreground: #d2cee8;
   --color-secondary: #211e33;
-  --color-border: #6a6494;
+  --color-card: #14121f;
+  --color-border: #2b2740;
   --color-ring: #ffc53d;
   --color-brand-ink: #14121f;
   --color-brand-cheek: #ff5fa2;
-  --color-brand-asleep: #8e87bd;
-  --color-brand-awake: #c9c3ee;
+  --color-brand-outline: #6a6494;
+  --color-brand-lens-red: #ff4f5e;
+  --color-brand-lens-cyan: #22d3ee;
+
+  /* Each app sets its own below; outside an app there is no product color. */
+  --color-product: var(--color-foreground);
+  --color-product-text: var(--color-foreground);
+  --color-on-product: #0a0910;
 
   --text-display: clamp(1.6875rem, 3.5vw, 2.75rem);
   --text-display--line-height: 1.17;
 
-  /* 760px: from here the Oki stands in the row of apps; below, above them. */
+  /* 760px: from here the header fits in one line and the cards stand side by side. */
   --breakpoint-scene: 47.5rem;
 }
 
@@ -33,6 +40,35 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     color-scheme: dark;
+  }
+
+  [data-app="skills"] {
+    --color-product: #ff9a3d;
+  }
+
+  [data-app="lit"] {
+    --color-product: #3d8bff;
+  }
+
+  [data-app="tracker"] {
+    --color-product: #1fc28a;
+  }
+
+  [data-app="forum"] {
+    --color-product: #7c5cff;
+  }
+
+  [data-app="creators"] {
+    --color-product: #ff4fa3;
+  }
+
+  /* The product color as text on a dark background: lighter, because the Forum purple on a card is only 4.2:1. */
+  [data-app]:not([data-app="base"]) {
+    --color-product-text: color-mix(
+      in srgb,
+      var(--color-product) 60%,
+      var(--color-foreground)
+    );
   }
 
   :focus-visible {

@@ -14,6 +14,7 @@ const SCREENS = [
 const SCREEN_HEIGHT = 640;
 const TAB_STOPS = [
   "language",
+  "effects",
   "Skills",
   "Forum",
   "Tracker",
@@ -24,14 +25,12 @@ const TAB_STOPS = [
   "X",
   "Instagram",
   "LinkedIn",
-  "pause",
 ];
-// The two stops whose name changes with the language of the page.
+// The stops named here by what they do, not by their text.
 const TRANSLATED_STOPS: Record<string, string> = {
   English: "language",
   Português: "language",
-  "Pause animation": "pause",
-  "Pausar animação": "pause",
+  Anime: "effects",
 };
 
 for (const address of ADDRESSES) {
