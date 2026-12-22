@@ -6,6 +6,7 @@ const VALID_ENTRY = {
   app: "okin",
   state: "doing",
   title: { en: "A new home page", pt: "Uma página inicial nova" },
+  detail: { en: "With demos", pt: "Com demonstrações" },
 };
 
 // The changed entry comes second, to show that the error gives its position.
@@ -25,6 +26,12 @@ describe("roadmapSchema", () => {
   it("AC-3: a missing translation fails with the entry's position", () => {
     expect(failurePaths({ title: { en: "Only English" } })).toEqual([
       "1.title.pt",
+    ]);
+  });
+
+  it("spec 003, AC-9: a longer text missing in one language fails", () => {
+    expect(failurePaths({ detail: { en: "Only English" } })).toEqual([
+      "1.detail.pt",
     ]);
   });
 

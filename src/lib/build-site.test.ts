@@ -14,6 +14,8 @@ const NEXT_COMMAND = "node_modules/next/dist/bin/next";
 const PAGES = {
   "/en": '<html lang="en">',
   "/pt": '<html lang="pt-BR">',
+  "/en/roadmap": '<html lang="en">',
+  "/pt/roadmap": '<html lang="pt-BR">',
   "/_not-found": "<html>",
 };
 // Where `next build` writes a page: by itself, and when the host sets NEXT_ADAPTER_PATH (Vercel).
@@ -44,7 +46,7 @@ function buildSite({
     `const { mkdirSync, readFileSync, writeFileSync } = require("node:fs");
      const { scriptHashes } = JSON.parse(readFileSync(".site-build.json", "utf8"));
      const folder = ".next/server/${LAYOUTS[layout]}";
-     mkdirSync(folder, { recursive: true });
+     for (const language of ["en", "pt"]) mkdirSync(folder + "/" + language, { recursive: true });
      const pages = ${JSON.stringify(pages)};
      const script = "<script>self.__next_f.push(" + JSON.stringify([1, String(${pageData})]) + ")</script>";
      for (const [route, html] of Object.entries(pages))
@@ -112,7 +114,7 @@ describe("build-site.mjs", () => {
     },
   );
 
-  it.each(["/en", "/pt", "/_not-found"])(
+  it.each(Object.keys(PAGES))(
     "AC-23: the build stops when %s is not among the pages",
     (route) => {
       const pages = Object.fromEntries(

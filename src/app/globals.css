@@ -95,6 +95,8 @@
     color-scheme: dark;
     /* The part of the header that stays at the top never covers what gets the focus or a link's target. */
     scroll-padding-top: 5.5rem;
+    /* Nor does the floating effects button. */
+    scroll-padding-bottom: 4.75rem;
   }
 
   /* An open demo covers the page, which must not scroll behind it. */

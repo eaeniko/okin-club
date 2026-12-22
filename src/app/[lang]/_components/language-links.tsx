@@ -2,18 +2,30 @@ import {
   LANGUAGE_NAMES,
   LANGUAGE_TAGS,
   LOCALES,
-  LOCALE_PATHS,
+  pagePath,
   type Locale,
+  type SitePage,
 } from "@/lib/locales";
 
-export function LanguageLinks({ current }: Readonly<{ current: Locale }>) {
+type LanguageLinksProps = Readonly<{
+  current: Locale;
+  page: SitePage;
+  className: string;
+}>;
+
+// To the same page in the other languages.
+export function LanguageLinks({
+  current,
+  page,
+  className,
+}: LanguageLinksProps) {
   return LOCALES.filter((locale) => locale !== current).map((locale) => (
     <a
       key={locale}
-      href={LOCALE_PATHS[locale]}
+      href={pagePath(locale, page)}
       lang={LANGUAGE_TAGS[locale]}
       hrefLang={LANGUAGE_TAGS[locale]}
-      className="inline-flex min-h-11 items-center rounded-lg px-1 font-medium underline-offset-4 hover:underline"
+      className={className}
     >
       {LANGUAGE_NAMES[locale]}
     </a>

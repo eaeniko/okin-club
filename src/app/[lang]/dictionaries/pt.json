@@ -6,6 +6,10 @@
   "lead": "São cinco apps em construção, cada um para uma parte da sua vida. Você vai usar um só ou todos: o que fizer em um vai poder contar nos outros, se você deixar.",
   "demosNeedScript": "As demonstrações precisam de JavaScript. O resto da página funciona sem ele.",
   "callOkis": "Chamar os Okis",
+  "header": {
+    "navigation": "Site",
+    "roadmap": "Roadmap"
+  },
   "effects": {
     "label": "Efeitos",
     "anime": "Anime",
@@ -92,6 +96,16 @@
       "doing": "Fazendo agora",
       "planned": "Planejado",
       "done": "Feito"
+    },
+    "pageTitle": "Roadmap | Okin",
+    "pageDescription": "O que estamos fazendo agora em cada app do Okin, o que vem depois e o que já está no ar.",
+    "lead": "O que estamos fazendo agora, o que vem depois e o que já está no ar. Aqui não tem data de propósito: a gente avisa quando ficar pronto.",
+    "seeAll": "Ver o roadmap completo",
+    "tryDemo": "Testar a demonstração",
+    "stateNotes": {
+      "doing": "Na bancada agora.",
+      "planned": "Vem depois, sem ordem fixa.",
+      "done": "Já está no ar."
     }
   },
   "newsTitle": "Novidades",

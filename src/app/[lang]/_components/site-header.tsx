@@ -1,25 +1,41 @@
-import { EffectsControl } from "@/components/ui/effects-control";
-import type { Locale } from "@/lib/locales";
+import { pagePath, type Locale, type SitePage } from "@/lib/locales";
 import type { Dictionary } from "../dictionaries";
 import { LanguageLinks } from "./language-links";
 import { Logo } from "./logo";
 
 type SiteHeaderProps = Readonly<{
   locale: Locale;
-  effectsTexts: Dictionary["effects"];
+  page: SitePage;
+  texts: Dictionary["header"];
 }>;
 
-// On a narrow screen the header sticks above the top by the height of its first line, so only the
-// effects control stays in view. Below 19rem (a phone zoomed in) that line breaks in two.
-export function SiteHeader({ locale, effectsTexts }: SiteHeaderProps) {
+const LINK =
+  "inline-flex min-h-11 items-center rounded-lg px-1 text-sm font-medium underline-offset-4 hover:underline scene:text-base";
+
+// One line that stays at the top. Below 19rem (a phone zoomed in) it breaks in two and scrolls away.
+export function SiteHeader({ locale, page, texts }: SiteHeaderProps) {
   return (
-    <header className="sticky -top-15 z-10 border-b border-border bg-background max-[19rem]:-top-24 scene:top-0">
-      <div className="page-width flex flex-wrap items-center gap-x-6 pb-1.5 scene:py-2">
-        <div className="flex h-15 w-full flex-wrap content-center items-center justify-between gap-x-4 max-[19rem]:h-24 scene:h-auto scene:w-auto scene:flex-1">
+    <header className="sticky top-0 z-10 border-b border-border bg-background max-[19rem]:static">
+      <div className="page-width flex items-center justify-between gap-x-3 py-2 max-[19rem]:flex-wrap">
+        <a
+          href={pagePath(locale, "home")}
+          className="inline-flex min-h-11 items-center rounded-lg"
+        >
           <Logo />
-          <LanguageLinks current={locale} />
-        </div>
-        <EffectsControl texts={effectsTexts} />
+        </a>
+        <nav
+          aria-label={texts.navigation}
+          className="flex items-center gap-x-3 scene:gap-x-6"
+        >
+          <a
+            href={pagePath(locale, "roadmap")}
+            aria-current={page === "roadmap" ? "page" : undefined}
+            className={`${LINK} aria-[current=page]:underline`}
+          >
+            {texts.roadmap}
+          </a>
+          <LanguageLinks current={locale} page={page} className={LINK} />
+        </nav>
       </div>
     </header>
   );

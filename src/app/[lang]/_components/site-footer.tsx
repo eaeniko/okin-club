@@ -11,7 +11,7 @@ type SiteFooterProps = Readonly<{
 export function SiteFooter({ texts, supportLinks }: SiteFooterProps) {
   return (
     <footer className="border-t border-border">
-      <div className="page-width flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between">
+      <div className="page-width flex flex-col gap-6 pt-8 pb-24 lg:flex-row lg:items-center lg:justify-between">
         <p className="flex items-center gap-3 font-semibold">
           <Oki costume="base" className="w-12" />
           <span>{texts.madeBy}</span>

@@ -8,6 +8,8 @@ const PAGE_FOLDER = /^\.next\/server\/(?:app|route-cache\/APP_PAGE\/[^/]+\/\$)(?
 const REQUIRED_PAGES = [
   { route: "/en", language: "en" },
   { route: "/pt", language: "pt-BR" },
+  { route: "/en/roadmap", language: "en" },
+  { route: "/pt/roadmap", language: "pt-BR" },
   { route: "/_not-found", language: undefined },
 ];
 

@@ -5,6 +5,10 @@
     "title": {
       "en": "First version: your courses on one shelf",
       "pt": "Primeira versão: seus cursos numa estante só"
+    },
+    "detail": {
+      "en": "Bring the courses you already take, from any platform, to a single shelf, and see how far you are in each one.",
+      "pt": "Junte os cursos que você já faz, de qualquer plataforma, numa estante só, e veja quanto falta em cada um."
     }
   },
   {
@@ -13,6 +17,10 @@
     "title": {
       "en": "First version of the community's forum",
       "pt": "Primeira versão do fórum da comunidade"
+    },
+    "detail": {
+      "en": "Topics, replies and votes, with a thank-you that counts for whoever helped.",
+      "pt": "Tópicos, respostas e votos, com um obrigado que conta para quem ajudou."
     }
   },
   {
@@ -21,6 +29,10 @@
     "title": {
       "en": "Tasks that give XP to your attributes",
       "pt": "Tarefas que dão XP aos seus atributos"
+    },
+    "detail": {
+      "en": "Write what you want to do today. Each task strengthens one of four attributes, and finishing it gives XP.",
+      "pt": "Escreva o que quer fazer hoje. Cada tarefa fortalece um de quatro atributos, e completar dá XP."
     }
   },
   {
@@ -28,7 +40,11 @@
     "state": "planned",
     "title": {
       "en": "One search for books, films and games",
-      "pt": "Uma busca só para livros, filmes e jogos"
+      "pt": "Uma só busca para livros, filmes e jogos"
+    },
+    "detail": {
+      "en": "Search one word, see the book, the film and the game together, and keep them all on the same shelf.",
+      "pt": "Busque uma palavra, veja o livro, o filme e o jogo juntos, e guarde tudo na mesma estante."
     }
   },
   {
@@ -37,6 +53,10 @@
     "title": {
       "en": "Follow a video from idea to published",
       "pt": "Acompanhe um vídeo da ideia à publicação"
+    },
+    "detail": {
+      "en": "Four stages, from the idea to the published video, and each step forward counts.",
+      "pt": "Quatro etapas, da ideia ao vídeo publicado, e cada passo adiante conta."
     }
   },
   {
@@ -45,6 +65,10 @@
     "title": {
       "en": "A new home page, with a demo of each app",
       "pt": "Uma página inicial nova, com uma demonstração de cada app"
+    },
+    "detail": {
+      "en": "Try the five apps for a moment, with no account and nothing saved.",
+      "pt": "Experimente os cinco apps por um momento, sem conta e sem salvar nada."
     }
   },
   {
@@ -53,6 +77,10 @@
     "title": {
       "en": "okin.club is live, in English and Portuguese",
       "pt": "okin.club no ar, em inglês e português"
+    },
+    "detail": {
+      "en": "One place for the whole ecosystem, with no cookies.",
+      "pt": "Um lugar só para o ecossistema inteiro, sem cookies."
     }
   }
 ]

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { z } from "zod";
-import { LOCALE_PATHS } from "./src/lib/locales";
+import { LOCALE_PATHS, pagePath, SITE_PAGES } from "./src/lib/locales";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const SITE_BUILD_FILE = ".site-build.json";
@@ -40,10 +40,18 @@ const nextConfig = (phase: string): NextConfig => ({
     // Sources ignore case, so this also covers /pt-BR. Never add one for /PT: it would redirect
     // /pt to itself.
     { source: "/pt-br", destination: LOCALE_PATHS.pt, permanent: true },
+    {
+      source: "/en/roadmap",
+      destination: pagePath("en", "roadmap"),
+      permanent: true,
+    },
   ],
   // English lives in app/[lang] like the other languages, but its public address is the root.
   rewrites: () => ({
-    beforeFiles: [{ source: LOCALE_PATHS.en, destination: "/en" }],
+    beforeFiles: SITE_PAGES.map((page) => ({
+      source: pagePath("en", page),
+      destination: page === "home" ? "/en" : `/en/${page}`,
+    })),
     afterFiles: [],
     fallback: [],
   }),
