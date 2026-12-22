@@ -1,0 +1,68 @@
+import type { DemoProps } from "../demo-registry";
+import { MagnifyingGlass } from "./magnifying-glass";
+import { TRACKER_TEXTS } from "./tracker-texts";
+
+const QUERY_MAX_LENGTH = 60;
+
+type TitleSearchProps = DemoProps &
+  Readonly<{
+    query: string;
+    isTyping: boolean;
+    onWrite: (query: string) => void;
+    onEnterField: () => void;
+  }>;
+
+export function TitleSearch({
+  locale,
+  query,
+  isTyping,
+  onWrite,
+  onEnterField,
+}: TitleSearchProps) {
+  const texts = TRACKER_TEXTS[locale];
+
+  return (
+    <search className="flex flex-col gap-3">
+      <div className="relative">
+        <MagnifyingGlass className="absolute top-4.5 left-4" />
+        <input
+          // Not "search": there Esc only empties the field, and here it closes the demo (AC-7).
+          type="text"
+          aria-label={texts.fieldLabel}
+          value={query}
+          maxLength={QUERY_MAX_LENGTH}
+          autoComplete="off"
+          enterKeyHint="search"
+          onFocus={onEnterField}
+          onChange={({ target }) => {
+            onWrite(target.value);
+          }}
+          className="min-h-14 w-full rounded-2xl border border-product bg-card pr-4 pl-12 text-lg"
+        />
+        {isTyping && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 right-4 rounded-full bg-product/20 px-2.5 py-0.5 text-sm text-product-text max-[19rem]:hidden"
+          >
+            {texts.example}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground">{texts.tryLabel}</span>
+        {texts.examples.map((example) => (
+          <button
+            key={example}
+            type="button"
+            onClick={() => {
+              onWrite(example);
+            }}
+            className="min-h-11 cursor-pointer rounded-full border border-brand-outline px-4 text-sm font-medium transition-colors hover:border-foreground"
+          >
+            {example}
+          </button>
+        ))}
+      </div>
+    </search>
+  );
+}

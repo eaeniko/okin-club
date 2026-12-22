@@ -19,7 +19,7 @@ const DEMOS: DemoAction[] = [
     before: "Go to the gym",
     action: "Pay the electricity bill",
   },
-  { app: "tracker", kind: "save", action: PLACEHOLDER_ACTION },
+  { app: "tracker", kind: "save", action: "Save The Witcher (Series)" },
   { app: "forum", kind: "undo", action: PLACEHOLDER_ACTION },
   { app: "creators", kind: "next", action: PLACEHOLDER_ACTION },
 ];

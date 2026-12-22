@@ -183,7 +183,7 @@ of each demo", and nothing else. One commit each: `feat(demos): add the <app> de
 - [x] **8 LIT.** `guessAttribute(text: string): Attribute` with the table of `texts.md`; test the pairs of AC-11 and accents.
   `addTask`, `changeAttribute`, `toggleTask`. Tests: toggling twice gives back XP, level and attribute; an empty text adds
   nothing; 60 characters at most; `<b>oi</b>` and an emoji show as typed. Each task gives 20 XP; a level takes 100.
-- [ ] **9 Tracker.** `searchTitles(catalog, query)`: ignores accents, capitals and extra spaces; "duna"/"dune" gives a book and
+- [x] **9 Tracker.** `searchTitles(catalog, query)`: ignores accents, capitals and extra spaces; "duna"/"dune" gives a book and
   a film, "witcher" a book, a game and a series. Saving toggles. No result: "Suggest a title" shows a thank-you. The
   example types itself (AC-12). Titles only: colored blocks as covers, with no real art.
 - [ ] **10 Forum.** One topic, three replies. `vote(state, replyId, "up" | "down")`: the same vote again takes it back; the
