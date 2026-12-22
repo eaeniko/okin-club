@@ -204,6 +204,7 @@ Tested end to end (Playwright, against the production build) unless the line say
 - **P-037:** `Cross-Origin-Opener-Policy` comes in. Trusted Types is tried in the tests and adopted only if React and
   Next.js pass without an exception. HSTS stays as Vercel sends it: `includeSubDomains` would bind every Okin app, so it
   belongs in a decision of the root folder.
+- **"Try" is a link** to `#try-<app>`, not a script button: the address, sharing and Back come from the browser.
 - **The demo is a native `<dialog>`:** Esc and the inert background come from the browser, with no library. Giving the
   focus back is ours: Safari does not focus a button when it is clicked.
 - **The effects draw on a canvas** with our own code, written again for the site with tests. The prototype stays a
@@ -282,7 +283,7 @@ and news entries. The address of the Ko-fi page is missing.
 |---|---|---|---|
 | Site | Vercel, project `okin-club` | public (previews: owner only) | Hobby, non-commercial use |
 
-- **Variables:** none of ours. The build reads the commit identifier that Vercel already provides.
+- **Variables:** none. The build ID is a random value that the build script creates once and uses in both passes.
 - **Pipeline:** `pnpm build` becomes two passes plus the check of AC-24, so the build takes about twice as long.
   `ci.yml` also installs Firefox and WebKit for the end-to-end tests. No new workflow permission.
 - **Production:** merging puts the landing on okin.club in place of "Under construction". The owner opens the preview

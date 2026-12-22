@@ -14,7 +14,7 @@
 - **What was left uncovered:** the policy was not run in a browser, and not on Vercel, where the build may add
   its own values to the page. Both are the first task of the plan. If the hashes differ there, the plan stops and
   comes back to the owner.
-- **Answer that goes into the spec:** fix the build ID (`generateBuildId`, from the commit) and build twice: the
+- **Answer that goes into the spec:** use the same build ID (`generateBuildId`) in two passes of the build: the
   first pass gives the hashes, the second writes them in the headers, and a check compares the two and fails the
   build if they differ.
 
