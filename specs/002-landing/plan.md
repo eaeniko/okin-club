@@ -82,14 +82,14 @@ getRoadmap(locale: Locale): { state: "doing" | "planned" | "done"; items: { app:
 // src/features/news/server/news.ts
 getLatestNews(locale: Locale): { date: string; title: string }[]; // newest first, at most 3
 ```
-- [ ] `pnpm add --save-exact zod@4.6.7`
-- [ ] Tests, for each schema: the real file passes; a missing `pt`, an unknown state, an unknown app and an extra field
+- [x] `pnpm add --save-exact zod@4.6.7`
+- [x] Tests, for each schema: the real file passes; a missing `pt`, an unknown state, an unknown app and an extra field
   (`"date": "2027-01-10"` in the roadmap) each fail, and the message has the entry's position. Products: exactly the five
   ids, in the order of `APP_IDS`; `href` is refused unless the state is `available`. News: four entries give the three
   newest; a date like `2026-02-30` fails.
-- [ ] `z.strictObject` everywhere; the parse runs when the module loads, so a wrong file breaks the build. `server-only` at
+- [x] `z.strictObject` everywhere; the parse runs when the module loads, so a wrong file breaks the build. `server-only` at
   the top of each `server/` file (Vitest: alias it to an empty module if the import fails).
-- [ ] Commit `feat(products): read products, roadmap and news from checked files`
+- [x] Commit `feat(products): read products, roadmap and news from checked files`
 
 ### Task 3: look, Okis and the three modes (AC-14, AC-17, AC-19)
 **Files:** `src/app/globals.css`, `src/app/motion.css`; `src/components/ui/{oki,character-shapes,effects-control}.tsx`;

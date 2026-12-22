@@ -1,0 +1,67 @@
+[
+  {
+    "id": "skills",
+    "name": "Skills",
+    "state": "in-development",
+    "sentence": {
+      "en": "All your courses, from every platform, on one shelf.",
+      "pt": "Todos os seus cursos, de todas as plataformas, numa estante só."
+    },
+    "audience": {
+      "en": "people with courses spread over several platforms",
+      "pt": "quem tem cursos espalhados por várias plataformas"
+    }
+  },
+  {
+    "id": "lit",
+    "name": "LIT",
+    "state": "planned",
+    "sentence": {
+      "en": "Your real life becomes an RPG, and the game forgives.",
+      "pt": "Sua vida real vira um RPG, e o jogo perdoa."
+    },
+    "audience": {
+      "en": "people who want to get through the day without guilt and like RPGs",
+      "pt": "quem quer dar conta do dia sem culpa e gosta de RPG"
+    }
+  },
+  {
+    "id": "tracker",
+    "name": "Tracker",
+    "state": "planned",
+    "sentence": {
+      "en": "Keep everything you read, watch and play, and find it again whenever you want.",
+      "pt": "Guarde tudo o que você lê, vê e joga, e ache de novo quando quiser."
+    },
+    "audience": {
+      "en": "people who like to record what they saw and remember it later",
+      "pt": "quem gosta de registrar o que viu e lembrar depois"
+    }
+  },
+  {
+    "id": "forum",
+    "name": "Forum",
+    "state": "in-development",
+    "sentence": {
+      "en": "The Okin community's forum.",
+      "pt": "O fórum da comunidade Okin."
+    },
+    "audience": {
+      "en": "people who want to talk with others who gamify their lives",
+      "pt": "quem quer conversar com outras pessoas que gamificam a vida"
+    }
+  },
+  {
+    "id": "creators",
+    "name": "Creators",
+    "state": "planned",
+    "sentence": {
+      "en": "The dashboard of your life as a creator, made to feel like a game.",
+      "pt": "O painel da sua vida de criador, com cara de jogo."
+    },
+    "audience": {
+      "en": "people who stream, post or make videos and want to grow without a spreadsheet",
+      "pt": "quem faz live, vídeo ou post e quer crescer sem planilha"
+    }
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "app": "okin",
+    "state": "doing",
+    "title": {
+      "en": "A new home page, with apps you can try",
+      "pt": "Uma página inicial nova, com apps que dá para testar"
+    }
+  },
+  {
+    "app": "skills",
+    "state": "doing",
+    "title": {
+      "en": "First version: your courses on one shelf",
+      "pt": "Primeira versão: seus cursos numa estante só"
+    }
+  },
+  {
+    "app": "forum",
+    "state": "doing",
+    "title": {
+      "en": "First version of the community's forum",
+      "pt": "Primeira versão do fórum da comunidade"
+    }
+  },
+  {
+    "app": "lit",
+    "state": "planned",
+    "title": {
+      "en": "Tasks that give XP to your attributes",
+      "pt": "Tarefas que dão XP aos seus atributos"
+    }
+  },
+  {
+    "app": "tracker",
+    "state": "planned",
+    "title": {
+      "en": "One search for books, films and games",
+      "pt": "Uma busca só para livros, filmes e jogos"
+    }
+  },
+  {
+    "app": "creators",
+    "state": "planned",
+    "title": {
+      "en": "Follow a video from idea to published",
+      "pt": "Acompanhe um vídeo da ideia à publicação"
+    }
+  },
+  {
+    "app": "okin",
+    "state": "done",
+    "title": {
+      "en": "okin.club on the air, in English and Portuguese",
+      "pt": "okin.club no ar, em inglês e português"
+    }
+  }
+]
