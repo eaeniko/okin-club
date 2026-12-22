@@ -36,3 +36,35 @@ test("AC-10, AC-21: Skills, with the keyboard: a lesson finishes a course and un
     "Everyday English: 20 of 20 lessons. Course finished! Achievement unlocked: Two on the shelf.",
   );
 });
+
+test("AC-10, AC-21: LIT, with the keyboard: a written task is corrected, completed and undone", async ({
+  page,
+}) => {
+  await page.goto("/#try-lit");
+  const dialog = page.getByRole("dialog", { name: "LIT" });
+  const task = dialog.getByRole("listitem").first();
+  const status = dialog.getByRole("status");
+
+  await tabTo(page, dialog.getByRole("textbox"));
+  await page.keyboard.type("Walk with <b>Ana</b>");
+  await expect(dialog.getByText("Goes to Vigor")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(task).toContainText("Walk with <b>Ana</b>");
+  await expect(dialog.getByRole("textbox")).toHaveValue("");
+
+  await tabTo(page, task.getByRole("button"));
+  await page.keyboard.press("Enter");
+  await expect(status).toHaveText("Walk with <b>Ana</b>: now in Focus.");
+
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Space");
+  await expect(task.getByRole("checkbox")).toBeChecked();
+  await expect(dialog.getByText("80 / 100 XP")).toBeVisible();
+
+  await page.keyboard.press("Space");
+  await expect(task.getByRole("checkbox")).not.toBeChecked();
+  await expect(dialog.getByText("60 / 100 XP")).toBeVisible();
+  await expect(status).toHaveText(
+    "Walk with <b>Ana</b>: open again, −20 XP in Focus. Level 4, 60 of 100 XP.",
+  );
+});

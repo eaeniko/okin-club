@@ -180,7 +180,7 @@ of each demo", and nothing else. One commit each: `feat(demos): add the <app> de
 - [x] **7 Skills.** Six courses from Platforms A, B and C: 63%, 95%, 38%, 20%, 0% and 100%. `continueLesson(state, courseId)`:
   one lesson more, never above the total. Test: the course at 95% (19 of 20 lessons) reaches 100% in one step and unlocks
   "Two on the shelf". Reactions: `complete`; `unlock` when an achievement opens.
-- [ ] **8 LIT.** `guessAttribute(text: string): Attribute` with the table of `texts.md`; test the pairs of AC-11 and accents.
+- [x] **8 LIT.** `guessAttribute(text: string): Attribute` with the table of `texts.md`; test the pairs of AC-11 and accents.
   `addTask`, `changeAttribute`, `toggleTask`. Tests: toggling twice gives back XP, level and attribute; an empty text adds
   nothing; 60 characters at most; `<b>oi</b>` and an emoji show as typed. Each task gives 20 XP; a level takes 100.
 - [ ] **9 Tracker.** `searchTitles(catalog, query)`: ignores accents, capitals and extra spaces; "duna"/"dune" gives a book and
