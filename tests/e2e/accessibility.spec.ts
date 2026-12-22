@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
+// Runs in the three engines (playwright.config.ts).
+const EVERY_BROWSER = { tag: "@every-browser" };
 const ADDRESSES = ["/", "/pt"];
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // A 390 px phone zoomed to 200%, the narrowest phone, both sides of the width where the header fits in
@@ -12,6 +14,8 @@ const PHONE = { width: 390, height: SCREEN_HEIGHT };
 const DESKTOP = { width: 1280, height: SCREEN_HEIGHT };
 
 const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
+const DEMO_WIDTHS = [195, 320];
+const MOST_TAB_STOPS = 40;
 const TAB_STOPS: Record<string, string[]> = {
   "/": [
     "Português",
@@ -77,6 +81,40 @@ function readFocused(page: Page) {
   });
 }
 
+// A box that hides what does not fit would pass the check of the sideways scroll with its text cut.
+function readCutTexts(elements: Locator) {
+  return elements.evaluateAll((all) =>
+    all
+      .filter(
+        (element) =>
+          element instanceof HTMLElement &&
+          !element.closest("noscript") &&
+          !element.matches(".sr-only, legend, input") &&
+          element.clientWidth > 0 &&
+          element.scrollWidth > element.clientWidth + 1,
+      )
+      .map((element) => `${element.tagName}: ${element.textContent}`),
+  );
+}
+
+function readLowTargets(targets: Locator) {
+  return targets.evaluateAll(
+    (all, minHeight) =>
+      all
+        .filter((target) => target.getBoundingClientRect().height < minHeight)
+        .map((target) => `${target.tagName}: ${target.textContent}`),
+    MIN_TARGET_HEIGHT,
+  );
+}
+
+async function openDemo(page: Page, address: string, app: string) {
+  await page.goto(`${address}#try-${app.toLowerCase()}`);
+  const dialog = page.getByRole("dialog", { name: app });
+  // Only a demo that is already there has titles of its own.
+  await expect(dialog.getByRole("heading", { level: 3 }).first()).toBeVisible();
+  return dialog;
+}
+
 for (const address of ADDRESSES) {
   test(`AC-20: axe finds no violation on ${address}`, async ({ page }) => {
     await page.goto(address);
@@ -101,22 +139,7 @@ for (const address of ADDRESSES) {
       );
       expect(scrollWidth).toBeLessThanOrEqual(width);
 
-      // A box that hides what does not fit would pass the check above with its text cut.
-      const cutTexts = await page
-        .locator("body *")
-        .evaluateAll((elements) =>
-          elements
-            .filter(
-              (element) =>
-                element instanceof HTMLElement &&
-                !element.closest("noscript") &&
-                !element.matches(".sr-only, legend") &&
-                element.clientWidth > 0 &&
-                element.scrollWidth > element.clientWidth + 1,
-            )
-            .map((element) => `${element.tagName}: ${element.textContent}`),
-        );
-      expect(cutTexts).toEqual([]);
+      expect(await readCutTexts(page.locator("body *"))).toEqual([]);
     });
   }
 
@@ -149,18 +172,9 @@ for (const address of ADDRESSES) {
     await page.setViewportSize(PHONE);
     await page.goto(address);
 
-    const lowTargets = await page
-      .locator("button, label, a:not(p a)")
-      .evaluateAll(
-        (targets, minHeight) =>
-          targets
-            .filter(
-              (target) => target.getBoundingClientRect().height < minHeight,
-            )
-            .map((target) => target.textContent),
-        MIN_TARGET_HEIGHT,
-      );
-    expect(lowTargets).toEqual([]);
+    expect(
+      await readLowTargets(page.locator("button, label, a:not(p a)")),
+    ).toEqual([]);
   });
 }
 
@@ -182,24 +196,106 @@ for (const { screen, isLogoVisible } of [
   { screen: DESKTOP, isLogoVisible: true },
   { screen: PHONE, isLogoVisible: false },
 ]) {
-  test(`AC-14: at ${String(screen.width)} px the effects control stays at the top, in one line, while the page scrolls`, async ({
-    page,
-  }) => {
-    await page.setViewportSize(screen);
-    await page.goto("/");
-    await page.getByRole("heading", { name: "Ideas on the way" }).focus();
-    await page.evaluate(() => {
-      window.scrollTo(0, 3000);
-    });
+  test(
+    `AC-14: at ${String(screen.width)} px the effects control stays at the top, in one line, while the page scrolls`,
+    EVERY_BROWSER,
+    async ({ page }) => {
+      await page.setViewportSize(screen);
+      await page.goto("/");
+      await page.getByRole("heading", { name: "Ideas on the way" }).focus();
+      await page.evaluate(() => {
+        window.scrollTo(0, 3000);
+      });
 
-    const control = page.getByRole("group", { name: "Effects" });
-    await expect(control).toBeInViewport({ ratio: 1 });
-    const height = await control.evaluate(
-      (element) => element.getBoundingClientRect().height,
-    );
-    expect(height).toBeLessThan(MIN_TARGET_HEIGHT * 2);
-    const logo = page.getByRole("img", { name: "Okin Club" });
-    if (isLogoVisible) await expect(logo).toBeInViewport();
-    else await expect(logo).not.toBeInViewport();
-  });
+      const control = page.getByRole("group", { name: "Effects" });
+      await expect(control).toBeInViewport({ ratio: 1 });
+      const height = await control.evaluate(
+        (element) => element.getBoundingClientRect().height,
+      );
+      expect(height).toBeLessThan(MIN_TARGET_HEIGHT * 2);
+      const logo = page.getByRole("img", { name: "Okin Club" });
+      if (isLogoVisible) await expect(logo).toBeInViewport();
+      else await expect(logo).not.toBeInViewport();
+    },
+  );
 }
+
+test.describe("with a demo open", () => {
+  // Paused from the start: nothing is caught halfway through a transition.
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  for (const address of ADDRESSES)
+    for (const app of APPS) {
+      test(`AC-20: axe finds no violation on ${address} with ${app} open`, async ({
+        page,
+      }) => {
+        await openDemo(page, address, app);
+
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(WCAG_TAGS)
+          .analyze();
+
+        expect(violations).toEqual([]);
+      });
+
+      test(`AC-21: ${app} fits a narrow phone on ${address}, with nothing cut and every button 44 px high`, async ({
+        page,
+      }) => {
+        for (const width of DEMO_WIDTHS) {
+          await page.setViewportSize({ width, height: SCREEN_HEIGHT });
+          const dialog = await openDemo(page, address, app);
+          await page.evaluate(() => document.fonts.ready);
+
+          const rightmost = await dialog
+            .locator("*")
+            .evaluateAll((elements) =>
+              Math.max(
+                ...elements.map(
+                  (element) => element.getBoundingClientRect().right,
+                ),
+              ),
+            );
+          expect(rightmost).toBeLessThanOrEqual(width);
+          expect(await readCutTexts(dialog.locator("*"))).toEqual([]);
+          expect(
+            await readLowTargets(
+              dialog.locator("button, label:has(input), input[type=text]"),
+            ),
+          ).toEqual([]);
+          await page.goto("about:blank");
+        }
+      });
+    }
+
+  for (const app of APPS) {
+    test(`AC-21: Tab reaches every control of ${app}, each with a visible focus`, async ({
+      page,
+    }) => {
+      const dialog = await openDemo(page, "/", app);
+      const reached = new Set<string>();
+      for (let step = 0; step < MOST_TAB_STOPS; step += 1) {
+        await page.keyboard.press("Tab");
+        const focused = dialog.locator(":focus");
+        // Between the last control and the first, the focus passes through the browser's own bar.
+        if ((await focused.count()) === 0) continue;
+        await expect(focused).toHaveCSS("outline-style", "solid");
+        await expect(focused).toHaveCSS("outline-width", "3px");
+        await expect(focused).toBeInViewport();
+        reached.add(
+          await focused.evaluate((element) =>
+            String([...document.querySelectorAll("*")].indexOf(element)),
+          ),
+        );
+      }
+
+      // Counted at the end: entering the Tracker's search empties it, and its results leave.
+      // A group of radio buttons is one stop.
+      const expected = await dialog
+        .locator(
+          "button, a, input:not([type=radio]), input:checked[type=radio]",
+        )
+        .count();
+      expect(reached.size).toBe(expected);
+    });
+  }
+});
