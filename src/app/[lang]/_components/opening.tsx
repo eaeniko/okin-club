@@ -1,6 +1,7 @@
 import { Oki } from "@/components/ui/oki";
 import type { Product } from "@/features/products/server/products";
 import type { Dictionary } from "../dictionaries";
+import { OkiCrew } from "./oki-crew";
 
 function AppCard({
   product: { id, name },
@@ -50,16 +51,18 @@ export function Opening({ products, texts }: OpeningProps) {
           {texts.demosNeedScript}
         </p>
       </noscript>
-      <ul className="card-row-of-five mt-2 grid gap-3">
-        {products.map((product) => (
-          <li key={product.id}>
-            <AppCard
-              product={product}
-              state={texts.apps.states[product.state]}
-            />
-          </li>
-        ))}
-      </ul>
+      <OkiCrew callText={texts.callOkis}>
+        <ul className="card-row-of-five mt-2 grid w-full gap-3">
+          {products.map((product) => (
+            <li key={product.id}>
+              <AppCard
+                product={product}
+                state={texts.apps.states[product.state]}
+              />
+            </li>
+          ))}
+        </ul>
+      </OkiCrew>
     </section>
   );
 }

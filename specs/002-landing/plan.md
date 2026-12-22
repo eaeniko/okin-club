@@ -194,9 +194,9 @@ of each demo", and nothing else. One commit each: `feat(demos): add the <app> de
 
 ### Task 12: the Okis answer (spec, "What the page shows")
 **Files:** `src/app/[lang]/_components/oki-crew.tsx` + e2e in `effects.spec.ts`.
-- [ ] "Call the Okis": each jumps once, 120 ms apart; only in Anime; a second click during the jump does nothing.
-- [ ] The eyes follow a mouse (never a finger), only in Anime, at most once per frame.
-- [ ] Commit `feat(site): let the Okis answer to the visitor`
+- [x] "Call the Okis": each jumps once, 120 ms apart; only in Anime; a second click during the jump does nothing.
+- [x] The eyes follow a mouse (never a finger), only in Anime, at most once per frame.
+- [x] Commit `feat(site): let the Okis answer to the visitor`
 
 ### Task 13: search and the shared picture (AC-22)
 **Files:** `public/link-cover-{en,pt}.png`, `page-metadata.ts`, `tests/e2e/search.spec.ts`; deleted `public/link-preview.png`.

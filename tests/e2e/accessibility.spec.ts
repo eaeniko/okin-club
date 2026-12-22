@@ -17,6 +17,7 @@ const TAB_STOPS: Record<string, string[]> = {
     "Português",
     "Anime",
     ...APPS.map((app) => `#${app.toLowerCase()}`),
+    "Call the Okis",
     ...APPS.flatMap((app) => [`Try ${app}`, `Open the ${app} demo`]),
     "tell us on Discord which one you want first.",
     "Meanwhile, follow along on Discord.",
@@ -31,6 +32,7 @@ const TAB_STOPS: Record<string, string[]> = {
     "English",
     "Anime",
     ...APPS.map((app) => `#${app.toLowerCase()}`),
+    "Chamar os Okis",
     ...APPS.flatMap((app) => [
       `Testar o ${app}`,
       `Abrir a demonstração do ${app}`,

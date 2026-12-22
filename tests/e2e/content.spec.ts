@@ -39,6 +39,7 @@ const PAGES = [
     openDemo: (app: string) => `Open the ${app} demo`,
     roadmapGroups: ["Doing now", "Planned", "Done"],
     news: { date: "December 21, 2026", title: "okin.club is on the air." },
+    callOkis: "Call the Okis",
     waitlistButton: "Coming soon",
     socialLinksLabel: "Okin links",
     madeBy: "Made by eaeniko",
@@ -82,6 +83,7 @@ const PAGES = [
     openDemo: (app: string) => `Abrir a demonstração do ${app}`,
     roadmapGroups: ["Fazendo agora", "Planejado", "Feito"],
     news: { date: "21 de dezembro de 2026", title: "O okin.club está no ar." },
+    callOkis: "Chamar os Okis",
     waitlistButton: "Em breve",
     socialLinksLabel: "Links do Okin",
     madeBy: "Feito por eaeniko",
@@ -243,10 +245,13 @@ for (const expected of PAGES) {
     test("AC-5: the waitlist button is disabled, and the page has no field to type in", async ({
       page,
     }) => {
-      const button = page.getByRole("button");
+      const buttons = page.getByRole("button");
 
-      await expect(button).toHaveText([expected.waitlistButton]);
-      await expect(button).toBeDisabled();
+      await expect(buttons).toHaveText([
+        expected.callOkis,
+        expected.waitlistButton,
+      ]);
+      await expect(buttons.last()).toBeDisabled();
       await expect(page.getByRole("textbox")).toHaveCount(0);
       await expect(
         page.locator(
