@@ -24,7 +24,9 @@ export function Oki({ costume, className }: OkiProps) {
           <ellipse cx="85" cy="80" rx="5.5" ry="3.2" />
         </g>
         {face}
-        <g className="oki-blink">{eyes}</g>
+        <g className="oki-eyes">
+          <g className="oki-blink">{eyes}</g>
+        </g>
         {front}
       </g>
     </svg>

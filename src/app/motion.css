@@ -57,6 +57,17 @@
   transition: none !important;
 }
 
+/* A control that only makes something move: in the other modes, or without its script, it would seem broken. */
+:root:has(.effects-simple:checked, .effects-paused:checked) .anime-only {
+  display: none;
+}
+
+@media (scripting: none) {
+  .anime-only {
+    display: none;
+  }
+}
+
 /* Until the script marks the root, the system's setting decides; after it, only the radios do. */
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-effects-ready]) *,
@@ -64,6 +75,10 @@
   :root:not([data-effects-ready]) *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  :root:not([data-effects-ready]) .anime-only {
+    display: none;
   }
 }
 
