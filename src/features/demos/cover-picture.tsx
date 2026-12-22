@@ -1,3 +1,5 @@
+// The lint of a fresh copy, as in CI, runs before Next.js generates next-env.d.ts, which declares the pictures.
+/// <reference types="next/image-types/global" />
 import type { StaticImageData } from "next/image";
 
 type CoverPictureProps = Readonly<{

@@ -9,6 +9,8 @@ a permission or a rule change.
   fixed: faster motion, the falling demo, pictures, the fuller Skills and Tracker, the floating effects button and the
   roadmap page. okin.club did not change.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
+- Pull request #27: the first CI run failed at Lint, because a fresh copy has no `next-env.d.ts` (git ignores it) and the
+  pictures had no type. Fixed in `cover-picture.tsx`. The steps after Lint, WebKit included, had not run in CI yet.
 - **Not proven yet:** WebKit (Safari's engine), which only starts in CI; a real phone and a screen reader (P-036); Lighthouse.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 - P-004 is decided; its ADR goes to the root folder: the AI prepares it, the owner saves it.
@@ -85,6 +87,8 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   placeholders: stage files by name.
 
 ## Sandbox notes for the next AI session
+- Before handing over a push, run ESLint in a fresh copy (`git archive HEAD`, with `node_modules` linked): generated files
+  that git ignores hide errors here that CI shows.
 - pnpm refuses to run if its store path differs from the one `node_modules` was linked from
   (`ERR_PNPM_UNEXPECTED_STORE`). Read `storeDir` in `node_modules/.modules.yaml` and set
   `pnpm_config_store_dir` to its parent (`$TMPDIR/pnpm/store`), with `pnpm_config_cache_dir`,
