@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const MOST_TAB_STOPS = 40;
+const TRACKER_ADDRESS = "/#try-tracker";
+const SHELF_TITLE = "Your shelf";
 
 // Walks with Tab, as a person without a mouse does, until the element has the focus.
 async function tabTo(page: Page, target: Locator) {
@@ -67,4 +69,77 @@ test("AC-10, AC-21: LIT, with the keyboard: a written task is corrected, complet
   await expect(status).toHaveText(
     "Walk with <b>Ana</b>: open again, −20 XP in Focus. Level 4, 60 of 100 XP.",
   );
+});
+
+test("AC-10, AC-21: Tracker, with the keyboard: one word finds the book, the game and the series, and saving fills the shelf", async ({
+  page,
+}) => {
+  await page.goto(TRACKER_ADDRESS);
+  const dialog = page.getByRole("dialog", { name: "Tracker" });
+  const field = dialog.getByRole("textbox");
+  const shelf = dialog
+    .locator("section")
+    .filter({ hasText: SHELF_TITLE })
+    .getByRole("listitem");
+  await expect(shelf).toHaveCount(5);
+
+  await tabTo(page, field);
+  await expect(field).toHaveValue("");
+  await page.keyboard.type("  WITCHER ");
+  await expect(
+    dialog.getByRole("button", { name: /^Saved? The Witcher/ }),
+  ).toHaveCount(3);
+  await tabTo(
+    page,
+    dialog.getByRole("button", { name: "Save The Witcher 3 (Game)" }),
+  );
+  await page.keyboard.press("Enter");
+  await expect(shelf).toHaveCount(6);
+  await expect(shelf.first()).toHaveText("The Witcher 3");
+  await page.keyboard.press("Enter");
+  await expect(shelf).toHaveCount(5);
+
+  await field.fill("My own zine");
+  await tabTo(page, dialog.getByRole("button", { name: "Suggest title" }));
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByRole("status")).toContainText("nothing was sent");
+
+  await field.focus();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+const LONG_AFTER_MS = 10_000;
+// On the screen when the demo opens.
+const FIRST_EXAMPLE = "Witcher";
+
+test("AC-12: the Tracker types its examples in Anime, with the focus still on Close, until the first click", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto(TRACKER_ADDRESS);
+  const dialog = page.getByRole("dialog", { name: "Tracker" });
+  const field = dialog.getByRole("textbox");
+
+  await expect(field).toHaveValue("Dune");
+  await expect(field).toHaveValue(FIRST_EXAMPLE);
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+
+  await dialog.getByRole("heading", { name: SHELF_TITLE }).click();
+  await page.clock.runFor(LONG_AFTER_MS);
+  await expect(field).toHaveValue(FIRST_EXAMPLE);
+});
+
+test("AC-12, AC-14: with reduced motion the Tracker types nothing by itself", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto(TRACKER_ADDRESS);
+  const field = page.getByRole("dialog").getByRole("textbox");
+  await expect(field).toHaveValue(FIRST_EXAMPLE);
+
+  await page.clock.runFor(LONG_AFTER_MS);
+
+  await expect(field).toHaveValue(FIRST_EXAMPLE);
 });

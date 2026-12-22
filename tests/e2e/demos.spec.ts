@@ -29,7 +29,7 @@ const SCRIPTS = "**/_next/static/chunks/*.js";
 const DEMO_TEXTS: Record<string, string> = {
   Skills: "Achievements",
   LIT: "Today's tasks",
-  Tracker: "Demo Tracker",
+  Tracker: "Your shelf",
   Forum: "Demo Forum",
   Creators: "Demo Creators",
 };
