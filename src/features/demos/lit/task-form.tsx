@@ -1,27 +1,47 @@
 import { useId, useRef, useState } from "react";
 import type { DemoProps } from "../demo-registry";
-import { guessAttribute } from "./guess-attribute";
+import { AttributeChoices } from "./attribute-choices";
+import { guessAttribute, type Attribute } from "./guess-attribute";
 import { TASK_MAX_LENGTH } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 
 type TaskFormProps = DemoProps &
-  Readonly<{ onAdd: (text: string, button: HTMLButtonElement) => void }>;
+  Readonly<{
+    onAdd: (
+      text: string,
+      attribute: Attribute,
+      button: HTMLButtonElement,
+    ) => void;
+  }>;
 
 export function TaskForm({ locale, onAdd }: TaskFormProps) {
   const texts = LIT_TEXTS[locale];
   const fieldId = useId();
-  const guessId = useId();
+  const legendId = useId();
+  const chosenId = useId();
+  const fieldRef = useRef<HTMLInputElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const [text, setText] = useState("");
+  const [correction, setCorrection] = useState<Attribute | null>(null);
   const isBlank = text.trim() === "";
+  const attribute = correction ?? guessAttribute(text);
+
+  // Another task in the field: the correction was for the one before.
+  function startTask(nextText: string) {
+    setText(nextText);
+    setCorrection(null);
+  }
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
         if (isBlank || !addRef.current) return;
-        onAdd(text, addRef.current);
-        setText("");
+        onAdd(text, attribute, addRef.current);
+        startTask("");
+        // Enter on a choice adds the task too, and the choices leave with it: the focus needs a place.
+        if (document.activeElement?.matches("[type=radio]"))
+          fieldRef.current?.focus();
       }}
       className="flex flex-col gap-3"
     >
@@ -37,7 +57,7 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
             key={example}
             type="button"
             onClick={() => {
-              setText(example);
+              startTask(example);
             }}
             className="min-h-11 cursor-pointer rounded-full border border-brand-outline px-4 text-sm font-medium transition-colors hover:border-foreground"
           >
@@ -47,15 +67,17 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
       </div>
       <div className="flex flex-wrap gap-2">
         <input
+          ref={fieldRef}
           id={fieldId}
           type="text"
           value={text}
           maxLength={TASK_MAX_LENGTH}
           autoComplete="off"
           enterKeyHint="done"
-          aria-describedby={guessId}
+          aria-describedby={isBlank ? legendId : `${legendId} ${chosenId}`}
           onChange={({ target }) => {
-            setText(target.value);
+            if (target.value.trim() === "") startTask(target.value);
+            else setText(target.value);
           }}
           className="min-h-12 w-0 min-w-32 flex-auto rounded-2xl border border-brand-outline bg-card px-4"
         />
@@ -67,18 +89,20 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
           {texts.add}
         </button>
       </div>
-      <p id={guessId} className="text-sm text-muted-foreground">
-        {isBlank ? (
-          texts.guessHint
-        ) : (
-          <>
-            {texts.guess}{" "}
-            <strong className="font-semibold text-product-text">
-              {texts.attributes[guessAttribute(text)]}
-            </strong>
-          </>
-        )}
-      </p>
+      {isBlank ? (
+        <p id={legendId} className="text-sm text-muted-foreground">
+          {texts.guessHint}
+        </p>
+      ) : (
+        <AttributeChoices
+          legendId={legendId}
+          chosenId={chosenId}
+          legend={texts.guess}
+          names={texts.attributes}
+          chosen={attribute}
+          onChoose={setCorrection}
+        />
+      )}
     </form>
   );
 }

@@ -9,7 +9,7 @@ type LitTexts = {
   examplesLabel: string;
   examples: readonly [string, string, string];
   add: string;
-  // Before the guessed attribute, while the person types.
+  // Over the four attributes, while the person types.
   guess: string;
   guessHint: string;
   tasksTitle: string;
