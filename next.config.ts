@@ -6,9 +6,11 @@ import { LOCALE_PATHS } from "./src/lib/locales";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const SITE_BUILD_FILE = ".site-build.json";
+const SCRIPT_HASH = /^'sha256-[A-Za-z0-9+/]{43}='$/;
 const siteBuildSchema = z.strictObject({
   buildId: z.string(),
-  scriptHashes: z.array(z.string()),
+  // Anything else in the list, such as 'unsafe-inline', would open the policy.
+  scriptHashes: z.array(z.string().regex(SCRIPT_HASH)),
 });
 
 // Written by scripts/build-site.mjs. Without it no inline script is allowed: closed, never open.
@@ -18,15 +20,21 @@ const siteBuild = existsSync(SITE_BUILD_FILE)
 
 const nextConfig = (phase: string): NextConfig => ({
   generateBuildId: () => siteBuild?.buildId ?? null,
-  headers: () => [
-    {
-      source: "/:path*",
-      headers: securityHeaders({
-        isDevelopment: phase === PHASE_DEVELOPMENT_SERVER,
-        scriptHashes: siteBuild?.scriptHashes ?? [],
-      }),
-    },
-  ],
+  headers: () => {
+    const isDevelopment = phase === PHASE_DEVELOPMENT_SERVER;
+    const scriptHashes = siteBuild?.scriptHashes ?? [];
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders({ isDevelopment, scriptHashes }),
+      },
+      // The list of hashes is long and only a page uses it. When two rules match, the last one wins.
+      {
+        source: "/_next/static/:path*",
+        headers: securityHeaders({ isDevelopment, scriptHashes: [] }),
+      },
+    ];
+  },
   redirects: () => [
     { source: "/en", destination: LOCALE_PATHS.en, permanent: true },
     // Sources ignore case, so this also covers /pt-BR. Never add one for /PT: it would redirect

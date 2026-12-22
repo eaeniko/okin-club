@@ -4,29 +4,81 @@ import {
   inlineScriptHashes,
 } from "../../scripts/inline-script-hashes.mjs";
 
-const ALERT_HASH = "'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='";
+const PAGE_NAME = "server/app/en.html";
+const QUEUE_START = "(self.__next_f=self.__next_f||[]).push([0])";
+const QUEUE_START_HASH =
+  "'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo='";
+const PAGE_DATA = String.raw`self.__next_f.push([1,"0:{\"P\":null}\n"])`;
+const LOADER_START =
+  '(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/a.js"],"runtimeModuleIds":[1967]});';
+
+function page(...scripts: string[]) {
+  return { name: PAGE_NAME, html: scripts.join("") };
+}
+
+function inline(code: string, attributes = "") {
+  return `<script${attributes}>${code}</script>`;
+}
 
 describe("inlineScriptHashes", () => {
   it("AC-23: hashes the exact text of an inline script, in quotes", () => {
-    expect(inlineScriptHashes(["<script>alert(1)</script>"])).toEqual([
-      ALERT_HASH,
+    expect(inlineScriptHashes([page(inline(QUEUE_START))])).toEqual([
+      QUEUE_START_HASH,
     ]);
   });
 
-  it("AC-23: lists a script shared by two pages once", () => {
+  it("AC-23: accepts the three shapes Next.js writes, and lists a script shared by two pages once", () => {
     const hashes = inlineScriptHashes([
-      '<script id="_R_">alert(1)</script><script>alert(2)</script>',
-      "<script>alert(1)</script>",
+      page(
+        inline(LOADER_START, ' id="_R_"'),
+        inline(QUEUE_START),
+        inline(PAGE_DATA),
+      ),
+      page(inline(QUEUE_START)),
     ]);
 
-    expect(hashes).toHaveLength(2);
-    expect(hashes).toContain(ALERT_HASH);
+    expect(hashes).toHaveLength(3);
+    expect(hashes).toContain(QUEUE_START_HASH);
   });
 
   it("AC-23: leaves out a script that comes from a file", () => {
     expect(
-      inlineScriptHashes(['<script src="/a.js" async=""></script>']),
+      inlineScriptHashes([page('<script src="/a.js" async=""></script>')]),
     ).toEqual([]);
+  });
+
+  it.each([
+    ["a script of our own", inline("alert(1)")],
+    ["an empty script", inline("")],
+    ["code after the page data", inline(`${PAGE_DATA};alert(1)`)],
+    [
+      "code after the page data that ends like it",
+      inline(`${PAGE_DATA};alert([1])`),
+    ],
+    ["a call inside the page data", inline("self.__next_f.push([alert(1)])")],
+    ["code before the page data", inline(`alert(1);${PAGE_DATA}`)],
+    ["code after the start of the queue", inline(`${QUEUE_START};alert(1)`)],
+    [
+      "code after the start of the loader",
+      inline(`${LOADER_START}alert(1);`, ' id="_R_"'),
+    ],
+    [
+      "a call inside the start of the loader",
+      inline(LOADER_START.replace("[1967]", "alert(1)"), ' id="_R_"'),
+    ],
+    ["the start of the loader without its id", inline(LOADER_START)],
+    ["any other code under the id", inline("alert(1)", ' id="_R_"')],
+    ["page data with an attribute", inline(PAGE_DATA, ' type="module"')],
+  ])("AC-23: refuses %s", (_, script) => {
+    expect(() => inlineScriptHashes([page(script)])).toThrow(PAGE_NAME);
+  });
+
+  it("AC-23: the refusal names the page and shows only the start of the script", () => {
+    const code = `alert("${"a".repeat(200)}")`;
+
+    expect(() => inlineScriptHashes([page(inline(code))])).toThrow(
+      new Error(`Unknown inline script in ${PAGE_NAME}: ${code.slice(0, 80)}`),
+    );
   });
 });
 

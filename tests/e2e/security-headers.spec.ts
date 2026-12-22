@@ -28,6 +28,22 @@ for (const { address, status } of ADDRESSES) {
   });
 }
 
+test("AC-23: a file of the build gets one policy, without the list of hashes", async ({
+  page,
+}) => {
+  const waitingScript = page.waitForResponse(/\/_next\/static\/.+\.js$/);
+  await page.goto("/");
+
+  const headers = await (await waitingScript).headersArray();
+
+  const policies = headers.filter(
+    ({ name }) => name.toLowerCase() === "content-security-policy",
+  );
+  expect(policies.map(({ value }) => value)).toEqual([
+    expect.stringContaining("script-src 'self';"),
+  ]);
+});
+
 test("AC-25: the browser blocks an image from another origin", async ({
   page,
 }) => {
