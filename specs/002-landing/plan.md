@@ -206,11 +206,11 @@ of each demo", and nothing else. One commit each: `feat(demos): add the <app> de
 
 ### Task 14: browsers, accessibility and weight (AC-20, AC-21, AC-26, AC-27, AC-28)
 **Files:** `playwright.config.ts`, `.github/workflows/ci.yml`, `tests/e2e/{accessibility,weight}.spec.ts`.
-- [ ] axe on both pages, closed and with each demo open; every demo done with the keyboard alone; no sideways scroll with a
+- [x] axe on both pages, closed and with each demo open; every demo done with the keyboard alone; no sideways scroll with a
   demo open at 320 px.
-- [ ] Weight: our own JavaScript in the first load up to 15 KB more than the framework's, and up to 60 KB per demo, gzip.
-- [ ] Projects `firefox` and `webkit` run only the tests tagged `@every-browser` (AC-7, AC-14, AC-17). CI installs the three.
-- [ ] Commit `test(site): check the landing in three browsers`
+- [x] Weight: our own JavaScript in the first load up to 15 KB more than the framework's, and up to 60 KB per demo, gzip.
+- [x] Projects `firefox` and `webkit` run only the tests tagged `@every-browser` (AC-7, AC-14, AC-17). CI installs the three.
+- [x] Commit `test(site): check the landing in three browsers`
 
 ### Task 15: documents
 - [ ] `docs/system/`: `site.md`, `products.md`, `roadmap.md`, `news.md`, `effects.md`, `hosting.md`, `threats.md`;

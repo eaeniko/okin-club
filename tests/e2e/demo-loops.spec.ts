@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+// Runs in the three engines (playwright.config.ts).
+const EVERY_BROWSER = { tag: "@every-browser" };
 const MOST_TAB_STOPS = 40;
 const TRACKER_ADDRESS = "/#try-tracker";
 const SHELF_TITLE = "Your shelf";
@@ -137,19 +139,21 @@ test("AC-12: the Tracker types its examples in Anime, with the focus still on Cl
   await expect(field).toHaveValue(FIRST_EXAMPLE);
 });
 
-test("AC-12, AC-14: with reduced motion the Tracker types nothing by itself", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.install();
-  await page.goto(TRACKER_ADDRESS);
-  const field = page.getByRole("dialog").getByRole("textbox");
-  await expect(field).toHaveValue(FIRST_EXAMPLE);
+test(
+  "AC-12, AC-14: with reduced motion the Tracker types nothing by itself",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.clock.install();
+    await page.goto(TRACKER_ADDRESS);
+    const field = page.getByRole("dialog").getByRole("textbox");
+    await expect(field).toHaveValue(FIRST_EXAMPLE);
 
-  await page.clock.runFor(LONG_AFTER_MS);
+    await page.clock.runFor(LONG_AFTER_MS);
 
-  await expect(field).toHaveValue(FIRST_EXAMPLE);
-});
+    await expect(field).toHaveValue(FIRST_EXAMPLE);
+  },
+);
 
 test("AC-10, AC-21: Forum, with the keyboard: a vote up, its undo, a vote down and a thank-you", async ({
   page,

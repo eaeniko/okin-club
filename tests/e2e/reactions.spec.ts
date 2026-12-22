@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+// Runs in the three engines (playwright.config.ts).
+const EVERY_BROWSER = { tag: "@every-browser" };
 const LONGEST_LIFE_MS = 1500;
 // What it takes to reach the reaction and the control it comes from.
 type DemoAction = Readonly<{
@@ -8,24 +10,53 @@ type DemoAction = Readonly<{
   role?: "button" | "checkbox";
   before?: string;
   action: string;
+  gain: string;
+  // Part of what a screen reader hears.
+  result: string;
 }>;
 const DEMOS: DemoAction[] = [
-  { app: "skills", kind: "complete", action: "Continue React from zero" },
+  {
+    app: "skills",
+    kind: "complete",
+    action: "Continue React from zero",
+    gain: "+1 lesson",
+    result: "React from zero: 26 of 40 lessons.",
+  },
   {
     app: "lit",
     kind: "unlock",
     role: "checkbox",
     before: "Go to the gym",
     action: "Pay the electricity bill",
+    gain: "Level 5",
+    result: "You reached level 5!",
   },
-  { app: "tracker", kind: "save", action: "Save The Witcher (Series)" },
-  { app: "forum", kind: "undo", action: "Vote down the reply of @ana" },
-  { app: "creators", kind: "next", action: "Next stage How I edit" },
+  {
+    app: "tracker",
+    kind: "save",
+    action: "Save The Witcher (Series)",
+    gain: "+1",
+    result: "The Witcher (Series)",
+  },
+  {
+    app: "forum",
+    kind: "undo",
+    action: "Vote down the reply of @ana",
+    gain: "−1",
+    result: "The reply of @ana has 13 votes.",
+  },
+  {
+    app: "creators",
+    kind: "next",
+    action: "Next stage How I edit",
+    gain: "Recording",
+    result: "How I edit in one hour",
+  },
 ];
 
 const [SKILLS_DEMO] = DEMOS;
 
-// Opens a demo and gives the control that reacts.
+// Opens a demo in Anime and gives the control that reacts.
 async function openDemo(page: Page, demo: DemoAction | undefined) {
   if (!demo) throw new Error("No demo");
   const { app, role = "button", before, action } = demo;
@@ -186,35 +217,52 @@ test("AC-16: the drawing follows a window that changes size, and nothing stays p
   await expect.poll(() => readCanvasSize(page)).toEqual([0, 0]);
 });
 
-for (const mode of ["Simple", "Paused"]) {
-  test(`AC-15, AC-17: in ${mode} only the gain shows, still and off the button`, async ({
-    page,
-  }) => {
-    const button = await openDemo(page, SKILLS_DEMO);
-    const dialog = page.getByRole("dialog");
-    await dialog.getByText(mode, { exact: true }).click();
+function readMovement(page: Page) {
+  return page.evaluate(() =>
+    document
+      .getAnimations()
+      .map((animation) =>
+        animation instanceof CSSAnimation ? animation.animationName : "other",
+      ),
+  );
+}
 
-    await button.click();
+for (const { mode, moving } of [
+  { mode: "Simple", moving: ["blink"] },
+  { mode: "Paused", moving: [] },
+]) {
+  for (const demo of DEMOS) {
+    const { app, role = "button", before, action, gain, result } = demo;
+    test(
+      `AC-10, AC-15, AC-17: in ${mode} the loop of ${app} works, and only its gain shows, still and off the button`,
+      EVERY_BROWSER,
+      async ({ page }) => {
+        await page.goto(`/#try-${app}`);
+        const dialog = page.getByRole("dialog");
+        await dialog.getByText(mode, { exact: true }).click();
+        if (before !== undefined)
+          await dialog.getByRole(role, { name: before }).click();
+        const control = dialog.getByRole(role, { name: action });
 
-    const gain = dialog.getByText("+1 lesson", { exact: true });
-    await expect(gain).toBeVisible();
-    await expect(dialog.getByRole("status")).toHaveText(
-      "React from zero: 26 of 40 lessons.",
+        // The name of the control may change with the action: the element stays the same.
+        const element = await control.elementHandle();
+        await control.click();
+
+        const shownGain = dialog
+          .locator("span.fixed")
+          .and(dialog.getByText(gain, { exact: true }));
+        await expect(shownGain).toBeVisible();
+        const gainBox = await shownGain.boundingBox();
+        const controlBox = await element.boundingBox();
+        if (!gainBox || !controlBox) throw new Error("Not on the screen");
+        const isAbove = gainBox.y + gainBox.height <= controlBox.y;
+        const isBelow = gainBox.y >= controlBox.y + controlBox.height;
+        expect(isAbove || isBelow).toBe(true);
+        await expect(dialog.getByRole("status")).toContainText(result);
+        await expect(page.locator("canvas")).toHaveCount(0);
+        expect([...new Set(await readMovement(page))]).toEqual(moving);
+        await expect(shownGain).toHaveCount(0);
+      },
     );
-    await expect(page.locator("canvas")).toHaveCount(0);
-    const gainBox = await gain.boundingBox();
-    const buttonBox = await button.boundingBox();
-    if (!gainBox || !buttonBox) throw new Error("Not on the screen");
-    const isAbove = gainBox.y + gainBox.height <= buttonBox.y;
-    const isBelow = gainBox.y >= buttonBox.y + buttonBox.height;
-    expect(isAbove || isBelow).toBe(true);
-    const moving = await page.evaluate(() =>
-      document
-        .getAnimations()
-        .map((animation) => (animation as CSSAnimation).animationName)
-        .filter((name) => name !== "blink"),
-    );
-    expect(moving).toEqual([]);
-    await expect(gain).toHaveCount(0);
-  });
+  }
 }
