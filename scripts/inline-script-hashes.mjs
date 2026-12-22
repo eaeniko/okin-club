@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
-const SCRIPT_ELEMENTS = /<script\b([^>]*)>([\s\S]*?)<\/script>/g;
-const HAS_SOURCE = /\ssrc=/;
+const SCRIPT_ELEMENTS = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
+const HAS_SOURCE = /\ssrc=/i;
 const SHOWN_CHARACTERS = 80;
 
 // The only inline scripts Next.js 16 writes in a static page: the start of the queue, and two calls that

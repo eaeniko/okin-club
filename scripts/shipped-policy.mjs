@@ -4,18 +4,32 @@ import { compareScriptHashes } from "./inline-script-hashes.mjs";
 // the list grows with the text, and it goes with every page. Many servers and proxies refuse a header over
 // 8 KB: past the ceiling, shorten the list instead of raising the number.
 export const MAX_POLICY_LENGTH = 8000;
+const ANY_PATH = "/:path*";
 const POLICY_HEADER = "content-security-policy";
+
+/**
+ * Next.js ignores letter case here. next.config.ts writes only "<folder>/:path*": any other form stops the
+ * build, because guessing which addresses it covers could approve the wrong policy.
+ * @param {string} source
+ * @param {string} address
+ */
+function coversAddress(source, address) {
+  const folder = source.slice(0, -ANY_PATH.length).toLowerCase();
+  if (!source.endsWith(ANY_PATH) || folder.includes(":"))
+    throw new Error(`Header rule with an address this check does not know: ${source}`);
+  return `${address.toLowerCase()}/`.startsWith(`${folder}/`);
+}
 
 /**
  * The policy an address gets, by the rules of .next/routes-manifest.json. As in Next.js, the letter case
  * does not matter and the last rule that matches wins.
- * @param {{ regex: string, headers: { key: string, value: string }[] }[]} headerRules
+ * @param {{ source: string, headers: { key: string, value: string }[] }[]} headerRules
  * @param {string} address
  * @returns {string | undefined}
  */
 export function readShippedPolicy(headerRules, address) {
   return headerRules
-    .filter(({ regex }) => new RegExp(regex, "i").test(address))
+    .filter(({ source }) => coversAddress(source, address))
     .flatMap(({ headers }) => headers)
     .findLast(({ key }) => key.toLowerCase() === POLICY_HEADER)?.value;
 }

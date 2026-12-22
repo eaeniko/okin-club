@@ -54,7 +54,7 @@ function buildSite({
      routes["/robots.txt"] = { dataRoute: null };
      writeFileSync(".next/prerender-manifest.json", JSON.stringify({ routes }));
      const value = "script-src " + ${scriptSources}.join(" ");
-     const headers = [{ regex: "^/.*$", headers: [{ key: "Content-Security-Policy", value }] }];
+     const headers = [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value }] }];
      writeFileSync(".next/routes-manifest.json", JSON.stringify({ headers }));`,
   );
   return spawnSync(process.execPath, ["scripts/build-site.mjs"], {

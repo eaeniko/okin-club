@@ -13,15 +13,15 @@ function policyWith(...scriptSources: string[]) {
   return `default-src 'none'; script-src ${scriptSources.join(" ")}; style-src 'self'`;
 }
 
-function headerRule(regex: string, value: string) {
-  return { regex, headers: [{ key: "content-security-policy", value }] };
+function headerRule(source: string, value: string) {
+  return { source, headers: [{ key: "content-security-policy", value }] };
 }
 
 describe("readShippedPolicy", () => {
-  const everyAddress = headerRule("^/.*$", "every address");
+  const everyAddress = headerRule("/:path*", "every address");
 
   it("AC-24: gives the policy of the last rule that matches, as Next.js does", () => {
-    const rules = [everyAddress, headerRule("^/files/.*$", "files")];
+    const rules = [everyAddress, headerRule("/files/:path*", "files")];
 
     expect(readShippedPolicy(rules, "/pt")).toBe("every address");
     expect(readShippedPolicy(rules, "/files/a.js")).toBe("files");
@@ -30,12 +30,29 @@ describe("readShippedPolicy", () => {
 
   it("AC-24: gives nothing when no rule sends a policy", () => {
     const otherHeader = {
-      regex: "^/.*$",
+      source: "/:path*",
       headers: [{ key: "X-Content-Type-Options", value: "nosniff" }],
     };
 
     expect(readShippedPolicy([], "/")).toBeUndefined();
     expect(readShippedPolicy([otherHeader], "/")).toBeUndefined();
+  });
+});
+
+describe("readShippedPolicy with an address rule it does not know", () => {
+  it.each(["/about", "/files/:name", "/:path*/x"])(
+    "AC-24: stops on %s instead of guessing",
+    (source) => {
+      expect(() => readShippedPolicy([headerRule(source, "any")], "/")).toThrow(
+        source,
+      );
+    },
+  );
+
+  it("AC-24: does not take a name that only starts the same way", () => {
+    const files = headerRule("/files/:path*", "files");
+
+    expect(readShippedPolicy([files], "/filesystem")).toBeUndefined();
   });
 });
 

@@ -30,7 +30,7 @@ describe("next.config.ts", () => {
       "/_next/static/:path*",
     ]);
     const [pagePolicy, filePolicy] = rules.map(({ headers }) =>
-      readShippedPolicy([{ regex: "", headers }], "/"),
+      readShippedPolicy([{ source: "/:path*", headers }], "/"),
     );
     expect(pagePolicy).toContain(`script-src 'self' ${HASH};`);
     expect(filePolicy).toBe(pagePolicy?.replace(` ${HASH}`, ""));

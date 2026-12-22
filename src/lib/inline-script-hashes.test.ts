@@ -41,6 +41,14 @@ describe("inlineScriptHashes", () => {
     expect(hashes).toContain(QUEUE_START_HASH);
   });
 
+  it.each([
+    "<SCRIPT>steal()</SCRIPT>",
+    "<script>steal()</script >",
+    "<script>steal()</script\n x>",
+  ])("AC-23: sees the script whatever the way it is written: %j", (script) => {
+    expect(() => inlineScriptHashes([page(script)])).toThrow(PAGE_NAME);
+  });
+
   it("AC-23: leaves out a script that comes from a file", () => {
     expect(
       inlineScriptHashes([page('<script src="/a.js" async=""></script>')]),
