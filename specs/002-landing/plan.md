@@ -189,7 +189,7 @@ of each demo", and nothing else. One commit each: `feat(demos): add the <app> de
 - [x] **10 Forum.** One topic, three replies. `vote(state, replyId, "up" | "down")`: the same vote again takes it back; the
   opposite one swaps it (test 14 → 15 → 14, and 15 → 13). `toggleHelpful`. Reactions: `complete` up, `undo` down, `save`
   helpful.
-- [ ] **11 Creators.** Three videos in idea, recording and editing. `advance(state, videoId)`: publishing gives 50 XP; a
+- [x] **11 Creators.** Three videos in idea, recording and editing. `advance(state, videoId)`: publishing gives 50 XP; a
   published one does not move. Reactions: `next`; `unlock` when it is published.
 
 ### Task 12: the Okis answer (spec, "What the page shows")

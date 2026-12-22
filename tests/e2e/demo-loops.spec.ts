@@ -169,3 +169,29 @@ test("AC-10, AC-21: Forum, with the keyboard: a vote up, its undo, a vote down a
   await page.keyboard.press("Enter");
   await expect(reply.getByText("You said thank you to @ana.")).toBeVisible();
 });
+
+test("AC-10, AC-21: Creators, with the keyboard: a video goes from the idea to published, and the focus goes along", async ({
+  page,
+}) => {
+  await page.goto("/#try-creators");
+  const dialog = page.getByRole("dialog", { name: "Creators" });
+  const video = dialog
+    .getByRole("listitem")
+    .filter({ hasText: "How I edit in one hour" });
+  const button = video.getByRole("button");
+  const leftBefore = (await video.boundingBox())?.x ?? 0;
+
+  await tabTo(page, button);
+  for (const stage of ["Recording · 2/4", "Editing · 3/4", "Published · 4/4"]) {
+    await page.keyboard.press("Enter");
+    await expect(video.getByText(stage)).toBeVisible();
+    await expect(button).toBeFocused();
+  }
+
+  expect((await video.boundingBox())?.x).toBeGreaterThan(leftBefore);
+  await expect(dialog.getByRole("status")).toHaveText(
+    "How I edit in one hour: published, +50 XP. Creator level 4, 0 of 200 XP.",
+  );
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByText("0 / 200 XP", { exact: true })).toBeVisible();
+});

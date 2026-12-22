@@ -1,7 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const LONGEST_LIFE_MS = 1500;
-const PLACEHOLDER_ACTION = "Try the reaction";
 // What it takes to reach the reaction and the control it comes from.
 type DemoAction = Readonly<{
   app: string;
@@ -21,7 +20,7 @@ const DEMOS: DemoAction[] = [
   },
   { app: "tracker", kind: "save", action: "Save The Witcher (Series)" },
   { app: "forum", kind: "undo", action: "Vote down the reply of @ana" },
-  { app: "creators", kind: "next", action: PLACEHOLDER_ACTION },
+  { app: "creators", kind: "next", action: "Next stage How I edit" },
 ];
 
 const [SKILLS_DEMO] = DEMOS;

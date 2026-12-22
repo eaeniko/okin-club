@@ -31,7 +31,7 @@ const DEMO_TEXTS: Record<string, string> = {
   LIT: "Today's tasks",
   Tracker: "Your shelf",
   Forum: "3 replies",
-  Creators: "Demo Creators",
+  Creators: "150 / 200 XP",
 };
 
 function demoText(page: Page, name: string) {
@@ -327,7 +327,7 @@ for (const width of [195, 320, 390, 760, 1024]) {
     const dialog = page.getByRole("dialog", { name: "Creators" });
     await expect(demoText(page, "Creators")).toBeVisible();
 
-    const title = await dialog.getByRole("heading").boundingBox();
+    const title = await dialog.getByRole("heading", { level: 2 }).boundingBox();
     const close = await dialog
       .getByRole("button", { name: "Fechar" })
       .boundingBox();
