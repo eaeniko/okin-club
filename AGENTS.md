@@ -13,7 +13,8 @@ Read `docs/architecture.md` (fixed principles, the "constitution") before propos
 - `pnpm format:check` (Prettier; `pnpm format` writes): only the app's code and config, the allowlist in `.prettierignore`
 - `pnpm build` when you touch the build, config or dependencies
 - `pnpm test:e2e` after `pnpm build`, when you touch a page, its texts, the addresses or the headers (Playwright;
-  the first time on a machine: `pnpm exec playwright install --with-deps --only-shell chromium`)
+  the first time on a machine: `pnpm exec playwright install --with-deps chromium-headless-shell firefox webkit`; only Chromium:
+  `pnpm test:e2e --project=chromium`)
 - Dependencies: `pnpm install --frozen-lockfile`. Never `npm install` or another package manager.
 - New package: first show that it exists, its exact name, the version date (7 days old or more) and the license.
 

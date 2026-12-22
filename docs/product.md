@@ -31,8 +31,9 @@ the three most common complaints in competitors' reviews.
 <!-- In one sentence: what the product does to solve the problem. Then, what it does differently from
 the alternatives that already exist. -->
 okin.club is the front door of the Okin ecosystem: it explains the idea (gamification in everything,
-under the person's control), shows every available app, the roadmap and the news, and leads to each
-product's landing, on the home page of that product's subdomain (e.g. `skills.okin.club`).
+under the person's control), shows every available app, the roadmap and the news, and lets people
+try each app for a moment. Each product's page will live at `okin.club/<product>`, and the app itself on its subdomain
+(e.g. `skills.okin.club`) (owner, 2026-12-21; it used to be the landing on the subdomain, P-007).
 
 - Every product shows the person's own data of that product and a "see everything on Okin" link, so
   people discover the rest of the ecosystem without being pushed to use every app.
@@ -60,7 +61,8 @@ dark mode only.
    takes the domain over from the old landing and carries `ads.txt` (P-006). It collects no data.
 2. **Visual landing**, replacing step 1:
    - the idea: gamification in everything, under the person's control (pause, hide, ranking apart);
-   - the products: each card says who it is for and its state (available, in development, planned);
+   - the products, five since 2026-12-21 (Creators came in), each with a demo to try (spec 002): each card says
+     who it is for and its state (available, in development, planned);
      a card links to the product's subdomain only once it exists (on 2026-12-20 the `lit`, `skills`,
      `tracker` and `forum` subdomains answer; Skills and Forum still say "Under construction");
    - the roadmap;
@@ -82,7 +84,7 @@ Confirmed by the owner (2026-12-18):
 - Showing ads: only `ads.txt` is carried over (P-006); ads mean cookies and personal data, a separate
   decision with a privacy review.
 - Light mode (ADR 0003).
-- Each product's own landing: on its subdomain, in its own repository (P-007).
+- Each product's own page at `okin.club/<product>`: a later round of the landing (P-048).
 - The public study map (P-009): its own spec, after the "Under construction" page.
 - Visitor metrics: later, privacy-friendly (F7.1).
 - A blog with an editor (CMS), comments or a newsletter: the news are short entries in the repository,

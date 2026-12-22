@@ -84,25 +84,26 @@ okin-club/
 ├─ .github/              CI and security workflows, PR template, Dependabot
 ├─ docs/                 this file, system/, adr/, runbooks/, trail, pending items
 ├─ specs/                NNN-<slug>/spec.md + plan.md; _template/, _modules/
-├─ scripts/              repository checks (constitution, commit message, push guard)
+├─ content/              products.json, roadmap.json, news.json, checked with Zod in the build
+├─ scripts/              repository checks (constitution, commit message, push guard) and the build in two
+│                        passes (build-site.mjs, docs/system/site.md)
 ├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ Playwright
 │                        tests; e2e/plans/ the test plans
 ├─ public/               files served as they are: ads.txt (AdSense authorization of the domain),
-│                        link-preview.png (the picture of a shared link)
+│                        link-cover-<lang>.png (the picture of a shared link)
 └─ src/
    ├─ app/               routes only: globals.css, icons, metadata files, the 404;
    │                     [lang]/ layout and pages, one tree for both languages (spec 001);
    │                     _components/ for a component only one route uses
-   ├─ features/<area>/   (later) products, roadmap, news; waitlist from MVP step 3:
+   ├─ features/<area>/   products, demos, roadmap, news; waitlist from MVP step 3:
    │                     components/, server/ (import 'server-only'), schemas.ts (Zod)
-   ├─ components/ui/     (later) generic visual components    ┐ only when a second
+   ├─ components/ui/     generic visual components            ┐ only when a second
    ├─ lib/               pure functions and constants named by  │ feature needs the
    │                     subject (format-date.ts)              │ same piece
    ├─ server/            (later) shared server-only code       ┘
    └─ env.ts             (later) the only reader of process.env (Zod)
 ```
 
-  The content files (products, `roadmap.json`, news) get their folder in the first content spec.
 
 ## Data access and API
 - **Every read and write goes through the area's data access layer (DAL)**, which always follows the
@@ -197,6 +198,10 @@ for the ok. `scripts/check-constitution.mjs` reads the **first column** of this 
 | Produto | `product` | an Okin app shown on the site, with who it is for and its state (available, in development, planned) | `features/products/` | `docs/system/products.md` |
 | Novidades | `news` | short entries about what is new in Okin, kept as files in this repository | `features/news/` | `docs/system/news.md` |
 | Lista de espera | `waitlist` | the people who asked for the launch notice (MVP step 3; email only) | `features/waitlist/`; a table only if its spec adds a database (ADR 0005) | `docs/system/waitlist.md` |
+| Vitrine | `showcase` | the still picture of an app on the landing; a click opens its demo | `features/demos/<app>/` | `docs/system/products.md` |
+| Demonstração | `demo` | the app to try, over the whole screen; saves nothing | `features/demos/<app>/` | `docs/system/products.md` |
+| Efeitos | `effects` | the motion and the reactions, in three modes | `lib/effects/` | `docs/system/effects.md` |
+| Ideias a caminho | `ideas` | what may come later, with no date | the page's dictionaries | `docs/system/site.md` |
 
 "Roadmap" has no row on purpose: the word is the same in both languages, and the check would read the
 English folder `features/roadmap/` as a Portuguese term. It means what comes next for each product, read
