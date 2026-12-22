@@ -87,6 +87,11 @@
     scroll-padding-top: 5.5rem;
   }
 
+  /* An open demo covers the page, which must not scroll behind it. */
+  :root:has(.demo-dialog[open]) {
+    overflow: hidden;
+  }
+
   [data-app="skills"] {
     --color-product: #ff9a3d;
   }

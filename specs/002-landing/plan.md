@@ -141,15 +141,15 @@ demoFromHash(hash: string): AppId | null;              // "#try-lit" → "lit"; 
 type DemoProps = Readonly<{ locale: Locale }>;
 DEMO_LOADERS: Record<AppId, () => Promise<{ default: ComponentType<DemoProps> }>>;
 ```
-- [ ] Browser tests: click, Enter and tap open it and the focus goes in; Esc, the button and Back close it and the focus
+- [x] Browser tests: click, Enter and tap open it and the focus goes in; Esc, the button and Back close it and the focus
   returns to the link used; `/#try-lit` opens it, closing cleans the address; `/#try-x` opens nothing; no demo file is
   requested before opening; a blocked download shows the message, and "Try again" works once it is allowed; closing during
   the download; swapping the address with a demo open; `document.cookie`, `localStorage` and `sessionStorage` stay empty.
-- [ ] Opened by a click: close = `history.back()`. Opened by the address: close = `history.replaceState` without the hash.
+- [x] Opened by a click: close = `history.back()`. Opened by the address: close = `history.replaceState` without the hash.
   The focus is given back by code (Safari).
-- [ ] The dialog has the app's name as its label, its Oki, "Demo: nothing is saved", the effects control and "Close".
+- [x] The dialog has the app's name as its label, its Oki, "Demo: nothing is saved", the effects control and "Close".
   Until Tasks 7 to 11, each loader is a placeholder component with the app's name.
-- [ ] Commit `feat(demos): open a demo over the whole screen from its address`
+- [x] Commit `feat(demos): open a demo over the whole screen from its address`
 
 ### Task 6: reactions (AC-15 to AC-18)
 **Files:** `src/lib/effects/{reaction-layout,reaction-rate,draw-shapes,draw-label}.ts` + tests;
