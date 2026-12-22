@@ -7,6 +7,7 @@ const PAGES = [
     lead: "Five apps in the making, each one for a part of your life. You will use one or all of them: what you do in one will count in the others, if you let it.",
     audienceLabel: "Who it's for",
     skipSeason: "nothing is lost if you skip one",
+    pause: "One button turns off everything that feels like a game.",
     languageLink: { name: "Português", href: "/pt", lang: "pt-BR" },
     headings: [
       "Okin turns everyday life into a game you control.",
@@ -53,7 +54,8 @@ const PAGES = [
     address: "/pt",
     lead: "São cinco apps em construção, cada um para uma parte da sua vida. Você vai usar um só ou todos: o que fizer em um vai poder contar nos outros, se você deixar.",
     audienceLabel: "Para quem",
-    skipSeason: "quem pular uma não perde nada",
+    skipSeason: "quem pular um não perde nada",
+    pause: "Um botão desliga tudo o que é jogo.",
     languageLink: { name: "English", href: "/", lang: "en" },
     headings: [
       "O Okin transforma o dia a dia em um jogo que você controla.",
@@ -225,6 +227,7 @@ for (const expected of PAGES) {
 
       await expect(ideas.getByRole("listitem")).toHaveCount(IDEA_COUNT);
       await expect(ideas.getByText(expected.skipSeason)).toBeVisible();
+      await expect(principles.getByText(expected.pause)).toBeVisible();
       await expect(ideas.getByRole("link")).toHaveCount(1);
       await expect(ideas.getByRole("link")).toHaveAttribute(
         "href",

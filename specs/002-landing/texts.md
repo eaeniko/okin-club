@@ -21,7 +21,7 @@ Accepted with the spec on 2026-12-21; the owner reviews them on the preview (P-0
 | Showcase button (name for screen readers) | Open the {app} demo | Abrir a demonstração do {app} |
 | Close a demo | Close | Fechar |
 | Demo loading | Loading the demo… | Carregando a demonstração… |
-| Demo failed to load | The demo did not load. Check your connection. / Try again | A demonstração não carregou. Confira sua conexão. / Tentar de novo |
+| Demo failed to load | The demo did not load. Check your connection. If that does not help, reload the page. / Try again | A demonstração não carregou. Confira sua conexão. Se não resolver, recarregue a página. / Tentar de novo |
 | JavaScript off | The demos need JavaScript. Everything else on this page works without it. | As demonstrações precisam de JavaScript. O resto da página funciona sem ele. |
 | Call the Okis | Call the Okis | Chamar os Okis |
 | Roadmap states | Doing now · Planned · Done | Fazendo agora · Planejado · Feito |
@@ -40,7 +40,7 @@ Accepted with the spec on 2026-12-21; the owner reviews them on the preview (P-0
 ## Principles
 | English | Portuguese |
 |---|---|
-| **Pause whenever you want.** One button turns off effects, notices and streaks. | **Pause quando quiser.** Um botão desliga efeitos, avisos e sequências. |
+| **Pause whenever you want.** One button turns off everything that feels like a game. | **Pause quando quiser.** Um botão desliga tudo o que é jogo. |
 | **Hide the numbers.** XP, level and ranking can leave the screen, and the app keeps working. | **Esconda os números.** XP, nível e ranking podem sumir da tela, e o app continua funcionando. |
 | **Ranking only if you want.** Nobody joins a competition without asking to. | **Ranking só se quiser.** Ninguém entra numa competição sem pedir. |
 | **Rest without guilt.** A bad day does not reset anything: you keep days off for it. | **Folga sem culpa.** Um dia ruim não zera nada: você guarda folgas para esses dias. |
@@ -55,7 +55,7 @@ app" / "Como desenhamos todos os apps".
 | Okin Walk | Your steps become an adventure on a map. | Seus passos viram uma aventura num mapa. |
 | Okin profile / Perfil Okin | One profile for everything: level, achievements and your year in review. | Um perfil para tudo: nível, conquistas e a retrospectiva do seu ano. |
 | Focus room / Sala de foco | Study or work next to other people, in silence. | Estude ou trabalhe ao lado de outras pessoas, em silêncio. |
-| Seasons / Temporadas | Events that run through every app at once, and nothing is lost if you skip one. | Eventos que passam por todos os apps ao mesmo tempo, e quem pular uma não perde nada. |
+| Seasons / Temporadas | Events that run through every app at once, and nothing is lost if you skip one. | Eventos que passam por todos os apps ao mesmo tempo, e quem pular um não perde nada. |
 | Desk Oki / Oki de mesa | A little friend on your screen that remembers your tasks without scolding. | Um bichinho na tela que lembra das suas tarefas sem dar bronca. |
 | Guilds / Guildas | Groups that face a boss together, and nobody loses anything because of the others. | Grupos que enfrentam um chefe juntos, e ninguém perde nada por causa dos outros. |
 

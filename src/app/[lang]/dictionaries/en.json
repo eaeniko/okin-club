@@ -26,7 +26,7 @@
     "notice": "Demo: nothing is saved",
     "close": "Close",
     "loading": "Loading the demo…",
-    "failed": "The demo did not load. Check your connection.",
+    "failed": "The demo did not load. Check your connection. If that does not help, reload the page.",
     "tryAgain": "Try again"
   },
   "ideas": {
@@ -66,7 +66,7 @@
     "items": [
       {
         "title": "Pause whenever you want.",
-        "text": "One button turns off effects, notices and streaks."
+        "text": "One button turns off everything that feels like a game."
       },
       {
         "title": "Hide the numbers.",

@@ -26,7 +26,7 @@
     "notice": "Demonstração: nada é salvo",
     "close": "Fechar",
     "loading": "Carregando a demonstração…",
-    "failed": "A demonstração não carregou. Confira sua conexão.",
+    "failed": "A demonstração não carregou. Confira sua conexão. Se não resolver, recarregue a página.",
     "tryAgain": "Tentar de novo"
   },
   "ideas": {
@@ -48,7 +48,7 @@
       },
       {
         "title": "Temporadas",
-        "text": "Eventos que passam por todos os apps ao mesmo tempo, e quem pular uma não perde nada."
+        "text": "Eventos que passam por todos os apps ao mesmo tempo, e quem pular um não perde nada."
       },
       {
         "title": "Oki de mesa",
@@ -66,7 +66,7 @@
     "items": [
       {
         "title": "Pause quando quiser.",
-        "text": "Um botão desliga efeitos, avisos e sequências."
+        "text": "Um botão desliga tudo o que é jogo."
       },
       {
         "title": "Esconda os números.",
