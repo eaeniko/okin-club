@@ -234,9 +234,10 @@ describe("TrackerDemo", () => {
 
   it("AC-12: a click selects the example once, and the next one leaves the cursor where it falls", () => {
     render(<TrackerDemo locale="en" />);
+    // A browser places the cursor on the press or, in Safari, after the click: only a refused press stops both.
     const placeCursor = () => {
-      field().setSelectionRange(2, 2);
-      fireEvent.click(field());
+      const isAccepted = fireEvent.mouseDown(field());
+      if (isAccepted) field().setSelectionRange(2, 2);
     };
 
     placeCursor();

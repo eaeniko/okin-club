@@ -45,10 +45,13 @@ export function TitleSearch({
             flushSync(onEnterField);
             currentTarget.select();
           }}
-          onClick={({ currentTarget }) => {
-            // A click puts the cursor in the word after the focus: selected again, once.
+          onMouseDown={(event) => {
+            // The browser would put the cursor in the word, and Safari does it even after the click: the first
+            // press only selects.
             if (!isExample) return;
-            currentTarget.select();
+            event.preventDefault();
+            event.currentTarget.focus();
+            event.currentTarget.select();
             onKeepExample();
           }}
           onChange={({ target }) => {

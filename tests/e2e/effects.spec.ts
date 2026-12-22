@@ -104,7 +104,9 @@ test(
     await expect(page.getByRole("radio", { name: "Paused" })).toBeChecked();
     expect(await readAnimationNames(page)).toEqual([]);
 
-    await page.keyboard.press("ArrowRight");
+    // Back the same way: Safari does not go from the last option to the first.
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
     await expect(page.getByRole("radio", { name: "Anime" })).toBeChecked();
     expect(await readAnimationNames(page)).toContain("breathe");
   },
