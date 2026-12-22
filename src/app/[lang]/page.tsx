@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
+import { EffectsControl } from "@/components/ui/effects-control";
 import { AppCrew } from "./_components/app-crew";
 import { LanguageLinks } from "./_components/language-links";
 import { Logo } from "./_components/logo";
-import { PauseMotion } from "./_components/pause-motion";
 import { SocialLinks } from "./_components/social-links";
 import { getDictionary, hasLocale } from "./dictionaries";
 
@@ -18,6 +18,7 @@ export default async function UnderConstructionPage({
       <header className="flex flex-wrap items-center justify-between gap-x-4">
         <Logo />
         <LanguageLinks current={lang} />
+        <EffectsControl texts={texts.effects} />
       </header>
       <main className="flex flex-1 flex-col items-center justify-center gap-[clamp(1.375rem,2.4vw,1.875rem)] py-8 text-center">
         <AppCrew label={texts.appListLabel} />
@@ -29,9 +30,6 @@ export default async function UnderConstructionPage({
         </p>
         <SocialLinks label={texts.socialLinksLabel} />
       </main>
-      <footer className="flex justify-center">
-        <PauseMotion label={texts.pauseMotionLabel} />
-      </footer>
     </div>
   );
 }

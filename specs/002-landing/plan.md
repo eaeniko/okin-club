@@ -103,17 +103,17 @@ initialEffectsMode(signals: { prefersReducedMotion: boolean; savesData: boolean;
 useEffectsMode(): [EffectsMode, (mode: EffectsMode) => void]; // the header's radios are the source of truth
 <EffectsControl texts={...} />; <Oki costume={AppId | "base"} className />
 ```
-- [ ] Tokens: `--color-product` read from `data-app` (`skills` #FF9A3D, `lit` #3D8BFF, `tracker` #1FC28A, `forum` #7C5CFF,
+- [x] Tokens: `--color-product` read from `data-app` (`skills` #FF9A3D, `lit` #3D8BFF, `tracker` #1FC28A, `forum` #7C5CFF,
   `creators` #FF4FA3), `--color-on-product` #0A0910, `--color-card` #14121F, `--color-border` #2B2740,
   `--color-brand-outline` #6A6494. `DESIGN.md` gets the five changes of the spec in the same commit.
-- [ ] Unit test of `initialEffectsMode`: reduced motion → paused, even with data saving; data saving, `2g` or `slow-2g` →
+- [x] Unit test of `initialEffectsMode`: reduced motion → paused, even with data saving; data saving, `2g` or `slow-2g` →
   simple; nothing → anime.
-- [ ] Browser tests: with reduced motion it opens in Paused and `document.getAnimations()` is empty, and choosing Anime
+- [x] Browser tests: with reduced motion it opens in Paused and `document.getAnimations()` is empty, and choosing Anime
   brings the motion back; with JavaScript off, Paused still stops the Okis; Simple keeps only `blink`; a reload forgets
   the choice; each of the five Okis has its own rhythm (five different durations).
-- [ ] The radios have `autocomplete="off"`; the CSS reads them with `:root:has()`; before the script runs, the media query
+- [x] The radios have `autocomplete="off"`; the CSS reads them with `:root:has()`; before the script runs, the media query
   holds the motion.
-- [ ] Commit `feat(site): add the Okis in costume and the effects modes`
+- [x] Commit `feat(site): add the Okis in costume and the effects modes`
 
 ### Task 4: the page (AC-1, AC-2, AC-4, AC-5, AC-6, AC-19, AC-21)
 **Files:** `src/app/[lang]/page.tsx`, `dictionaries/{en,pt}.json`, `links.ts`; `_components/`: `site-header`, `opening`,

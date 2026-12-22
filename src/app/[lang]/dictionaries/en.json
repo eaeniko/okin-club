@@ -5,5 +5,10 @@
   "state": "Under construction. The first apps are on the way. Follow along:",
   "appListLabel": "Coming next",
   "socialLinksLabel": "Okin links",
-  "pauseMotionLabel": "Pause animation"
+  "effects": {
+    "label": "Effects",
+    "anime": "Anime",
+    "simple": "Simple",
+    "paused": "Paused"
+  }
 }
