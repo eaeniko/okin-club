@@ -2,107 +2,126 @@
 
 import { useState } from "react";
 import { useReaction } from "@/components/ui/reaction-layer";
-import { ActionButton } from "../action-button";
+import { ChoiceButtons } from "../choice-buttons";
 import type { DemoProps } from "../demo-registry";
-import { useSettledText } from "../use-settled-text";
-import { TitleResults } from "./title-results";
-import { TitleSearch } from "./title-search";
-import { TitleShelf } from "./title-shelf";
+import { DiaryScreen } from "./diary-screen";
 import {
-  CATALOG,
-  INITIAL_SHELF,
-  searchTitles,
-  toggleSaved,
-  type Title,
-} from "./tracker-state";
-import { TRACKER_TEXTS } from "./tracker-texts";
-import { useExampleSearch } from "./use-example-search";
+  addEpisode,
+  addPages,
+  BOOK_ID,
+  BOOK_PAGES,
+  INITIAL_DIARY,
+  isBookOver,
+  isSeasonOver,
+  countEpisodes,
+  type SeriesId,
+} from "./diary-state";
+import { DIARY_TEXTS, type TrackerScreen } from "./diary-texts";
+import { EpisodesScreen } from "./episodes-screen";
+import { ProfileScreen } from "./profile-screen";
+import { SearchScreen } from "./search-screen";
+import { findTitle, INITIAL_SHELF } from "./tracker-state";
+import { YearScreen } from "./year-screen";
 
-// A screen reader hears the result, not every letter.
-const WRITING_PAUSE_MS = 700;
+const SCREENS: readonly TrackerScreen[] = [
+  "search",
+  "diary",
+  "episodes",
+  "profile",
+  "year",
+];
 
-export default function TrackerDemo({ locale }: DemoProps) {
-  const texts = TRACKER_TEXTS[locale];
+function useDiary({ locale }: DemoProps) {
+  const texts = DIARY_TEXTS[locale];
   const react = useReaction();
-  const search = useExampleSearch(texts.examples, texts.examples[1]);
-  const { query, isUntouched } = search;
-  const [shelf, setShelf] = useState(INITIAL_SHELF);
-  const [suggestedQuery, setSuggestedQuery] = useState("");
+  const [diary, setDiary] = useState(INITIAL_DIARY);
+  const bookName = findTitle(BOOK_ID).names[locale];
 
-  const isBlank = query.trim() === "";
-  const titles = searchTitles(CATALOG, query);
-  const isMissing = !isBlank && titles.length === 0;
-  const isSuggested = isMissing && query === suggestedQuery;
-  const outcome = isMissing
-    ? texts.notFound(query.trim())
-    : texts.found(titles.length, query.trim());
-  const announcement = useSettledText(
-    isUntouched || isBlank ? "" : outcome,
-    WRITING_PAUSE_MS,
-  );
-
-  function toggle({ id, kind, names }: Title, button: HTMLButtonElement) {
-    const next = toggleSaved(shelf, id);
-    setShelf(next);
-    const name = `${names[locale]} (${texts.kinds[kind]})`;
-    const isSaved = next.includes(id);
-    react(button, {
-      kind: isSaved ? "save" : "undo",
-      gain: isSaved ? "+1" : "−1",
-      message: isSaved
-        ? texts.putOnShelf(name, next.length)
-        : texts.leftShelf(name, next.length),
-    });
+  function read(button: HTMLButtonElement) {
+    const next = addPages(diary);
+    setDiary(next);
+    const progress = `${bookName}: ${texts.pages(next.page, BOOK_PAGES)}.`;
+    if (isBookOver(next))
+      react(button, {
+        kind: "unlock",
+        gain: texts.bookOver,
+        message: `${progress} ${texts.bookOver}`,
+      });
+    else
+      react(button, {
+        kind: "next",
+        gain: texts.chapterGain,
+        message: progress,
+      });
   }
 
-  function suggest(button: HTMLButtonElement) {
-    setSuggestedQuery(query);
+  function rate(stars: number, button: HTMLButtonElement) {
+    setDiary({ ...diary, stars });
     react(button, {
       kind: "save",
-      gain: texts.suggestedGain,
-      message: texts.thanks,
+      gain: texts.stars(stars),
+      message: `${bookName}: ${texts.stars(stars)}.`,
     });
   }
 
+  function watch(series: SeriesId, button: HTMLButtonElement) {
+    const next = addEpisode(diary, series);
+    setDiary(next);
+    const total = countEpisodes(series);
+    const progress = `${findTitle(series).names[locale]}: ${texts.episodes(next.episodes[series], total)}.`;
+    if (isSeasonOver(next, series))
+      react(button, {
+        kind: "unlock",
+        gain: texts.seasonOver,
+        message: `${progress} ${texts.seasonOver}`,
+      });
+    else
+      react(button, {
+        kind: "complete",
+        gain: texts.episodeGain,
+        message: progress,
+      });
+  }
+
+  return { diary, read, rate, watch };
+}
+
+export default function TrackerDemo({ locale }: DemoProps) {
+  const texts = DIARY_TEXTS[locale];
+  const [screen, setScreen] = useState<TrackerScreen>("search");
+  const [shelf, setShelf] = useState(INITIAL_SHELF);
+  const { diary, read, rate, watch } = useDiary({ locale });
+
   return (
-    <div onFocus={search.stop} className="grid gap-8 lg:grid-cols-2 lg:gap-14">
-      {/* The height of three results: the shelf below stays in place while the examples type. */}
-      <div className="flex min-h-105 min-w-0 flex-col gap-4">
-        <TitleSearch
-          locale={locale}
-          query={query}
-          isExample={search.isExample}
-          isTyping={search.isTyping}
-          onWrite={search.write}
-          onEnterField={search.completeExample}
-          onKeepExample={search.keepExample}
-        />
-        {isBlank && <p className="text-muted-foreground">{texts.hint}</p>}
-        {titles.length > 0 && (
-          <TitleResults
-            locale={locale}
-            titles={titles}
-            shelf={shelf}
-            onToggle={toggle}
-          />
-        )}
-        {isMissing && (
-          <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-brand-outline p-4">
-            <p className="wrap-anywhere">{outcome}</p>
-            <ActionButton
-              label={isSuggested ? texts.suggested : texts.suggest}
-              subject={query}
-              isOver={isSuggested}
-              onAct={suggest}
-            />
-            {isSuggested && <p>{texts.thanks}</p>}
-          </div>
-        )}
-        <p aria-live="polite" className="sr-only">
-          {announcement}
-        </p>
+    <div className="flex flex-col gap-8">
+      <ChoiceButtons
+        label={texts.screensLabel}
+        choices={SCREENS}
+        names={texts.screens}
+        chosen={screen}
+        onChoose={setScreen}
+      />
+      {/* Hidden, not removed: the examples type themselves only once, and what was written stays. */}
+      <div hidden={screen !== "search"}>
+        <SearchScreen locale={locale} shelf={shelf} onShelfChange={setShelf} />
       </div>
-      <TitleShelf locale={locale} shelf={shelf} />
+      {screen !== "search" && (
+        <div key={screen} className="enter">
+          {screen === "diary" && (
+            <DiaryScreen
+              locale={locale}
+              diary={diary}
+              onRead={read}
+              onRate={rate}
+            />
+          )}
+          {screen === "episodes" && (
+            <EpisodesScreen locale={locale} diary={diary} onWatch={watch} />
+          )}
+          {screen === "profile" && <ProfileScreen locale={locale} />}
+          {screen === "year" && <YearScreen locale={locale} diary={diary} />}
+        </div>
+      )}
     </div>
   );
 }

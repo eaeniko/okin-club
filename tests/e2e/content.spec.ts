@@ -41,7 +41,10 @@ const PAGES = [
     ],
     tryApp: (app: string) => `Try ${app}`,
     openDemo: (app: string) => `Open the ${app} demo`,
+    roadmapPath: "/roadmap",
     roadmapGroups: ["Doing now", "Planned", "Done"],
+    seeRoadmap: "See the whole roadmap",
+    effectsButton: "Effects: Anime",
     news: { date: "December 21, 2026", title: "okin.club is live." },
     callOkis: "Call the Okis",
     waitlistButton: "Coming soon",
@@ -89,7 +92,10 @@ const PAGES = [
     ],
     tryApp: (app: string) => `Testar o ${app}`,
     openDemo: (app: string) => `Abrir a demonstração do ${app}`,
+    roadmapPath: "/pt/roadmap",
     roadmapGroups: ["Fazendo agora", "Planejado", "Feito"],
+    seeRoadmap: "Ver o roadmap completo",
+    effectsButton: "Efeitos: Anime",
     news: { date: "21 de dezembro de 2026", title: "O okin.club está no ar." },
     callOkis: "Chamar os Okis",
     waitlistButton: "Em breve",
@@ -133,7 +139,9 @@ for (const expected of PAGES) {
       await expect(
         header.getByRole("img", { name: "Okin Club" }),
       ).toBeVisible();
-      await expect(header.getByRole("radio")).toHaveCount(3);
+      await expect(
+        header.getByRole("link", { name: "Roadmap", exact: true }),
+      ).toHaveAttribute("href", expected.roadmapPath);
 
       expect(
         await page
@@ -238,13 +246,17 @@ for (const expected of PAGES) {
       );
     });
 
-    test("AC-4: the roadmap is grouped by state, and the news has the date in the page's language", async ({
+    test("spec 003, AC-10: the landing shows only what is being done, with a link to the roadmap; the news has the date in the page's language", async ({
       page,
     }) => {
       const roadmap = page.getByRole("region", { name: "Roadmap" });
       await expect(roadmap.getByRole("heading", { level: 3 })).toHaveText(
-        expected.roadmapGroups,
+        expected.roadmapGroups.slice(0, 1),
       );
+      await expect(roadmap.getByRole("listitem")).toHaveCount(2);
+      await expect(
+        roadmap.getByRole("link", { name: expected.seeRoadmap }),
+      ).toHaveAttribute("href", expected.roadmapPath);
 
       const news = page
         .getByRole("article")
@@ -261,11 +273,13 @@ for (const expected of PAGES) {
     }) => {
       const buttons = page.getByRole("button");
 
-      await expect(buttons).toHaveText([
-        expected.callOkis,
-        expected.waitlistButton,
-      ]);
-      await expect(buttons.last()).toBeDisabled();
+      await expect(buttons).toHaveText(
+        [expected.callOkis, expected.waitlistButton, expected.effectsButton],
+        { useInnerText: true },
+      );
+      await expect(
+        page.getByRole("button", { name: expected.waitlistButton }),
+      ).toBeDisabled();
       await expect(page.getByRole("textbox")).toHaveCount(0);
       await expect(
         page.locator(
@@ -289,6 +303,67 @@ for (const expected of PAGES) {
     });
   });
 }
+
+for (const { roadmapPath, roadmapGroups, address, languageLink } of PAGES) {
+  test(`spec 003, AC-7, AC-8: ${roadmapPath} has every group, each app with its demo, and the same page in the other language`, async ({
+    page,
+  }) => {
+    await page.goto(roadmapPath);
+
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+      roadmapGroups,
+    );
+    const items = page.getByRole("main").getByRole("listitem");
+    await expect(items).toHaveCount(7);
+    const home = address === "/" ? "/" : "/pt";
+    expect(
+      (await readLinks(page.getByRole("main"))).map(({ href }) => href),
+    ).toEqual(
+      ["skills", "forum", "lit", "tracker", "creators"].map(
+        (app) => `${home}#try-${app}`,
+      ),
+    );
+    await expect(
+      page.getByRole("link", { name: "Roadmap", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+
+    await page
+      .getByRole("link", { name: languageLink.name, exact: true })
+      .click();
+    await expect(page).toHaveURL(address === "/" ? "/pt/roadmap" : "/roadmap");
+  });
+
+  test(`spec 003, AC-8: a link of ${roadmapPath} opens the demo of that app`, async ({
+    page,
+  }) => {
+    await page.goto(roadmapPath);
+    await page.getByRole("main").getByRole("link").first().click();
+    await expect(page.getByRole("dialog", { name: "Skills" })).toBeVisible();
+  });
+}
+
+test("spec 003, AC-13: the pictures far below wait, and all of them load on the way down", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const pictures = page.locator("main img");
+  const countLoaded = () =>
+    pictures.evaluateAll(
+      (all) =>
+        all.filter(
+          (picture) =>
+            picture instanceof HTMLImageElement && picture.naturalWidth > 0,
+        ).length,
+    );
+  const total = await pictures.count();
+  expect(total).toBeGreaterThan(0);
+  expect(await countLoaded()).toBeLessThan(total);
+
+  for (let index = 0; index < total; index += 1)
+    await pictures.nth(index).scrollIntoViewIfNeeded();
+  await expect.poll(countLoaded).toBe(total);
+});
 
 test.describe("with JavaScript off", () => {
   test.use({ javaScriptEnabled: false });

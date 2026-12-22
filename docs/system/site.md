@@ -1,9 +1,10 @@
 # Site (addresses, languages, look, headers)
-Last updated: 2026-12-22 · Specs that changed this area: specs/001-under-construction, specs/002-landing
+Last updated: 2026-12-22 · Specs that changed this area: specs/001-under-construction, specs/002-landing,
+specs/003-landing-fidelity
 
 ## What it does
-okin.club shows one page, the landing, in English and in Portuguese: what Okin is, five apps that can be tried for a
-moment, ideas, principles, roadmap, news, a waitlist button that is still off, and the social links. Both pages are
+okin.club shows two pages, the landing and the roadmap, in English and in Portuguese. The landing has what Okin is, five apps that can be tried for a
+moment, ideas, principles, roadmap, news, a waitlist button that is still off, and the social links. All pages are
 prerendered at build time. The site collects nothing: no form that sends, cookie, storage, analytics or environment
 variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, `effects.md`.
 
@@ -13,7 +14,8 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 | `/` | English page, 200 (internally `/en`, by a rewrite) |
 | `/pt` | Portuguese page, 200 |
 | `/#try-<app>`, `/pt#try-<app>` | the page with that app's demo open; an unknown name opens only the page |
-| `/en` | 308 to `/` |
+| `/roadmap`, `/pt/roadmap` | the roadmap, 200 |
+| `/en`, `/en/roadmap` | 308 to `/` and `/roadmap` |
 | `/pt-br`, in any letter case | 308 to `/pt` |
 | `/sitemap.xml`, `/robots.txt` | generated at build time |
 | `/ads.txt` | the file in `public/` (P-006) |
@@ -22,7 +24,8 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 
 ## Rules
 - The language comes only from the address. The browser's language, cookies and earlier visits never change it.
-- `src/lib/locales.ts` is the one place with the site address, the languages, their paths and their tags. A
+- `src/lib/locales.ts` is the one place with the site address, the pages (`SITE_PAGES`), the languages, their paths and
+  their tags. A
   new language is a line in each of its lists (`LANGUAGE_ALTERNATES` too: nothing warns if it is forgotten,
   and the page ships without its `hreflang`), a dictionary, its line in `dictionaries.ts`, `page-metadata.ts` and
   `not-found.tsx`, its texts in `content/` and in each demo's `<app>-texts.ts`, a cover, and a redirect if it has a
@@ -43,7 +46,7 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
   the first pass gives the hashes (`.site-build.json`, out of git), the second sends them in the policy, and the build
   fails if the two differ, if the policy that ships is not exactly those hashes, or if a page has an inline script that is
   not one of Next.js's known shapes (`scripts/`). `next build` alone skips this: always `pnpm build`.
-- The policy has a size limit in the build (8,000 characters; 4,273 on 2026-12-22), because it grows with the page's text.
+- The policy has a size limit in the build (8,000 characters; 5,677 on 2026-12-22, with the roadmap page), because it grows with the page's text.
   The files under `/_next/static/` get a policy without hashes.
 - One list serves the whole site, because Next.js ignores letter case when it picks the headers of an address.
 

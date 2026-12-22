@@ -1,11 +1,14 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DemoStage } from "@/features/demos/demo-stage";
 import { NewsList } from "@/features/news/components/news-list";
 import { getLatestNews } from "@/features/news/server/news";
 import { getProducts } from "@/features/products/server/products";
-import { RoadmapList } from "@/features/roadmap/components/roadmap-list";
-import { getRoadmap } from "@/features/roadmap/server/roadmap";
+import { RoadmapPreview } from "@/features/roadmap/components/roadmap-preview";
+import { getRoadmapItems } from "@/features/roadmap/server/roadmap";
+import { pagePath } from "@/lib/locales";
 import { AppSection } from "./_components/app-section";
+import { FloatingEffects } from "./_components/floating-effects";
 import { Ideas } from "./_components/ideas";
 import { Opening } from "./_components/opening";
 import { Principles } from "./_components/principles";
@@ -14,10 +17,25 @@ import { SiteHeader } from "./_components/site-header";
 import { Waitlist } from "./_components/waitlist";
 import { getDictionary, hasLocale } from "./dictionaries";
 import { SUPPORT_LINKS } from "./links";
+import { pageMetadata } from "./page-metadata";
 
-export default async function LandingPage({
+type LandingPageProps = Readonly<{ params: Promise<{ lang: string }> }>;
+
+export async function generateMetadata({
   params,
-}: Readonly<{ params: Promise<{ lang: string }> }>) {
+}: LandingPageProps): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const { pageTitle, pageDescription, coverAlt } = await getDictionary(lang);
+
+  return pageMetadata(lang, "home", {
+    title: pageTitle,
+    description: pageDescription,
+    coverAlt,
+  });
+}
+
+export default async function LandingPage({ params }: LandingPageProps) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const texts = await getDictionary(lang);
@@ -28,7 +46,7 @@ export default async function LandingPage({
 
   return (
     <>
-      <SiteHeader locale={lang} effectsTexts={texts.effects} />
+      <SiteHeader locale={lang} page="home" texts={texts.header} />
       <main className="page-width flex flex-col gap-14 pt-8 pb-14 scene:gap-18 scene:pt-12 scene:pb-18">
         <Opening products={products} texts={texts} />
         <div className="flex flex-col gap-6 scene:gap-10">
@@ -43,10 +61,11 @@ export default async function LandingPage({
         </div>
         <Ideas texts={texts.ideas} />
         <Principles texts={texts.principles} />
-        <RoadmapList
-          groups={getRoadmap(lang)}
+        <RoadmapPreview
+          items={getRoadmapItems(lang, "doing")}
           productNames={productNames}
           texts={texts.roadmap}
+          href={pagePath(lang, "roadmap")}
         />
         <div className="flex flex-col gap-3 scene:flex-row">
           <NewsList
@@ -58,6 +77,7 @@ export default async function LandingPage({
         </div>
       </main>
       <SiteFooter texts={texts.footer} supportLinks={SUPPORT_LINKS} />
+      <FloatingEffects texts={texts.effects} />
       <DemoStage
         locale={lang}
         appNames={productNames}

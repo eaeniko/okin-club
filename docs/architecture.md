@@ -89,6 +89,7 @@ okin-club/
 │                        passes (build-site.mjs, docs/system/site.md)
 ├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ Playwright
 │                        tests; e2e/plans/ the test plans
+├─ ASSETS.md             every file somebody else made: where it came from and its license
 ├─ public/               files served as they are: ads.txt (AdSense authorization of the domain),
 │                        link-cover-<lang>.png (the picture of a shared link)
 └─ src/

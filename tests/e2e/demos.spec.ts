@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { chooseMode, expectModeOnButton } from "./effects-panel";
 
 const PAGES = [
   {
@@ -333,7 +334,7 @@ test("AC-9: using every demo stores nothing, asks nothing outside and breaks no 
     const dialog = page.getByRole("dialog");
     const before = dialog.getByText(action.before, { exact: true });
     await openByClick(page, name);
-    await expect(before).toBeVisible();
+    await expect(before.first()).toBeVisible();
     await dialog.getByRole(action.role, { name: action.name }).first().click();
     await expect(
       dialog.getByText(action.after, { exact: true }).first(),
@@ -343,7 +344,7 @@ test("AC-9: using every demo stores nothing, asks nothing outside and breaks no 
     await expect(dialog).toHaveCount(0);
 
     await openByClick(page, name);
-    await expect(before).toBeVisible();
+    await expect(before.first()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
   }
@@ -363,8 +364,8 @@ test(
   EVERY_BROWSER,
   async ({ page }) => {
     await page.goto("/");
-    const pageControl = page.locator("header").first();
-    await pageControl.getByText("Simple", { exact: true }).click();
+    await chooseMode(page, "Simple");
+    await page.keyboard.press("Escape");
 
     await openByClick(page, "LIT");
     const dialog = page.getByRole("dialog");
@@ -375,9 +376,7 @@ test(
 
     await closeButton(page).click();
     await expect(dialog).toHaveCount(0);
-    await expect(
-      pageControl.getByRole("radio", { name: "Paused" }),
-    ).toBeChecked();
+    await expectModeOnButton(page, "Effects: Paused");
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   },
 );
@@ -391,6 +390,10 @@ for (const width of [195, 320, 390, 760, 1024]) {
     const dialog = page.getByRole("dialog", { name: "Creators" });
     await expect(demoText(page, "Creators")).toBeVisible();
 
+    // Both are read while nothing moves: the demo falls onto the screen.
+    await dialog.evaluate((element) =>
+      Promise.all(element.getAnimations().map(({ finished }) => finished)),
+    );
     const title = await dialog.getByRole("heading", { level: 2 }).boundingBox();
     const close = await dialog
       .getByRole("button", { name: "Fechar" })

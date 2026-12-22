@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import {
-  LANGUAGE_ALTERNATES,
+  languageAlternates,
   LOCALES,
-  LOCALE_URLS,
+  pageUrl,
   SITE_URL,
   type Locale,
+  type SitePage,
 } from "@/lib/locales";
-import type { Dictionary } from "./dictionaries";
 
 // Open Graph writes language and country with an underscore and always asks for the country.
 const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
@@ -19,9 +19,16 @@ const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
 // under any first segment (/xx/opengraph-image.png), running code on every visit.
 const COVER_SIZE = { width: 1200, height: 630 };
 
+type PageTexts = Readonly<{
+  title: string;
+  description: string;
+  coverAlt: string;
+}>;
+
 export function pageMetadata(
   locale: Locale,
-  { pageTitle: title, pageDescription: description, coverAlt }: Dictionary,
+  page: SitePage,
+  { title, description, coverAlt }: PageTexts,
 ): Metadata {
   const cover = {
     url: `/link-cover-${locale}.png`,
@@ -35,15 +42,15 @@ export function pageMetadata(
     title,
     description,
     alternates: {
-      canonical: LOCALE_URLS[locale],
-      languages: LANGUAGE_ALTERNATES,
+      canonical: pageUrl(locale, page),
+      languages: languageAlternates(page),
     },
     openGraph: {
       type: "website",
       siteName: "Okin Club",
       title,
       description,
-      url: LOCALE_URLS[locale],
+      url: pageUrl(locale, page),
       locale: OPEN_GRAPH_LOCALES[locale],
       alternateLocale: LOCALES.filter((other) => other !== locale).map(
         (other) => OPEN_GRAPH_LOCALES[other],

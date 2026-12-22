@@ -11,7 +11,7 @@ function AppCard({
     <a
       href={`#${id}`}
       data-app={id}
-      className="product-light grid h-full items-center gap-x-4 gap-y-3 rounded-3xl border border-border bg-card p-4 transition-colors hover:border-product min-[19rem]:grid-cols-[auto_minmax(0,1fr)_auto] scene:grid-cols-[minmax(0,1fr)_auto] scene:gap-y-4"
+      className="product-light lift grid h-full items-center gap-x-4 gap-y-3 rounded-3xl border border-border bg-card p-4 transition-colors hover:border-product min-[19rem]:grid-cols-[auto_minmax(0,1fr)_auto] scene:grid-cols-[minmax(0,1fr)_auto] scene:gap-y-4"
     >
       <Oki costume={id} className="w-16 scene:w-22" />
       <span className="flex min-w-0 flex-col items-start gap-1.5 scene:col-span-2 scene:col-start-1 scene:row-start-2">

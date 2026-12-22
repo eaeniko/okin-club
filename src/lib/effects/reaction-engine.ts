@@ -5,6 +5,7 @@ import {
   measureWord,
   type LabelStyle,
 } from "./draw-label";
+import { createDrawingClock } from "./drawing-clock";
 import { drawShapes, eraseButton } from "./draw-shapes";
 import { REACTION_LIVES_MS, type ReactionKind } from "./reaction-kinds";
 import { placeReaction, type Rect, type Size } from "./reaction-layout";
@@ -24,10 +25,7 @@ type Shot = DrawnReaction &
     style: LabelStyle;
   }> & { button: Rect };
 
-// Each drawing stays for a moment, like animation made by hand.
 const SECOND_MS = 1000;
-const DRAWINGS_PER_SECOND = 12;
-const DRAWING_MS = SECOND_MS / DRAWINGS_PER_SECOND;
 // The first drawing already shows something: the answer to a click is felt at once.
 const HEAD_START_S = 0.06;
 // More pixels than this cost time on a phone and nobody sees them.
@@ -154,7 +152,7 @@ export function createReactionEngine(
 ): ReactionEngine {
   let shots: Shot[] = [];
   let frame = 0;
-  let drawnMs = 0;
+  const clock = createDrawingClock();
   let seed = 0;
 
   function rest() {
@@ -173,10 +171,7 @@ export function createReactionEngine(
       rest();
       return;
     }
-    if (nowMs - drawnMs >= DRAWING_MS) {
-      drawnMs = nowMs;
-      paint(canvas, shots, nowMs);
-    }
+    if (clock.isDue(nowMs)) paint(canvas, shots, nowMs);
     frame = requestAnimationFrame(drawFrame);
   }
 
@@ -193,7 +188,7 @@ export function createReactionEngine(
       createShot(target, reaction, seed),
     ];
     // The answer to a click does not wait for the next drawing of another reaction.
-    drawnMs = 0;
+    clock.reset();
     if (frame === 0) frame = requestAnimationFrame(drawFrame);
   }
 

@@ -1,8 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
+import {
+  chooseMode,
+  effectsButton,
+  expectModeOnButton,
+  openEffects,
+} from "./effects-panel";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
 const APP_COUNT = 5;
+const PANEL = "#effects-panel";
 const CALL_OKIS = "Call the Okis";
 const PAGES = [
   {
@@ -34,8 +41,7 @@ function readAnimationNames(page: Page) {
 function readBreathingRhythms(page: Page) {
   return page
     .getByRole("main")
-    .getByRole("listitem")
-    .locator(".oki-breathe")
+    .locator('li a[href^="#"] .oki-breathe')
     .evaluateAll((okis) =>
       okis.map((oki) => getComputedStyle(oki).animationDuration),
     );
@@ -56,6 +62,9 @@ for (const { address, group, modes } of PAGES) {
     async ({ page }) => {
       await page.goto(address);
 
+      await expect(page.getByRole("group", { name: group })).toBeHidden();
+      await expectModeOnButton(page, `${group}: ${modes.anime}`);
+      await openEffects(page);
       const control = page.getByRole("group", { name: group });
       await expect(control.getByRole("radio")).toHaveCount(3);
       for (const name of Object.values(modes))
@@ -86,7 +95,7 @@ test(
 test("AC-14: Simple keeps only the blink", EVERY_BROWSER, async ({ page }) => {
   await page.goto("/");
 
-  await page.getByText("Simple", { exact: true }).click();
+  await chooseMode(page, "Simple");
 
   await expect(page.getByRole("radio", { name: "Simple" })).toBeChecked();
   expect(await readAnimationNames(page)).toEqual(["blink"]);
@@ -97,6 +106,8 @@ test(
   EVERY_BROWSER,
   async ({ page }) => {
     await page.goto("/");
+    await effectsButton(page).focus();
+    await page.keyboard.press("Enter");
     await page.getByRole("radio", { name: "Anime" }).focus();
 
     await page.keyboard.press("ArrowRight");
@@ -117,10 +128,11 @@ test(
   EVERY_BROWSER,
   async ({ page, context }) => {
     await page.goto("/");
-    await page.getByText("Paused", { exact: true }).click();
+    await chooseMode(page, "Paused");
     await expect(page.getByRole("radio", { name: "Paused" })).toBeChecked();
 
     await page.reload({ waitUntil: "networkidle" });
+    await openEffects(page);
 
     await expect(page.getByRole("radio", { name: "Anime" })).toBeChecked();
     expect(await readAnimationNames(page)).toContain("breathe");
@@ -142,6 +154,7 @@ test(
       });
     });
     await page.goto("/");
+    await openEffects(page);
 
     await expect(page.getByRole("radio", { name: "Simple" })).toBeChecked();
   },
@@ -155,10 +168,11 @@ test.describe("with reduced motion", () => {
     EVERY_BROWSER,
     async ({ page }) => {
       await page.goto("/");
+      await openEffects(page);
       await expect(page.getByRole("radio", { name: "Paused" })).toBeChecked();
       expect(await readAnimationNames(page)).toEqual([]);
 
-      await page.getByText("Anime", { exact: true }).click();
+      await chooseMode(page, "Anime");
 
       await expect(page.getByRole("radio", { name: "Anime" })).toBeChecked();
       expect(await readAnimationNames(page)).toEqual(
@@ -177,10 +191,10 @@ test.describe("with JavaScript off", () => {
     await page.goto("/");
     expect(await readAnimationStyles(page)).toEqual(["breathe", "blink"]);
 
-    await page.getByText("Paused", { exact: true }).click();
+    await chooseMode(page, "Paused");
     expect(await readAnimationStyles(page)).toEqual(["none"]);
 
-    await page.getByText("Anime", { exact: true }).click();
+    await chooseMode(page, "Anime");
     expect(await readAnimationStyles(page)).toEqual(["breathe", "blink"]);
   });
 
@@ -196,7 +210,7 @@ test.describe("with JavaScript off", () => {
 });
 
 const OPENING_OKIS = 'main li a[href^="#"] svg[data-app]';
-const JUMP_GAP_MS = 120;
+const JUMP_GAP_MS = 80;
 const LOOKING_EYES = ".oki-eyes[transform]";
 
 // Each jump still to come or going on, by the order of its Oki, with the moment it starts.
@@ -248,10 +262,10 @@ for (const { address, modes, callOkis } of PAGES) {
       await expect(button).toBeVisible();
 
       for (const mode of [modes.simple, modes.paused]) {
-        await page.getByText(mode, { exact: true }).click();
+        await chooseMode(page, mode);
         await expect(button).toBeHidden();
       }
-      await page.getByText(modes.anime, { exact: true }).click();
+      await chooseMode(page, modes.anime);
       await expect(button).toBeVisible();
     },
   );
@@ -283,7 +297,7 @@ for (const { mode, left } of [
       await page.mouse.move(10, 10);
       await expect(page.locator(LOOKING_EYES)).toHaveCount(APP_COUNT);
 
-      await page.getByText(mode, { exact: true }).click();
+      await chooseMode(page, mode);
 
       await expect(page.getByRole("radio", { name: mode })).toBeChecked();
       expect(await readAnimationNames(page)).toEqual(left);
@@ -291,7 +305,7 @@ for (const { mode, left } of [
       await waitTwoFrames(page);
       await expect(page.locator(LOOKING_EYES)).toHaveCount(0);
 
-      await page.getByText("Anime", { exact: true }).click();
+      await chooseMode(page, "Anime");
       expect(await readJumps(page)).toEqual([]);
     },
   );
@@ -383,4 +397,126 @@ test.describe("with JavaScript off", () => {
 
     await expect(page.getByText(CALL_OKIS)).toBeHidden();
   });
+});
+
+test(
+  "spec 003, AC-4: the panel closes with Esc or a click outside, and the button names the mode",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.goto("/");
+    await chooseMode(page, "Paused");
+    await expectModeOnButton(page, "Effects: Paused");
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator(PANEL)).toBeHidden();
+    await openEffects(page);
+    await page.mouse.click(5, 300);
+    await expect(page.locator(PANEL)).toBeHidden();
+  },
+);
+
+test("spec 003, AC-4: the panel closes when the keyboard leaves it, so it covers no link", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openEffects(page);
+  await page.getByRole("radio", { name: "Anime" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.locator(PANEL)).toBeVisible();
+
+  await page.keyboard.press("Shift+Tab");
+
+  await expect(page.locator(PANEL)).toBeHidden();
+});
+
+function readFall(page: Page) {
+  return page.getByRole("dialog").evaluate((dialog) =>
+    dialog.getAnimations().map((animation) => ({
+      name:
+        animation instanceof CSSAnimation ? animation.animationName : "other",
+      duration: Number(animation.effect?.getComputedTiming().duration),
+    })),
+  );
+}
+
+test("spec 003, AC-1: in Anime a demo falls onto the screen, in half a second at most", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Try LIT", exact: true }).click();
+  const [fall] = await readFall(page);
+  expect(fall?.name).toBe("demo-fall");
+  expect(fall?.duration).toBeLessThanOrEqual(500);
+  // The word and the dust: something is drawn, though nobody touched the demo, and it goes away.
+  const drawing = page.getByRole("dialog").locator("canvas");
+  await expect.poll(() => drawing.getAttribute("width")).not.toBe("0");
+  await expect.poll(() => drawing.getAttribute("width")).toBe("0");
+});
+
+for (const mode of ["Simple", "Paused"])
+  test(`spec 003, AC-1, AC-3: in ${mode} a demo is just there, and nothing changes shape`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await chooseMode(page, mode);
+    await page.keyboard.press("Escape");
+    const card = page.locator("main .lift").first();
+    await card.hover();
+    await expect(card).toHaveCSS("transform", "none");
+    const button = effectsButton(page);
+    await button.hover();
+    await page.mouse.down();
+    await expect(button).toHaveCSS("transform", "none");
+    await page.mouse.up();
+    await page.keyboard.press("Escape");
+    await page.getByRole("link", { name: "Try LIT", exact: true }).click();
+    expect(await readFall(page)).toEqual([]);
+  });
+
+test("spec 003, AC-3: in Anime a card lifts under the mouse", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const card = page.locator("main .lift").first();
+  await card.hover();
+  await expect(card).not.toHaveCSS("transform", "none");
+});
+
+test("spec 003, AC-3: in Anime a pressed button squashes, and a press on its edge is still a click", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const button = effectsButton(page);
+  const box = await button.boundingBox();
+  if (!box) throw new Error("No button");
+  await page.mouse.move(box.x + box.width / 2, box.y + 1);
+  await page.mouse.down();
+  await expect(button).toHaveCSS("transform", "matrix(1.05, 0, 0, 0.88, 0, 0)");
+  await page.mouse.up();
+
+  await expect(page.locator(PANEL)).toBeVisible();
+});
+
+test("spec 003, AC-3: in Anime a progress bar goes past its place and comes back", async ({
+  page,
+}) => {
+  await page.goto("/#try-skills");
+  const dialog = page.getByRole("dialog");
+  const next = dialog.getByRole("button", { name: /^Watch lesson/ });
+  await expect(next).toBeVisible();
+  const widest = await next.evaluate(async (button) => {
+    const bar = button.closest("section")?.querySelector(".springy-bar");
+    if (!bar || !(button instanceof HTMLElement)) throw new Error("No bar");
+    const readWidth = () => Number.parseFloat(getComputedStyle(bar).width);
+    button.click();
+    const widths: number[] = [];
+    for (let frame = 0; frame < 60; frame += 1) {
+      await new Promise(requestAnimationFrame);
+      widths.push(readWidth());
+    }
+    return { peak: Math.max(...widths), end: widths.at(-1) ?? 0 };
+  });
+
+  expect(widest.end).toBe(65);
+  expect(widest.peak).toBeGreaterThan(65);
 });

@@ -15,6 +15,7 @@ const WORD_SIZES_PX: Record<ReactionKind, number> = {
   save: 32,
   next: 32,
   undo: 30,
+  land: 44,
 };
 const WORD = {
   // In radians: 7 and 5 degrees.

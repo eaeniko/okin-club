@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/locales";
+import type { BranchId } from "./skills-plan";
 import type { AchievementId, CourseId } from "./skills-state";
 
 type SkillsTexts = {
@@ -15,6 +16,22 @@ type SkillsTexts = {
   gain: string;
   courseFinished: string;
   achievementUnlocked: (name: string) => string;
+  screensLabel: string;
+  screens: Record<"shelf" | "tree", string>;
+  platforms: Record<"all" | "A" | "B" | "C", string>;
+  whereYouStopped: string;
+  watchLesson: (lesson: number) => string;
+  suggestion: string;
+  whyClose: (left: number) => string;
+  whyNew: string;
+  doItNow: string;
+  weekGoal: string;
+  goalReached: string;
+  treeHint: string;
+  branches: Record<BranchId, string>;
+  level: (level: number) => string;
+  notStarted: string;
+  practice: string;
 };
 
 export const SKILLS_TEXTS: Record<Locale, SkillsTexts> = {
@@ -52,6 +69,31 @@ export const SKILLS_TEXTS: Record<Locale, SkillsTexts> = {
     gain: "+1 lesson",
     courseFinished: "Course finished!",
     achievementUnlocked: (name) => `Achievement unlocked: ${name}.`,
+    screensLabel: "Screens of Skills",
+    screens: { shelf: "Courses", tree: "Skill tree" },
+    platforms: {
+      all: "All",
+      A: "Platform A",
+      B: "Platform B",
+      C: "Platform C",
+    },
+    whereYouStopped: "Continue where you left off",
+    watchLesson: (lesson) => `Watch lesson ${String(lesson)}`,
+    suggestion: "Suggestion for today",
+    whyClose: (left) =>
+      left === 1
+        ? "Only 1 lesson left: you finish it today."
+        : `The next one to finish: ${String(left)} lessons left.`,
+    whyNew: "You have not opened this one yet.",
+    doItNow: "Do it now",
+    weekGoal: "Goal of the week",
+    goalReached: "Goal of the week reached!",
+    treeHint:
+      "Each lesson fills a skill. Every 10 lessons, it goes up a level.",
+    branches: { code: "Code", create: "Create", communicate: "Communicate" },
+    level: (level) => `Level ${String(level)}`,
+    notStarted: "Not started",
+    practice: "Practice",
   },
   pt: {
     platform: "Plataforma",
@@ -87,5 +129,30 @@ export const SKILLS_TEXTS: Record<Locale, SkillsTexts> = {
     gain: "+1 aula",
     courseFinished: "Curso concluído!",
     achievementUnlocked: (name) => `Conquista desbloqueada: ${name}.`,
+    screensLabel: "Telas do Skills",
+    screens: { shelf: "Cursos", tree: "Árvore de habilidades" },
+    platforms: {
+      all: "Todas",
+      A: "Plataforma A",
+      B: "Plataforma B",
+      C: "Plataforma C",
+    },
+    whereYouStopped: "Continuar de onde parou",
+    watchLesson: (lesson) => `Ver a aula ${String(lesson)}`,
+    suggestion: "Sugestão de hoje",
+    whyClose: (left) =>
+      left === 1
+        ? "Falta só 1 aula: você termina hoje."
+        : `É o próximo a terminar: faltam ${String(left)} aulas.`,
+    whyNew: "Esse você ainda não abriu.",
+    doItNow: "Fazer agora",
+    weekGoal: "Meta da semana",
+    goalReached: "Meta da semana batida!",
+    treeHint:
+      "Cada aula preenche uma habilidade. A cada 10 aulas, ela sobe de nível.",
+    branches: { code: "Programar", create: "Criar", communicate: "Comunicar" },
+    level: (level) => `Nível ${String(level)}`,
+    notStarted: "Não começou",
+    practice: "Praticar",
   },
 };

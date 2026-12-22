@@ -24,8 +24,13 @@ describe("createReactionRate", () => {
 });
 
 describe("REACTION_LIVES_MS", () => {
-  it.each(REACTION_KINDS)("AC-18: %s lasts at most 1.5 s", (kind) => {
-    expect(REACTION_LIVES_MS[kind]).toBeGreaterThan(0);
-    expect(REACTION_LIVES_MS[kind]).toBeLessThanOrEqual(1500);
-  });
+  it.each(REACTION_KINDS)(
+    "AC-18, spec 003 AC-2: %s is over in 0.9 s, an unlock in 1.2 s",
+    (kind) => {
+      expect(REACTION_LIVES_MS[kind]).toBeGreaterThan(0);
+      expect(REACTION_LIVES_MS[kind]).toBeLessThanOrEqual(
+        kind === "unlock" ? 1200 : 900,
+      );
+    },
+  );
 });

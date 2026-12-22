@@ -9,6 +9,7 @@ Every change with logic starts from a spec you approved. This file is the **inde
 |---|---|---|---|---|
 | 001 | ["Under construction" page](001-under-construction/spec.md) | normal | done | 2026-12-21 |
 | 002 | [Landing with apps you can try](002-landing/spec.md) | large | done | 2026-12-22 |
+| 003 | [The landing gets its life back](003-landing-fidelity/spec.md) | normal | done | 2026-12-22 |
 
 Status: **draft** (being written) → **approved** (you approved it, it can be planned) → **in progress**
 (plan and code) → **done** (merged, `docs/system/` updated). Or **abandoned** (say why in the spec).

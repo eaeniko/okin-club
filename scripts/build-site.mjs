@@ -10,8 +10,8 @@ import { compareScriptHashes, inlineScriptHashes } from "./inline-script-hashes.
 import { findPolicyProblems, readShippedPolicy } from "./shipped-policy.mjs";
 
 const BUILD_FILE = ".site-build.json";
-// The two pages, and any address that gets the 404.
-const ADDRESSES = ["/", "/pt", "/no-such-page"];
+// Every page, and any address that gets the 404.
+const ADDRESSES = ["/", "/pt", "/roadmap", "/pt/roadmap", "/no-such-page"];
 const nextCommand = createRequire(import.meta.url).resolve("next/dist/bin/next");
 const buildId = randomUUID();
 

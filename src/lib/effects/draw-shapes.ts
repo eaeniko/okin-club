@@ -217,12 +217,29 @@ const LAST_SPARKLES: Sparkles = {
   count: 9,
   radius: 16,
   distance: 62,
-  startS: 0.2,
-  gapS: 0.08,
+  startS: 0.16,
+  gapS: 0.07,
   lifeS: 0.42,
 };
 const SMALL = 0.55;
 const SMOKE: Puffs = { distance: 9, scale: 1.1, drift: 26 };
+
+const DUST: Puffs = { distance: 30, scale: 1.8, drift: -40 };
+const DUST_WIDTH = 160;
+// Dust at the two bottom corners of the screen, where the demo hits the ground.
+function drawGroundDust(ctx: Canvas, scene: ShapeScene, time: number) {
+  const { button, screen } = scene;
+  for (const cornerX of [0, screen.width]) {
+    ctx.save();
+    ctx.translate(
+      cornerX - (button.x + button.width / 2),
+      screen.height - (button.y + button.height / 2),
+    );
+    const ground = { ...button, width: DUST_WIDTH };
+    drawPuffs(ctx, { ...scene, button: ground }, time, DUST);
+    ctx.restore();
+  }
+}
 
 const SHAPES: Record<
   ReactionKind,
@@ -245,6 +262,11 @@ const SHAPES: Record<
   undo(ctx, scene, time) {
     drawPuffs(ctx, scene, time, SMOKE);
     fadeDrawing(ctx, scene, fadePart(time));
+  },
+  land(ctx, scene, time) {
+    drawGroundDust(ctx, scene, time);
+    fadeDrawing(ctx, scene, fadePart(time));
+    drawRays(ctx, scene, time, SMALL);
   },
 };
 

@@ -107,8 +107,9 @@ names, 600 for buttons). A 12px (0.75rem) floor for captions only; interface at 
 ## Layout
 One column up to 77.5rem wide, text aligned to the left, title up to 58rem. A fluid layout: it works from 320px
 wide (the WCAG reflow criterion) up to a large screen, with no horizontal scroll, and a phone zoomed to 200%
-(195px) still shows everything. From 47.5rem (760px, the `scene` breakpoint) the header fits in one line and stays
-at the top, and cards stand side by side; below it only the effects control stays at the top. Five cards never
+(195px) still shows everything. The header has only the logo, "Roadmap"
+and the other language: one line at any width, always at the top. From 47.5rem (760px, the `scene` breakpoint) cards
+stand side by side. Five cards never
 leave a gap: one column, then three and two, then five.
 
 ## Elevation & Depth
@@ -130,7 +131,12 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   smaller than 16px: below it, an iPhone zooms in. Focus: the 3px `ring` outline of every control, with the border as
   it is.
 - **Effects control:** three radio buttons in a `secondary` pill, 44px high; the chosen one is `foreground`
-  with dark text. It lives in the header and never floats over the content.
+  with dark text. On a page it opens from one small button at the bottom right corner, which names the current mode;
+  the footer leaves room for the button. In a demo it is in the top bar.
+- **Picture:** a photo of the theme of a course or a title, never an official cover, poster or logo. CC0 only, with a line
+  in `ASSETS.md`. Text over it is white on black at 75%.
+- **Choice buttons:** the screens of a demo, or a filter: pills with a `brand-outline` border, the chosen one
+  `foreground` with dark text.
 - **Oki in costume:** the same white body for every app; only the costume and the eyes change. Skills: graduation
   cap; LIT: a bolt and focused eyes; Tracker: cinema glasses; Forum: speech bubble; Creators: headphones and
   happy eyes. Without a costume it is the Okin itself.
@@ -155,6 +161,10 @@ the Tracker's example search (spec 002, AC-12). Any motion that lasts more than 
 control (WCAG 2.2.2), and pausing leaves the eyes open. Three modes: **Anime** (everything), **Simple** (only
 the blink) and **Paused** (nothing). With `prefers-reduced-motion` the page starts Paused; only the person's own
 choice, on this page, turns motion on. Interface transitions: 150 to 250 ms, only in Anime.
+
+Motion is quick and has weight: a demo falls and lands in 400 ms, with a word and dust; a pressed button squashes; a card
+lifts under the mouse; a bar goes a little past its place and comes back. A reaction is over in 0.9 s (an unlock, 1.2 s),
+at 24 drawings a second. Under a shape that moves, the place it left still answers to the mouse.
 
 ## Voice and tone
 Short, warm and concrete, with no hype and no promise of a date. In Portuguese the brand is masculine ("o
@@ -203,4 +213,7 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
 (2026-11-12)". -->
 - Mascots in several colors together look messy: every Oki has the same white body, and only the costume has
   color (2026-12-20, changed by spec 002 on 2026-12-21).
-- A bar floating over the page covered the cards on a phone: controls stay in the header (2026-12-21).
+- A bar floating over the page covered the cards on a phone (2026-12-21). What floats is one small button at the corner,
+  closed until someone asks: the header stays free for the pages (2026-12-22, replaces "controls stay in the header").
+- Motion that takes its time looks slow, not calm: 12 drawings a second and 1.5 s reactions were too much (2026-12-22).
+- Cards with only text and color look like a prototype: a course or a title has a picture (2026-12-22).

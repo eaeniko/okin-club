@@ -13,9 +13,12 @@ const PAGES = [
     languageTag: "pt-BR",
     mainSentence: "O Okin transforma o dia a dia em um jogo que você controla.",
   },
+  { address: "/roadmap", languageTag: "en", mainSentence: "Roadmap" },
+  { address: "/pt/roadmap", languageTag: "pt-BR", mainSentence: "Roadmap" },
 ];
 
 const REDIRECTS = [
+  { source: "/en/roadmap", target: "/roadmap" },
   { source: "/en", target: "/" },
   { source: "/pt-br", target: "/pt" },
   { source: "/pt-BR", target: "/pt" },

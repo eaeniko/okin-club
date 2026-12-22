@@ -1,185 +1,129 @@
 "use client";
 
 import { useState } from "react";
-import { HEXAGON_PATH } from "@/components/ui/character-shapes";
 import { useReaction } from "@/components/ui/reaction-layer";
-import { ActionButton } from "../action-button";
+import { ChoiceButtons } from "../choice-buttons";
 import type { DemoProps } from "../demo-registry";
-import { ProgressBar } from "../progress-bar";
-import { CourseCover } from "./course-cover";
+import { CourseCard } from "./course-card";
+import { SkillTree } from "./skill-tree";
+import { Achievements } from "./skills-achievements";
 import {
-  ACHIEVEMENT_IDS,
+  currentCourse,
+  FIRST_COURSE,
+  hasReachedGoal,
+  INITIAL_WEEK,
+  suggestCourse,
+} from "./skills-plan";
+import {
   continueLesson,
   COURSES,
-  coursePercent,
   INITIAL_LESSONS,
   isFinished,
   openAchievements,
   type Course,
-  type SkillsState,
 } from "./skills-state";
 import { SKILLS_TEXTS } from "./skills-texts";
+import { SkillsToday } from "./skills-today";
 
-function Achievements({ locale, state }: DemoProps & { state: SkillsState }) {
-  const texts = SKILLS_TEXTS[locale];
-  const open = openAchievements(state);
-
-  return (
-    <section className="flex flex-col gap-3">
-      <h3 className="text-xl font-semibold">{texts.achievementsTitle}</h3>
-      <ul className="grid gap-2 scene:grid-cols-3 scene:gap-4">
-        {ACHIEVEMENT_IDS.map((id) => {
-          const { name, goal } = texts.achievements[id];
-          const isOpen = open.includes(id);
-          return (
-            <li
-              key={id}
-              className={`flex items-center gap-3 rounded-2xl border px-3 py-2 transition-colors scene:p-4 ${
-                isOpen
-                  ? "border-product bg-product/15"
-                  : "border-dashed border-brand-outline"
-              }`}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="14 12 92 96"
-                strokeWidth="6"
-                className="w-9 flex-none scene:w-11"
-              >
-                <path
-                  d={HEXAGON_PATH}
-                  strokeDasharray={isOpen ? undefined : "14 12"}
-                  className={
-                    isOpen
-                      ? "fill-product stroke-product"
-                      : "fill-none stroke-brand-outline"
-                  }
-                />
-                {isOpen && (
-                  <path
-                    d="M42 61L55 74L79 47"
-                    strokeWidth="11"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="fill-none stroke-on-product"
-                  />
-                )}
-              </svg>
-              <p className="flex min-w-0 flex-col">
-                <span className="leading-snug font-semibold">{name}</span>
-                <span className="text-sm text-muted-foreground">
-                  {isOpen ? texts.unlocked : goal}
-                </span>
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-type CourseCardProps = DemoProps &
-  Readonly<{
-    course: Course;
-    state: SkillsState;
-    onContinue: (button: HTMLButtonElement) => void;
-  }>;
-
-function CourseCard({ locale, course, state, onContinue }: CourseCardProps) {
-  const texts = SKILLS_TEXTS[locale];
-  const { id, platform, lessons } = course;
-  const percent = coursePercent(state, id);
-  const isOver = isFinished(state, id);
-  const nextStep = state[id] === 0 ? texts.start : texts.continue;
-
-  return (
-    <li
-      className={`flex overflow-hidden rounded-2xl border bg-card transition-colors scene:flex-col ${isOver ? "border-product" : "border-border"}`}
-    >
-      <CourseCover
-        course={id}
-        className="w-20 flex-none max-[19rem]:hidden scene:h-28 scene:w-full"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
-        <div>
-          <h4 className="text-lg leading-snug font-semibold">
-            {texts.courses[id]}
-          </h4>
-          <p className="text-sm text-muted-foreground">
-            {texts.platform} {platform}
-          </p>
-        </div>
-        <div className="mt-auto flex flex-col gap-1.5">
-          <ProgressBar percent={percent} />
-          <p className="flex flex-wrap justify-between gap-x-3 text-sm">
-            <span className="text-muted-foreground">
-              {texts.lessonsDone(state[id], lessons)}
-            </span>
-            <span className="font-semibold">{percent}%</span>
-          </p>
-        </div>
-        <div>
-          <ActionButton
-            label={isOver ? texts.finished : nextStep}
-            subject={texts.courses[id]}
-            isOver={isOver}
-            onAct={onContinue}
-          />
-        </div>
-      </div>
-    </li>
-  );
-}
+const SCREENS = ["shelf", "tree"] as const;
+const PLATFORMS = ["all", "A", "B", "C"] as const;
+type PlatformChoice = (typeof PLATFORMS)[number];
 
 export default function SkillsDemo({ locale }: DemoProps) {
   const texts = SKILLS_TEXTS[locale];
   const react = useReaction();
   const [state, setState] = useState(INITIAL_LESSONS);
+  const [week, setWeek] = useState(INITIAL_WEEK);
+  const [lastCourse, setLastCourse] = useState(FIRST_COURSE);
+  const [screen, setScreen] = useState<(typeof SCREENS)[number]>("shelf");
+  const [platform, setPlatform] = useState<PlatformChoice>("all");
+  const current = currentCourse(state, lastCourse);
 
   function continueCourse({ id, lessons }: Course, button: HTMLButtonElement) {
     const next = continueLesson(state, id);
     setState(next);
+    setWeek(week + 1);
 
-    const progress = `${texts.courses[id]}: ${texts.lessonsDone(next[id], lessons)}.`;
-    const message = isFinished(next, id)
-      ? `${progress} ${texts.courseFinished}`
-      : progress;
+    const isGoalReached = hasReachedGoal(week + 1);
     const openBefore = openAchievements(state);
     const unlocked = openAchievements(next).find(
       (achievement) => !openBefore.includes(achievement),
     );
-    if (unlocked === undefined) {
-      react(button, { kind: "complete", gain: texts.gain, message });
-      return;
-    }
-    const { name } = texts.achievements[unlocked];
+    const achievement = unlocked && texts.achievements[unlocked].name;
+    const message = [
+      `${texts.courses[id]}: ${texts.lessonsDone(next[id], lessons)}.`,
+      isFinished(next, id) && texts.courseFinished,
+      achievement && texts.achievementUnlocked(achievement),
+      isGoalReached && texts.goalReached,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    // The goal comes once; the achievement stays written in its list.
+    const prize = isGoalReached ? texts.goalReached : (achievement ?? null);
     react(button, {
-      kind: "unlock",
-      gain: name,
-      message: `${message} ${texts.achievementUnlocked(name)}`,
+      kind: prize === null ? "complete" : "unlock",
+      gain: prize ?? texts.gain,
+      message,
     });
+  }
+
+  // The two cards on top stay in place after their own buttons: only the shelf and the tree change the course above.
+  function openCourse(course: Course, button: HTMLButtonElement) {
+    continueCourse(course, button);
+    if (state[course.id] + 1 < course.lessons) setLastCourse(course.id);
   }
 
   return (
     <div className="flex flex-col gap-8">
-      <Achievements locale={locale} state={state} />
-      <section className="flex flex-col gap-3">
-        <h3 className="text-xl font-semibold">{texts.shelf}</h3>
-        <ul className="grid gap-3 scene:grid-cols-2 scene:gap-4 lg:grid-cols-3">
-          {COURSES.map((course) => (
-            <CourseCard
-              key={course.id}
-              locale={locale}
-              course={course}
-              state={state}
-              onContinue={(button) => {
-                continueCourse(course, button);
-              }}
+      <ChoiceButtons
+        label={texts.screensLabel}
+        choices={SCREENS}
+        names={texts.screens}
+        chosen={screen}
+        onChoose={setScreen}
+      />
+      {screen === "tree" ? (
+        <div className="enter">
+          <SkillTree locale={locale} state={state} onContinue={openCourse} />
+        </div>
+      ) : (
+        <div className="enter flex flex-col gap-8">
+          <SkillsToday
+            locale={locale}
+            state={state}
+            week={week}
+            current={current}
+            suggested={suggestCourse(state, current?.id)}
+            onContinue={continueCourse}
+          />
+          <section className="flex flex-col gap-4">
+            <h3 className="text-xl font-semibold">{texts.shelf}</h3>
+            <ChoiceButtons
+              label={texts.platform}
+              choices={PLATFORMS}
+              names={texts.platforms}
+              chosen={platform}
+              onChoose={setPlatform}
             />
-          ))}
-        </ul>
-      </section>
+            <ul className="grid gap-3 scene:grid-cols-2 scene:gap-4 lg:grid-cols-3">
+              {COURSES.filter(
+                (course) => platform === "all" || course.platform === platform,
+              ).map((course) => (
+                <CourseCard
+                  key={course.id}
+                  locale={locale}
+                  course={course}
+                  state={state}
+                  onContinue={(button) => {
+                    openCourse(course, button);
+                  }}
+                />
+              ))}
+            </ul>
+          </section>
+          <Achievements locale={locale} state={state} />
+        </div>
+      )}
     </div>
   );
 }

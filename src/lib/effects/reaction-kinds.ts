@@ -6,6 +6,8 @@ export const REACTION_KINDS = [
   "save",
   "next",
   "undo",
+  // The demo hitting the ground when it opens.
+  "land",
 ] as const;
 export type ReactionKind = (typeof REACTION_KINDS)[number];
 
@@ -16,13 +18,14 @@ export type Reaction = Readonly<{
   message: string;
 }>;
 
-// At most 1.5 s, drawn or still (AC-18).
+// At most 0.9 s, drawn or still, and 1.2 s for an unlock (spec 003, AC-2).
 export const REACTION_LIVES_MS: Record<ReactionKind, number> = {
-  complete: 1200,
-  unlock: 1500,
-  save: 1050,
-  next: 1050,
-  undo: 1000,
+  complete: 900,
+  unlock: 1200,
+  save: 800,
+  next: 800,
+  undo: 750,
+  land: 700,
 };
 
 export const SOUND_WORDS: Record<Locale, Record<ReactionKind, string>> = {
@@ -32,6 +35,7 @@ export const SOUND_WORDS: Record<Locale, Record<ReactionKind, string>> = {
     save: "DING!",
     next: "WHOOSH!",
     undo: "POOF!",
+    land: "BAM!",
   },
   pt: {
     complete: "PÁ!",
@@ -39,5 +43,6 @@ export const SOUND_WORDS: Record<Locale, Record<ReactionKind, string>> = {
     save: "PLIM!",
     next: "VUSH!",
     undo: "PUF!",
+    land: "TUM!",
   },
 };

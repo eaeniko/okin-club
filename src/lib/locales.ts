@@ -20,15 +20,28 @@ export const LANGUAGE_NAMES: Record<Locale, string> = {
   pt: "Português",
 };
 
+// The pages of the site, by the address each one has after the language.
+const PAGE_PATHS = { home: "", roadmap: "/roadmap" } as const;
+export type SitePage = keyof typeof PAGE_PATHS;
+export const SITE_PAGES = ["home", "roadmap"] as const satisfies SitePage[];
+
+export function pagePath(locale: Locale, page: SitePage): string {
+  const path = `${LOCALE_PATHS[locale]}${PAGE_PATHS[page]}`;
+  // English lives at the root, so its other pages would start with two slashes.
+  return path.replace("//", "/");
+}
+
 // The root has no final slash, as Next.js writes it in the canonical link.
-export const LOCALE_URLS: Record<Locale, string> = {
-  en: SITE_URL,
-  pt: `${SITE_URL}${LOCALE_PATHS.pt}`,
-};
+export function pageUrl(locale: Locale, page: SitePage): string {
+  const path = pagePath(locale, page);
+  return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
+}
 
 // What search engines read as hreflang: each language tag and the address of its page.
-export const LANGUAGE_ALTERNATES = {
-  [LANGUAGE_TAGS.en]: LOCALE_URLS.en,
-  [LANGUAGE_TAGS.pt]: LOCALE_URLS.pt,
-  "x-default": LOCALE_URLS.en,
-};
+export function languageAlternates(page: SitePage) {
+  return {
+    [LANGUAGE_TAGS.en]: pageUrl("en", page),
+    [LANGUAGE_TAGS.pt]: pageUrl("pt", page),
+    "x-default": pageUrl("en", page),
+  };
+}

@@ -4,8 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { eyeOffset } from "@/lib/effects/eye-offset";
 import { useEffectsMode } from "@/lib/effects/use-effects-mode";
 
-const JUMP_MS = 600;
-const JUMP_GAP_MS = 120;
+const JUMP_MS = 450;
+const JUMP_GAP_MS = 80;
 const JUMP: Keyframe[] = [
   { transform: "none", easing: "ease-in" },
   { transform: "scale(1.08, 0.88)", offset: 0.18, easing: "ease-out" },

@@ -13,11 +13,13 @@ const LOADING_TEXT_DELAY_MS = 300;
 
 // The effects come with the demo, so the page itself does not carry them.
 async function loadDemo(app: AppId) {
-  const [{ default: Demo }, { ReactionLayer }] = await Promise.all([
-    DEMO_LOADERS[app](),
-    import("@/components/ui/reaction-layer"),
-  ]);
-  return { Demo, ReactionLayer };
+  const [{ default: Demo }, { ReactionLayer }, { DemoLanding }] =
+    await Promise.all([
+      DEMO_LOADERS[app](),
+      import("@/components/ui/reaction-layer"),
+      import("./demo-landing"),
+    ]);
+  return { Demo, ReactionLayer, DemoLanding };
 }
 
 export type DemoContentTexts = Readonly<{
@@ -89,6 +91,7 @@ export function DemoContent({ app, locale, titleId, texts }: DemoContentProps) {
       <div className="page-width py-6 scene:py-10">
         {loaded && (
           <loaded.ReactionLayer locale={locale}>
+            <loaded.DemoLanding />
             <loaded.Demo locale={locale} />
           </loaded.ReactionLayer>
         )}

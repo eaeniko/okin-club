@@ -269,3 +269,79 @@ describe("TrackerDemo", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+describe("TrackerDemo, the other screens", () => {
+  function open(screenName: string) {
+    fireEvent.click(screen.getByRole("button", { name: screenName }));
+  }
+
+  function press(name: string) {
+    const button = screen.getByRole("button", { name });
+    fireEvent.click(button);
+    return button;
+  }
+
+  it("spec 003, AC-18: the diary reads the book to its end, and its button does nothing more", () => {
+    render(<TrackerDemo locale="en" />);
+    open("Diary");
+    const button = press("+25 pages Dune");
+    expect(screen.getByText("Page 337 of 412")).toBeDefined();
+    expect(react).toHaveBeenLastCalledWith(button, {
+      kind: "next",
+      gain: "+25",
+      message: "Dune: Page 337 of 412.",
+    });
+
+    for (let chapter = 0; chapter < 5; chapter += 1) fireEvent.click(button);
+    expect(react).toHaveBeenCalledTimes(4);
+    expect(react).toHaveBeenLastCalledWith(button, {
+      kind: "unlock",
+      gain: "Book finished!",
+      message: "Dune: Page 412 of 412. Book finished!",
+    });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("AC-18: the stars are a choice of one", () => {
+    render(<TrackerDemo locale="pt" />);
+    open("Diário");
+    press("2 estrelas");
+    const pressed = screen
+      .getAllByRole("button", { pressed: true })
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    expect(pressed).toEqual(["Diário", "2 estrelas"]);
+  });
+
+  it("spec 003, AC-19: the last episode finishes the season, and the year counts it", () => {
+    render(<TrackerDemo locale="en" />);
+    open("Episodes");
+    const button = press("+1 episode Arcane");
+    expect(react).toHaveBeenLastCalledWith(button, {
+      kind: "unlock",
+      gain: "Season finished!",
+      message: "Arcane: 9 of 9 episodes. Season finished!",
+    });
+
+    open("Your year");
+    expect(screen.getByText("213")).toBeDefined();
+  });
+
+  it("AC-19: the Top 4 mixes kinds", () => {
+    render(<TrackerDemo locale="en" />);
+    open("Profile");
+    const kinds = ["Film", "Game", "Book", "Series"];
+    const top = screen.getAllByRole("listitem").map((item) => item.textContent);
+    expect(top).toHaveLength(kinds.length);
+    kinds.forEach((kind, index) => {
+      expect(top[index]).toContain(kind);
+    });
+  });
+
+  it("AC-19: what was written in the search is still there after another screen", () => {
+    render(<TrackerDemo locale="en" />);
+    search("Zelda");
+    open("Diary");
+    open("Search");
+    expect(field().value).toBe("Zelda");
+  });
+});
