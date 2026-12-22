@@ -30,7 +30,8 @@ jobs:
   # The job name becomes the status check "ci" (required in the main ruleset).
   ci:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The site builds twice and is tested in three browsers, whose install alone may take 8 minutes.
+    timeout-minutes: 25
     permissions:
       contents: read
     env:

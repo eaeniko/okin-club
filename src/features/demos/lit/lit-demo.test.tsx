@@ -142,6 +142,12 @@ describe("LitDemo", () => {
     );
   });
 
+  it("AC-9: a spell checker that works online never gets the text", () => {
+    render(<LitDemo locale="en" />);
+
+    expect(field().getAttribute("spellcheck")).toBe("false");
+  });
+
   it("AC-10: an example fills the field", () => {
     render(<LitDemo locale="pt" />);
 

@@ -2,7 +2,9 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
-const LONGEST_LIFE_MS = 1500;
+// The rule is 1.5 s, and reaction-rate.test.ts checks it. Here the clock is the one of a machine that may
+// be slow: this only says that the drawing goes away.
+const GONE_BY_MS = 5000;
 // What it takes to reach the reaction and the control it comes from.
 type DemoAction = Readonly<{
   app: string;
@@ -91,7 +93,7 @@ type Paint = { ageMs: number; all: number; onButton: number };
 // Clicks the action and looks at the canvas about twelve times a second until it is empty again.
 function recordReaction(action: Locator, clearArea = "*") {
   return action.evaluate(
-    async (button, { longestMs, area }) => {
+    async (button, { goneByMs, area }) => {
       const canvas = document.querySelector("canvas");
       const ctx = canvas?.getContext("2d");
       const clearElement = button.closest(area);
@@ -151,10 +153,10 @@ function recordReaction(action: Locator, clearArea = "*") {
             onButton: countPainted(text),
           });
         }
-      } while (canvas.width > 0 && ageMs < longestMs * 2);
+      } while (canvas.width > 0 && ageMs < goneByMs);
       return { isEmptyBefore, paints, lifeMs: ageMs };
     },
-    { longestMs: LONGEST_LIFE_MS, area: clearArea },
+    { goneByMs: GONE_BY_MS, area: clearArea },
   );
 }
 
@@ -182,7 +184,7 @@ for (const demo of DEMOS) {
     expect(paints.filter(({ onButton }) => onButton > 0)).toEqual([]);
     const early = paints.filter(({ ageMs }) => ageMs < 700);
     expect(Math.min(...early.map(({ all }) => all))).toBeGreaterThan(500);
-    expect(lifeMs).toBeLessThan(LONGEST_LIFE_MS + 100);
+    expect(lifeMs).toBeLessThan(GONE_BY_MS);
   });
 }
 

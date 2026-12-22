@@ -37,6 +37,8 @@ export function TitleSearch({
           value={query}
           maxLength={QUERY_MAX_LENGTH}
           autoComplete="off"
+          // Some browsers check the spelling online: what is typed here never leaves the page (AC-9).
+          spellCheck={false}
           enterKeyHint="search"
           onFocus={({ currentTarget }) => {
             // The whole word has to be in the field before it is selected.

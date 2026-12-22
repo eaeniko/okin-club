@@ -1,0 +1,103 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Runs in the three engines (playwright.config.ts).
+const EVERY_BROWSER = { tag: "@every-browser" };
+// Letters only, so that no encoding hides it in an address.
+const MARKER = "qzxprivatemarker";
+
+// Everything that leaves the page or that a tool of the browser could keep.
+function watchPage(page: Page) {
+  const seen = { requests: [] as string[], messages: [] as string[] };
+  page.on("request", (request) => {
+    seen.requests.push(`${request.url()} ${request.postData() ?? ""}`);
+  });
+  page.on("console", (message) => seen.messages.push(message.text()));
+  page.on("pageerror", (error) => seen.messages.push(error.message));
+  return seen;
+}
+
+async function readKept(page: Page) {
+  const cookies = await page.context().cookies();
+  const inPage = await page.evaluate(async () => ({
+    local: Object.entries(localStorage),
+    session: Object.entries(sessionStorage),
+    // An older browser has the storage but not the list.
+    databases:
+      "databases" in indexedDB
+        ? (await indexedDB.databases()).map(({ name }) => name)
+        : [],
+  }));
+  return { cookies, ...inPage };
+}
+
+async function expectNothingLeft(
+  page: Page,
+  { requests, messages }: ReturnType<typeof watchPage>,
+) {
+  // Proves that the requests were seen: the demo itself is downloaded.
+  expect(requests.length).toBeGreaterThan(0);
+  expect(requests.filter((request) => request.includes(MARKER))).toEqual([]);
+  expect(messages.filter((message) => message.includes(MARKER))).toEqual([]);
+  expect(page.url()).not.toContain(MARKER);
+  expect(await readKept(page)).toEqual({
+    cookies: [],
+    local: [],
+    session: [],
+    databases: [],
+  });
+}
+
+async function reopen(page: Page, app: string) {
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.locator(`a[href="#try-${app}"]`).first().click();
+  await expect(page.getByRole("dialog").getByRole("textbox")).toBeVisible();
+}
+
+test(
+  "AC-9: a task written in LIT is sent nowhere, kept nowhere and gone when the demo opens again",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    const seen = watchPage(page);
+    await page.goto("/#try-lit");
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+
+    await dialog.getByRole("textbox").pressSequentially(MARKER);
+    await dialog.getByRole("button", { name: "Add", exact: true }).click();
+    await dialog.getByRole("checkbox", { name: MARKER }).check();
+    await expect(dialog.getByRole("status")).toContainText(MARKER);
+    await expectNothingLeft(page, seen);
+    await reopen(page, "lit");
+    await expect(dialog.getByRole("textbox")).toHaveValue("");
+    await expect(page.getByText(MARKER)).toHaveCount(0);
+    await expectNothingLeft(page, seen);
+  },
+);
+
+test(
+  "AC-9: a search, a saved title and a suggestion in the Tracker are sent nowhere, kept nowhere and gone when the demo opens again",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    const seen = watchPage(page);
+    await page.goto("/#try-tracker");
+    const dialog = page.getByRole("dialog", { name: "Tracker" });
+    const field = dialog.getByRole("textbox");
+
+    await field.fill("dune");
+    await dialog.getByRole("button", { name: "Save Dune (Book)" }).click();
+    await expect(dialog.getByRole("status")).toContainText("on your shelf");
+    await field.fill("");
+    await field.pressSequentially(MARKER);
+    await dialog.getByRole("button", { name: "Suggest title" }).click();
+    await expect(dialog.getByRole("status")).toContainText("nothing was sent");
+    await expectNothingLeft(page, seen);
+    await reopen(page, "tracker");
+    await expect(field).not.toHaveValue(MARKER);
+    await expect(page.getByText(MARKER)).toHaveCount(0);
+    await field.fill("dune");
+    await expect(
+      dialog.getByRole("button", { name: "Save Dune (Book)" }),
+    ).toBeVisible();
+    await expectNothingLeft(page, seen);
+  },
+);
