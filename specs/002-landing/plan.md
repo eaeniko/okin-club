@@ -123,14 +123,14 @@ useEffectsMode(): [EffectsMode, (mode: EffectsMode) => void]; // the header's ra
 
 **Produces:** links `<a href="#try-<app>">`; section ids `skills`, `lit`, `tracker`, `forum`, `creators`;
 `SUPPORT_LINKS: NamedLink[]` (empty until the owner gives the Ko-fi address).
-- [ ] Browser tests in both languages: the nine parts in order (by their headings); the five apps in order with sentence,
+- [x] Browser tests in both languages: the nine parts in order (by their headings); the five apps in order with sentence,
   audience, state and two links to the demo; no link to `*.okin.club`; the waitlist button disabled; no text field; the six
   social links; no "Ko-fi"; dates of the news by `Intl` in each language; no sideways scroll at 320 px and at 195 px.
-- [ ] Component test: the footer shows a support link when it gets one.
-- [ ] A showcase is `aria-hidden` art inside one link named "Open the {app} demo". The header sticks to the top on wide
+- [x] Component test: the footer shows a support link when it gets one.
+- [x] A showcase is `aria-hidden` art inside one link named "Open the {app} demo". The header sticks to the top on wide
   screens; below 47.5rem only the effects control does, in one line, and it never covers a focused element
   (`scroll-padding-top`).
-- [ ] Commit `feat(site): replace the under construction page with the landing`
+- [x] Commit `feat(site): replace the under construction page with the landing`
 
 ### Task 5: a demo over the whole screen (AC-7, AC-8, AC-9, AC-13)
 **Files:** `src/features/demos/{demo-stage.tsx,demo-address.ts,demo-registry.ts}` + tests; `tests/e2e/demos.spec.ts`.

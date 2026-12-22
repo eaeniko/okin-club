@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const address of ["/", "/pt"]) {
-  test(`AC-15: ${address} asks nothing of another origin and breaks no policy`, async ({
+  test(`AC-25: ${address} asks nothing of another origin and breaks no policy`, async ({
     page,
     baseURL,
   }) => {

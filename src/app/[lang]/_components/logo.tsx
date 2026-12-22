@@ -3,7 +3,7 @@ export function Logo() {
     <div
       role="img"
       aria-label="Okin Club"
-      className="flex items-baseline font-brand text-[1.625rem] leading-none font-extrabold whitespace-nowrap"
+      className="flex items-baseline font-brand text-[1.625rem] max-[19rem]:text-2xl leading-none font-extrabold whitespace-nowrap"
     >
       <svg
         viewBox="0 0 116 100"

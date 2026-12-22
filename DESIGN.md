@@ -47,6 +47,15 @@ typography:
     fontFamily: Unbounded
     fontWeight: 800
     lineHeight: 1.17
+  title:
+    fontSize: 1.25rem   # 20px: the sentence of an app
+    fontFamily: Fredoka
+    fontWeight: 600
+  heading-2:
+    fontSize: clamp(1.5rem, 2.6vw, 2rem)
+    fontFamily: Unbounded
+    fontWeight: 800
+    lineHeight: 1.2
   logo:
     fontSize: 1.625rem  # 26px
     fontFamily: Unbounded
@@ -54,6 +63,8 @@ typography:
 rounded:
   link: 0.5rem          # the focus outline of a link that is not a button
   pill: 9999px          # buttons
+  card: 1.5rem          # cards and showcases
+  section: 2rem         # the section of an app
 spacing:
   base: 0.25rem         # the Tailwind scale (1 = 0.25rem)
 components:
@@ -86,15 +97,17 @@ Minimum WCAG AA contrast: 4.5:1 for normal text, 3:1 for large text, icons and o
 `background` is 3.7:1).
 
 ## Typography
-Two families, self-hosted with `next/font`: **Unbounded** for the logo (800, and 300 for "CLUB") and the
-page title; **Fredoka** for everything else (400 for text, 500 for names, 600 for buttons). A 12px
-(0.75rem) floor for captions only; interface at 14px (0.875rem); reading at 16px (1rem).
+Two families, self-hosted with `next/font`: **Unbounded** for the logo (800, and 300 for "CLUB"), the titles of
+the page and of its sections and the names of the apps; **Fredoka** for everything else (400 for text, 500 for
+names, 600 for buttons). A 12px (0.75rem) floor for captions only; interface at 14px (0.875rem); reading at 16px
+(1rem). Below 19rem (a phone zoomed in) the titles go down to 1.25rem, so no word breaks in the middle.
 
 ## Layout
-One centered column, title up to 58rem wide. A fluid layout: it works from 320px wide (the WCAG reflow
-criterion) up to a large screen, with no horizontal scroll, and a phone zoomed to 200% (195px) still shows
-everything. The Oki stands in the row of apps from 47.5rem (760px, the `scene` breakpoint); below it goes
-above them, and below 19rem the apps take two columns.
+One column up to 77.5rem wide, text aligned to the left, title up to 58rem. A fluid layout: it works from 320px
+wide (the WCAG reflow criterion) up to a large screen, with no horizontal scroll, and a phone zoomed to 200%
+(195px) still shows everything. From 47.5rem (760px, the `scene` breakpoint) the header fits in one line and stays
+at the top, and cards stand side by side; below it only the effects control stays at the top. Five cards never
+leave a gap: one column, then three and two, then five.
 
 ## Elevation & Depth
 The brand is flat: no gradient and no shadow on the logo, the Oki or a button. Two exceptions, both from the
@@ -114,6 +127,11 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
 - **Oki in costume:** the same white body for every app; only the costume and the eyes change. Skills: graduation
   cap; LIT: a bolt and focused eyes; Tracker: cinema glasses; Forum: speech bubble; Creators: headphones and
   happy eyes. Without a costume it is the Okin itself.
+- **App section:** the text beside the showcase from 64rem (1024px), one above the other below it; every second
+  section swaps the sides.
+- **Showcase:** a still picture of the app, drawn in HTML inside a window, all of it one link to the demo. It never
+  moves and has no field.
+- **Idea:** a card with the dashed hexagon asleep: it is not an app yet.
 - **Logo:** the "O" with eyes, then "KIN" in Unbounded 800 and "CLUB" in 300. The "O" is 0.78 of the font
   size high and sits on the baseline.
 
@@ -159,11 +177,15 @@ value.
 | `typography.body` | `--text-base` (1rem) | `text-base` |
 | `typography.lead` | `--text-lg` (1.125rem) | `text-lg` |
 | `typography.heading-1` | `--text-display`, `--text-display--line-height` | `text-display` |
+| `typography.title` | `--text-xl` (1.25rem) | `text-xl` |
+| `typography.heading-2` | `--text-heading`, `--text-heading--line-height` | `text-heading`, through `SectionTitle` |
 | `typography.logo` | none: only the logo uses it | `text-[1.625rem]` in `logo.tsx` |
 | `scene` breakpoint | `--breakpoint-scene` (47.5rem) | `scene:` |
 | `rounded.link` | Tailwind's own | `rounded-lg` |
 | `fontFamily: Unbounded` | `--font-brand` | `font-brand` |
 | `fontFamily: Fredoka` | `--font-sans` | `font-sans` |
+| `rounded.card`, `rounded.section` | Tailwind's own | `rounded-3xl`, `rounded-4xl` |
+| the light of an app | utility `product-light` | `product-light`; `--light-x` moves it to the other side |
 | `rounded.pill` | Tailwind's own | `rounded-full` |
 | `spacing.base` | `--spacing` | `p-4` = 4 × base |
 

@@ -24,6 +24,9 @@
   --text-display: clamp(1.6875rem, 3.5vw, 2.75rem);
   --text-display--line-height: 1.17;
 
+  --text-heading: clamp(1.5rem, 2.6vw, 2rem);
+  --text-heading--line-height: 1.2;
+
   /* 760px: from here the header fits in one line and the cards stand side by side. */
   --breakpoint-scene: 47.5rem;
 }
@@ -34,12 +37,54 @@
   --font-sans: var(--font-fredoka), system-ui, sans-serif;
 }
 
+/* One width and one side margin for the header, the page and the footer. */
+@utility page-width {
+  width: 100%;
+  max-width: 77.5rem;
+  margin-inline: auto;
+  padding-inline: clamp(0.75rem, 4vw, 3rem);
+}
+
+/* Five cards with no gap at the end: one column, then three and two, then all in a row. */
+@utility card-row-of-five {
+  @variant scene {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    > * {
+      grid-column: span 2;
+    }
+
+    > :nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+
+  @variant lg {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    > :nth-child(n) {
+      grid-column: auto;
+    }
+  }
+}
+
+/* The soft light behind the card or the section of an app. */
+@utility product-light {
+  background-image: radial-gradient(
+    50rem circle at var(--light-x, 85%) 10%,
+    color-mix(in srgb, var(--color-product) 20%, transparent),
+    transparent 60%
+  );
+}
+
 @layer base {
   /* Here and not in the layout: the 404 page has no layout of ours around it. */
   :root {
     background-color: var(--color-background);
     color: var(--color-foreground);
     color-scheme: dark;
+    /* The part of the header that stays at the top never covers what gets the focus or a link's target. */
+    scroll-padding-top: 5.5rem;
   }
 
   [data-app="skills"] {

@@ -1,29 +1,93 @@
 import { expect, test, type Locator } from "@playwright/test";
 
+const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
 const PAGES = [
   {
     address: "/",
-    mainSentence: "Okin turns everyday life into a game you control.",
-    state: "Under construction. The first apps are on the way. Follow along:",
-    appListLabel: "Coming next",
-    socialLinksLabel: "Okin links",
     languageLink: { name: "Português", href: "/pt", lang: "pt-BR" },
+    headings: [
+      "Okin turns everyday life into a game you control.",
+      ...APPS,
+      "Ideas on the way",
+      "Gamification without pressure",
+      "Roadmap",
+      "News",
+      "Waitlist",
+    ],
+    states: [
+      "In development",
+      "Planned",
+      "Planned",
+      "In development",
+      "Planned",
+    ],
+    sentences: [
+      "All your courses, from every platform, on one shelf.",
+      "Your real life becomes an RPG, and the game forgives.",
+      "Keep everything you read, watch and play, and find it again whenever you want.",
+      "The Okin community's forum.",
+      "The dashboard of your life as a creator, made to feel like a game.",
+    ],
+    audiences: [
+      "people with courses spread over several platforms",
+      "people who want to get through the day without guilt and like RPGs",
+      "people who like to record what they saw and remember it later",
+      "people who want to talk with others who gamify their lives",
+      "people who stream, post or make videos and want to grow without a spreadsheet",
+    ],
+    tryApp: (app: string) => `Try ${app}`,
+    openDemo: (app: string) => `Open the ${app} demo`,
+    roadmapGroups: ["Doing now", "Planned", "Done"],
+    news: { date: "December 21, 2026", title: "okin.club is on the air." },
+    waitlistButton: "Coming soon",
+    socialLinksLabel: "Okin links",
+    madeBy: "Made by eaeniko",
+    demosNeedScript:
+      "The demos need JavaScript. Everything else on this page works without it.",
   },
   {
     address: "/pt",
-    mainSentence: "O Okin transforma o dia a dia em um jogo que você controla.",
-    state: "Em construção. Os primeiros apps estão a caminho. Acompanhe:",
-    appListLabel: "Os próximos",
-    socialLinksLabel: "Links do Okin",
     languageLink: { name: "English", href: "/", lang: "en" },
+    headings: [
+      "O Okin transforma o dia a dia em um jogo que você controla.",
+      ...APPS,
+      "Ideias a caminho",
+      "Gamificação sem pressão",
+      "Roadmap",
+      "Novidades",
+      "Lista de espera",
+    ],
+    states: [
+      "Em desenvolvimento",
+      "Planejado",
+      "Planejado",
+      "Em desenvolvimento",
+      "Planejado",
+    ],
+    sentences: [
+      "Todos os seus cursos, de todas as plataformas, numa estante só.",
+      "Sua vida real vira um RPG, e o jogo perdoa.",
+      "Guarde tudo o que você lê, vê e joga, e ache de novo quando quiser.",
+      "O fórum da comunidade Okin.",
+      "O painel da sua vida de criador, com cara de jogo.",
+    ],
+    audiences: [
+      "quem tem cursos espalhados por várias plataformas",
+      "quem quer dar conta do dia sem culpa e gosta de RPG",
+      "quem gosta de registrar o que viu e lembrar depois",
+      "quem quer conversar com outras pessoas que gamificam a vida",
+      "quem faz live, vídeo ou post e quer crescer sem planilha",
+    ],
+    tryApp: (app: string) => `Testar o ${app}`,
+    openDemo: (app: string) => `Abrir a demonstração do ${app}`,
+    roadmapGroups: ["Fazendo agora", "Planejado", "Feito"],
+    news: { date: "21 de dezembro de 2026", title: "O okin.club está no ar." },
+    waitlistButton: "Em breve",
+    socialLinksLabel: "Links do Okin",
+    madeBy: "Feito por eaeniko",
+    demosNeedScript:
+      "As demonstrações precisam de JavaScript. O resto da página funciona sem ele.",
   },
-];
-
-const APP_LINKS = [
-  { name: "Skills", href: "https://skills.okin.club" },
-  { name: "Forum", href: "https://forum.okin.club" },
-  { name: "Tracker", href: "https://tracker.okin.club" },
-  { name: "LIT", href: "https://lit.okin.club" },
 ];
 
 const SOCIAL_LINKS = [
@@ -34,8 +98,8 @@ const SOCIAL_LINKS = [
   { name: "Instagram", href: "https://www.instagram.com/eaeniko/" },
   { name: "LinkedIn", href: "https://www.linkedin.com/in/eaeniko/" },
 ];
-
-const LANGUAGE_LINK_COUNT = 1;
+const IDEA_COUNT = 6;
+const PRINCIPLE_COUNT = 5;
 
 function readLinks(container: Locator) {
   return container.getByRole("link").evaluateAll((links) =>
@@ -47,37 +111,34 @@ function readLinks(container: Locator) {
 }
 
 for (const expected of PAGES) {
-  test.describe(`AC-6: ${expected.address}`, () => {
+  test.describe(expected.address, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(expected.address);
     });
 
-    test("shows its texts", async ({ page }) => {
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        expected.mainSentence,
-      );
-      await expect(
-        page.getByText(expected.state, { exact: true }),
-      ).toBeVisible();
-      await expect(page.getByRole("img", { name: "Okin Club" })).toBeVisible();
-    });
-
-    test("links to the four apps and the six social profiles, and nowhere else", async ({
+    test("AC-1: shows the nine parts in order, in its language", async ({
       page,
     }) => {
-      const appList = page.getByRole("list", { name: expected.appListLabel });
-      const socialLinks = page.getByRole("navigation", {
-        name: expected.socialLinksLabel,
-      });
+      const header = page.getByRole("banner");
+      await expect(
+        header.getByRole("img", { name: "Okin Club" }),
+      ).toBeVisible();
+      await expect(header.getByRole("radio")).toHaveCount(3);
 
-      expect(await readLinks(appList)).toEqual(APP_LINKS);
-      expect(await readLinks(socialLinks)).toEqual(SOCIAL_LINKS);
-      await expect(page.getByRole("link")).toHaveCount(
-        APP_LINKS.length + SOCIAL_LINKS.length + LANGUAGE_LINK_COUNT,
-      );
+      expect(
+        await page
+          .getByRole("main")
+          .locator("h1, h2")
+          .evaluateAll((headings) =>
+            headings.map((heading) => heading.textContent),
+          ),
+      ).toEqual(expected.headings);
+      await expect(
+        page.getByRole("contentinfo").getByText(expected.madeBy),
+      ).toBeVisible();
     });
 
-    test("links to the other language, marked with its own language", async ({
+    test("AC-1: links to the other language, marked with its own language", async ({
       page,
     }) => {
       const { name, href, lang } = expected.languageLink;
@@ -88,5 +149,154 @@ for (const expected of PAGES) {
       await expect(page).toHaveURL(href);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
     });
+
+    test("AC-2: the opening has a card per app, with its state and a link to its section", async ({
+      page,
+    }) => {
+      const cards = await page
+        .getByRole("main")
+        .getByRole("listitem")
+        .locator('a[href^="#"]')
+        .evaluateAll((links) =>
+          links.map((link) => ({
+            href: link.getAttribute("href"),
+            text: link.textContent,
+            okis: link.querySelectorAll("svg[data-app]").length,
+          })),
+        );
+
+      expect(cards).toEqual(
+        APPS.map((app, index) => ({
+          href: `#${app.toLowerCase()}`,
+          text: `${app}${expected.states[index] ?? ""}`,
+          okis: 1,
+        })),
+      );
+    });
+
+    for (const [index, app] of APPS.entries()) {
+      test(`AC-2: ${app} has its sentence, audience, state and two links to the demo`, async ({
+        page,
+      }) => {
+        const section = page.getByRole("region", { name: app, exact: true });
+        await expect(section).toHaveAttribute("id", app.toLowerCase());
+        for (const text of [
+          expected.sentences[index],
+          expected.audiences[index],
+          expected.states[index],
+        ])
+          await expect(section.getByText(text ?? "missing")).toBeVisible();
+
+        const demoAddress = `#try-${app.toLowerCase()}`;
+        await expect(section.getByRole("link")).toHaveCount(2);
+        for (const name of [expected.tryApp(app), expected.openDemo(app)])
+          await expect(
+            section.getByRole("link", { name, exact: true }),
+          ).toHaveAttribute("href", demoAddress);
+      });
+    }
+
+    test("AC-2: links to no app's own address while none is available", async ({
+      page,
+    }) => {
+      await expect(page.locator('a[href*=".okin.club"]')).toHaveCount(0);
+    });
+
+    test("AC-1: ideas and principles are complete, with one Discord link in the ideas", async ({
+      page,
+    }) => {
+      const [ideasTitle = "", principlesTitle = ""] = expected.headings.slice(
+        1 + APPS.length,
+      );
+      const ideas = page.getByRole("region", { name: ideasTitle });
+      const principles = page.getByRole("region", { name: principlesTitle });
+
+      await expect(ideas.getByRole("listitem")).toHaveCount(IDEA_COUNT);
+      await expect(ideas.getByRole("link")).toHaveCount(1);
+      await expect(ideas.getByRole("link")).toHaveAttribute(
+        "href",
+        "https://discord.gg/f4N4YagkNQ",
+      );
+      await expect(principles.getByRole("listitem")).toHaveCount(
+        PRINCIPLE_COUNT,
+      );
+    });
+
+    test("AC-4: the roadmap is grouped by state, and the news has the date in the page's language", async ({
+      page,
+    }) => {
+      const roadmap = page.getByRole("region", { name: "Roadmap" });
+      await expect(roadmap.getByRole("heading", { level: 3 })).toHaveText(
+        expected.roadmapGroups,
+      );
+
+      const news = page
+        .getByRole("article")
+        .filter({ hasText: expected.news.title });
+      await expect(news.getByRole("time")).toHaveText(expected.news.date);
+      await expect(news.getByRole("time")).toHaveAttribute(
+        "datetime",
+        "2026-12-21",
+      );
+    });
+
+    test("AC-5: the waitlist button is disabled, and the page has no field to type in", async ({
+      page,
+    }) => {
+      const button = page.getByRole("button");
+
+      await expect(button).toHaveText([expected.waitlistButton]);
+      await expect(button).toBeDisabled();
+      await expect(page.getByRole("textbox")).toHaveCount(0);
+      await expect(
+        page.locator(
+          'textarea, select, [contenteditable], input:not([type="radio"])',
+        ),
+      ).toHaveCount(0);
+    });
+
+    test("AC-6: the footer has the six social links and nothing to buy", async ({
+      page,
+    }) => {
+      const footer = page.getByRole("contentinfo");
+
+      expect(
+        await readLinks(
+          footer.getByRole("navigation", { name: expected.socialLinksLabel }),
+        ),
+      ).toEqual(SOCIAL_LINKS);
+      await expect(footer.getByRole("link")).toHaveCount(SOCIAL_LINKS.length);
+      expect(await page.content()).not.toMatch(/ko-fi|R\$|US\$|€/i);
+    });
   });
 }
+
+test.describe("with JavaScript off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const { address, headings, openDemo, demosNeedScript } of PAGES) {
+    test(`AC-19: ${address} keeps its texts and showcases, and says what needs JavaScript`, async ({
+      page,
+    }) => {
+      await page.goto(address);
+
+      await expect(page.locator("h1, h2")).toHaveText(headings);
+      for (const app of APPS)
+        await expect(
+          page.getByRole("link", { name: openDemo(app) }),
+        ).toBeVisible();
+      const notice = page.locator("noscript p");
+      await expect(notice).toHaveText(demosNeedScript);
+      await expect(notice).toBeVisible();
+    });
+  }
+});
+
+test("AC-19: with JavaScript on, the line about it does not show", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator("noscript")).toBeHidden();
+});

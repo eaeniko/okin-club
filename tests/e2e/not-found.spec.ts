@@ -5,7 +5,7 @@ const BACKGROUND = "rgb(10, 9, 16)";
 
 // Next.js's built-in 404 is styled with inline styles, which the site's policy blocks.
 for (const address of ["/xx", "/pt/xx"]) {
-  test(`AC-3: ${address} shows a readable 404 in both languages`, async ({
+  test(`AC-25: ${address} shows a readable 404 in both languages`, async ({
     page,
   }) => {
     const violations: string[] = [];
