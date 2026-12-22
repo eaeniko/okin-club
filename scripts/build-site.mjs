@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { globSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { inlineScriptHashes } from "./inline-script-hashes.mjs";
+import { compareScriptHashes, inlineScriptHashes } from "./inline-script-hashes.mjs";
 
 const BUILD_FILE = ".site-build.json";
 const PAGES = ".next/server/app/**/*.html";
@@ -26,10 +26,7 @@ function buildWith(scriptHashes) {
 }
 
 const allowedHashes = buildWith([]);
-const publishedHashes = buildWith(allowedHashes);
-
-const notAllowed = publishedHashes.filter((hash) => !allowedHashes.includes(hash));
-const leftOver = allowedHashes.filter((hash) => !publishedHashes.includes(hash));
+const { notAllowed, leftOver } = compareScriptHashes(allowedHashes, buildWith(allowedHashes));
 if (notAllowed.length > 0 || leftOver.length > 0) {
   console.error("The inline scripts changed between the two passes, so the browser would block them.");
   console.error({ notAllowed, leftOver });

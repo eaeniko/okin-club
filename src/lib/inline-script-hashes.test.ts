@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { inlineScriptHashes } from "../../scripts/inline-script-hashes.mjs";
+import {
+  compareScriptHashes,
+  inlineScriptHashes,
+} from "../../scripts/inline-script-hashes.mjs";
 
 const ALERT_HASH = "'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='";
 
@@ -24,5 +27,30 @@ describe("inlineScriptHashes", () => {
     expect(
       inlineScriptHashes(['<script src="/a.js" async=""></script>']),
     ).toEqual([]);
+  });
+});
+
+describe("compareScriptHashes", () => {
+  const [first, second] = ["'sha256-first='", "'sha256-second='"];
+
+  it("AC-24: finds no difference between equal lists, whatever the order", () => {
+    expect(compareScriptHashes([first, second], [second, first])).toEqual({
+      notAllowed: [],
+      leftOver: [],
+    });
+  });
+
+  it("AC-24: names a script of the pages that the policy does not allow", () => {
+    expect(compareScriptHashes([first], [first, second])).toEqual({
+      notAllowed: [second],
+      leftOver: [],
+    });
+  });
+
+  it("AC-24: names an allowed script that is in no page", () => {
+    expect(compareScriptHashes([first, second], [first])).toEqual({
+      notAllowed: [],
+      leftOver: [second],
+    });
   });
 });
