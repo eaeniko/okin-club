@@ -1,4 +1,8 @@
-// Placeholder until the real demo (specs/002-landing, plan tasks 7 to 11).
-export default function LitDemo() {
-  return <p>Demo LIT</p>;
+import type { DemoProps } from "../demo-registry";
+import { PlaceholderDemo } from "../placeholder-demo";
+
+export default function LitDemo({ locale }: DemoProps) {
+  return (
+    <PlaceholderDemo locale={locale} name="LIT" kind="unlock" gain="Level 13" />
+  );
 }

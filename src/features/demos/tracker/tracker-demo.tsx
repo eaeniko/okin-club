@@ -1,4 +1,8 @@
-// Placeholder until the real demo (specs/002-landing, plan tasks 7 to 11).
-export default function TrackerDemo() {
-  return <p>Demo Tracker</p>;
+import type { DemoProps } from "../demo-registry";
+import { PlaceholderDemo } from "../placeholder-demo";
+
+export default function TrackerDemo({ locale }: DemoProps) {
+  return (
+    <PlaceholderDemo locale={locale} name="Tracker" kind="save" gain="+1" />
+  );
 }

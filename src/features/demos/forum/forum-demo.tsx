@@ -1,4 +1,6 @@
-// Placeholder until the real demo (specs/002-landing, plan tasks 7 to 11).
-export default function ForumDemo() {
-  return <p>Demo Forum</p>;
+import type { DemoProps } from "../demo-registry";
+import { PlaceholderDemo } from "../placeholder-demo";
+
+export default function ForumDemo({ locale }: DemoProps) {
+  return <PlaceholderDemo locale={locale} name="Forum" kind="undo" gain="−1" />;
 }
