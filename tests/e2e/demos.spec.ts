@@ -274,7 +274,7 @@ test("AC-13: a blocked download shows the message, and Try again works", async (
   const dialog = page.getByRole("dialog");
 
   await expect(dialog.getByRole("alert")).toContainText(
-    "The demo did not load. Check your connection.",
+    "The demo did not load. Check your connection. If that does not help, reload the page.",
   );
   await page.unroute(SCRIPTS);
   await dialog.getByRole("button", { name: "Try again" }).click();

@@ -20,6 +20,18 @@
   first pass gives the hashes, the second writes them in the headers, and a check compares the two and fails the
   build if they differ.
 
+## What does Vercel's adapter change in the built pages? (P-033)
+- **What happened:** the build on Vercel sets `NEXT_ADAPTER_PATH`, and then Next.js 16.5.2 writes the pages in
+  `.next/server/route-cache/APP_PAGE/<hash>/$/` instead of `.next/server/app/`. The build script looked only in the
+  second folder.
+- **How it was reproduced:** on 2026-12-22, `pnpm build` with a throwaway adapter that only logs what it receives.
+  It stopped with "No page found".
+- **Result with the fix:** with and without the adapter, `en`, `pt` and the 404 are found and the policy has the 76
+  hashes of the final pages. The adapter runs in both passes; the second one receives the header rules with the
+  hashes, and Chromium loads that build with no violation.
+- **Still to be seen on the first preview:** that Vercel's own adapter leaves the pages as built, and that the
+  header reaches the browser whole (about 4.3 KB) and once, on the pages and on `/_next/static/`.
+
 ## Can the policy ask for Trusted Types? (P-037)
 - **How:** on 2026-12-22, Chromium with `require-trusted-types-for 'script'` added to the policy of `/` and `/pt` (local build, header changed only in the test).
 - **Result:** both pages load with no violation, but no demo opens: Turbopack's loader gives a plain text to `script.src` (`TrustedScriptURL`), so the download fails.
