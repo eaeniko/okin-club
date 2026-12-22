@@ -15,11 +15,13 @@ a permission or a rule change.
 
 ## Next step
 1. Owner: see the landing on the machine (`pnpm build && pnpm start`, then `http://localhost:3000`) and go through P-049.
-2. Owner: push (below) and open the pull request. AI: read the CI result and the Vercel build with the owner.
+2. Pull request #24 is open. The first Vercel build passed; CodeQL and Semgrep each found one thing in the build scripts,
+   both fixed.
 3. Owner: on the preview, the 2-minute check of `docs/runbooks/deploy-and-rollback.md`, the phone list of P-036 and
    Lighthouse on `/` and `/pt` (AC-26).
-4. Owner: merge, with no automatic merge. Then the 2-minute check on okin.club, before any other merge.
-5. After it is live: spec 002 "done" in `specs/README.md`, the monitor (F2.7), the status page (P-038), the privacy
+4. Merge: automatic once every check passes (owner, 2026-12-22, for this pull request: a landing with no login or data,
+   easy to correct). Then the 2-minute check on okin.club, before any other merge.
+5. After it is live: the monitor (F2.7), the status page (P-038), the privacy
    notice (P-051), and the order of the later rounds (P-048).
 6. F2.9: create the "Scanning" rule with the owner, then close the item with its proof.
 7. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and Dependabot's PR #19.
