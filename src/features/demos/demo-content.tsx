@@ -57,7 +57,8 @@ export function DemoContent({ app, locale, texts }: DemoContentProps) {
       ref={contentRef}
       tabIndex={-1}
       aria-busy={loaded === null && !hasFailed}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
+      // Relative: text hidden for screen readers stays inside, or it would make the dialog scroll too.
+      className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
     >
       <div className="page-width py-6 scene:py-10">
         {loaded && (

@@ -2,20 +2,37 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const LONGEST_LIFE_MS = 1500;
 const PLACEHOLDER_ACTION = "Try the reaction";
-const SKILLS_ACTION = "Continue React from zero";
-const DEMOS = [
-  { app: "skills", kind: "complete", action: SKILLS_ACTION },
-  { app: "lit", kind: "unlock", action: PLACEHOLDER_ACTION },
+// What it takes to reach the reaction and the control it comes from.
+type DemoAction = Readonly<{
+  app: string;
+  kind: string;
+  role?: "button" | "checkbox";
+  before?: string;
+  action: string;
+}>;
+const DEMOS: DemoAction[] = [
+  { app: "skills", kind: "complete", action: "Continue React from zero" },
+  {
+    app: "lit",
+    kind: "unlock",
+    role: "checkbox",
+    before: "Go to the gym",
+    action: "Pay the electricity bill",
+  },
   { app: "tracker", kind: "save", action: PLACEHOLDER_ACTION },
   { app: "forum", kind: "undo", action: PLACEHOLDER_ACTION },
   { app: "creators", kind: "next", action: PLACEHOLDER_ACTION },
 ];
 
-// Opens a demo and gives the button that reacts.
-async function openDemo(page: Page, app: string, action: string) {
+const [SKILLS_DEMO] = DEMOS;
+
+// Opens a demo and gives the control that reacts.
+async function openDemo(page: Page, demo: DemoAction | undefined) {
+  if (!demo) throw new Error("No demo");
+  const { app, role = "button", before, action } = demo;
   await page.goto(`/#try-${app}`);
-  const button = page.getByRole("button", { name: action });
-  await expect(button).toBeVisible();
+  const control = page.getByRole(role, { name: action });
+  await expect(control).toBeVisible();
   // The dialog arrives in a short transition: wait for it to be still.
   await page.waitForFunction(
     () =>
@@ -27,7 +44,12 @@ async function openDemo(page: Page, app: string, action: string) {
             animation.animationName === "demo-open",
         ),
   );
-  return button;
+  if (before !== undefined) {
+    await page.getByRole(role, { name: before }).click();
+    await expect.poll(() => readCanvasSize(page)).not.toEqual([0, 0]);
+    await expect.poll(() => readCanvasSize(page)).toEqual([0, 0]);
+  }
+  return control;
 }
 
 type Paint = { ageMs: number; all: number; onButton: number };
@@ -105,11 +127,11 @@ function readCanvasSize(page: Page) {
   });
 }
 
-for (const { app, kind, action } of DEMOS) {
-  test(`AC-15, AC-16, AC-18: ${kind} is drawn around the button, never over it, and goes away`, async ({
+for (const demo of DEMOS) {
+  test(`AC-15, AC-16, AC-18: ${demo.kind} is drawn around the button, never over it, and goes away`, async ({
     page,
   }) => {
-    const button = await openDemo(page, app, action);
+    const button = await openDemo(page, demo);
 
     const { isEmptyBefore, paints, lifeMs } = await recordReaction(button);
 
@@ -133,7 +155,7 @@ test("AC-18: no frame is asked for while nothing reacts", async ({ page }) => {
   });
   const readFrames = () =>
     page.evaluate(() => Number(document.documentElement.dataset.frames ?? 0));
-  const button = await openDemo(page, "skills", SKILLS_ACTION);
+  const button = await openDemo(page, SKILLS_DEMO);
   const framesBefore = await readFrames();
   await recordReaction(button);
   const framesAfter = await readFrames();
@@ -155,7 +177,7 @@ test("AC-18: no frame is asked for while nothing reacts", async ({ page }) => {
 test("AC-16: the drawing follows a window that changes size, and nothing stays painted", async ({
   page,
 }) => {
-  const button = await openDemo(page, "skills", SKILLS_ACTION);
+  const button = await openDemo(page, SKILLS_DEMO);
   await button.click();
   await expect.poll(() => readCanvasSize(page)).toEqual([1280, 720]);
 
@@ -169,7 +191,7 @@ for (const mode of ["Simple", "Paused"]) {
   test(`AC-15, AC-17: in ${mode} only the gain shows, still and off the button`, async ({
     page,
   }) => {
-    const button = await openDemo(page, "skills", SKILLS_ACTION);
+    const button = await openDemo(page, SKILLS_DEMO);
     const dialog = page.getByRole("dialog");
     await dialog.getByText(mode, { exact: true }).click();
 

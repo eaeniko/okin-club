@@ -28,7 +28,7 @@ const SCRIPTS = "**/_next/static/chunks/*.js";
 // A text only that demo has, in the language of the address the test opens.
 const DEMO_TEXTS: Record<string, string> = {
   Skills: "Achievements",
-  LIT: "Demo LIT",
+  LIT: "Today's tasks",
   Tracker: "Demo Tracker",
   Forum: "Demo Forum",
   Creators: "Demo Creators",
