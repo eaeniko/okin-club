@@ -41,11 +41,11 @@ export function AttributeChoices({
                 onChoose(attribute);
               }}
               autoComplete="off"
-              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full border border-brand-outline transition-colors checked:border-product checked:bg-product hover:border-foreground"
+              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full border border-brand-outline transition-colors checked:border-product checked:bg-product checked:forced-selected hover:border-foreground"
             />
             <span
               id={attribute === chosen ? chosenId : undefined}
-              className="pointer-events-none relative px-3 text-sm font-semibold peer-checked:text-on-product"
+              className="pointer-events-none relative px-3 text-sm font-semibold peer-checked:text-on-product peer-checked:forced-color-adjust-none forced-colors:peer-checked:text-[SelectedItemText]"
             >
               {names[attribute]}
             </span>

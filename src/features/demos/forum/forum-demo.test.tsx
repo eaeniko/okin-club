@@ -28,10 +28,15 @@ describe("ForumDemo", () => {
       name: "Vote down the reply of @ana",
     });
 
+    // The two arrows and the count between them: the reaction covers none of the three.
+    const votes = up.parentElement;
+    expect(votes?.textContent).toBe("14");
+    expect(votes?.contains(down)).toBe(true);
+
     fireEvent.click(up);
     expect(ana.getByText("15")).toBeDefined();
     expect(up.getAttribute("aria-pressed")).toBe("true");
-    expect(react).toHaveBeenLastCalledWith(up, {
+    expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "complete",
       gain: "+1",
       message: "You voted up. The reply of @ana has 15 votes.",
@@ -40,7 +45,7 @@ describe("ForumDemo", () => {
     fireEvent.click(up);
     expect(ana.getByText("14")).toBeDefined();
     expect(up.getAttribute("aria-pressed")).toBe("false");
-    expect(react).toHaveBeenLastCalledWith(up, {
+    expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "undo",
       gain: "−1",
       message: "Vote taken back. The reply of @ana has 14 votes.",
@@ -48,7 +53,7 @@ describe("ForumDemo", () => {
 
     fireEvent.click(down);
     expect(ana.getByText("13")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(down, {
+    expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "undo",
       gain: "−1",
       message: "You voted down. The reply of @ana has 13 votes.",
@@ -59,12 +64,13 @@ describe("ForumDemo", () => {
     render(<ForumDemo locale="pt" />);
     const ana = reply("@ana");
     const up = ana.getByRole("button", { name: /a favor/ });
+    const votes = up.parentElement;
 
     fireEvent.click(ana.getByRole("button", { name: /contra/ }));
     fireEvent.click(up);
 
     expect(ana.getByText("15")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(up, {
+    expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "complete",
       gain: "+2",
       message: "Você votou a favor. A resposta de @ana tem 15 votos.",

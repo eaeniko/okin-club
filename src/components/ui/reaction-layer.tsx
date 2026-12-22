@@ -19,11 +19,11 @@ import { useEffectsMode } from "@/lib/effects/use-effects-mode";
 import type { Locale } from "@/lib/locales";
 import { StillGain, type StillGainValue } from "./still-gain";
 
-type React = (target: Element, reaction: Reaction) => void;
-const ReactionContext = createContext<React | null>(null);
+type ShowReaction = (target: Element, reaction: Reaction) => void;
+const ReactionContext = createContext<ShowReaction | null>(null);
 
 // Gives the function that answers to an action: the button it came from and what happened.
-export function useReaction(): React {
+export function useReaction(): ShowReaction {
   const react = useContext(ReactionContext);
   if (react === null) throw new Error("useReaction needs a <ReactionLayer>");
   return react;
@@ -51,7 +51,7 @@ export function ReactionLayer({ locale, children }: ReactionLayerProps) {
     };
   }, [isDrawn]);
 
-  const react = useCallback<React>(
+  const react = useCallback<ShowReaction>(
     (target, { kind, gain, message }) => {
       lastIdRef.current += 1;
       const id = lastIdRef.current;

@@ -4,6 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import type { AppId } from "@/lib/app-ids";
 import type { Locale } from "@/lib/locales";
 import { DEMO_LOADERS } from "./demo-registry";
+import { useSettledText } from "./use-settled-text";
+
+// A download longer than this counts as failed.
+const DOWNLOAD_LIMIT_MS = 15_000;
+// A fast download shows no text, which would only flash.
+const LOADING_TEXT_DELAY_MS = 300;
 
 // The effects come with the demo, so the page itself does not carry them.
 async function loadDemo(app: AppId) {
@@ -14,35 +20,53 @@ async function loadDemo(app: AppId) {
   return { Demo, ReactionLayer };
 }
 
-export type DemoContentTexts = Readonly<{ failed: string; tryAgain: string }>;
+export type DemoContentTexts = Readonly<{
+  loading: string;
+  failed: string;
+  tryAgain: string;
+}>;
 
 type LoadedDemo = Awaited<ReturnType<typeof loadDemo>>;
 
 type DemoContentProps = Readonly<{
   app: AppId;
   locale: Locale;
+  titleId: string;
   texts: DemoContentTexts;
 }>;
 
-export function DemoContent({ app, locale, texts }: DemoContentProps) {
+export function DemoContent({ app, locale, titleId, texts }: DemoContentProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [hasFailed, setHasFailed] = useState(false);
   const [loaded, setLoaded] = useState<LoadedDemo | null>(null);
 
+  const isLoading = loaded === null && !hasFailed;
+  const loadingText = useSettledText(
+    isLoading ? texts.loading : "",
+    LOADING_TEXT_DELAY_MS,
+  );
+
   useEffect(() => {
-    let isOpen = true;
+    let isWaiting = true;
+    const limit = setTimeout(() => {
+      isWaiting = false;
+      setHasFailed(true);
+    }, DOWNLOAD_LIMIT_MS);
+    function stopWaiting() {
+      isWaiting = false;
+      clearTimeout(limit);
+    }
     loadDemo(app)
       .then((demo) => {
-        if (isOpen) setLoaded(demo);
+        if (isWaiting) setLoaded(demo);
       })
       .catch((error: unknown) => {
         console.warn("The demo did not load", error);
-        if (isOpen) setHasFailed(true);
-      });
-    return () => {
-      isOpen = false;
-    };
+        if (isWaiting) setHasFailed(true);
+      })
+      .finally(stopWaiting);
+    return stopWaiting;
   }, [app, attempt]);
 
   function tryAgain() {
@@ -56,7 +80,9 @@ export function DemoContent({ app, locale, texts }: DemoContentProps) {
     <div
       ref={contentRef}
       tabIndex={-1}
-      aria-busy={loaded === null && !hasFailed}
+      // Named, because Try again leaves the focus here.
+      role="group"
+      aria-labelledby={titleId}
       // Relative: text hidden for screen readers stays inside, or it would make the dialog scroll too.
       className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
     >
@@ -65,6 +91,12 @@ export function DemoContent({ app, locale, texts }: DemoContentProps) {
           <loaded.ReactionLayer locale={locale}>
             <loaded.Demo locale={locale} />
           </loaded.ReactionLayer>
+        )}
+        {/* Empty from the start: a screen reader tells what changes in it. */}
+        {loaded === null && (
+          <p role="status" className="text-lg text-muted-foreground">
+            {isLoading && loadingText}
+          </p>
         )}
         {hasFailed && (
           <div role="alert" className="flex flex-col items-start gap-4">

@@ -4,6 +4,7 @@ import {
   INITIAL_VIDEOS,
   placeOnBoard,
   readCreatorScore,
+  VIDEO_IDS,
   type VideosState,
 } from "./creators-state";
 
@@ -19,6 +20,14 @@ describe("creators state", () => {
       new Set(["idea", "recording", "editing"]),
     );
     expect(readCreatorScore(INITIAL_VIDEOS)).toEqual({ level: 3, xp: 150 });
+  });
+
+  it("AC-21: the videos are read in the order of the stages they start in", () => {
+    expect(VIDEO_IDS.map((id) => INITIAL_VIDEOS[id])).toEqual([
+      "idea",
+      "recording",
+      "editing",
+    ]);
   });
 
   it("AC-10: advancing moves one video one stage, without XP", () => {
@@ -45,8 +54,8 @@ describe("creators state", () => {
   it("AC-10: on the board, videos in the same stage go one under the other", () => {
     const together = advance(INITIAL_VIDEOS, "oneHour");
 
-    expect(placeOnBoard(together, "relax")).toEqual({ column: 2, row: 1 });
-    expect(placeOnBoard(together, "oneHour")).toEqual({ column: 2, row: 2 });
+    expect(placeOnBoard(together, "oneHour")).toEqual({ column: 2, row: 1 });
+    expect(placeOnBoard(together, "relax")).toEqual({ column: 2, row: 2 });
     expect(placeOnBoard(together, "desk")).toEqual({ column: 3, row: 1 });
   });
 });

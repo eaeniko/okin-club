@@ -37,7 +37,7 @@ export function EffectsControl({ texts }: EffectsControlProps) {
               autoComplete="off"
               className={`effects-${mode} peer absolute inset-x-0 inset-y-1 cursor-pointer appearance-none rounded-full`}
             />
-            <span className="relative rounded-full px-3 py-2 font-medium text-muted-foreground group-hover:text-foreground peer-checked:bg-foreground peer-checked:text-background max-[19rem]:px-1">
+            <span className="relative rounded-full px-3 py-2 font-medium text-muted-foreground group-hover:text-foreground peer-checked:bg-foreground peer-checked:text-background peer-checked:forced-selected max-[19rem]:px-1">
               {texts[mode]}
             </span>
           </label>

@@ -178,6 +178,17 @@ for (const address of ADDRESSES) {
   });
 }
 
+test("AC-21: the keyboard of a phone makes the page smaller instead of covering it, and the zoom stays free", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+    "content",
+    "width=device-width, initial-scale=1, interactive-widget=resizes-content",
+  );
+});
+
 test("AC-21: going back with Shift+Tab, the header covers nothing either", async ({
   page,
 }) => {
@@ -267,6 +278,38 @@ test.describe("with a demo open", () => {
       });
     }
 
+  test("AC-21: with the colors of the system, the chosen effect and attribute still stand out", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const dialog = await openDemo(page, "/", "LIT");
+    await dialog.getByRole("button", { name: "Drink water" }).click();
+    // The color is on the text in the effects control, and on the input behind it in the attributes.
+    const readBackground = (option: string) =>
+      dialog.getByRole("radio", { name: option }).evaluate((input) => {
+        const text = input.nextElementSibling ?? input;
+        const [own, behind] = [text, input].map(
+          (element) => getComputedStyle(element).backgroundColor,
+        );
+        return own === "rgba(0, 0, 0, 0)" ? behind : own;
+      });
+
+    const chosenColor = await page.evaluate(() => {
+      const sample = document.createElement("i");
+      sample.style.backgroundColor = "SelectedItem";
+      document.body.append(sample);
+      return getComputedStyle(sample).backgroundColor;
+    });
+
+    for (const { chosen, other } of [
+      { chosen: "Paused", other: "Simple" },
+      { chosen: "Vigor", other: "Focus" },
+    ]) {
+      expect(await readBackground(chosen)).toBe(chosenColor);
+      expect(await readBackground(other)).not.toBe(chosenColor);
+    }
+  });
+
   for (const app of APPS) {
     test(`AC-21: Tab reaches every control of ${app}, each with a visible focus`, async ({
       page,
@@ -288,7 +331,6 @@ test.describe("with a demo open", () => {
         );
       }
 
-      // Counted at the end: entering the Tracker's search empties it, and its results leave.
       // A group of radio buttons is one stop.
       const expected = await dialog
         .locator(

@@ -8,7 +8,7 @@ type TrackerTexts = {
   tryLabel: string;
   examples: readonly [string, string, string];
   kinds: Record<TitleKind, string>;
-  found: (count: number) => string;
+  found: (count: number, query: string) => string;
   hint: string;
   save: string;
   saved: string;
@@ -24,6 +24,14 @@ type TrackerTexts = {
   leftShelf: (title: string, count: number) => string;
 };
 
+function countInEnglish(count: number) {
+  return count === 1 ? "1 title" : `${String(count)} titles`;
+}
+
+function countInPortuguese(count: number) {
+  return count === 1 ? "1 título" : `${String(count)} títulos`;
+}
+
 export const TRACKER_TEXTS: Record<Locale, TrackerTexts> = {
   en: {
     fieldLabel: "Search books, films, games and series",
@@ -31,8 +39,7 @@ export const TRACKER_TEXTS: Record<Locale, TrackerTexts> = {
     tryLabel: "Try:",
     examples: ["Dune", "Witcher", "Zelda"],
     kinds: { book: "Book", film: "Film", game: "Game", series: "Series" },
-    found: (count) =>
-      count === 1 ? "1 title found" : `${String(count)} titles found`,
+    found: (count, query) => `${countInEnglish(count)} found for “${query}”`,
     hint: "Write one word: the book, the film and the game show up together.",
     save: "Save",
     saved: "Saved",
@@ -45,9 +52,9 @@ export const TRACKER_TEXTS: Record<Locale, TrackerTexts> = {
       "Thank you! In the app, your suggestion would help everyone find it. This is a demo, so nothing was sent.",
     shelf: "Your shelf",
     putOnShelf: (title, count) =>
-      `${title} is on your shelf. ${String(count)} titles in all.`,
+      `${title} is on your shelf. ${countInEnglish(count)} in all.`,
     leftShelf: (title, count) =>
-      `${title} left your shelf. ${String(count)} titles in all.`,
+      `${title} left your shelf. ${countInEnglish(count)} in all.`,
   },
   pt: {
     fieldLabel: "Busque livros, filmes, jogos e séries",
@@ -55,10 +62,8 @@ export const TRACKER_TEXTS: Record<Locale, TrackerTexts> = {
     tryLabel: "Tente:",
     examples: ["Duna", "Witcher", "Zelda"],
     kinds: { book: "Livro", film: "Filme", game: "Jogo", series: "Série" },
-    found: (count) =>
-      count === 1
-        ? "1 título encontrado"
-        : `${String(count)} títulos encontrados`,
+    found: (count, query) =>
+      `${countInPortuguese(count)} ${count === 1 ? "encontrado" : "encontrados"} para “${query}”`,
     hint: "Escreva uma palavra: o livro, o filme e o jogo aparecem juntos.",
     save: "Guardar",
     saved: "Guardado",
@@ -71,8 +76,8 @@ export const TRACKER_TEXTS: Record<Locale, TrackerTexts> = {
       "Valeu! No app, sua sugestão ajudaria todo mundo a achar esse título. Aqui é uma demonstração: nada foi enviado.",
     shelf: "Sua estante",
     putOnShelf: (title, count) =>
-      `${title} está na sua estante. ${String(count)} títulos ao todo.`,
+      `${title} está na sua estante. ${countInPortuguese(count)} ao todo.`,
     leftShelf: (title, count) =>
-      `${title} saiu da sua estante. ${String(count)} títulos ao todo.`,
+      `${title} saiu da sua estante. ${countInPortuguese(count)} ao todo.`,
   },
 };

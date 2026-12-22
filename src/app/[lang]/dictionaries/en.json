@@ -25,6 +25,7 @@
   "demo": {
     "notice": "Demo: nothing is saved",
     "close": "Close",
+    "loading": "Loading the demo…",
     "failed": "The demo did not load. Check your connection.",
     "tryAgain": "Try again"
   },

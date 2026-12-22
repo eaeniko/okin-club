@@ -35,6 +35,37 @@ const DEMO_TEXTS: Record<string, string> = {
   Forum: "3 replies",
   Creators: "150 / 200 XP",
 };
+// One action of each demo, and what it changes on the screen.
+const DEMO_ACTIONS: Record<
+  string,
+  { role: "button" | "checkbox"; name: RegExp; before: string; after: string }
+> = {
+  Skills: {
+    role: "button",
+    name: /^Continue React/,
+    before: "25 of 40 lessons",
+    after: "26 of 40 lessons",
+  },
+  LIT: {
+    role: "checkbox",
+    name: /^Go to the gym/,
+    before: "60 / 100 XP",
+    after: "80 / 100 XP",
+  },
+  Tracker: {
+    role: "button",
+    name: /^Save The Witcher 3/,
+    before: "5",
+    after: "6",
+  },
+  Forum: { role: "button", name: /ana/, before: "14", after: "15" },
+  Creators: {
+    role: "button",
+    name: /How I edit/,
+    before: "Idea · 1/4",
+    after: "Recording · 2/4",
+  },
+};
 
 function demoText(page: Page, name: string) {
   return page
@@ -250,6 +281,7 @@ test("AC-13: a blocked download shows the message, and Try again works", async (
 
   await expect(demoText(page, "LIT")).toBeVisible();
   await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expect(dialog.getByRole("group", { name: "LIT" })).toBeFocused();
 });
 
 test(
@@ -278,7 +310,7 @@ test(
   },
 );
 
-test("AC-9: opening every demo stores nothing, asks nothing outside and breaks no policy", async ({
+test("AC-9: using every demo stores nothing, asks nothing outside and breaks no policy, and each one starts over", async ({
   page,
   context,
   baseURL,
@@ -296,10 +328,24 @@ test("AC-9: opening every demo stores nothing, asks nothing outside and breaks n
   await page.goto("/");
 
   for (const { name } of APPS) {
+    const action = DEMO_ACTIONS[name];
+    if (!action) throw new Error(`No action for ${name}`);
+    const dialog = page.getByRole("dialog");
+    const before = dialog.getByText(action.before, { exact: true });
     await openByClick(page, name);
-    await expect(demoText(page, name)).toBeVisible();
+    await expect(before).toBeVisible();
+    await dialog.getByRole(action.role, { name: action.name }).first().click();
+    await expect(
+      dialog.getByText(action.after, { exact: true }).first(),
+    ).toBeVisible();
+    await expect(before).toHaveCount(0);
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(dialog).toHaveCount(0);
+
+    await openByClick(page, name);
+    await expect(before).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
   }
 
   expect(outsideUrls).toEqual([]);

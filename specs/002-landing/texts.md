@@ -19,6 +19,7 @@ Accepted with the spec on 2026-12-21; the owner reviews them on the preview (P-0
 | Waitlist | Waitlist: coming soon. Meanwhile, follow along on Discord. | Lista de espera: em breve. Enquanto isso, acompanhe no Discord. |
 | Showcase button (name for screen readers) | Open the {app} demo | Abrir a demonstração do {app} |
 | Close a demo | Close | Fechar |
+| Demo loading | Loading the demo… | Carregando a demonstração… |
 | Demo failed to load | The demo did not load. Check your connection. / Try again | A demonstração não carregou. Confira sua conexão. / Tentar de novo |
 | JavaScript off | The demos need JavaScript. Everything else on this page works without it. | As demonstrações precisam de JavaScript. O resto da página funciona sem ele. |
 | Call the Okis | Call the Okis | Chamar os Okis |

@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { DemoProps } from "../demo-registry";
 import { CheckBox } from "./check-box";
 import type { LitTask } from "./lit-state";
@@ -6,7 +7,7 @@ import { LIT_TEXTS } from "./lit-texts";
 type TaskRowProps = DemoProps &
   Readonly<{
     task: LitTask;
-    onToggle: (box: HTMLInputElement) => void;
+    onToggle: (row: HTMLSpanElement) => void;
     onChangeAttribute: (chip: HTMLButtonElement) => void;
   }>;
 
@@ -18,25 +19,32 @@ export function TaskRow({
 }: TaskRowProps) {
   const texts = LIT_TEXTS[locale];
   const { text, attribute, isDone } = task;
+  const contentRef = useRef<HTMLSpanElement>(null);
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-border bg-card px-3 py-2">
-      <label className="flex min-h-11 min-w-32 flex-1 cursor-pointer items-center gap-3">
-        <span className="relative size-7 flex-none">
-          <input
-            type="checkbox"
-            checked={isDone}
-            onChange={({ currentTarget }) => {
-              onToggle(currentTarget);
-            }}
-            className="absolute inset-0 size-full cursor-pointer appearance-none rounded-lg"
-          />
-          <CheckBox isChecked={isDone} />
-        </span>
+      <label className="flex min-h-11 min-w-32 flex-1 cursor-pointer items-center">
+        {/* The reaction is drawn around the box and the name together, so it never covers the name. */}
         <span
-          className={`min-w-0 leading-snug wrap-anywhere ${isDone ? "text-muted-foreground line-through" : ""}`}
+          ref={contentRef}
+          className="flex min-w-0 items-center gap-3 rounded-lg"
         >
-          {text}
+          <span className="relative size-7 flex-none">
+            <input
+              type="checkbox"
+              checked={isDone}
+              onChange={() => {
+                if (contentRef.current) onToggle(contentRef.current);
+              }}
+              className="absolute inset-0 size-full cursor-pointer appearance-none rounded-lg"
+            />
+            <CheckBox isChecked={isDone} />
+          </span>
+          <span
+            className={`min-w-0 leading-snug wrap-anywhere ${isDone ? "text-muted-foreground line-through" : ""}`}
+          >
+            {text}
+          </span>
         </span>
       </label>
       <button

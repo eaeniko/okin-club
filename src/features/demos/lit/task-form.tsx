@@ -23,8 +23,12 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
   const addRef = useRef<HTMLButtonElement>(null);
   const [text, setText] = useState("");
   const [correction, setCorrection] = useState<Attribute | null>(null);
+  const [pickedExample, setPickedExample] = useState("");
   const isBlank = text.trim() === "";
   const attribute = correction ?? guessAttribute(text);
+
+  // Only for an example as it was picked: what the person types is not read out letter by letter.
+  const isAsPicked = !isBlank && text === pickedExample && correction === null;
 
   // Another task in the field: the correction was for the one before.
   function startTask(nextText: string) {
@@ -58,6 +62,7 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
             type="button"
             onClick={() => {
               startTask(example);
+              setPickedExample(example);
             }}
             className="min-h-11 cursor-pointer rounded-full border border-brand-outline px-4 text-sm font-medium transition-colors hover:border-foreground"
           >
@@ -76,6 +81,7 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
           enterKeyHint="done"
           aria-describedby={isBlank ? legendId : `${legendId} ${chosenId}`}
           onChange={({ target }) => {
+            setPickedExample("");
             if (target.value.trim() === "") startTask(target.value);
             else setText(target.value);
           }}
@@ -103,6 +109,9 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
           onChoose={setCorrection}
         />
       )}
+      <p aria-live="polite" className="sr-only">
+        {isAsPicked && texts.guessed(text, texts.attributes[attribute])}
+      </p>
     </form>
   );
 }

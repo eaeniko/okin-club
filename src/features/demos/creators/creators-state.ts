@@ -2,15 +2,16 @@
 export const STAGES = ["idea", "recording", "editing", "published"] as const;
 export type Stage = (typeof STAGES)[number];
 
-export const VIDEO_IDS = ["desk", "relax", "oneHour"] as const;
+// In the order they are read: the stages they start in, like the columns of the board.
+export const VIDEO_IDS = ["oneHour", "relax", "desk"] as const;
 export type VideoId = (typeof VIDEO_IDS)[number];
 
 export type VideosState = Readonly<Record<VideoId, Stage>>;
 
 export const INITIAL_VIDEOS: VideosState = {
-  desk: "editing",
-  relax: "recording",
   oneHour: "idea",
+  relax: "recording",
+  desk: "editing",
 };
 
 export const PUBLISHING_XP = 50;
