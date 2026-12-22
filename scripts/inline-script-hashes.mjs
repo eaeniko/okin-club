@@ -17,3 +17,15 @@ export function inlineScriptHashes(htmlPages) {
 
   return [...new Set(hashes)].sort((first, second) => (first < second ? -1 : 1));
 }
+
+/**
+ * What is different between the scripts the policy allows and the scripts of the final pages.
+ * @param {string[]} allowedHashes
+ * @param {string[]} publishedHashes
+ */
+export function compareScriptHashes(allowedHashes, publishedHashes) {
+  return {
+    notAllowed: publishedHashes.filter((hash) => !allowedHashes.includes(hash)),
+    leftOver: allowedHashes.filter((hash) => !publishedHashes.includes(hash)),
+  };
+}
