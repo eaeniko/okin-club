@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-056
+Last number used: P-057
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -77,6 +77,7 @@ Last number used: P-056
 | P-053 | Vercel Web Analytics shows as enabled in the project (since 2026-04, from the old site; read on 2026-12-22). This site loads no analytics script and its security policy blocks third-party ones, so nothing should be collected, but the setting says the opposite of `docs/privacy.md`. Turn it off in the dashboard until F7.1 decides on metrics | Not verified | no | 2026-12-22, spec 002 | Vercel project, Analytics tab (the owner, by hand) | before the public launch |
 | P-055 | The Tracker's titles show CC0 photos of their theme, not the official covers (spec 003). Official ones need a service with its own terms, such as TMDB for films and series: attribution on the page, the pictures served by them (our security policy blocks other origins today) and, for books and games, other services. To decide: keep the photos on the landing (recommended: no dependency and nobody else's art) and leave the official covers for the Tracker app itself | Pending decision | no | 2026-12-22, spec 003 | `ASSETS.md`; the Tracker's own project | owner decides |
 | P-056 | reserved (security) | Security flaw | yes | 2026-12-22 | (private) | 2027-01-21 |
+| P-057 | Performance of `/` not measured in a browser yet. On 2026-12-22 the AI read the build: the page's own JavaScript is ~14 KB (React and Next.js are ~130 KB compressed, the same on every page) and the demos load only when opened; the brand font now loads one weight (50.9 KB → 21.7 KB). Still to do: Lighthouse mobile on `/` and `/pt` (the AI's sandbox cannot start Chrome, and the anonymous PageSpeed quota was used up) against the targets of `docs/architecture.md`. Idea, measure first: the Tracker showcase shows 3 posters 36 px wide from 400 × 600 files (86 KB, loaded on scroll); smaller copies would save ~75 KB | Not verified | no | 2026-12-22, performance review | the owner runs Lighthouse; posters in `src/features/demos/tracker/` | trail item F5.4 |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
