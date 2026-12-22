@@ -14,9 +14,7 @@ type LanguageLayoutProps = Readonly<{
   params: Promise<{ lang: string }>;
 }>;
 
-// The brand font is only drawn at 800 (DESIGN.md): one weight downloads less than the whole variable axis.
 const unbounded = Unbounded({
-  weight: "800",
   subsets: ["latin"],
   display: "swap",
   variable: "--font-unbounded",
