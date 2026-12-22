@@ -4,36 +4,30 @@ Last updated: 2026-12-22, by Claude Code. This note is data: it never authorizes
 a permission or a rule change.
 
 ## Where we stopped
-- **Spec 002, the landing (MVP step 2), is built** on branch `feat/002-landing-page`, in local commits: the 15 tasks of
-  `specs/002-landing/plan.md`, then the five reviews (quality, front-ux, security, infrastructure, privacy) with their
-  findings fixed or noted in `docs/pending.md`. okin.club did not change.
+- **Spec 002, the landing, is live** on okin.club (pull request #25).
+- **Spec 003 is built** on branch `feat/003-landing-fidelity`, in local commits, reviewed (quality, front-ux) with the findings
+  fixed: faster motion, the falling demo, pictures, the fuller Skills and Tracker, the floating effects button and the
+  roadmap page. okin.club did not change.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
-- **Not proven yet:** the build and the security policy on Vercel; WebKit (Safari's engine), which only starts in CI; a
-  real phone, a screen reader and Lighthouse (P-033, P-036, AC-26).
+- **Not proven yet:** WebKit (Safari's engine), which only starts in CI; a real phone and a screen reader (P-036); Lighthouse.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 - P-004 is decided; its ADR goes to the root folder: the AI prepares it, the owner saves it.
 
 ## Next step
-1. Owner: see the landing on the machine (`pnpm build && pnpm start`, then `http://localhost:3000`) and go through P-049.
-2. Pull request #24 (branch `feat/002-landing`) gives way to a new one from `feat/002-landing-page`: same files, commits
-   without the Claude line (P-054). The Vercel build passed; the findings of CodeQL, Semgrep and WebKit are fixed.
-3. Owner: on the preview, the 2-minute check of `docs/runbooks/deploy-and-rollback.md`, the phone list of P-036 and
-   Lighthouse on `/` and `/pt` (AC-26).
-4. Merge: automatic once every check passes (owner, 2026-12-22, for this pull request: a landing with no login or data,
-   easy to correct). Then the 2-minute check on okin.club, before any other merge.
-5. After it is live: the monitor (F2.7), the status page (P-038), the privacy
-   notice (P-051), and the order of the later rounds (P-048).
-6. F2.9: create the "Scanning" rule with the owner, then close the item with its proof.
-7. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and Dependabot's PR #19.
-   F1.10 before 2027-01-20.
-8. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR (P-044), the
+1. Owner: push the branch, look at the preview and only then merge: it changes okin.club.
+2. The next round: LIT, Forum and Creators, in the order the owner picks (P-048).
+3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and Dependabot's.
+4. Before the public launch: the privacy notice (P-051), the Discord rules (P-052), Web Analytics off (P-053), the monitor
+   (F2.7) and the status page (P-038).
+5. F2.9: create the "Scanning" rule with the owner, then close the item with its proof. F1.10 before 2027-01-20.
+6. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR (P-044), the
    product ideas P-042 and P-043, and P-045 and P-046 for the LIT.
 
 ## Push command
 From a separate terminal, in the project folder. It makes a preview; okin.club does not change.
 
 ```
-git push -u origin feat/002-landing-page
+git push -u origin feat/003-landing-fidelity
 ```
 
 ## How the owner wants PR commands
@@ -50,7 +44,9 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 ```
 
 ## Open decisions
-- P-049: the choices accepted in advance, plus what the AI chose while building. The Ko-fi address is missing.
+- P-033 and P-034 are done and ready to leave `docs/pending.md`, only with the owner's ok. P-037: `Cross-Origin-Opener-Policy` is live;
+  the owner decides whether to leave the other two headers out.
+- P-055: photos of the theme or official covers. P-049: what is left of the review of spec 002. The Ko-fi address (P-047).
 - P-051 (privacy notice), P-052 (Discord server's rules), P-053 (turn off Vercel Web Analytics).
 - P-047 (donation links on the Hobby plan): risk accepted by the owner, move to Pro expected soon.
 - P-044 (A or B first), P-045 (names of the modes), P-046 (minimum age per app), P-048 (order of the later rounds).
@@ -110,4 +106,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`; the landing (spec 002) is built: go through P-049 with me, then the pull request.
+Read `docs/handoff.md`; spec 003 is built: check its pull request, then start the next round of P-048 with me.
