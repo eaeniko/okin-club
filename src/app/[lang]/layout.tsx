@@ -39,9 +39,8 @@ export async function generateMetadata({
 }: Pick<LanguageLayoutProps, "params">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const { pageTitle, pageDescription } = await getDictionary(lang);
 
-  return pageMetadata(lang, pageTitle, pageDescription);
+  return pageMetadata(lang, await getDictionary(lang));
 }
 
 export default async function RootLayout({
