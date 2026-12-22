@@ -20,6 +20,11 @@
   first pass gives the hashes, the second writes them in the headers, and a check compares the two and fails the
   build if they differ.
 
+## Can the policy ask for Trusted Types? (P-037)
+- **How:** on 2026-12-22, Chromium with `require-trusted-types-for 'script'` added to the policy of `/` and `/pt` (local build, header changed only in the test).
+- **Result:** both pages load with no violation, but no demo opens: Turbopack's loader gives a plain text to `script.src` (`TrustedScriptURL`), so the download fails.
+- **Answer that goes into the spec:** not adopted, because it needs an exception. Try again when Next.js names a Trusted Types policy for its loader.
+
 ## Does the Vercel Hobby plan accept donation links? (P-047)
 - **What I checked:** a web search on vercel.com and community.vercel.com, on 2026-12-21.
 - **Result:** the [Terms of Service](https://vercel.com/legal/terms) limit Hobby to "personal or non-commercial"

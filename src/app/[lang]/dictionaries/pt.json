@@ -1,9 +1,9 @@
 {
   "pageTitle": "Okin: o dia a dia como um jogo que você controla",
-  "pageDescription": "O Okin transforma o dia a dia em um jogo que você controla. São cinco apps, cada um para uma parte da sua vida.",
+  "pageDescription": "O Okin transforma o dia a dia em um jogo que você controla. Cinco apps em construção: experimente uma demonstração de cada um.",
   "coverAlt": "O Okin transforma o dia a dia em um jogo que você controla. Cinco Okis brancos, cada um vestido para o seu app.",
   "mainSentence": "O Okin transforma o dia a dia em um jogo que você controla.",
-  "lead": "São cinco apps, cada um para uma parte da sua vida. Use um só ou todos: o que você faz em um pode contar nos outros, se você deixar.",
+  "lead": "São cinco apps em construção, cada um para uma parte da sua vida. Você vai usar um só ou todos: o que fizer em um vai poder contar nos outros, se você deixar.",
   "demosNeedScript": "As demonstrações precisam de JavaScript. O resto da página funciona sem ele.",
   "callOkis": "Chamar os Okis",
   "effects": {
@@ -48,7 +48,7 @@
       },
       {
         "title": "Temporadas",
-        "text": "Eventos que passam por todos os apps ao mesmo tempo."
+        "text": "Eventos que passam por todos os apps ao mesmo tempo, e quem pular uma não perde nada."
       },
       {
         "title": "Oki de mesa",

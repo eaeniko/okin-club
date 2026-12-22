@@ -7,7 +7,7 @@ vi.mock("@/components/ui/reaction-layer", () => ({
   useReaction: () => react,
 }));
 
-const REACT_COURSE = "React from zero";
+const REACT_COURSE = "React from scratch";
 
 function course(name: string) {
   const card = screen.getByText(name, { selector: "h4" }).closest("li");

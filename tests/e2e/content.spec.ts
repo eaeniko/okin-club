@@ -4,6 +4,9 @@ const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
 const PAGES = [
   {
     address: "/",
+    lead: "Five apps in the making, each one for a part of your life. You will use one or all of them: what you do in one will count in the others, if you let it.",
+    audienceLabel: "Who it's for",
+    skipSeason: "nothing is lost if you skip one",
     languageLink: { name: "Português", href: "/pt", lang: "pt-BR" },
     headings: [
       "Okin turns everyday life into a game you control.",
@@ -38,7 +41,7 @@ const PAGES = [
     tryApp: (app: string) => `Try ${app}`,
     openDemo: (app: string) => `Open the ${app} demo`,
     roadmapGroups: ["Doing now", "Planned", "Done"],
-    news: { date: "December 21, 2026", title: "okin.club is on the air." },
+    news: { date: "December 21, 2026", title: "okin.club is live." },
     callOkis: "Call the Okis",
     waitlistButton: "Coming soon",
     socialLinksLabel: "Okin links",
@@ -48,6 +51,9 @@ const PAGES = [
   },
   {
     address: "/pt",
+    lead: "São cinco apps em construção, cada um para uma parte da sua vida. Você vai usar um só ou todos: o que fizer em um vai poder contar nos outros, se você deixar.",
+    audienceLabel: "Para quem",
+    skipSeason: "quem pular uma não perde nada",
     languageLink: { name: "English", href: "/", lang: "en" },
     headings: [
       "O Okin transforma o dia a dia em um jogo que você controla.",
@@ -136,6 +142,9 @@ for (const expected of PAGES) {
           ),
       ).toEqual(expected.headings);
       await expect(
+        page.getByText(expected.lead, { exact: true }),
+      ).toBeVisible();
+      await expect(
         page.getByRole("contentinfo").getByText(expected.madeBy),
       ).toBeVisible();
     });
@@ -185,6 +194,7 @@ for (const expected of PAGES) {
         for (const text of [
           expected.sentences[index],
           expected.audiences[index],
+          expected.audienceLabel,
           expected.states[index],
         ])
           await expect(section.getByText(text ?? "missing")).toBeVisible();
@@ -214,6 +224,7 @@ for (const expected of PAGES) {
       const principles = page.getByRole("region", { name: principlesTitle });
 
       await expect(ideas.getByRole("listitem")).toHaveCount(IDEA_COUNT);
+      await expect(ideas.getByText(expected.skipSeason)).toBeVisible();
       await expect(ideas.getByRole("link")).toHaveCount(1);
       await expect(ideas.getByRole("link")).toHaveAttribute(
         "href",

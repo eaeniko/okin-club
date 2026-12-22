@@ -15,7 +15,7 @@ const LONGER_WATER = `${WATER} and walk`;
 
 function field() {
   return screen.getByRole<HTMLInputElement>("textbox", {
-    name: "What is on your day?",
+    name: "What's on for today?",
   });
 }
 

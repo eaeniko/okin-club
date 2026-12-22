@@ -1,13 +1,5 @@
 [
   {
-    "app": "okin",
-    "state": "doing",
-    "title": {
-      "en": "A new home page, with apps you can try",
-      "pt": "Uma página inicial nova, com apps que dá para testar"
-    }
-  },
-  {
     "app": "skills",
     "state": "doing",
     "title": {
@@ -51,7 +43,15 @@
     "app": "okin",
     "state": "done",
     "title": {
-      "en": "okin.club on the air, in English and Portuguese",
+      "en": "A new home page, with a demo of each app",
+      "pt": "Uma página inicial nova, com uma demonstração de cada app"
+    }
+  },
+  {
+    "app": "okin",
+    "state": "done",
+    "title": {
+      "en": "okin.club is live, in English and Portuguese",
       "pt": "okin.club no ar, em inglês e português"
     }
   }

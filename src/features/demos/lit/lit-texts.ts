@@ -34,7 +34,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       vigor: "Vigor",
       focus: "Focus",
     },
-    fieldLabel: "What is on your day?",
+    fieldLabel: "What's on for today?",
     examplesLabel: "Try:",
     examples: ["Study English", "Drink water", "Tidy the desk"],
     add: "Add",
