@@ -1,35 +1,61 @@
 import { notFound } from "next/navigation";
-import { EffectsControl } from "@/components/ui/effects-control";
-import { AppCrew } from "./_components/app-crew";
-import { LanguageLinks } from "./_components/language-links";
-import { Logo } from "./_components/logo";
-import { SocialLinks } from "./_components/social-links";
+import { NewsList } from "@/features/news/components/news-list";
+import { getLatestNews } from "@/features/news/server/news";
+import { getProducts } from "@/features/products/server/products";
+import { RoadmapList } from "@/features/roadmap/components/roadmap-list";
+import { getRoadmap } from "@/features/roadmap/server/roadmap";
+import { AppSection } from "./_components/app-section";
+import { Ideas } from "./_components/ideas";
+import { Opening } from "./_components/opening";
+import { Principles } from "./_components/principles";
+import { SiteFooter } from "./_components/site-footer";
+import { SiteHeader } from "./_components/site-header";
+import { Waitlist } from "./_components/waitlist";
 import { getDictionary, hasLocale } from "./dictionaries";
+import { SUPPORT_LINKS } from "./links";
 
-export default async function UnderConstructionPage({
+export default async function LandingPage({
   params,
 }: Readonly<{ params: Promise<{ lang: string }> }>) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const texts = await getDictionary(lang);
+  const products = getProducts(lang);
 
   return (
-    <div className="flex min-h-svh flex-col px-[clamp(1.25rem,4vw,3rem)] py-[clamp(1rem,3vw,2.25rem)]">
-      <header className="flex flex-wrap items-center justify-between gap-x-4">
-        <Logo />
-        <LanguageLinks current={lang} />
-        <EffectsControl texts={texts.effects} />
-      </header>
-      <main className="flex flex-1 flex-col items-center justify-center gap-[clamp(1.375rem,2.4vw,1.875rem)] py-8 text-center">
-        <AppCrew label={texts.appListLabel} />
-        <h1 className="max-w-232 font-brand text-display font-extrabold text-balance wrap-anywhere">
-          {texts.mainSentence}
-        </h1>
-        <p className="text-lg text-balance text-muted-foreground">
-          {texts.state}
-        </p>
-        <SocialLinks label={texts.socialLinksLabel} />
+    <>
+      <SiteHeader locale={lang} effectsTexts={texts.effects} />
+      <main className="page-width flex flex-col gap-14 pt-8 pb-14 scene:gap-18 scene:pt-12 scene:pb-18">
+        <Opening products={products} texts={texts} />
+        <div className="flex flex-col gap-6 scene:gap-10">
+          {products.map((product) => (
+            <AppSection
+              key={product.id}
+              product={product}
+              locale={lang}
+              texts={texts.apps}
+            />
+          ))}
+        </div>
+        <Ideas texts={texts.ideas} />
+        <Principles texts={texts.principles} />
+        <RoadmapList
+          groups={getRoadmap(lang)}
+          productNames={Object.fromEntries(
+            products.map(({ id, name }) => [id, name]),
+          )}
+          texts={texts.roadmap}
+        />
+        <div className="flex flex-col gap-3 scene:flex-row">
+          <NewsList
+            title={texts.newsTitle}
+            locale={lang}
+            items={getLatestNews(lang)}
+          />
+          <Waitlist texts={texts.waitlist} />
+        </div>
       </main>
-    </div>
+      <SiteFooter texts={texts.footer} supportLinks={SUPPORT_LINKS} />
+    </>
   );
 }

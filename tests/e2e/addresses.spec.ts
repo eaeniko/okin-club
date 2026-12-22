@@ -7,13 +7,11 @@ const PAGES = [
     address: "/",
     languageTag: "en",
     mainSentence: "Okin turns everyday life into a game you control.",
-    state: "Under construction. The first apps are on the way. Follow along:",
   },
   {
     address: "/pt",
     languageTag: "pt-BR",
     mainSentence: "O Okin transforma o dia a dia em um jogo que você controla.",
-    state: "Em construção. Os primeiros apps estão a caminho. Acompanhe:",
   },
 ];
 
@@ -23,7 +21,7 @@ const REDIRECTS = [
   { source: "/pt-BR", target: "/pt" },
 ];
 
-for (const { address, languageTag, mainSentence, state } of PAGES) {
+for (const { address, languageTag, mainSentence } of PAGES) {
   test(`AC-1: ${address} answers 200 in ${languageTag} and keeps the address`, async ({
     page,
   }) => {
@@ -36,10 +34,9 @@ for (const { address, languageTag, mainSentence, state } of PAGES) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       mainSentence,
     );
-    await expect(page.getByText(state, { exact: true })).toBeVisible();
   });
 
-  test(`AC-4: ${address} sets no cookie and writes nothing to the browser storage`, async ({
+  test(`AC-9: ${address} sets no cookie and writes nothing to the browser storage`, async ({
     page,
     context,
   }) => {
@@ -56,7 +53,7 @@ for (const { address, languageTag, mainSentence, state } of PAGES) {
 }
 
 for (const { source, target } of REDIRECTS) {
-  test(`AC-2: ${source} answers one 308 to ${target}`, async ({ request }) => {
+  test(`AC-22: ${source} answers one 308 to ${target}`, async ({ request }) => {
     const redirect = await request.get(source, { maxRedirects: 0 });
 
     expect(redirect.status()).toBe(PERMANENT_REDIRECT);
@@ -69,7 +66,7 @@ for (const { source, target } of REDIRECTS) {
 }
 
 for (const address of ["/", "/pt"]) {
-  test(`AC-5: ${address} is served from the build, not rendered on each visit`, async ({
+  test(`AC-1: ${address} is served from the build, not rendered on each visit`, async ({
     request,
   }) => {
     const response = await request.get(address);
@@ -80,7 +77,7 @@ for (const address of ["/", "/pt"]) {
 }
 
 for (const address of ["/xx", "/pt/xx", "/PT", "/xx/opengraph-image.png"]) {
-  test(`AC-3: ${address} answers 404`, async ({ request }) => {
+  test(`AC-22: ${address} answers 404`, async ({ request }) => {
     const response = await request.get(address);
 
     expect(response.status()).toBe(404);
@@ -90,7 +87,7 @@ for (const address of ["/xx", "/pt/xx", "/PT", "/xx/opengraph-image.png"]) {
 test.describe("with a browser set to Portuguese", () => {
   test.use({ locale: "pt-BR" });
 
-  test("AC-4: / still answers in English", async ({ page }) => {
+  test("AC-1: / still answers in English", async ({ page }) => {
     const response = await page.goto("/");
 
     expect(await response?.request().headerValue("accept-language")).toContain(

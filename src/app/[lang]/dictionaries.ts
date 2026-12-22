@@ -1,7 +1,7 @@
 import { LOCALES, type Locale } from "@/lib/locales";
 import type englishTexts from "./dictionaries/en.json";
 
-type Dictionary = typeof englishTexts;
+export type Dictionary = typeof englishTexts;
 
 const DICTIONARY_LOADERS: Record<Locale, () => Promise<Dictionary>> = {
   en: () => import("./dictionaries/en.json").then((file) => file.default),

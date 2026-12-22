@@ -16,7 +16,7 @@ const PAGES = [
     url: ENGLISH_URL,
     title: "Okin: everyday life as a game you control",
     description:
-      "Okin turns everyday life into a game you control. The first apps are on the way.",
+      "Okin turns everyday life into a game you control. Five apps, each one for a part of your life.",
     locale: "en_US",
     alternateLocale: "pt_BR",
   },
@@ -25,7 +25,7 @@ const PAGES = [
     url: PORTUGUESE_URL,
     title: "Okin: o dia a dia como um jogo que você controla",
     description:
-      "O Okin transforma o dia a dia em um jogo que você controla. Os primeiros apps estão a caminho.",
+      "O Okin transforma o dia a dia em um jogo que você controla. São cinco apps, cada um para uma parte da sua vida.",
     locale: "pt_BR",
     alternateLocale: "en_US",
   },
@@ -86,7 +86,7 @@ for (const expected of PAGES) {
       await page.goto(expected.address);
     });
 
-    test("AC-8: has its title, description, canonical and alternates", async ({
+    test("AC-22: has its title, description, canonical and alternates", async ({
       page,
     }) => {
       await expect(page).toHaveTitle(expected.title);
@@ -110,7 +110,7 @@ for (const expected of PAGES) {
       expect(alternates).toEqual(ALTERNATES);
     });
 
-    test("AC-17: has a link preview with the Oki icon", async ({ page }) => {
+    test("AC-22: has a link preview with the Oki icon", async ({ page }) => {
       const openGraph = await readMeta(page, "property", "og:");
       const card = await readMeta(page, "name", "twitter:");
       const imageUrl =
@@ -143,7 +143,7 @@ for (const expected of PAGES) {
       });
     });
 
-    test("AC-17: every icon and the preview image load under the policy", async ({
+    test("AC-22: every icon and the preview image load under the policy", async ({
       page,
       request,
     }) => {
@@ -177,7 +177,7 @@ for (const expected of PAGES) {
   });
 }
 
-test("AC-9: the sitemap lists the two pages with their alternates", async ({
+test("AC-22: the sitemap lists the two pages with their alternates", async ({
   page,
   request,
 }) => {
@@ -209,7 +209,7 @@ test("AC-9: the sitemap lists the two pages with their alternates", async ({
   ]);
 });
 
-test("AC-9: robots.txt allows everything and names the sitemap", async ({
+test("AC-22: robots.txt allows everything and names the sitemap", async ({
   request,
 }) => {
   const response = await request.get("/robots.txt");
@@ -223,7 +223,7 @@ test("AC-9: robots.txt allows everything and names the sitemap", async ({
   ]);
 });
 
-test("AC-9: ads.txt answers exactly the file of the repository", async ({
+test("AC-22: ads.txt answers exactly the file of the repository", async ({
   request,
 }) => {
   const response = await request.get("/ads.txt");
@@ -233,7 +233,7 @@ test("AC-9: ads.txt answers exactly the file of the repository", async ({
 });
 
 // Opened on its own, the file gets the site's policy too, which blocks the <style> inside it.
-test("AC-17: the SVG icon keeps its colors when its style is blocked", async ({
+test("AC-22: the SVG icon keeps its colors when its style is blocked", async ({
   page,
 }) => {
   await page.goto("/icon.svg");

@@ -1,14 +1,100 @@
 {
   "pageTitle": "Okin: everyday life as a game you control",
-  "pageDescription": "Okin turns everyday life into a game you control. The first apps are on the way.",
+  "pageDescription": "Okin turns everyday life into a game you control. Five apps, each one for a part of your life.",
   "mainSentence": "Okin turns everyday life into a game you control.",
-  "state": "Under construction. The first apps are on the way. Follow along:",
-  "appListLabel": "Coming next",
-  "socialLinksLabel": "Okin links",
+  "lead": "Five apps, each one for a part of your life. Use one or all of them: what you do in one can count in the others, if you let it.",
+  "demosNeedScript": "The demos need JavaScript. Everything else on this page works without it.",
   "effects": {
     "label": "Effects",
     "anime": "Anime",
     "simple": "Simple",
     "paused": "Paused"
+  },
+  "apps": {
+    "states": {
+      "available": "Available",
+      "in-development": "In development",
+      "planned": "Planned"
+    },
+    "audienceLabel": "For whom",
+    "tryApp": "Try {app}",
+    "openDemo": "Open the {app} demo"
+  },
+  "ideas": {
+    "title": "Ideas on the way",
+    "lead": "Okin is an ecosystem that grows. These ideas have no date yet:",
+    "discordLink": "tell us on Discord which one you want first.",
+    "items": [
+      {
+        "title": "Okin Walk",
+        "text": "Your steps become an adventure on a map."
+      },
+      {
+        "title": "Okin profile",
+        "text": "One profile for everything: level, achievements and your year in review."
+      },
+      {
+        "title": "Focus room",
+        "text": "Study or work next to other people, in silence."
+      },
+      {
+        "title": "Seasons",
+        "text": "Events that run through every app at once."
+      },
+      {
+        "title": "Desk Oki",
+        "text": "A little friend on your screen that remembers your tasks without scolding."
+      },
+      {
+        "title": "Guilds",
+        "text": "Groups that face a boss together, and nobody loses anything because of the others."
+      }
+    ]
+  },
+  "principles": {
+    "opening": "How we design every app",
+    "title": "Gamification without pressure",
+    "items": [
+      {
+        "title": "Pause whenever you want.",
+        "text": "One button turns off effects, notices and streaks."
+      },
+      {
+        "title": "Hide the numbers.",
+        "text": "XP, level and ranking can leave the screen, and the app keeps working."
+      },
+      {
+        "title": "Ranking only if you want.",
+        "text": "Nobody joins a competition without asking to."
+      },
+      {
+        "title": "Rest without guilt.",
+        "text": "A bad day does not reset anything: you keep days off for it."
+      },
+      {
+        "title": "The AI helps, you play.",
+        "text": "It may suggest; you decide."
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "Roadmap",
+    "states": {
+      "doing": "Doing now",
+      "planned": "Planned",
+      "done": "Done"
+    }
+  },
+  "newsTitle": "News",
+  "waitlist": {
+    "title": "Waitlist",
+    "soon": "Coming soon",
+    "discordLink": "Meanwhile, follow along on Discord."
+  },
+  "footer": {
+    "socialLinksLabel": "Okin links",
+    "madeBy": "Made by eaeniko",
+    "support": "Support on {service}.",
+    "supportNote": "It unlocks nothing in the apps."
   }
 }

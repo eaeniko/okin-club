@@ -28,6 +28,8 @@ function readAnimationNames(page: Page) {
 
 function readBreathingRhythms(page: Page) {
   return page
+    .getByRole("main")
+    .getByRole("listitem")
     .locator(".oki-breathe")
     .evaluateAll((okis) =>
       okis.map((oki) => getComputedStyle(oki).animationDuration),
@@ -61,7 +63,9 @@ for (const { address, group, modes } of PAGES) {
   });
 }
 
-test("AC-14: each Oki breathes at its own pace", async ({ page }) => {
+test("AC-14: each Oki of the opening breathes at its own pace", async ({
+  page,
+}) => {
   await page.goto("/");
 
   const rhythms = await readBreathingRhythms(page);
