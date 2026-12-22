@@ -1,3 +1,5 @@
+import { percentOf } from "../percent-of";
+
 export type CourseId =
   "react" | "english" | "databases" | "drawing" | "photography" | "typing";
 
@@ -36,8 +38,6 @@ export const ACHIEVEMENT_IDS = [
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 
-const WHOLE = 100;
-
 function countLessons(courseId: CourseId) {
   return COURSES.find(({ id }) => id === courseId)?.lessons ?? 0;
 }
@@ -47,7 +47,7 @@ export function isFinished(state: SkillsState, courseId: CourseId) {
 }
 
 export function coursePercent(state: SkillsState, courseId: CourseId) {
-  return Math.round((state[courseId] / countLessons(courseId)) * WHOLE);
+  return Math.round(percentOf(state[courseId], countLessons(courseId)));
 }
 
 export function continueLesson(

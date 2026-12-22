@@ -1,3 +1,5 @@
+import { useRef } from "react";
+
 type ActionButtonProps = Readonly<{
   label: string;
   // Told only to a screen reader, after the label: which of the equal buttons this one is.
@@ -13,11 +15,16 @@ export function ActionButton({
   isOver = false,
   onAct,
 }: ActionButtonProps) {
+  const pressedRef = useRef(subject);
+
   return (
     <button
       type="button"
       aria-disabled={isOver}
-      onClick={({ currentTarget }) => {
+      onClick={({ currentTarget, detail }) => {
+        // The rest of a double click meant what the button said at the first one, and it may have changed.
+        if (detail > 1 && subject !== pressedRef.current) return;
+        pressedRef.current = subject;
         if (!isOver) onAct(currentTarget);
       }}
       className={`relative min-h-11 rounded-full px-5 font-semibold transition-colors ${
