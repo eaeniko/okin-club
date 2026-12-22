@@ -12,7 +12,7 @@ function sameName(name: string) {
   return { en: name, pt: name };
 }
 
-// Real works, by their names only: no cover, no logo.
+// Real works, by their names only: no official cover, no logo.
 export const CATALOG: readonly Title[] = [
   { id: "dune-book", kind: "book", names: { en: "Dune", pt: "Duna" } },
   { id: "dune-film", kind: "film", names: { en: "Dune", pt: "Duna" } },
@@ -61,6 +61,12 @@ export const CATALOG: readonly Title[] = [
   { id: "arcane-series", kind: "series", names: sameName("Arcane") },
   { id: "sherlock-series", kind: "series", names: sameName("Sherlock") },
 ];
+
+export function findTitle(titleId: string): Title {
+  const title = CATALOG.find(({ id }) => id === titleId);
+  if (!title) throw new Error(`No title called ${titleId}`);
+  return title;
+}
 
 // The ids of the saved titles, the newest first.
 export type Shelf = readonly string[];
