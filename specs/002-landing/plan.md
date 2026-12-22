@@ -56,16 +56,16 @@
 `securityHeaders({ isDevelopment, scriptHashes }: { isDevelopment: boolean; scriptHashes: string[] })`;
 `.site-build.json` (git-ignored) = `{ "buildId": string, "scriptHashes": string[] }`.
 
-- [ ] Unit test: two pages that share one inline script give each hash once; a script with `src` is ignored; the hash of
+- [x] Unit test: two pages that share one inline script give each hash once; a script with `src` is ignored; the hash of
   `alert(1)` is `'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='`.
-- [ ] Unit test: production has no `'unsafe-inline'` or `'unsafe-eval'` and lists the hashes after `'self'`; with no hash,
+- [x] Unit test: production has no `'unsafe-inline'` or `'unsafe-eval'` and lists the hashes after `'self'`; with no hash,
   `script-src 'self'`; development keeps both and lists none; `Cross-Origin-Opener-Policy: same-origin` in both.
-- [ ] `build-site.mjs`: a random `buildId`, the same in both passes; pass 1; hashes of every `.next/server/app/**/*.html`;
+- [x] `build-site.mjs`: a random `buildId`, the same in both passes; pass 1; hashes of every `.next/server/app/**/*.html`;
   write the file; pass 2; collect again; exit 1 with the list of differences if they are not equal. `next.config.ts` reads
   the file when it exists (`generateBuildId`, `scriptHashes`). `"build": "node scripts/build-site.mjs"`.
-- [ ] Browser test: `/`, `/pt`, `/xx` and `/PT` load with no violation, and an inline script added to the page does not run.
-- [ ] If the hashes differ between the passes: stop, this goes back to the owner. Write the result in `research.md`.
-- [ ] Commit `feat(site): allow only the site's own inline scripts`
+- [x] Browser test: `/`, `/pt`, `/xx` and `/PT` load with no violation, and an inline script added to the page does not run.
+- [x] If the hashes differ between the passes: stop, this goes back to the owner. Write the result in `research.md`.
+- [x] Commit `feat(site): allow only the site's own inline scripts`
 
 ### Task 2: content files checked in the build (AC-3, AC-4)
 **Files:** `content/*.json`; `src/lib/app-ids.ts`; `src/lib/localized-text.ts`; `schemas.ts`, `schemas.test.ts` and
