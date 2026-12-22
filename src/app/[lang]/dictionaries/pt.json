@@ -20,6 +20,12 @@
     "tryApp": "Testar o {app}",
     "openDemo": "Abrir a demonstração do {app}"
   },
+  "demo": {
+    "notice": "Demonstração: nada é salvo",
+    "close": "Fechar",
+    "failed": "A demonstração não carregou. Confira sua conexão.",
+    "tryAgain": "Tentar de novo"
+  },
   "ideas": {
     "title": "Ideias a caminho",
     "lead": "O Okin é um ecossistema que cresce. Estas ideias ainda não têm data:",

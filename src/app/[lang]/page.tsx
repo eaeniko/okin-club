@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { DemoStage } from "@/features/demos/demo-stage";
 import { NewsList } from "@/features/news/components/news-list";
 import { getLatestNews } from "@/features/news/server/news";
 import { getProducts } from "@/features/products/server/products";
@@ -21,6 +22,9 @@ export default async function LandingPage({
   if (!hasLocale(lang)) notFound();
   const texts = await getDictionary(lang);
   const products = getProducts(lang);
+  const productNames = Object.fromEntries(
+    products.map(({ id, name }) => [id, name]),
+  );
 
   return (
     <>
@@ -41,9 +45,7 @@ export default async function LandingPage({
         <Principles texts={texts.principles} />
         <RoadmapList
           groups={getRoadmap(lang)}
-          productNames={Object.fromEntries(
-            products.map(({ id, name }) => [id, name]),
-          )}
+          productNames={productNames}
           texts={texts.roadmap}
         />
         <div className="flex flex-col gap-3 scene:flex-row">
@@ -56,6 +58,12 @@ export default async function LandingPage({
         </div>
       </main>
       <SiteFooter texts={texts.footer} supportLinks={SUPPORT_LINKS} />
+      <DemoStage
+        locale={lang}
+        appNames={productNames}
+        texts={texts.demo}
+        effectsTexts={texts.effects}
+      />
     </>
   );
 }

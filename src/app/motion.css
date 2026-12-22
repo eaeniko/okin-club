@@ -12,6 +12,10 @@
   animation: blink var(--oki-blink, 4.6s) infinite;
 }
 
+.demo-dialog {
+  animation: demo-open 200ms ease-out;
+}
+
 /* Different paces, so a row of Okis never moves in step. */
 [data-app="skills"] {
   --oki-breath: 3.1s;
@@ -66,6 +70,13 @@
 @keyframes breathe {
   50% {
     transform: translateY(-3px) scale(0.985, 1.02);
+  }
+}
+
+@keyframes demo-open {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
   }
 }
 

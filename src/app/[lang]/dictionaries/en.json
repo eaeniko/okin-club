@@ -20,6 +20,12 @@
     "tryApp": "Try {app}",
     "openDemo": "Open the {app} demo"
   },
+  "demo": {
+    "notice": "Demo: nothing is saved",
+    "close": "Close",
+    "failed": "The demo did not load. Check your connection.",
+    "tryAgain": "Try again"
+  },
   "ideas": {
     "title": "Ideas on the way",
     "lead": "Okin is an ecosystem that grows. These ideas have no date yet:",
