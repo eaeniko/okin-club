@@ -1,0 +1,60 @@
+import { compareScriptHashes } from "./inline-script-hashes.mjs";
+
+// About 4,300 characters in December 2026. Next.js cuts the data of a page into scripts of about 4 KB, so
+// the list grows with the text, and it goes with every page. Many servers and proxies refuse a header over
+// 8 KB: past the ceiling, shorten the list instead of raising the number.
+export const MAX_POLICY_LENGTH = 8000;
+const ANY_PATH = "/:path*";
+const POLICY_HEADER = "content-security-policy";
+
+/**
+ * Next.js ignores letter case here. next.config.ts writes only "<folder>/:path*": any other form stops the
+ * build, because guessing which addresses it covers could approve the wrong policy.
+ * @param {string} source
+ * @param {string} address
+ */
+function coversAddress(source, address) {
+  const folder = source.slice(0, -ANY_PATH.length).toLowerCase();
+  if (!source.endsWith(ANY_PATH) || folder.includes(":"))
+    throw new Error(`Header rule with an address this check does not know: ${source}`);
+  return `${address.toLowerCase()}/`.startsWith(`${folder}/`);
+}
+
+/**
+ * The policy an address gets, by the rules of .next/routes-manifest.json. As in Next.js, the letter case
+ * does not matter and the last rule that matches wins.
+ * @param {{ source: string, headers: { key: string, value: string }[] }[]} headerRules
+ * @param {string} address
+ * @returns {string | undefined}
+ */
+export function readShippedPolicy(headerRules, address) {
+  return headerRules
+    .filter(({ source }) => coversAddress(source, address))
+    .flatMap(({ headers }) => headers)
+    .findLast(({ key }) => key.toLowerCase() === POLICY_HEADER)?.value;
+}
+
+/**
+ * What stops the policy from allowing the scripts of the final pages, and nothing else.
+ * @param {string | undefined} policy
+ * @param {string[]} pageHashes
+ * @returns {string[]}
+ */
+export function findPolicyProblems(policy, pageHashes) {
+  if (!policy) return ["no Content-Security-Policy"];
+
+  const directives = policy.split(";").map((directive) => directive.trim().split(/\s+/));
+  const scriptSources = directives.find(([name]) => name === "script-src")?.slice(1);
+  if (!scriptSources) return ["no script-src"];
+
+  const { notAllowed, leftOver } = compareScriptHashes(scriptSources, ["'self'", ...pageHashes]);
+  // script-src-elem and script-src-attr would take the place of script-src.
+  const overrides = directives.map(([name]) => name).filter((name) => name.startsWith("script-src-"));
+  const problems = [
+    ...notAllowed.map((source) => `missing: ${source}`),
+    ...[...leftOver, ...overrides].map((source) => `not expected: ${source}`),
+  ];
+  if (policy.length > MAX_POLICY_LENGTH)
+    problems.push(`too long: ${policy.length} characters, and the ceiling is ${MAX_POLICY_LENGTH}`);
+  return problems;
+}

@@ -1,0 +1,24 @@
+# Products (the five apps and their demos)
+Last updated: 2026-12-22 · Specs that changed this area: specs/002-landing
+
+## What it does
+Shows the five Okin apps, in this order: Skills, LIT, Tracker, Forum, Creators. Each has a sentence, who it is for, its
+state, a still showcase and a demo that opens over the whole screen.
+
+## Rules
+- The apps come from `content/products.json`, checked by `src/features/products/schemas.ts` in the build: the five, in
+  order, each text in both languages. States: `available`, `in-development`, `planned`. The app's own address (`href`) is
+  accepted only when the state is `available`.
+- The order and the names live in `src/lib/app-ids.ts`.
+- **Demos** (`src/features/demos/`): the address opens them (`#try-lit`). Opened by a click, closing goes back in the
+  history; opened by a shared address, closing cleans the address and Back leaves the site.
+- A demo's code is downloaded when it opens. Its rules are pure functions in `<app>-state.ts`. Nothing is saved: closing
+  starts over. People and numbers are invented; real titles appear only by name.
+- While the code downloads the screen says so; after 15 seconds without it, an error with "Try again".
+- The Tracker types its three examples once and rests on the last one; the person's first action stops it.
+- The showcase draws the same data the demo starts with.
+- The LIT guess is a list of word beginnings (`src/features/demos/lit/`), not AI, and is never called AI.
+
+## Tests
+`src/features/products/`, `src/features/demos/**/*.test.*`, `tests/e2e/demos.spec.ts`, `demo-loops.spec.ts`,
+`weight.spec.ts` (our JavaScript: up to 15 KB on arrival, 60 KB per demo).

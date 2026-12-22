@@ -1,0 +1,172 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EFFECTS_MODES, type EffectsMode } from "@/lib/effects/effects-mode";
+import type { ReactionKind } from "@/lib/effects/reaction-kinds";
+import type { Locale } from "@/lib/locales";
+import { EffectsControl } from "./effects-control";
+import { ReactionLayer, useReaction } from "./reaction-layer";
+
+const LONGEST_LIFE_MS = 1500;
+const EFFECTS_TEXTS = {
+  label: "Effects",
+  anime: "Anime",
+  simple: "Simple",
+  paused: "Paused",
+};
+const { play, stop } = vi.hoisted(() => ({ play: vi.fn(), stop: vi.fn() }));
+
+// jsdom has no canvas: the drawing itself is tested in the browser (tests/e2e/reactions.spec.ts).
+vi.mock("@/lib/effects/reaction-engine", () => ({
+  createReactionEngine: () => ({ play, stop }),
+}));
+
+function ActionButton({ kind }: Readonly<{ kind: ReactionKind }>) {
+  const react = useReaction();
+  return (
+    <button
+      type="button"
+      onClick={({ currentTarget }) => {
+        react(currentTarget, {
+          kind,
+          gain: "+20 XP",
+          message: "Task done: 20 XP",
+        });
+      }}
+    >
+      Do it
+    </button>
+  );
+}
+
+function renderLayer(
+  mode: EffectsMode,
+  {
+    locale = "en",
+    kind = "complete",
+  }: { locale?: Locale; kind?: ReactionKind } = {},
+) {
+  render(
+    <>
+      <EffectsControl texts={EFFECTS_TEXTS} />
+      <ReactionLayer locale={locale}>
+        <ActionButton kind={kind} />
+      </ReactionLayer>
+    </>,
+  );
+  fireEvent.click(screen.getByRole("radio", { name: EFFECTS_TEXTS[mode] }));
+}
+
+function clickAction() {
+  fireEvent.click(screen.getByRole("button", { name: "Do it" }));
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  document.documentElement.dataset.effectsReady = "";
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
+
+describe("ReactionLayer", () => {
+  it.each(EFFECTS_MODES)(
+    "AC-17: in %s, the screen reader hears the result",
+    (mode) => {
+      renderLayer(mode);
+      expect(screen.getByRole("status").textContent).toBe("");
+
+      clickAction();
+
+      expect(screen.getByRole("status").textContent).toBe("Task done: 20 XP");
+    },
+  );
+
+  it("AC-17: the same result twice is said twice", () => {
+    renderLayer("paused");
+    clickAction();
+    const firstMessage = screen.getByRole("status").firstElementChild;
+
+    clickAction();
+
+    expect(screen.getByRole("status").firstElementChild).not.toBe(firstMessage);
+  });
+
+  it.each(["simple", "paused"] as const)(
+    "AC-15: in %s, the gain is a still element for a moment, and nothing is drawn",
+    (mode) => {
+      renderLayer(mode);
+
+      clickAction();
+
+      expect(screen.getByText("+20 XP")).toBeDefined();
+      expect(play).not.toHaveBeenCalled();
+      expect(document.querySelector("canvas")).toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(LONGEST_LIFE_MS);
+      });
+      expect(screen.queryByText("+20 XP")).toBeNull();
+    },
+  );
+
+  it("AC-15: in Anime the reaction is drawn, and the gain with it", () => {
+    renderLayer("anime");
+
+    clickAction();
+
+    expect(play).toHaveBeenCalledWith(
+      screen.getByRole("button", { name: "Do it" }),
+      { kind: "complete", word: "POW!", gain: "+20 XP" },
+    );
+    expect(screen.queryByText("+20 XP")).toBeNull();
+  });
+
+  it.each<{ kind: ReactionKind; en: string; pt: string }>([
+    { kind: "complete", en: "POW!", pt: "PÁ!" },
+    { kind: "unlock", en: "TA-DA!", pt: "TCHAN!" },
+    { kind: "save", en: "DING!", pt: "PLIM!" },
+    { kind: "next", en: "WHOOSH!", pt: "VUSH!" },
+    { kind: "undo", en: "POOF!", pt: "PUF!" },
+  ])("AC-15: $kind says $en, or $pt in Portuguese", ({ kind, en, pt }) => {
+    renderLayer("anime", { kind });
+    clickAction();
+    expect(play).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ kind, word: en }),
+    );
+    cleanup();
+
+    renderLayer("anime", { kind, locale: "pt" });
+    clickAction();
+    expect(play).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ kind, word: pt }),
+    );
+  });
+
+  it("AC-18: the fourth reaction inside one second shows only the gain", () => {
+    renderLayer("anime");
+
+    for (let count = 0; count < 4; count += 1) clickAction();
+
+    expect(play).toHaveBeenCalledTimes(3);
+    expect(screen.getAllByText("+20 XP")).toHaveLength(1);
+  });
+
+  it("AC-17: choosing Paused stops the drawing", () => {
+    renderLayer("anime");
+    clickAction();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Paused" }));
+
+    expect(stop).toHaveBeenCalled();
+    expect(document.querySelector("canvas")).toBeNull();
+  });
+});

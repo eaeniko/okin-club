@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fredoka, Unbounded } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -34,14 +34,16 @@ export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
 
+// The keyboard of a phone makes the page smaller: the field of a demo and Close stay in view.
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
+
 export async function generateMetadata({
   params,
 }: Pick<LanguageLayoutProps, "params">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const { pageTitle, pageDescription } = await getDictionary(lang);
 
-  return pageMetadata(lang, pageTitle, pageDescription);
+  return pageMetadata(lang, await getDictionary(lang));
 }
 
 export default async function RootLayout({

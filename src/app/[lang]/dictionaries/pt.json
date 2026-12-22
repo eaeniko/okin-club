@@ -1,9 +1,109 @@
 {
   "pageTitle": "Okin: o dia a dia como um jogo que você controla",
-  "pageDescription": "O Okin transforma o dia a dia em um jogo que você controla. Os primeiros apps estão a caminho.",
+  "pageDescription": "O Okin transforma o dia a dia em um jogo que você controla. Cinco apps em construção: experimente uma demonstração de cada um.",
+  "coverAlt": "O Okin transforma o dia a dia em um jogo que você controla. Cinco Okis brancos, cada um vestido para o seu app.",
   "mainSentence": "O Okin transforma o dia a dia em um jogo que você controla.",
-  "state": "Em construção. Os primeiros apps estão a caminho. Acompanhe:",
-  "appListLabel": "Os próximos",
-  "socialLinksLabel": "Links do Okin",
-  "pauseMotionLabel": "Pausar animação"
+  "lead": "São cinco apps em construção, cada um para uma parte da sua vida. Você vai usar um só ou todos: o que fizer em um vai poder contar nos outros, se você deixar.",
+  "demosNeedScript": "As demonstrações precisam de JavaScript. O resto da página funciona sem ele.",
+  "callOkis": "Chamar os Okis",
+  "effects": {
+    "label": "Efeitos",
+    "anime": "Anime",
+    "simple": "Simples",
+    "paused": "Pausado"
+  },
+  "apps": {
+    "states": {
+      "available": "Disponível",
+      "in-development": "Em desenvolvimento",
+      "planned": "Planejado"
+    },
+    "audienceLabel": "Para quem",
+    "tryApp": "Testar o {app}",
+    "openDemo": "Abrir a demonstração do {app}"
+  },
+  "demo": {
+    "notice": "Demonstração: nada é salvo",
+    "close": "Fechar",
+    "loading": "Carregando a demonstração…",
+    "failed": "A demonstração não carregou. Confira sua conexão. Se não resolver, recarregue a página.",
+    "tryAgain": "Tentar de novo"
+  },
+  "ideas": {
+    "title": "Ideias a caminho",
+    "lead": "O Okin é um ecossistema que cresce. Estas ideias ainda não têm data:",
+    "discordLink": "conte no Discord qual você quer primeiro.",
+    "items": [
+      {
+        "title": "Okin Walk",
+        "text": "Seus passos viram uma aventura num mapa."
+      },
+      {
+        "title": "Perfil Okin",
+        "text": "Um perfil para tudo: nível, conquistas e a retrospectiva do seu ano."
+      },
+      {
+        "title": "Sala de foco",
+        "text": "Estude ou trabalhe ao lado de outras pessoas, em silêncio."
+      },
+      {
+        "title": "Temporadas",
+        "text": "Eventos que passam por todos os apps ao mesmo tempo, e quem pular um não perde nada."
+      },
+      {
+        "title": "Oki de mesa",
+        "text": "Um bichinho na tela que lembra das suas tarefas sem dar bronca."
+      },
+      {
+        "title": "Guildas",
+        "text": "Grupos que enfrentam um chefe juntos, e ninguém perde nada por causa dos outros."
+      }
+    ]
+  },
+  "principles": {
+    "opening": "Como desenhamos todos os apps",
+    "title": "Gamificação sem pressão",
+    "items": [
+      {
+        "title": "Pause quando quiser.",
+        "text": "Um botão desliga tudo o que é jogo."
+      },
+      {
+        "title": "Esconda os números.",
+        "text": "XP, nível e ranking podem sumir da tela, e o app continua funcionando."
+      },
+      {
+        "title": "Ranking só se quiser.",
+        "text": "Ninguém entra numa competição sem pedir."
+      },
+      {
+        "title": "Folga sem culpa.",
+        "text": "Um dia ruim não zera nada: você guarda folgas para esses dias."
+      },
+      {
+        "title": "A IA ajuda, quem joga é você.",
+        "text": "Ela pode sugerir; quem decide é você."
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "Roadmap",
+    "states": {
+      "doing": "Fazendo agora",
+      "planned": "Planejado",
+      "done": "Feito"
+    }
+  },
+  "newsTitle": "Novidades",
+  "waitlist": {
+    "title": "Lista de espera",
+    "soon": "Em breve",
+    "discordLink": "Enquanto isso, acompanhe no Discord."
+  },
+  "footer": {
+    "socialLinksLabel": "Links do Okin",
+    "madeBy": "Feito por eaeniko",
+    "support": "Apoie no {service}.",
+    "supportNote": "Não libera nada nos apps."
+  }
 }

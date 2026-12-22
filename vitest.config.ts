@@ -5,7 +5,11 @@ import { defineConfig } from "vitest/config";
 // tests/e2e/.
 export default defineConfig({
   // Resolves the "@/" alias from tsconfig.json (built into Vite 8; projects inherit it).
-  resolve: { tsconfigPaths: true },
+  resolve: {
+    tsconfigPaths: true,
+    // Next.js resolves "server-only" by itself; here it becomes the empty module Next.js ships.
+    alias: { "server-only": "next/dist/compiled/server-only/empty.js" },
+  },
   test: {
     projects: [
       {

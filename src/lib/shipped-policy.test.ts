@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import {
+  findPolicyProblems,
+  MAX_POLICY_LENGTH,
+  readShippedPolicy,
+} from "../../scripts/shipped-policy.mjs";
+
+const FIRST = "'sha256-first='";
+const SECOND = "'sha256-second='";
+const PAGE_HASHES = [FIRST, SECOND];
+
+function policyWith(...scriptSources: string[]) {
+  return `default-src 'none'; script-src ${scriptSources.join(" ")}; style-src 'self'`;
+}
+
+function headerRule(source: string, value: string) {
+  return { source, headers: [{ key: "content-security-policy", value }] };
+}
+
+describe("readShippedPolicy", () => {
+  const everyAddress = headerRule("/:path*", "every address");
+
+  it("AC-24: gives the policy of the last rule that matches, as Next.js does", () => {
+    const rules = [everyAddress, headerRule("/files/:path*", "files")];
+
+    expect(readShippedPolicy(rules, "/pt")).toBe("every address");
+    expect(readShippedPolicy(rules, "/files/a.js")).toBe("files");
+    expect(readShippedPolicy(rules, "/FILES/a.js")).toBe("files");
+  });
+
+  it("AC-24: gives nothing when no rule sends a policy", () => {
+    const otherHeader = {
+      source: "/:path*",
+      headers: [{ key: "X-Content-Type-Options", value: "nosniff" }],
+    };
+
+    expect(readShippedPolicy([], "/")).toBeUndefined();
+    expect(readShippedPolicy([otherHeader], "/")).toBeUndefined();
+  });
+});
+
+describe("readShippedPolicy with an address rule it does not know", () => {
+  it.each(["/about", "/files/:name", "/:path*/x"])(
+    "AC-24: stops on %s instead of guessing",
+    (source) => {
+      expect(() => readShippedPolicy([headerRule(source, "any")], "/")).toThrow(
+        source,
+      );
+    },
+  );
+
+  it("AC-24: does not take a name that only starts the same way", () => {
+    const files = headerRule("/files/:path*", "files");
+
+    expect(readShippedPolicy([files], "/filesystem")).toBeUndefined();
+  });
+});
+
+describe("findPolicyProblems", () => {
+  it("AC-24: finds nothing wrong with the site itself and the hashes of the pages", () => {
+    expect(
+      findPolicyProblems(policyWith("'self'", SECOND, FIRST), PAGE_HASHES),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["no policy", undefined, "no Content-Security-Policy"],
+    ["no script-src", "default-src 'none'", "no script-src"],
+    ["a missing hash", policyWith("'self'", FIRST), `missing: ${SECOND}`],
+    [
+      "an extra hash",
+      policyWith("'self'", FIRST, SECOND, "'sha256-third='"),
+      "not expected: 'sha256-third='",
+    ],
+    [
+      "'unsafe-inline'",
+      policyWith("'self'", "'unsafe-inline'", FIRST, SECOND),
+      "not expected: 'unsafe-inline'",
+    ],
+    [
+      "another origin",
+      policyWith("'self'", "https://outside.example", FIRST, SECOND),
+      "not expected: https://outside.example",
+    ],
+    ["no 'self'", policyWith(FIRST, SECOND), "missing: 'self'"],
+    [
+      "a second directive that would rule the scripts",
+      `${policyWith("'self'", FIRST, SECOND)}; script-src-elem 'unsafe-inline'`,
+      "not expected: script-src-elem",
+    ],
+  ])("AC-23, AC-24: names %s", (_, policy, problem) => {
+    expect(findPolicyProblems(policy, PAGE_HASHES)).toEqual([problem]);
+  });
+
+  it("AC-24: notices a policy that grew past the ceiling", () => {
+    const manyHashes = Array.from(
+      { length: 200 },
+      (_, index) => `'sha256-${String(index).padStart(43, "0")}='`,
+    );
+    const policy = policyWith("'self'", ...manyHashes);
+
+    expect(findPolicyProblems(policy, manyHashes)).toEqual([
+      `too long: ${String(policy.length)} characters, and the ceiling is ${String(MAX_POLICY_LENGTH)}`,
+    ]);
+  });
+});

@@ -13,7 +13,8 @@ Read `docs/architecture.md` (fixed principles, the "constitution") before propos
 - `pnpm format:check` (Prettier; `pnpm format` writes): only the app's code and config, the allowlist in `.prettierignore`
 - `pnpm build` when you touch the build, config or dependencies
 - `pnpm test:e2e` after `pnpm build`, when you touch a page, its texts, the addresses or the headers (Playwright;
-  the first time on a machine: `pnpm exec playwright install --with-deps --only-shell chromium`)
+  the first time on a machine: `pnpm exec playwright install --with-deps chromium-headless-shell firefox webkit`; only Chromium:
+  `pnpm test:e2e --project=chromium`)
 - Dependencies: `pnpm install --frozen-lockfile`. Never `npm install` or another package manager.
 - New package: first show that it exists, its exact name, the version date (7 days old or more) and the license.
 
@@ -40,6 +41,7 @@ Read `docs/architecture.md` (fixed principles, the "constitution") before propos
 branch → spec (by size) → plan → TDD (failing test first) → review → PR → green CI →
 the owner merges (`gh pr merge --merge`; merge commit, ADR 0002).
 - Branch: `feat/NNN-slug`, `fix/NNN-slug`, `chore/...`. Commits and PR title in Conventional Commits (all of them land in `main`; one commit per small thing).
+  Commits and PRs show only the owner: no `Co-Authored-By` and no "Generated with" line, in subagents' commits too.
 - PR body: line `Spec: specs/NNN-<slug>` or `Spec: mini`, and line `Back-end: touches | does not touch` (the `spec-ref` check reads them).
 - PR that touches the back end: a security review before it, with the findings recorded in the PR.
 
