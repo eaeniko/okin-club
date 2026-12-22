@@ -1,6 +1,6 @@
 import type { DemoProps } from "../demo-registry";
 import { TitleCover } from "./title-cover";
-import { CATALOG, type Shelf } from "./tracker-state";
+import { findTitle, type Shelf } from "./tracker-state";
 import { TRACKER_TEXTS } from "./tracker-texts";
 
 type TitleShelfProps = DemoProps & Readonly<{ shelf: Shelf }>;
@@ -16,23 +16,21 @@ export function TitleShelf({ locale, shelf }: TitleShelfProps) {
           {shelf.length}
         </span>
       </h3>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-y-5">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-y-5">
         {shelf.map((titleId) => {
-          const title = CATALOG.find(({ id }) => id === titleId);
+          const title = findTitle(titleId);
           return (
-            title && (
-              <li key={titleId} className="flex flex-col">
-                <span className="flex justify-center border-b-6 border-secondary px-2">
-                  <TitleCover
-                    kind={title.kind}
-                    className="h-28 w-full max-w-22 rounded-t-lg"
-                  />
-                </span>
-                <span className="px-2 pt-2 text-center text-xs leading-snug text-muted-foreground">
-                  {title.names[locale]}
-                </span>
-              </li>
-            )
+            <li
+              key={titleId}
+              className="flex items-end justify-center border-b-6 border-secondary px-1.5"
+            >
+              <TitleCover
+                title={title}
+                className="min-h-42 w-full max-w-30 rounded-t-lg text-sm"
+              >
+                {title.names[locale]}
+              </TitleCover>
+            </li>
           );
         })}
       </ul>

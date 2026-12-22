@@ -41,7 +41,7 @@ export function SkillsShowcase({ locale }: Readonly<{ locale: Locale }>) {
               key={id}
               className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
             >
-              <CourseCover course={id} className="h-14" />
+              <CourseCover course={id} className="h-20" />
               <div className="flex flex-1 flex-col gap-2 p-3">
                 <p className="leading-snug font-semibold">
                   {texts.courses[id]}

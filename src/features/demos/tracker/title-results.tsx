@@ -29,7 +29,7 @@ export function TitleResults({
             key={id}
             className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3"
           >
-            <TitleCover kind={kind} className="h-14 w-10 rounded-lg" />
+            <TitleCover title={title} className="h-16 w-11 rounded-lg" />
             <p className="flex min-w-24 flex-1 flex-col">
               <span className="text-sm font-semibold text-product-text">
                 {texts.kinds[kind]}

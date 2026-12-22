@@ -27,14 +27,15 @@ export function TrackerShowcase({ locale }: Readonly<{ locale: Locale }>) {
         ))}
       </div>
       <div className="flex flex-col gap-2">
-        {searchTitles(CATALOG, search).map(({ id, kind, names }) => {
+        {searchTitles(CATALOG, search).map((title) => {
+          const { id, kind, names } = title;
           const isSaved = INITIAL_SHELF.includes(id);
           return (
             <div
               key={id}
               className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-2.5"
             >
-              <TitleCover kind={kind} className="h-13 w-9 rounded-lg" />
+              <TitleCover title={title} className="h-13 w-9 rounded-lg" />
               <span className="flex min-w-24 flex-1 flex-col">
                 <span className="text-xs font-semibold text-product-text">
                   {texts.kinds[kind]}
@@ -59,11 +60,11 @@ export function TrackerShowcase({ locale }: Readonly<{ locale: Locale }>) {
       <div className="flex flex-col gap-2">
         <span className="font-semibold">{texts.shelf}</span>
         <span className="flex gap-2 border-b-4 border-secondary px-2">
-          {shelf.map(({ id, kind }) => (
+          {shelf.map((title) => (
             <TitleCover
-              key={id}
-              kind={kind}
-              className="h-14 w-9 min-w-0 rounded-t-lg"
+              key={title.id}
+              title={title}
+              className="h-20 w-13 min-w-0 rounded-t-lg"
             />
           ))}
         </span>
