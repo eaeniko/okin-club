@@ -78,6 +78,8 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
           value={text}
           maxLength={TASK_MAX_LENGTH}
           autoComplete="off"
+          // Some browsers check the spelling online: what is typed here never leaves the page (AC-9).
+          spellCheck={false}
           enterKeyHint="done"
           aria-describedby={isBlank ? legendId : `${legendId} ${chosenId}`}
           onChange={({ target }) => {

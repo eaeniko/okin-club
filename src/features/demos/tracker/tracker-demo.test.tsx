@@ -114,6 +114,12 @@ describe("TrackerDemo", () => {
     expect(screen.queryByText(/^Valeu!/)).toBeNull();
   });
 
+  it("AC-9: a spell checker that works online never gets the text", () => {
+    render(<TrackerDemo locale="en" />);
+
+    expect(field().getAttribute("spellcheck")).toBe("false");
+  });
+
   it("AC-10: only spaces ask for a title and suggest nothing", () => {
     render(<TrackerDemo locale="en" />);
     search("   ");
