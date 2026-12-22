@@ -143,3 +143,29 @@ test("AC-12, AC-14: with reduced motion the Tracker types nothing by itself", as
 
   await expect(field).toHaveValue(FIRST_EXAMPLE);
 });
+
+test("AC-10, AC-21: Forum, with the keyboard: a vote up, its undo, a vote down and a thank-you", async ({
+  page,
+}) => {
+  await page.goto("/#try-forum");
+  const dialog = page.getByRole("dialog", { name: "Forum" });
+  const reply = dialog.getByRole("listitem").filter({ hasText: "@ana" });
+  await expect(reply.getByText("14", { exact: true })).toBeVisible();
+
+  await tabTo(page, reply.getByRole("button", { name: /^Vote up/ }));
+  await page.keyboard.press("Enter");
+  await expect(reply.getByText("15", { exact: true })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(reply.getByText("14", { exact: true })).toBeVisible();
+
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  await expect(reply.getByText("13", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("status")).toHaveText(
+    "You voted down. The reply of @ana has 13 votes.",
+  );
+
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(reply.getByText("You said thank you to @ana.")).toBeVisible();
+});

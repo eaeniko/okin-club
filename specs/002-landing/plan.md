@@ -186,7 +186,7 @@ of each demo", and nothing else. One commit each: `feat(demos): add the <app> de
 - [x] **9 Tracker.** `searchTitles(catalog, query)`: ignores accents, capitals and extra spaces; "duna"/"dune" gives a book and
   a film, "witcher" a book, a game and a series. Saving toggles. No result: "Suggest a title" shows a thank-you. The
   example types itself (AC-12). Titles only: colored blocks as covers, with no real art.
-- [ ] **10 Forum.** One topic, three replies. `vote(state, replyId, "up" | "down")`: the same vote again takes it back; the
+- [x] **10 Forum.** One topic, three replies. `vote(state, replyId, "up" | "down")`: the same vote again takes it back; the
   opposite one swaps it (test 14 → 15 → 14, and 15 → 13). `toggleHelpful`. Reactions: `complete` up, `undo` down, `save`
   helpful.
 - [ ] **11 Creators.** Three videos in idea, recording and editing. `advance(state, videoId)`: publishing gives 50 XP; a

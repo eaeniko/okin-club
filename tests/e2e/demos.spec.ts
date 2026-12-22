@@ -30,7 +30,7 @@ const DEMO_TEXTS: Record<string, string> = {
   Skills: "Achievements",
   LIT: "Today's tasks",
   Tracker: "Your shelf",
-  Forum: "Demo Forum",
+  Forum: "3 replies",
   Creators: "Demo Creators",
 };
 

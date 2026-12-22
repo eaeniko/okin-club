@@ -1,0 +1,96 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import ForumDemo from "./forum-demo";
+
+const { react } = vi.hoisted(() => ({ react: vi.fn() }));
+vi.mock("@/components/ui/reaction-layer", () => ({
+  useReaction: () => react,
+}));
+
+const THANKS = "You said thank you to @ana.";
+
+function reply(author: string) {
+  const card = screen.getByText(author).closest("li");
+  if (!card) throw new Error(`No reply from ${author}`);
+  return within(card);
+}
+
+beforeEach(() => {
+  react.mockClear();
+});
+
+describe("ForumDemo", () => {
+  it("AC-10, AC-15: a vote up, taken back, then a vote down", () => {
+    render(<ForumDemo locale="en" />);
+    const ana = reply("@ana");
+    const up = ana.getByRole("button", { name: "Vote up the reply of @ana" });
+    const down = ana.getByRole("button", {
+      name: "Vote down the reply of @ana",
+    });
+
+    fireEvent.click(up);
+    expect(ana.getByText("15")).toBeDefined();
+    expect(up.getAttribute("aria-pressed")).toBe("true");
+    expect(react).toHaveBeenLastCalledWith(up, {
+      kind: "complete",
+      gain: "+1",
+      message: "You voted up. The reply of @ana has 15 votes.",
+    });
+
+    fireEvent.click(up);
+    expect(ana.getByText("14")).toBeDefined();
+    expect(up.getAttribute("aria-pressed")).toBe("false");
+    expect(react).toHaveBeenLastCalledWith(up, {
+      kind: "undo",
+      gain: "−1",
+      message: "Vote taken back. The reply of @ana has 14 votes.",
+    });
+
+    fireEvent.click(down);
+    expect(ana.getByText("13")).toBeDefined();
+    expect(react).toHaveBeenLastCalledWith(down, {
+      kind: "undo",
+      gain: "−1",
+      message: "You voted down. The reply of @ana has 13 votes.",
+    });
+  });
+
+  it("AC-10, AC-15: the opposite vote swaps it, and the gain says how much changed", () => {
+    render(<ForumDemo locale="pt" />);
+    const ana = reply("@ana");
+    const up = ana.getByRole("button", { name: /a favor/ });
+
+    fireEvent.click(ana.getByRole("button", { name: /contra/ }));
+    fireEvent.click(up);
+
+    expect(ana.getByText("15")).toBeDefined();
+    expect(react).toHaveBeenLastCalledWith(up, {
+      kind: "complete",
+      gain: "+2",
+      message: "Você votou a favor. A resposta de @ana tem 15 votos.",
+    });
+  });
+
+  it("AC-10, AC-15: a helpful reply shows the thank-you, and unmarking it takes it away", () => {
+    render(<ForumDemo locale="en" />);
+    const ana = reply("@ana");
+    const button = ana.getByRole("button", { name: /Mark as helpful/ });
+
+    fireEvent.click(button);
+    expect(ana.getByText(THANKS)).toBeDefined();
+    expect(button.textContent).toContain("Helpful");
+    expect(react).toHaveBeenLastCalledWith(button, {
+      kind: "save",
+      gain: "Thank you!",
+      message: THANKS,
+    });
+
+    fireEvent.click(button);
+    expect(ana.queryByText(THANKS)).toBeNull();
+    expect(react).toHaveBeenLastCalledWith(button, {
+      kind: "undo",
+      gain: "Taken back",
+      message: "The reply of @ana is no longer marked as helpful.",
+    });
+  });
+});
