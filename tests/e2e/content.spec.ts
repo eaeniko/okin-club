@@ -28,12 +28,12 @@ const PAGES = [
     headings: [
       "Okin turns everyday life into a game you control.",
       ...APPS,
+      "Gamification without pressure",
       "At your own pace",
       "Ideas on the way",
-      "Gamification without pressure",
       "Roadmap",
       "News",
-      "Waitlist",
+      "Follow along",
     ],
     states: [
       "In development",
@@ -64,7 +64,10 @@ const PAGES = [
     effectsButton: "Effects: Anime",
     news: { date: "December 21, 2026", title: "okin.club is live." },
     callOkis: "Call the Okis",
-    waitlistButton: "Coming soon",
+    ideaLink: (idea: string) => `I want this one: ${idea}`,
+    ideaPost: (idea: string) =>
+      `What I want first from Okin: ${idea}. @okinclub @eaeniko`,
+    followLinks: ["Follow @okinclub on X", "Join the Discord"],
     socialLinksLabel: "Okin links",
     madeBy: "Made by eaeniko",
     demosNeedScript:
@@ -95,12 +98,12 @@ const PAGES = [
     headings: [
       "O Okin transforma o dia a dia em um jogo que você controla.",
       ...APPS,
+      "Gamificação sem pressão",
       "No seu ritmo",
       "Ideias a caminho",
-      "Gamificação sem pressão",
       "Roadmap",
       "Novidades",
-      "Lista de espera",
+      "Acompanhe de perto",
     ],
     states: [
       "Em desenvolvimento",
@@ -131,7 +134,10 @@ const PAGES = [
     effectsButton: "Efeitos: Anime",
     news: { date: "21 de dezembro de 2026", title: "O okin.club está no ar." },
     callOkis: "Chamar os Okis",
-    waitlistButton: "Em breve",
+    ideaLink: (idea: string) => `Quero esta: ${idea}`,
+    ideaPost: (idea: string) =>
+      `O que eu quero primeiro do Okin: ${idea}. @okinclub @eaeniko`,
+    followLinks: ["Seguir @okinclub no X", "Entrar no Discord"],
     socialLinksLabel: "Links do Okin",
     madeBy: "Feito por eaeniko",
     demosNeedScript:
@@ -187,7 +193,7 @@ for (const expected of PAGES) {
       await page.goto(expected.address);
     });
 
-    test("AC-1: shows the ten parts in order, in its language", async ({
+    test("spec 009, AC-1: shows every part in order, in its language", async ({
       page,
     }) => {
       const header = page.getByRole("banner");
@@ -279,10 +285,10 @@ for (const expected of PAGES) {
       await expect(page.locator('a[href*=".okin.club"]')).toHaveCount(0);
     });
 
-    test("AC-1: ideas and principles are complete, with one Discord link in the ideas", async ({
+    test("AC-1; spec 009, AC-4: ideas and principles are complete, and each idea opens X with its post written", async ({
       page,
     }) => {
-      const [, ideasTitle = "", principlesTitle = ""] = expected.headings.slice(
+      const [principlesTitle = "", , ideasTitle = ""] = expected.headings.slice(
         1 + APPS.length,
       );
       const ideas = page.getByRole("region", { name: ideasTitle });
@@ -291,10 +297,17 @@ for (const expected of PAGES) {
       await expect(ideas.getByRole("listitem")).toHaveCount(IDEA_COUNT);
       await expect(ideas.getByText(expected.skipSeason)).toBeVisible();
       await expect(principles.getByText(expected.pause)).toBeVisible();
-      await expect(ideas.getByRole("link")).toHaveCount(1);
-      await expect(ideas.getByRole("link")).toHaveAttribute(
-        "href",
-        "https://discord.gg/f4N4YagkNQ",
+      const names = await ideas
+        .getByRole("heading", { level: 3 })
+        .allTextContents();
+      expect(await readLinks(ideas)).toEqual(
+        names.map((idea) => ({
+          name: expected.ideaLink(idea),
+          href: `https://x.com/intent/tweet?${new URLSearchParams({
+            text: expected.ideaPost(idea),
+            url: "https://okin.club",
+          }).toString()}`,
+        })),
       );
       await expect(principles.getByRole("listitem")).toHaveCount(
         PRINCIPLE_COUNT,
@@ -362,18 +375,55 @@ for (const expected of PAGES) {
       );
     });
 
-    test("AC-5: the waitlist button is disabled, and the page has no field to type in", async ({
+    test("spec 009, AC-2: no section after the apps is made of cards", async ({
+      page,
+    }) => {
+      for (const title of expected.headings.slice(1 + APPS.length)) {
+        const section = page.getByRole("region", { name: title, exact: true });
+        await expect(section).toBeVisible();
+        await expect(section.locator(".bg-card")).toHaveCount(0);
+      }
+    });
+
+    test("spec 009, AC-3: the picture of the bad day answers to the pace, and only the texts are read out", async ({
+      page,
+    }) => {
+      const { title, relaxed, challenge } = expected.ownPace;
+      const section = page.getByRole("region", { name: title });
+      const picture = section.locator(".bad-day");
+      const readPicture = () =>
+        picture.evaluate((drawing) =>
+          [".bad-day-umbrella", ".bad-day-strike", ".life-kept", ".life-lost"]
+            .map((part) => drawing.querySelector(part))
+            .map((part) => part && getComputedStyle(part).opacity),
+        );
+      await expect(picture).toHaveAttribute("aria-hidden", "true");
+      await expect.poll(readPicture).toEqual(["1", "0", "1", "0"]);
+
+      await section.getByText(challenge.name, { exact: true }).first().click();
+      await expect.poll(readPicture).toEqual(["0", "1", "0", "1"]);
+
+      await section.getByText(relaxed.name, { exact: true }).first().click();
+      await expect.poll(readPicture).toEqual(["1", "0", "1", "0"]);
+    });
+
+    test("spec 009, AC-5: follow along on X and on Discord, with no button that does nothing and no field to type in", async ({
       page,
     }) => {
       const buttons = page.getByRole("button");
 
       await expect(buttons).toHaveText(
-        [expected.callOkis, expected.waitlistButton, expected.effectsButton],
+        [expected.callOkis, expected.effectsButton],
         { useInnerText: true },
       );
-      await expect(
-        page.getByRole("button", { name: expected.waitlistButton }),
-      ).toBeDisabled();
+      const followAlong = page.getByRole("region", {
+        name: expected.headings.at(-1) ?? "missing",
+      });
+      const [onX = "", onDiscord = ""] = expected.followLinks;
+      expect(await readLinks(followAlong)).toEqual([
+        { name: onX, href: "https://x.com/okinclub" },
+        { name: onDiscord, href: "https://discord.gg/f4N4YagkNQ" },
+      ]);
       await expect(page.getByRole("textbox")).toHaveCount(0);
       await expect(
         page.locator(

@@ -38,6 +38,7 @@ export function RoadmapBoard({
               key={`${item.app}: ${item.title}`}
               item={item}
               productNames={productNames}
+              look="card"
             >
               {item.app !== "okin" && (
                 <a

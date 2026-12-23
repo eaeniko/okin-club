@@ -1,0 +1,310 @@
+/* What moves when a section arrives, in CSS only. The scroll is the clock: when the finger or the wheel stops, so does the
+   page, and it works the same by touch. Simple and Paused turn all of it off (motion.css).
+   - translate, rotate and scale, never transform: the card that lifts under the mouse already uses transform.
+   - A text never changes its opacity: its contrast has to hold halfway through. */
+
+/* On opening the page: the title settles and the five cards land one after the other, all within half a second. */
+.arrive-title {
+  animation: arrive-title 380ms var(--ease-spring);
+}
+
+.arrive {
+  animation: arrive 340ms var(--ease-spring) backwards;
+}
+
+.arrive:nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.arrive:nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.arrive:nth-child(4) {
+  animation-delay: 105ms;
+}
+
+.arrive:nth-child(5) {
+  animation-delay: 140ms;
+}
+
+/* The bad day: the picture answers to the choice of a pace. */
+.bad-day-umbrella,
+.bad-day-strike,
+.bad-day-life {
+  transition:
+    translate 420ms var(--ease-spring),
+    rotate 420ms var(--ease-spring),
+    scale 420ms var(--ease-spring),
+    opacity 120ms ease-out;
+}
+
+.own-pace:has(.pace-challenge:checked) .bad-day-oki {
+  animation: bad-day-hit 420ms ease-out 120ms;
+}
+
+.own-pace:has(.pace-relaxed:checked) .bad-day-oki {
+  animation: bad-day-shelter 380ms ease-out;
+}
+
+/* Written out one by one: the build turns the short "animation: linear both" into "none" and loses the "both", and then
+   nothing keeps its last place. */
+@supports (animation-timeline: view()) {
+  /* How far a line comes from: on a phone it must not start cut by the edge of the screen. */
+  :root {
+    --slide-from: -0.75rem;
+  }
+
+  @media (width >= 48rem) {
+    :root {
+      --slide-from: -3rem;
+    }
+  }
+
+  .scroll-title,
+  .scroll-window,
+  .scroll-oki,
+  .scroll-line,
+  .scroll-icon,
+  .scroll-hop,
+  .scroll-strip,
+  .bad-day-cloud,
+  .idea-trail {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+  }
+
+  .scroll-title {
+    animation-name: scroll-title;
+    animation-range: entry 0% cover 25%;
+  }
+
+  .scroll-window {
+    --window-from: 0 5rem;
+
+    animation-name: scroll-window;
+    animation-range: entry 0% entry 90%;
+  }
+
+  .scroll-oki {
+    animation-name: scroll-oki;
+    animation-range: entry 0% cover 40%;
+  }
+
+  .scroll-line {
+    animation-name: scroll-line;
+    animation-range: entry 0% cover 25%;
+  }
+
+  .scroll-icon {
+    animation-name: scroll-icon;
+    animation-range: entry 0% cover 35%;
+  }
+
+  .scroll-hop {
+    transform-origin: 50% 100%;
+    animation-name: scroll-hop;
+    animation-range: cover 15% cover 45%;
+  }
+
+  .scroll-strip {
+    animation-name: scroll-strip;
+  }
+
+  .bad-day-cloud {
+    animation-timeline: --bad-day;
+    animation-name: bad-day-cloud;
+    animation-range: entry 30% cover 45%;
+  }
+
+  .bad-day {
+    view-timeline: --bad-day;
+  }
+
+  .idea-trail {
+    transform-origin: 0 0;
+    animation-name: idea-trail;
+    animation-range: entry 20% cover 40%;
+  }
+
+  /* The idea wakes up as it gets to the middle of the screen. The parts of a drawing have no place of their own on
+     the page, so they read the place of the idea. */
+  .idea {
+    view-timeline: --idea;
+  }
+
+  .idea-asleep,
+  .idea-awake {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --idea;
+    animation-range: cover 30% cover 36%;
+  }
+
+  .idea-asleep {
+    animation-name: fall-asleep;
+    animation-direction: reverse;
+  }
+
+  .idea-awake {
+    animation-name: fall-asleep;
+  }
+
+  /* On a wide screen the picture of each app comes in from its own side. */
+  @media (width >= 64rem) {
+    .scroll-window {
+      --window-from: 6rem 3rem;
+    }
+
+    :nth-child(even) > .scroll-window {
+      --window-from: -6rem 3rem;
+    }
+  }
+
+  /* No mouse to follow: the eyes look at the middle of the screen while the page goes by. */
+  @media (hover: none) {
+    svg:has(> .oki-breathe) {
+      view-timeline: --oki;
+    }
+
+    .oki-eyes {
+      animation-name: look-along;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --oki;
+    }
+  }
+}
+
+@keyframes arrive-title {
+  from {
+    transform: translateX(-1.5rem) skewX(-6deg);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+    scale: 0.92;
+  }
+}
+
+@keyframes scroll-title {
+  from {
+    transform: translateX(var(--slide-from)) skewX(-12deg);
+  }
+}
+
+@keyframes scroll-window {
+  from {
+    translate: var(--window-from);
+    scale: 0.92;
+  }
+}
+
+@keyframes scroll-oki {
+  from {
+    translate: 0 45%;
+    rotate: -18deg;
+  }
+
+  70% {
+    translate: 0 -6%;
+    rotate: 6deg;
+  }
+}
+
+@keyframes scroll-line {
+  from {
+    translate: var(--slide-from);
+  }
+}
+
+@keyframes scroll-icon {
+  from {
+    scale: 0.4;
+    rotate: -40deg;
+  }
+
+  75% {
+    scale: 1.15;
+    rotate: 6deg;
+  }
+}
+
+@keyframes scroll-hop {
+  25% {
+    scale: 1.08 0.88;
+  }
+
+  60% {
+    translate: 0 -30%;
+    scale: 0.96 1.06;
+  }
+
+  90% {
+    scale: 1.05 0.93;
+  }
+}
+
+@keyframes scroll-strip {
+  from {
+    translate: 10vw;
+  }
+
+  to {
+    translate: calc(90vw - 100%);
+  }
+}
+
+@keyframes bad-day-cloud {
+  from {
+    translate: 45% -12%;
+  }
+}
+
+@keyframes bad-day-hit {
+  30% {
+    translate: 0 3%;
+    scale: 1.12 0.82;
+  }
+
+  65% {
+    translate: 0 -9%;
+    rotate: -7deg;
+  }
+}
+
+@keyframes bad-day-shelter {
+  50% {
+    translate: 0 -7%;
+  }
+}
+
+@keyframes idea-trail {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes fall-asleep {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes look-along {
+  from {
+    transform: translateY(-4px);
+  }
+
+  to {
+    transform: translateY(4px);
+  }
+}

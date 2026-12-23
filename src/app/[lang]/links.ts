@@ -1,6 +1,7 @@
 export type NamedLink = { name: string; href: string };
 
 export const DISCORD_URL = "https://discord.gg/f4N4YagkNQ";
+export const OKIN_ON_X_URL = "https://x.com/okinclub";
 
 export const SOCIAL_LINKS: NamedLink[] = [
   { name: "Discord", href: DISCORD_URL },

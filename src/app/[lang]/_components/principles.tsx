@@ -1,5 +1,6 @@
 import { SectionTitle } from "@/components/ui/section-title";
 import type { Dictionary } from "../dictionaries";
+import { PrincipleIcon } from "./principle-icons";
 
 const TITLE_ID = "principles-title";
 
@@ -12,16 +13,23 @@ export function Principles({
         <p className="text-lg text-muted-foreground">{texts.opening}</p>
         <SectionTitle id={TITLE_ID}>{texts.title}</SectionTitle>
       </div>
-      <ul className="card-row-of-five mt-2 grid gap-3">
-        {texts.items.map(({ title, text }) => (
+      <ul className="mt-2 flex flex-col">
+        {texts.items.map(({ title, text }, order) => (
           <li
             key={title}
-            className="flex flex-col gap-2 rounded-3xl border border-border bg-card p-5"
+            className="border-b border-border py-5 last:border-none scene:py-7"
           >
-            <h3 className="text-lg leading-snug font-semibold text-balance">
-              {title}
-            </h3>
-            <p className="text-pretty text-muted-foreground">{text}</p>
+            <div className="scroll-line flex items-center gap-4 max-[19rem]:flex-col max-[19rem]:items-start scene:gap-8">
+              <PrincipleIcon order={order} />
+              <div className="grid min-w-0 flex-1 gap-1 scene:grid-cols-2 scene:items-center scene:gap-8">
+                <h3 className="text-xl leading-snug font-semibold text-balance scene:text-heading">
+                  {title}
+                </h3>
+                <p className="text-lg text-pretty text-muted-foreground">
+                  {text}
+                </p>
+              </div>
+            </div>
           </li>
         ))}
       </ul>

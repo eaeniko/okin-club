@@ -25,12 +25,13 @@ export function RoadmapPreview({
     >
       <SectionTitle id={TITLE_ID}>{texts.title}</SectionTitle>
       <h3 className="text-lg font-semibold">{texts.states.doing}</h3>
-      <ul className="grid w-full gap-3 lg:grid-cols-2">
+      <ul className="grid w-full gap-x-10 gap-y-6 lg:grid-cols-2">
         {items.map((item) => (
           <RoadmapItemCard
             key={`${item.app}: ${item.title}`}
             item={item}
             productNames={productNames}
+            look="ground"
           />
         ))}
       </ul>
