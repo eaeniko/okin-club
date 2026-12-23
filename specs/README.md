@@ -15,7 +15,7 @@ Every change with logic starts from a spec you approved. This file is the **inde
 | 006 | [The Creators demo shows the whole idea](006-creators-demo/spec.md) | normal | approved | 2026-12-22 |
 | 007 | [The LIT minigames in the demo](007-lit-minigames/spec.md) | normal | draft | 2026-12-22 |
 | 008 | [The roadmap by product](008-roadmap-by-product/spec.md) | normal | draft | 2026-12-22 |
-| 009 | [The landing stops being made of boxes](009-landing-flow/spec.md) | normal | in progress | 2026-12-23 |
+| 009 | [The landing stops being made of boxes](009-landing-flow/spec.md) | normal | done | 2026-12-23 |
 
 Status: **draft** (being written) → **approved** (you approved it, it can be planned) → **in progress**
 (plan and code) → **done** (merged, `docs/system/` updated). Or **abandoned** (say why in the spec).

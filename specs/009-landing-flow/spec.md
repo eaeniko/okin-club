@@ -1,7 +1,7 @@
 # Spec 009: The landing stops being made of boxes
 
 - **Size:** normal
-- **Status:** in progress
+- **Status:** done
 - **Date:** 2026-12-23
 - **System areas affected:** site, effects, roadmap, news
 - **Branch:** `feat/009-landing-flow`
