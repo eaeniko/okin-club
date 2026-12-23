@@ -17,7 +17,7 @@ colors:
   brand-ink: "#14121F"         # the Oki's eyes
   brand-cheek: "#FF5FA2"       # the Oki's cheeks, at 30%
   brand-outline: "#6A6494"     # strong outline: the dashed hexagon of an idea, the brim of the cap
-  brand-lens-red: "#FF4F5E"    # the Tracker's glasses, left lens
+  brand-lens-red: "#FF4F5E"    # the Tracker's glasses, left lens; life, and life lost
   brand-lens-cyan: "#22D3EE"   # the Tracker's glasses, right lens
   # product: the color of the app around it, read from data-app. Outside an app: foreground.
   product-skills: "#FF9A3D"
@@ -86,7 +86,8 @@ as a soft light behind its section. For anyone aged 13 and over, mostly on a pho
 
 ## Colors
 Dark mode only (ADR 0003). White on almost black does the work. Each app has **one** color, `product`, used
-only on its button, its costume and its light (and on what is drawn inside its showcase and its demo). `ring`
+only on its button, its costume and its light, on what is drawn inside its showcase and its demo, on its word across the page
+and on the picture of the bad day (LIT). `ring`
 is the brand's own strong color and marks the keyboard focus.
 
 - `product` comes from the closest `data-app` attribute (`skills`, `lit`, `tracker`, `forum`, `creators`): a
@@ -149,12 +150,14 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   something that opens or for one item among equals, like the five apps.
 - **Idea:** a stop on a dashed trail, with the hexagon in outline and asleep: it is not an app yet. It wakes up as it gets
   to the middle of the screen. The trail goes down the side on a phone and across the row on a larger screen.
-- **Words across the page:** one word per app, only the outline, in the app's color. Once per page, and only a drawing.
+- **Words across the page:** one word per app, only the outline, in the app's color. Once per page, and only a drawing:
+  10% of the width of the screen, from 3rem to 8rem.
 - **Logo:** the "O" with eyes, then "KIN" in Unbounded 800 and "CLUB" in 300. The "O" is 0.78 of the font
   size high and sits on the baseline.
 
 ## Do's and Don'ts
-- Do: one large Oki per section. The five small ones in the opening are the only group.
+- Do: one large Oki per section. The groups are the five small ones in the opening and the ones that stand on the ground of
+  the roadmap, one per item.
 - Don't: a body in another color. Every Oki is white; only the costume carries the app's color.
 - Don't: the logo's "O" and the hexagon character side by side as if both were the logo.
 - Don't: gradients as brand.
@@ -212,7 +215,7 @@ value.
 | `rounded.card`, `rounded.section` | Tailwind's own | `rounded-3xl`, `rounded-4xl` |
 | the light of an app | utility `product-light` | `product-light`; `--light-x` moves it to the other side |
 | `rounded.pill` | Tailwind's own | `rounded-full` |
-| the spring of an answer (Motion) | `--ease-spring` | none: `motion.css` reads it (a new button label, 220 ms; a rolling digit, 400 ms) |
+| the spring of an answer (Motion) | `--ease-spring` | none: `motion.css` and `scroll-motion.css` read it (a new button label, 220 ms; a rolling digit, 400 ms) |
 | `spacing.base` | `--spacing` | `p-4` = 4 × base |
 
 ## Learned corrections

@@ -49,7 +49,8 @@ P-NNN in `docs/pending.md`).
 | A malicious package in the build | CI, Vercel build | 7-day wait (one exact version exempt until P-021 is done), no install scripts by default, lockfile, exact versions (`pnpm-workspace.yaml`) | CI installs with a frozen lockfile; the wait itself has no test | low × high | open (P-021) |
 | A false or wrong claim published in the content files | roadmap, news | reviewed pull request, checked format | the schema tests check only the format | low × medium | closed |
 | Someone taking over the domain or the hosting account | Vercel, the DNS | 2FA with an app and a passkey, recovery codes saved (`hosting.md`) | checked by the owner on 2026-12-21 | low × high | open (F2.9) |
-| The Discord invite expiring and being taken by another server | ideas, waitlist and footer links | an invite that never expires, never deleted | the owner checks it in Discord (P-049) | low × medium | open (P-049) |
+| The Discord invite expiring and being taken by another server | "Follow along" and footer links | an invite that never expires, never deleted | the owner checks it in Discord (P-049) | low × medium | open (P-049) |
+| The X account of Okin belonging to somebody else, or being taken later: the page asks people to follow it and to post its name | "Follow along" and the links of the ideas | the address is in one place (`links.ts`); the owner keeps the account with 2FA | the owner confirms the account before the merge (P-074) | low × medium | open (P-074) |
 
 ## When to redo it
 - A large feature (a "large" spec).

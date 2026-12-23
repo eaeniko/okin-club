@@ -38,7 +38,7 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
   JavaScript. The picture beside them shows the same bad day in both: an umbrella and life at 100, or a bolt and life at 80. The two
   texts share one place, so the page never moves on a choice; the hidden one is hidden from a screen reader too, and so is the picture.
   A browser without `:has()` shows both texts and the picture of Relaxed. Its link opens the LIT demo, which has no modes yet: the text must not promise them.
-- **"I want this one"**, under each idea, is a plain link to X with the post already written (`x-post-link.ts`): the name of the idea,
+- **"Ask for this one on X"**, under each idea, is a plain link to X with the post already written (`x-post-link.ts`): the name of the idea,
   `@okinclub` and `@eaeniko`. Nothing is sent or counted by the site; a vote with a count is P-071.
 - **"Follow along"** has the X of Okin and the Discord. There is no button that does nothing: the waitlist comes back with its form.
 - A new main sentence needs new covers: they are screenshots with the site's fonts and Okis.

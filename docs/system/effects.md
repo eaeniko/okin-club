@@ -23,6 +23,7 @@ specs/009-landing-flow
   - Browsers without it (Safari before 26, Firefox before 159) show the page still and complete.
   - Write `animation-timing-function` and `animation-fill-mode` in full: the build turns `animation: linear both` into `none`.
   - Use `translate`, `rotate` and `scale`: `transform` belongs to the card that lifts under the mouse.
+  - What moves has `overflow-anchor: none`: without it, Firefox scrolls the page by itself to follow a part that moves.
 - `--ease-spring` (`globals.css`) is the one spring of the answers: past the target once, by 6%, and back. `RollingNumber`
   (`src/features/demos/`, 400 ms) uses it too and is on no page yet.
 

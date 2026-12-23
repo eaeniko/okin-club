@@ -53,6 +53,8 @@ Security and data: not applicable, no trigger (static page; the only new thing i
 - **Scroll motion in CSS only** (`animation-timeline: view()`): no library, nothing added to the 15 KB, and it stops when the finger stops. Discarded: a
   motion library (weight) and a script that listens to the scroll (it competes with the scroll itself on a cheap phone).
 - **Movement never changes the opacity of a text**, so the contrast holds halfway through.
+- **The width of the screen comes from a container, not from `100vw`:** the bar of the scroll takes about 15 px on Windows, and the page
+  would be wider than the screen (found in the review; the headless browser hides the bar, so `scrollbar.spec.ts` turns it on).
 - **`translate`, `rotate` and `scale` instead of `transform`:** the card that lifts under the mouse already uses `transform`.
 - **X instead of Discord for the ideas** (owner). A form without email was discarded for now: it also needs somewhere to keep the answers.
 
