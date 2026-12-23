@@ -11,7 +11,7 @@ and focused eyes. The game's own design document is private and stays in the LIT
 - Two modes: **Relaxed** (Tranquilo) and **Challenge** (Desafio) (owner). Down at any time, up only at the start of a season.
 - **The minigames are the reward (owner):** finishing tasks opens a short game. Not every game has to be won. They may be of many kinds.
 - Three looks: **anime** (the one the game opens in, owner 2026-12-23), pixel and smooth. The playable page opens in anime since that day,
-  with new creatures and a new arena (AI; **the owner has not judged them yet**).
+  with new creatures and a new arena (AI; the owner liked them, 2026-12-23).
 - The game should help people do their tasks without forcing whoever wants to play a little (owner). How is what the test below answers.
 
 ## Energy: the rule to test (AI, from research; the owner decides)
@@ -97,7 +97,7 @@ was done again.
   ([MacRumors](https://www.macrumors.com/2026/09/14/ios-27-compatible-iphones/)).
 - So: **minigames aim at 2020 or newer**, are tested on a cheap one of that time, and look best on newer phones.
 
-## The look of the arena (AI, 2026-12-23; the owner judges)
+## The look of the arena (AI, 2026-12-23; the owner liked it the same day)
 - **A distraction is a habit with a body.** Four small creatures (the notification, the endless feed, the blanket, the tab that opens
   two more when closed) and one big beast, "O Depois". The shape says what the creature is about to do before it does it.
 - **The ground is quiet so that the creatures are not:** away from the middle, the scenery loses color and light; the creatures never
@@ -107,6 +107,8 @@ was done again.
 - **The cost:** in the busiest moment, about 325 thousand triangles a frame (about 175 thousand before). Not measured on a real phone:
   it goes in the ten-minute test (P-069). The first thing to cut is the shadow of the small creatures.
 - With reduced motion on, there are no petals and no white flash.
+- **Next round for the creatures (owner, P-073):** more of them, each with a line that excuses a delay, and books that look like allies.
+- The tools that took the pictures and played the rounds: `scripts/prototypes/`.
 
 ## Art
 - 3D models drawn small on a coarse grid give the pixel look and move well. Frame-by-frame pixel art by AI is where it is weakest.

@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-071
+Last number used: P-073
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -92,6 +92,8 @@ Last number used: P-071
 | P-069 | The ten-minute test that decides the platform of LIT: the heaviest minigame, unchanged, inside a bare app, on a mid-range Android from 2020 to 2022 and on the oldest iPhone we want to support. What counts as a pass is written in the brief | Not verified | no | 2026-12-22, LIT platform research | `docs/briefs/lit.md` (Platform); an ADR in the LIT repository | before the first code of the LIT app |
 | P-070 | The kit's note on Flutter and Flame is out of date: `flutter_scene` draws in 3D on phones, computers and the web, and `flame_3d` still says it is not for production. What was found is in the brief | kit | no | 2026-12-23, LIT platform research | the kit's knowledge base; source: `docs/briefs/lit.md` (Platform) | the kit's next review |
 | P-071 | The vote for study platforms: one tap on the landing, no form and no email first (owner, 2026-12-23). It is the first thing on the site that writes something, so it needs a "large" spec of its own: where the count lives, one vote per browser, a limit of requests per network without keeping the IP address, and the privacy notice (P-051) before it goes live | Pending decision | yes | 2026-12-23, owner | a new spec; `docs/briefs/skills.md` | before the vote goes live |
+| P-072 | **The landing is made of boxes (owner, 2026-12-23), and it comes first: it has to look incredible before the owner shows it to people.** Counted on the built page: 27 cards in 7 screens on a computer (12 on a phone), five app sections with the same drawing, and only the Okis move by themselves. "At your own pace" stands alone, with no context. "Tell us on" should point to X (`@okinclub` and `@eaeniko`) instead of Discord; a form only if it needs no email setup. Everything that needs email goes last, the waitlist included | Pending decision | no | 2026-12-23, owner | `src/app/[lang]/`, `DESIGN.md`; a playable page first, then a spec | next round |
+| P-073 | LIT, a later round (owner, 2026-12-23): the owner likes the lines that excuse a delay ("only five more minutes") and wants small creatures in that spirit. To think through: what gets in the way of a normal day, at work, in study and at home, and which of it becomes a creature with a line of its own. Also: the books that circle the Oki are his weapon, but the owner first read them as enemies, so they need to look like allies | Pending decision | no | 2026-12-23, owner | the playable page; `docs/briefs/lit.md` | after the landing round (P-072) |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
