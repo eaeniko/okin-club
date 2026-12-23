@@ -25,7 +25,7 @@ export function AppSection({ product, locale, texts }: AppSectionProps) {
     >
       <div className="flex flex-col items-start gap-4 lg:w-88 lg:flex-none">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Oki costume={id} className="w-20 flex-none scene:w-28" />
+          <Oki costume={id} className="scroll-oki w-20 flex-none scene:w-28" />
           <div className="flex flex-col items-start gap-2">
             <SectionTitle id={titleId}>{name}</SectionTitle>
             <p className="rounded-full bg-secondary px-3 py-1 text-sm font-medium">

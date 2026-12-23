@@ -31,7 +31,7 @@
   --breakpoint-scene: 47.5rem;
 }
 
-/* Static: motion.css reads it too, and Tailwind would drop a value that no class uses. */
+/* Static: motion.css and scroll-motion.css read it too, and Tailwind would drop a value that no class uses. */
 @theme static {
   /* A spring: past the target once, by 6%, and back to it. */
   --ease-spring: linear(
@@ -113,8 +113,27 @@
   }
 }
 
-/* "At your own pace": the two cards share one place, as tall as the taller one, so the page below never moves, and only
-   the card of the chosen pace shows. A browser without :has() shows both, one under the other. */
+/* From one side of the screen to the other, out of the page's margins. Measured on the container around the page and
+   not with 100vw, which counts the bar of the scroll as free space and leaves the page wider than the screen. */
+@utility full-bleed {
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+}
+
+/* Only the outline of the letters, in the color of the app. The letters of this font are made of parts that overlap: the
+   fill, in the color of the page and over the line, hides the lines inside. A browser that cannot draw it fills them. */
+@utility outlined-word {
+  color: var(--color-product);
+
+  @supports (-webkit-text-stroke: 4px red) and (paint-order: stroke fill) {
+    color: var(--color-background);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 4px var(--color-product);
+  }
+}
+
+/* "At your own pace": the two texts share one place, as tall as the taller one, so the page below never moves, and only
+   the text of the chosen pace shows. A browser without :has() shows both, one under the other. */
 @supports selector(:has(*)) {
   .pace-cards > * {
     grid-area: 1 / 1;
@@ -123,6 +142,51 @@
   .own-pace:has(.pace-relaxed:checked) .challenge-card,
   .own-pace:has(.pace-challenge:checked) .relaxed-card {
     visibility: hidden;
+  }
+}
+
+/* The picture beside them. As it is written, it is Relaxed: the umbrella open and nothing lost. */
+.bad-day-umbrella,
+.bad-day-strike {
+  transform-box: fill-box;
+}
+
+.bad-day-strike,
+.life-lost {
+  opacity: 0;
+}
+
+.bad-day-strike {
+  scale: 0.4;
+}
+
+.life-kept,
+.life-lost {
+  grid-area: 1 / 1;
+}
+
+.own-pace:has(.pace-challenge:checked) {
+  .bad-day-umbrella {
+    opacity: 0;
+    rotate: 40deg;
+    translate: 30% -40%;
+  }
+
+  .bad-day-strike {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .bad-day-life {
+    scale: 0.8 1;
+  }
+
+  .life-kept {
+    opacity: 0;
+  }
+
+  .life-lost {
+    opacity: 1;
   }
 }
 

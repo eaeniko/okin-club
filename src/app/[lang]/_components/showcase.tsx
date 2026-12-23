@@ -29,7 +29,7 @@ export function Showcase({ app, appName, linkText, locale }: ShowcaseProps) {
   return (
     <a
       href={`#try-${app}`}
-      className="group/showcase lift block min-w-0 flex-1 rounded-3xl border border-border bg-background transition-colors hover:border-product"
+      className="group/showcase scroll-window lift block min-w-0 flex-1 rounded-3xl border border-border bg-background transition-colors hover:border-product"
     >
       <div aria-hidden="true">
         <div className="flex items-center gap-1.5 border-b border-border px-4 py-3">

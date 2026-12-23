@@ -18,6 +18,22 @@ const DESKTOP = { width: 1280, height: SCREEN_HEIGHT };
 const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
 const DEMO_WIDTHS = [195, 320];
 const MOST_TAB_STOPS = 40;
+const IDEAS = [
+  "Okin Walk",
+  "Okin profile",
+  "Focus room",
+  "Seasons",
+  "Desk Oki",
+  "Guilds",
+];
+const IDEAS_IN_PORTUGUESE = [
+  "Okin Walk",
+  "Perfil Okin",
+  "Sala de foco",
+  "Temporadas",
+  "Oki de mesa",
+  "Guildas",
+];
 const FOOTER = ["Discord", "GitHub", "YouTube", "X", "Instagram", "LinkedIn"];
 // The order of the roadmap page.
 const ROADMAP_APPS = ["Skills", "Forum", "LIT", "Tracker", "Creators"];
@@ -47,9 +63,10 @@ const TAB_STOPS: Record<string, string[]> = {
     ...APPS.flatMap((app) => [`Try ${app}`, `Open the ${app} demo`]),
     "Relaxed",
     "Try the LIT demo",
-    "tell us on Discord which one you want first.",
+    ...IDEAS.map((idea) => `Ask for this one on X: ${idea}`),
     "See the whole roadmap",
-    "Meanwhile, follow along on Discord.",
+    "Follow @okinclub on X",
+    "Join the Discord",
     ...FOOTER,
     "Effects: Anime",
   ],
@@ -65,9 +82,10 @@ const TAB_STOPS: Record<string, string[]> = {
     ]),
     "Tranquilo",
     "Testar a demonstração do LIT",
-    "conte no Discord qual você quer primeiro.",
+    ...IDEAS_IN_PORTUGUESE.map((idea) => `Pedir esta no X: ${idea}`),
     "Ver o roadmap completo",
-    "Enquanto isso, acompanhe no Discord.",
+    "Seguir @okinclub no X",
+    "Entrar no Discord",
     ...FOOTER,
     "Efeitos: Anime",
   ],
@@ -115,7 +133,8 @@ function isCovered(focused: Locator) {
   });
 }
 
-// A box that hides what does not fit would pass the check of the sideways scroll with its text cut.
+// A box that hides what does not fit would pass the check of the sideways scroll with its text cut. The words
+// that cross the page are only a drawing, cut by the edges of the screen on purpose.
 function readCutTexts(elements: Locator) {
   return elements.evaluateAll((all) =>
     all
@@ -123,7 +142,7 @@ function readCutTexts(elements: Locator) {
         (element) =>
           element instanceof HTMLElement &&
           !element.closest("noscript") &&
-          !element.matches(".sr-only, legend, input") &&
+          !element.matches(".sr-only, legend, input, :has(> .scroll-strip)") &&
           element.clientWidth > 0 &&
           element.scrollWidth > element.clientWidth + 1,
       )
@@ -177,6 +196,8 @@ for (const address of ADDRESSES) {
     test(`AC-21: ${address} has no sideways scroll and no cut text at ${String(width)} px`, async ({
       page,
     }) => {
+      // Everything in its final place: scroll-motion.spec.ts looks at the page while it moves.
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width, height: SCREEN_HEIGHT });
       await page.goto(address);
       await page.evaluate(() => document.fonts.ready);

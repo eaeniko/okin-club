@@ -67,9 +67,9 @@ dark mode only.
      `tracker` and `forum` subdomains answer; Skills and Forum still say "Under construction");
    - the roadmap;
    - the news: short entries kept in the repository;
-   - the waitlist button **disabled**: "coming soon" plus the Discord link. Never a form that accepts
-     an email and drops it.
-3. **Working waitlist:** the button becomes a form (email through Resend, ADR 0003). Only after the
+   - where to follow Okin: X and Discord (spec 009; the disabled waitlist button is gone). Never a form that
+     accepts an email and drops it.
+3. **Working waitlist:** that place gets a form (email through Resend, ADR 0003). Only after the
    privacy policy and terms are published (F3.5) and the email domain is verified (F2.8). Its spec is
    written last (P-005).
 

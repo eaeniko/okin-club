@@ -10,27 +10,33 @@ a permission or a rule change.
 - **Look first (owner):** LIT, Forum, Creators and the roadmap exist as playable private pages outside this repository. The owner judges
   them before any screen is written here. The links are private: never in this repository. Their separate source files were lost when the
   computer restarted on 2026-12-23; each page still holds its whole code.
-- **#28 and #30 are merged too** (documents only). The branch `docs/landing-vote`, which holds this note, is ready for its pull request:
-  documents only, it changes nothing on okin.club.
-- **The open items are written down:** P-059 to P-071 in `docs/pending.md`.
-- **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner has not judged
-  it yet. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
+- **#28, #30 and #31 are merged too** (documents only, 2026-12-23).
+- **Spec 009 is built on the branch `feat/009-landing-flow`, waiting for the owner's look at the preview.** After the apps, the landing has no
+  boxes; its sections move with the scroll, with CSS only; the ideas open a post on X. The branch also carries the tools of
+  `scripts/prototypes/` and two pending rows, from `docs/landing-round-4` (that branch needs no pull request of its own).
+- **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
+  world of Okin (an island in 3D). The owner decides whether one of them becomes a second way to visit Okin (P-072).
+- **The open items are written down:** P-059 to P-074 in `docs/pending.md`.
+- **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
+  it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
 - **Research of six official design systems** in `docs/research/design-systems.md`, for this site and for the kit. It proposes three small
   visual changes, none made yet. It moves later to the owner's private research repository; that waits for updates of the kit.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
-- **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse; the new section in Safari (CI runs it).
+- **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 009 in Safari (CI runs it);
+  the two playable pages on a real phone.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-1. The owner pushes `docs/landing-vote` and opens its pull request (command below). After the merge, start from `main`.
+1. **The landing comes first (owner, 2026-12-23, P-072):** the owner confirms the X account (P-074), looks at the preview of spec 009 and
+   merges by hand; then says what to do with the two other directions.
 2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
-3. **The owner judges the look of LIT.** A correction becomes a rule in `docs/briefs/lit.md` and a new version of the page.
+3. LIT waits for a later round: more creatures, with lines of their own (P-073).
 4. The camp of the Oki (`docs/briefs/idle.md`), as a playable page. Then the Tracker, the only app with no page of its own yet.
 5. After each look is approved: part 2 of spec 004 (tasks 5 to 9), then 005 and 006, one pull request each. Specs 007 and 008 are drafts and
    need the owner's approval before any code.
-6. The vote on the landing: its look in a playable page, then its own "large" spec (`docs/briefs/skills.md`), with the privacy notice
-   (P-051) before it goes live. Then the waitlist.
+6. The vote on the landing (P-071; the owner asked for it twice, so it may come right after the landing round): its own "large" spec
+   (`docs/briefs/skills.md`), with the privacy notice (P-051) before it goes live. Then the waitlist.
 7. P-021 (empty `minimumReleaseAgeExclude`, possible since 2026-12-23), in its own pull request, and Dependabot's #26.
 8. Before the public launch: the Discord rules (P-052), Web Analytics off (P-053), the monitor (F2.7), the status page (P-038), F2.9.
 9. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR (P-044), the product ideas P-042
@@ -40,7 +46,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder.
 
 ```
-cd ~/projects/okin-global/okin-club && git push -u origin docs/landing-vote
+cd ~/projects/okin-global/okin-club && git push -u origin feat/009-landing-flow
 ```
 
 ## How the owner wants PR commands
@@ -66,7 +72,7 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - Decided on 2026-12-23: the ranking is a switch of its own; the person chooses whether XP and level are public; "Folga" is `rest` and "rest day".
 - The three visual changes proposed in `docs/research/design-systems.md`: shorter lines on the computer, colors without the spring, two
   motion rules in `DESIGN.md`.
-- The look of LIT: the four creatures, the beast and the arena, on the playable page.
+- Whether a day with the Oki or the island in 3D becomes a second way to visit Okin (P-072), and the X account (P-074).
 - The energy rule (spec 007) and which new steps enter the roadmap (spec 008).
 - The platform of LIT: a ten-minute test on two phones decides (`docs/briefs/lit.md`).
 - P-021 (from 2026-12-23); P-035 (contact in `SECURITY.md`, before F5.10).
@@ -130,10 +136,10 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   CI run it.
 - **The code of a playable page:** the page itself is the lasting copy. The artifacts server's `read_file`, with `paths: ["index.html"]`, saves
   the whole file to disk; the public address by `curl` only gives the outer shell. Publish with `publish_files`, over the version read.
-- **Pictures of a 3D page in the sandbox:** Chromium with `--use-angle=swiftshader --enable-unsafe-swiftshader`. Serve the page through
-  Playwright's `route`, with three.js from a local copy, and advance the game by steps instead of waiting for the clock.
+- **Pictures of a 3D page in the sandbox, and a bot that plays it:** `scripts/prototypes/`; how to run each one is at the top of its file.
+  They need the build files of the page's three.js version in a folder (`cdn.jsdelivr.net` in the command's allowed domains).
 - `cd` to a path with a variable (`$TMPDIR`) is refused by a rule: write absolute paths.
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. With `docs/landing-vote` merged, start a new branch from `main`: first what the owner said about the look of LIT, then the camp of the Oki (`docs/briefs/idle.md`), as a playable page.
+Read `docs/handoff.md` and go on with the landing round (P-072): what the owner said about the preview of spec 009 and the two other pages.

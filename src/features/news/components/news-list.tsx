@@ -25,17 +25,22 @@ export function NewsList({ title, locale, items }: NewsListProps) {
   return (
     <section
       aria-labelledby={TITLE_ID}
-      className="flex flex-1 flex-col gap-4 rounded-3xl border border-border bg-card p-6"
+      className="grid gap-4 border-y border-border py-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-baseline lg:gap-10"
     >
       <SectionTitle id={TITLE_ID}>{title}</SectionTitle>
-      {items.map((item) => (
-        <article key={`${item.date}: ${item.title}`}>
-          <time dateTime={item.date} className="text-sm text-muted-foreground">
-            {formatDay(item.date, locale)}
-          </time>
-          <p className="text-lg text-pretty">{item.title}</p>
-        </article>
-      ))}
+      <div className="flex flex-col gap-4">
+        {items.map((item) => (
+          <article key={`${item.date}: ${item.title}`}>
+            <time
+              dateTime={item.date}
+              className="text-sm text-muted-foreground"
+            >
+              {formatDay(item.date, locale)}
+            </time>
+            <p className="text-lg text-pretty">{item.title}</p>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }

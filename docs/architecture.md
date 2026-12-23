@@ -86,7 +86,7 @@ okin-club/
 ├─ specs/                NNN-<slug>/spec.md + plan.md; _template/, _modules/
 ├─ content/              products.json, roadmap.json, news.json, checked with Zod in the build
 ├─ scripts/              repository checks (constitution, commit message, push guard) and the build in two
-│                        passes (build-site.mjs, docs/system/site.md)
+│                        passes (build-site.mjs, docs/system/site.md); prototypes/ tools for the playable pages
 ├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ Playwright
 │                        tests; e2e/plans/ the test plans
 ├─ ASSETS.md             every file somebody else made: where it came from and its license

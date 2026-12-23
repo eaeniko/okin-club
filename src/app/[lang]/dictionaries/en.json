@@ -33,6 +33,39 @@
     "failed": "The demo did not load. Check your connection. If that does not help, reload the page.",
     "tryAgain": "Try again"
   },
+  "appStrip": {
+    "skills": "Study",
+    "lit": "Level up",
+    "tracker": "Discover",
+    "forum": "Talk",
+    "creators": "Create"
+  },
+  "principles": {
+    "opening": "How we design every app",
+    "title": "Gamification without pressure",
+    "items": [
+      {
+        "title": "Pause whenever you want.",
+        "text": "One button turns off everything that feels like a game."
+      },
+      {
+        "title": "Hide the numbers.",
+        "text": "XP, level and ranking can leave the screen, and the app keeps working."
+      },
+      {
+        "title": "Ranking only if you want.",
+        "text": "Nobody joins a competition without asking to."
+      },
+      {
+        "title": "Rest without guilt.",
+        "text": "A bad day is part of the plan, and you choose how much it counts."
+      },
+      {
+        "title": "The AI helps, you play.",
+        "text": "It may suggest; you decide."
+      }
+    ]
+  },
   "ownPace": {
     "title": "At your own pace",
     "lead": "Every Okin app is designed so you choose how much it pushes you. LIT, still planned, will be the first with two modes.",
@@ -54,8 +87,9 @@
   },
   "ideas": {
     "title": "Ideas on the way",
-    "lead": "Okin is an ecosystem that grows. These ideas have no date yet:",
-    "discordLink": "tell us on Discord which one you want first.",
+    "lead": "Okin is an ecosystem that grows. These ideas have no date yet. Pick the one you want first and tell us on X.",
+    "wantThis": "Ask for this one on X",
+    "post": "What I want first from Okin: {idea}. @okinclub @eaeniko",
     "items": [
       {
         "title": "Okin Walk",
@@ -83,32 +117,6 @@
       }
     ]
   },
-  "principles": {
-    "opening": "How we design every app",
-    "title": "Gamification without pressure",
-    "items": [
-      {
-        "title": "Pause whenever you want.",
-        "text": "One button turns off everything that feels like a game."
-      },
-      {
-        "title": "Hide the numbers.",
-        "text": "XP, level and ranking can leave the screen, and the app keeps working."
-      },
-      {
-        "title": "Ranking only if you want.",
-        "text": "Nobody joins a competition without asking to."
-      },
-      {
-        "title": "Rest without guilt.",
-        "text": "In Relaxed, a bad day changes nothing. In Challenge, you keep rest days for it."
-      },
-      {
-        "title": "The AI helps, you play.",
-        "text": "It may suggest; you decide."
-      }
-    ]
-  },
   "roadmap": {
     "title": "Roadmap",
     "states": {
@@ -128,10 +136,11 @@
     }
   },
   "newsTitle": "News",
-  "waitlist": {
-    "title": "Waitlist",
-    "soon": "Coming soon",
-    "discordLink": "Meanwhile, follow along on Discord."
+  "followAlong": {
+    "title": "Follow along",
+    "text": "Follow what is new on X and on Discord.",
+    "xLink": "Follow @okinclub on X",
+    "discordLink": "Join the Discord"
   },
   "footer": {
     "socialLinksLabel": "Okin links",

@@ -39,7 +39,7 @@ export function Opening({ products, texts }: OpeningProps) {
     <section aria-labelledby="opening-title" className="flex flex-col gap-6">
       <h1
         id="opening-title"
-        className="max-w-232 font-brand text-display font-extrabold text-balance max-[19rem]:text-xl wrap-anywhere"
+        className="arrive-title max-w-232 font-brand text-display font-extrabold text-balance max-[19rem]:text-xl wrap-anywhere"
       >
         {texts.mainSentence}
       </h1>
@@ -54,7 +54,7 @@ export function Opening({ products, texts }: OpeningProps) {
       <OkiCrew callText={texts.callOkis}>
         <ul className="card-row-of-five mt-2 grid w-full gap-3">
           {products.map((product) => (
-            <li key={product.id}>
+            <li key={product.id} className="arrive">
               <AppCard
                 product={product}
                 state={texts.apps.states[product.state]}

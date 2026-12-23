@@ -1,10 +1,10 @@
 # Site (addresses, languages, look, headers)
 Last updated: 2026-12-23 · Specs that changed this area: specs/001-under-construction, specs/002-landing,
-specs/003-landing-fidelity, specs/004-lit-demo
+specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow
 
 ## What it does
 okin.club shows two pages, the landing and the roadmap, in English and in Portuguese. The landing has what Okin is, five apps that can be tried for a
-moment, "At your own pace", ideas, principles, roadmap, news, a waitlist button that is still off, and the social links. All pages are
+moment, the principles, "At your own pace", ideas, roadmap, news, where to follow Okin, and the social links. All pages are
 prerendered at build time. The site collects nothing: no form that sends, cookie, storage, analytics or environment
 variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, `effects.md`.
 
@@ -34,9 +34,13 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - The page's texts live in `src/app/[lang]/dictionaries/` (the 404's in `src/app/not-found.tsx`), the social addresses
   in `src/app/[lang]/links.ts`. `SUPPORT_LINKS`, in the same file, is empty: the footer shows Ko-fi when it gets the
   address (P-047).
-- **"At your own pace"** (between the apps and the ideas) has two radio buttons, Relaxed and Challenge, read by the CSS: no
-  JavaScript. The two cards share one place, so the page never moves on a choice; the hidden one is hidden from a screen reader too.
-  A browser without `:has()` shows both cards. Its link opens the LIT demo, which has no modes yet: the text must not promise them.
+- **"At your own pace"** (right after the principles) has two radio buttons, Relaxed and Challenge, read by the CSS: no
+  JavaScript. The picture beside them shows the same bad day in both: an umbrella and life at 100, or a bolt and life at 80. The two
+  texts share one place, so the page never moves on a choice; the hidden one is hidden from a screen reader too, and so is the picture.
+  A browser without `:has()` shows both texts and the picture of Relaxed. Its link opens the LIT demo, which has no modes yet: the text must not promise them.
+- **"Ask for this one on X"**, under each idea, is a plain link to X with the post already written (`x-post-link.ts`): the name of the idea,
+  `@okinclub` and `@eaeniko`. Nothing is sent or counted by the site; a vote with a count is P-071.
+- **"Follow along"** has the X of Okin and the Discord. There is no button that does nothing: the waitlist comes back with its form.
 - A new main sentence needs new covers: they are screenshots with the site's fonts and Okis.
 - **No code runs on a visit.** Inside `src/app/[lang]/` a Next.js image file (`opengraph-image.png`) would
   answer under any first segment and run on each request: images go in `public/` or in `src/app/`.

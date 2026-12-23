@@ -6,7 +6,7 @@ export function SectionTitle({ id, children }: SectionTitleProps) {
   return (
     <h2
       id={id}
-      className="font-brand text-heading font-extrabold text-balance wrap-anywhere max-[19rem]:text-xl"
+      className="scroll-title font-brand text-heading font-extrabold text-balance wrap-anywhere max-[19rem]:text-xl"
     >
       {children}
     </h2>

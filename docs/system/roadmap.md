@@ -1,5 +1,6 @@
 # Roadmap
-Last updated: 2026-12-22 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity
+Last updated: 2026-12-22 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity,
+specs/009-landing-flow (the preview on the landing has no boxes)
 
 - One file, `content/roadmap.json`: an app (or `okin`), a state (`doing`, `planned`, `done`), a title and a longer text
   (`detail`), both in the two languages.

@@ -33,6 +33,39 @@
     "failed": "A demonstração não carregou. Confira sua conexão. Se não resolver, recarregue a página.",
     "tryAgain": "Tentar de novo"
   },
+  "appStrip": {
+    "skills": "Estude",
+    "lit": "Evolua",
+    "tracker": "Descubra",
+    "forum": "Converse",
+    "creators": "Crie"
+  },
+  "principles": {
+    "opening": "Como desenhamos todos os apps",
+    "title": "Gamificação sem pressão",
+    "items": [
+      {
+        "title": "Pause quando quiser.",
+        "text": "Um botão desliga tudo o que é jogo."
+      },
+      {
+        "title": "Esconda os números.",
+        "text": "XP, nível e ranking podem sumir da tela, e o app continua funcionando."
+      },
+      {
+        "title": "Ranking só se quiser.",
+        "text": "Ninguém entra numa competição sem pedir."
+      },
+      {
+        "title": "Folga sem culpa.",
+        "text": "Dia ruim faz parte, e você escolhe quanto ele pesa."
+      },
+      {
+        "title": "A IA ajuda, quem joga é você.",
+        "text": "Ela pode sugerir; quem decide é você."
+      }
+    ]
+  },
   "ownPace": {
     "title": "No seu ritmo",
     "lead": "Todo app do Okin é pensado para você escolher o quanto ele exige. O LIT, ainda planejado, vai ser o primeiro com dois modos.",
@@ -54,8 +87,9 @@
   },
   "ideas": {
     "title": "Ideias a caminho",
-    "lead": "O Okin é um ecossistema que cresce. Estas ideias ainda não têm data:",
-    "discordLink": "conte no Discord qual você quer primeiro.",
+    "lead": "O Okin é um ecossistema que cresce. Estas ideias ainda não têm data. Escolha a que você quer primeiro e conte para a gente no X.",
+    "wantThis": "Pedir esta no X",
+    "post": "O que eu quero primeiro do Okin: {idea}. @okinclub @eaeniko",
     "items": [
       {
         "title": "Okin Walk",
@@ -83,32 +117,6 @@
       }
     ]
   },
-  "principles": {
-    "opening": "Como desenhamos todos os apps",
-    "title": "Gamificação sem pressão",
-    "items": [
-      {
-        "title": "Pause quando quiser.",
-        "text": "Um botão desliga tudo o que é jogo."
-      },
-      {
-        "title": "Esconda os números.",
-        "text": "XP, nível e ranking podem sumir da tela, e o app continua funcionando."
-      },
-      {
-        "title": "Ranking só se quiser.",
-        "text": "Ninguém entra numa competição sem pedir."
-      },
-      {
-        "title": "Folga sem culpa.",
-        "text": "No Tranquilo, um dia ruim não muda nada. No Desafio, você guarda folgas para esses dias."
-      },
-      {
-        "title": "A IA ajuda, quem joga é você.",
-        "text": "Ela pode sugerir; quem decide é você."
-      }
-    ]
-  },
   "roadmap": {
     "title": "Roadmap",
     "states": {
@@ -128,10 +136,11 @@
     }
   },
   "newsTitle": "Novidades",
-  "waitlist": {
-    "title": "Lista de espera",
-    "soon": "Em breve",
-    "discordLink": "Enquanto isso, acompanhe no Discord."
+  "followAlong": {
+    "title": "Acompanhe de perto",
+    "text": "Siga as novidades no X e no Discord.",
+    "xLink": "Seguir @okinclub no X",
+    "discordLink": "Entrar no Discord"
   },
   "footer": {
     "socialLinksLabel": "Links do Okin",
