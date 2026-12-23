@@ -107,7 +107,9 @@ was done again.
 - **The cost:** in the busiest moment, about 325 thousand triangles a frame (about 175 thousand before). Not measured on a real phone:
   it goes in the ten-minute test (P-069). The first thing to cut is the shadow of the small creatures.
 - With reduced motion on, there are no petals and no white flash.
-- **Next round for the creatures (owner, P-073):** more of them, each with a line that excuses a delay, and books that look like allies.
+- **Next round for the creatures (owner, P-073):** more of them, each with a line that excuses a delay. The owner misses
+  the old black phone with eyes, which he took for a book: it can come back if it is clearly a phone, because a book as an enemy says
+  the wrong thing.
 - The tools that took the pictures and played the rounds: `scripts/prototypes/`.
 
 ## Art

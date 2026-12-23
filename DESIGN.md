@@ -142,9 +142,14 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   happy eyes. Without a costume it is the Okin itself.
 - **App section:** the text beside the showcase from 64rem (1024px), one above the other below it; every second
   section swaps the sides.
-- **Showcase:** a still picture of the app, drawn in HTML inside a window, all of it one link to the demo. It never
-  moves and has no field.
-- **Idea:** a card with the dashed hexagon asleep: it is not an app yet.
+- **Showcase:** a still picture of the app, drawn in HTML inside a window, all of it one link to the demo. The window comes
+  in with the scroll; what is inside never moves and has no field.
+- **Sections after the apps:** no boxes. Each one has a drawing of its own on the page's background: lines with an icon
+  (principles), a scene that answers to a choice (own pace), a trail (ideas), a ground to stand on (roadmap). A box is for
+  something that opens or for one item among equals, like the five apps.
+- **Idea:** a stop on a dashed trail, with the hexagon in outline and asleep: it is not an app yet. It wakes up as it gets
+  to the middle of the screen. The trail goes down the side on a phone and across the row on a larger screen.
+- **Words across the page:** one word per app, only the outline, in the app's color. Once per page, and only a drawing.
 - **Logo:** the "O" with eyes, then "KIN" in Unbounded 800 and "CLUB" in 300. The "O" is 0.78 of the font
   size high and sits on the baseline.
 
@@ -157,7 +162,9 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
 
 ## Motion
 The Okis blink and breathe, each at its own pace. Everything else moves only as an answer to the person, except
-the Tracker's example search (spec 002, AC-12). Any motion that lasts more than 5 seconds needs a visible pause
+the Tracker's example search (spec 002, AC-12). Scrolling is an answer too: a section arrives with the finger or the wheel
+and stops when it stops (`src/app/scroll-motion.css`). What arrives that way never fades a text, comes from the left or from
+below, and never makes the page wider. On a phone it comes from closer, so that no word starts cut by the edge. Any motion that lasts more than 5 seconds needs a visible pause
 control (WCAG 2.2.2), and pausing leaves the eyes open. Three modes: **Anime** (everything), **Simple** (only
 the blink) and **Paused** (nothing). With `prefers-reduced-motion` the page starts Paused; only the person's own
 choice, on this page, turns motion on. Interface transitions: 150 to 250 ms, only in Anime.
@@ -218,3 +225,7 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
   closed until someone asks: the header stays free for the pages (2026-12-22, replaces "controls stay in the header").
 - Motion that takes its time looks slow, not calm: 12 drawings a second and 1.5 s reactions were too much (2026-12-22).
 - Cards with only text and color look like a prototype: a course or a title has a picture (2026-12-22).
+- One card after another makes a page look blocked, even when each card is good (2026-12-23, spec 009): the five apps keep
+  their cards, and what comes after them has none.
+- What answers to the mouse needs an answer for the finger too (2026-12-23, spec 009): on a touch screen the eyes of the Okis
+  follow the page.
