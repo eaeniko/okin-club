@@ -383,8 +383,11 @@ test("Okis answer: the eyes move at most once per frame, and ignore a finger", a
       return changes;
     }, pointerType);
 
+  // The page is there before our script wakes it up: until then, nothing answers.
+  await expect(async () => {
+    expect(await readChanges("mouse")).toBe(1);
+  }).toPass();
   expect(await readChanges("touch")).toBe(0);
-  expect(await readChanges("mouse")).toBe(1);
 });
 
 test.describe("with JavaScript off", () => {
