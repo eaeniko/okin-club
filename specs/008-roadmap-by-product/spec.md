@@ -17,7 +17,7 @@ only an idea, so a person sees in a moment where their app is.
 
 ## Out of scope
 - Dates, percentages, votes ("I want this", P-048), comments, accounts, notices by email.
-- A page of its own for each product (`okin.club/<product>`, P-048). The trail may move there one day.
+- A page of its own for each product (`okin.club/<product>`, P-048): a later spec. Each trail gains a link to it on that day.
 - The landing's roadmap section: it keeps showing only what is being done now.
 - The private prototype's code: it proves the look and is thrown away.
 
@@ -65,6 +65,13 @@ it never names an open flaw or a detail of a defense, as `docs/system/roadmap.md
 - **The texts already live stay as they are; new steps are drafts (AI)** until the owner approves them one by one: each is a public
   statement about what an app will do.
 - **"Later" and "Idea" say it is not promised (AI).** The lead keeps "there is no date here on purpose".
+
+- **Three depths, one source (AI, waits for the owner).** At a glance: the trail on `/roadmap`. Up close: each product's own page
+  (`okin.club/skills`, P-048), with the pieces of the version being made and a few lines a week. In depth: the conversation, on
+  Discord now and on the Forum when it opens. Nobody needs to follow the owner's posts to know what is happening: the weekly post
+  and the lines on the page come from the same journal. This spec builds only the first depth.
+- **The vote "Where do you study?" and its email list are not in this spec:** they keep personal data, so they are a "large" spec of
+  their own, together with the waitlist (P-005, MVP step 3).
 
 ## Open questions
 1. The look: does the trail stay?
