@@ -98,8 +98,10 @@ address · the LIT weekly boss without made-up users · what the real Forum need
 account, how points are earned and spent) · what the real Creators needs: moderation of the videos sent, their copyright,
 minors sending them, payment of campaigns and its legal side, the platforms' API terms · an address that
 changes to `#try-<app>` at the exact moment React wakes up is lost, and the demo does not open (seen only by a script; 22 taps out of 22
-worked with the processor 6 times slower) · dense research of the official sources on motion and design the owner sent on 2026-12-22, read
-again every 3 to 6 months · the ten-minute test of a game inside an app (`docs/briefs/lit.md`), and the kit's note on Flutter and Flame, type
-`kit` · glossary: "Folga" → `rest`, "rest day" on the screen, waiting for the owner's ok · the vote for study platforms, a spec of its own
-(`docs/briefs/skills.md`) · P-045 updated (two modes,
+worked with the processor 6 times slower) · the research of the six
+official design systems (`docs/research/design-systems.md`): read again by 2027-06-23, and a skill for layout and motion made from it in the
+kit, type `kit` (owner, 2026-12-23: yes) · that research moves to the owner's private research repository, in a folder of this site,
+**after** the kit's next updates (owner, 2026-12-23); the addresses to it in `docs/` change in the same task · three visual changes the
+research proposes (shorter lines on the computer, colors without the spring, two motion rules in `DESIGN.md`), waiting for the owner's ok · the ten-minute test of a game inside an app (`docs/briefs/lit.md`), and the kit's note on Flutter and Flame, type
+`kit` · the vote for study platforms goes inside the waitlist spec (`docs/briefs/skills.md`) · P-045 updated (two modes,
 Tranquilo and Desafio) · P-048 updated (what is left).
