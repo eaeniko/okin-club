@@ -108,10 +108,14 @@ names, 600 for buttons). A 12px (0.75rem) floor for captions only; interface at 
 ## Layout
 One column up to 77.5rem wide, text aligned to the left, title up to 58rem. A fluid layout: it works from 320px
 wide (the WCAG reflow criterion) up to a large screen, with no horizontal scroll, and a phone zoomed to 200%
-(195px) still shows everything. The header has only the logo, "Roadmap"
-and the other language: one line at any width, always at the top. From 47.5rem (760px, the `scene` breakpoint) cards
+(195px) still shows everything. The header has only the logo, "Roadmap",
+a line and the other language, with its flag beside its name (never the flag alone: a flag is a country, not a language): one line at any
+width, always at the top. From 47.5rem (760px, the `scene` breakpoint) cards
 stand side by side. Five cards never
 leave a gap: one column, then three and two, then five.
+
+From 90rem (1440px) the page has room to spare on both sides. Beside each app, one large drawing of its world on each side, half out of the
+screen, that moves slower than the page. They are decoration: hidden from a screen reader, never over the content, and gone on a smaller screen.
 
 ## Elevation & Depth
 The brand is flat: no gradient and no shadow on the logo, the Oki or a button. Two exceptions, both from the
@@ -132,8 +136,9 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   smaller than 16px: below it, an iPhone zooms in. Focus: the 3px `ring` outline of every control, with the border as
   it is.
 - **Effects control:** three radio buttons in a `secondary` pill, 44px high; the chosen one is `foreground`
-  with dark text. On a page it opens from one small button at the bottom right corner, which names the current mode;
-  the footer leaves room for the button. In a demo it is in the top bar.
+  with dark text. On a page it opens from one small button at the bottom left corner, which names the current mode;
+  the footer leaves room for it. In a demo it is in the top bar.
+- **Back to the top:** a round link of 44px at the bottom right corner, there only after the first screen.
 - **Picture:** a photo of the theme of a course or a title, never an official cover, poster or logo. CC0 only, with a line
   in `ASSETS.md`. Text over it is white on black at 75%.
 - **Choice buttons:** the screens of a demo, or a filter: pills with a `brand-outline` border, the chosen one
@@ -174,7 +179,8 @@ choice, on this page, turns motion on. Interface transitions: 150 to 250 ms, onl
 
 Motion is quick and has weight: a demo falls and lands in 400 ms, with a word and dust; a pressed button squashes; a card
 lifts under the mouse; a bar goes a little past its place and comes back. A reaction is over in 0.9 s (an unlock, 1.2 s),
-at 24 drawings a second. Under a shape that moves, the place it left still answers to the mouse.
+at 24 drawings a second. It is drawn with round shapes only (a cloud, rings, drops, bubbles, round tails), in one layer and in flat colors:
+no spikes, stars or triangles. Under a shape that moves, the place it left still answers to the mouse.
 
 ## Voice and tone
 Short, warm and concrete, with no hype and no promise of a date. In Portuguese the brand is masculine ("o
@@ -232,3 +238,5 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
   their cards, and what comes after them has none.
 - What answers to the mouse needs an answer for the finger too (2026-12-23, spec 009): on a touch screen the eyes of the Okis
   follow the page.
+- Pointed shapes in two layers made the answer to a click look heavy (2026-12-23, spec 010): round shapes, one layer.
+- Two Okis on the same screen never breathe or blink in step (2026-12-23, spec 010): the second one gets a pace of its own.

@@ -1,6 +1,6 @@
 # Effects (the Okis and the reactions)
 Last updated: 2026-12-23 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo,
-specs/009-landing-flow
+specs/009-landing-flow, specs/010-landing-opening
 
 ## The three modes
 | | Anime | Simple | Paused |
@@ -15,10 +15,10 @@ specs/009-landing-flow
 
 - It starts Paused with "reduce motion" on in the system, Simple when saving data or on a very slow connection (where the
   browser says so), Anime otherwise. The person's choice wins, lasts until the page is reloaded and is not stored.
-- The control is a small button at the bottom right corner that opens a panel (the browser's `popover`, no script needed);
+- The control is a small button at the bottom left corner that opens a panel (the browser's `popover`, no script needed);
   inside a demo it is in the top bar. Its radio buttons are the one source of the mode; the CSS reads them, so Paused works with JavaScript off.
 
-- **Motion by the scroll** (`src/app/scroll-motion.css`): CSS only, with `animation-timeline: view()`, so it weighs nothing in
+- **Motion by the scroll** (`src/app/scroll-motion.css`): CSS only, with `animation-timeline: view()` (the link back to the top uses `scroll(root)`), so it weighs nothing in
   JavaScript, works with it off and answers to a finger the same way. The scroll is the clock: it stops when the finger stops.
   - Browsers without it (Safari before 26, Firefox before 159) show the page still and complete.
   - Write `animation-timing-function` and `animation-fill-mode` in full: the build turns `animation: linear both` into `none`.
@@ -33,6 +33,7 @@ specs/009-landing-flow
 - Drawn on a canvas that exists only while a reaction is alive. The button's own shape is erased from the drawing, so its
   text stays visible; the word and the gain never touch the button. In LIT the protected area includes the task's name, in
   the Forum the vote count.
+- Round shapes only, in one layer (`draw-burst.ts`, `draw-shapes.ts`): a cloud made of circles, rings, drops, bubbles, round tails.
 - 24 drawings a second (`drawing-clock.ts`). At most 0.9 s each (an unlock, 1.2 s) and three in the same second; beyond that only the gain shows (WCAG 2.3.1).
 - A `role="status"` region says the result in every mode.
 

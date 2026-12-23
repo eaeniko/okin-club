@@ -17,6 +17,10 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). The owner saw both on 2026-12-23: spec 009 first; the two others later, as other ways to visit Okin, after
   a round that makes them finer and gives them more text (P-072).
+- **Spec 010, part 1, is built on the branch `feat/010-landing-opening`** (on top of `feat/009-landing-flow`): the line and the flag in the
+  header, the link and the copyright in the footer, back to the top, the effects button on the left, round reactions, drawings on the sides.
+  **Part 2, the opening, waits for the owner to pick** one of three options on a private page (stage, costume change, rain of Okis). The
+  reviews of spec 010 come after part 2.
 - **The open items are written down:** P-059 to P-074 in `docs/pending.md`.
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
@@ -143,4 +147,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md` and go on with the landing round (P-072): what the owner said about the preview of spec 009, then the finer version of the two other pages.
+Read `docs/handoff.md` and go on with spec 010, part 2, on the branch `feat/010-landing-opening`: the opening the owner picked, with tests first, then the reviews.

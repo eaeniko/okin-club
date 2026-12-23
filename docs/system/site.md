@@ -1,6 +1,6 @@
 # Site (addresses, languages, look, headers)
 Last updated: 2026-12-23 · Specs that changed this area: specs/001-under-construction, specs/002-landing,
-specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow
+specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow, specs/010-landing-opening
 
 ## What it does
 okin.club shows two pages, the landing and the roadmap, in English and in Portuguese. The landing has what Okin is, five apps that can be tried for a
@@ -41,6 +41,13 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - **"Ask for this one on X"**, under each idea, is a plain link to X with the post already written (`x-post-link.ts`): the name of the idea,
   `@okinclub` and `@eaeniko`. Nothing is sent or counted by the site; a vote with a count is P-071.
 - **"Follow along"** has the X of Okin and the Discord. There is no button that does nothing: the waitlist comes back with its form.
+- **The footer** has the author (`AUTHOR_ON_X`), the social links and the copyright. The year is the one of the visitor's clock
+  (`current-year.tsx`), and the one of the last build without JavaScript. It says what ADR 0001 decided: name, logo, texts and drawings
+  are reserved, the code is open.
+- **The two corners:** the effects button on the left and the link back to the top (`#top`) on the right, hidden on the first screen by
+  `scroll-motion.css`. A browser without scroll animations always shows it.
+- **The sides** (`side-objects.tsx`, `side-drawings.tsx`): two drawings per app, from 90rem up. The section around them has to be `relative`.
+- The flags of the languages are drawings (`flag.tsx`), because Windows shows an emoji flag as two letters.
 - A new main sentence needs new covers: they are screenshots with the site's fonts and Okis.
 - **No code runs on a visit.** Inside `src/app/[lang]/` a Next.js image file (`opengraph-image.png`) would
   answer under any first segment and run on each request: images go in `public/` or in `src/app/`.
