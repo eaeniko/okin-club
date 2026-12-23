@@ -99,6 +99,15 @@
   --digit: 9;
 }
 
+/* The way back to the top glides, and only that one: the other links of the page answer at once. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.back-to-top:focus):not(
+      :has(.effects-simple:checked, .effects-paused:checked)
+    ) {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Answers that change the shape of a control. The other two modes keep the shape still. */
 :root:not(:has(.effects-simple:checked, .effects-paused:checked)) {
   button,

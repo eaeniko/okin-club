@@ -4,6 +4,7 @@ import type { Product } from "@/features/products/server/products";
 import type { Locale } from "@/lib/locales";
 import type { Dictionary } from "../dictionaries";
 import { Showcase } from "./showcase";
+import { SideObjects } from "./side-objects";
 
 type AppSectionProps = Readonly<{
   product: Product;
@@ -21,7 +22,7 @@ export function AppSection({ product, locale, texts }: AppSectionProps) {
       id={id}
       data-app={id}
       aria-labelledby={titleId}
-      className="product-light flex flex-col gap-7 rounded-4xl border border-border bg-card p-4 even:[--light-x:15%] min-[24rem]:p-5 scene:p-9 lg:flex-row lg:items-center lg:gap-10 lg:even:flex-row-reverse"
+      className="product-light relative flex flex-col gap-7 rounded-4xl border border-border bg-card p-4 even:[--light-x:15%] min-[24rem]:p-5 scene:p-9 lg:flex-row lg:items-center lg:gap-10 lg:even:flex-row-reverse"
     >
       <div className="flex flex-col items-start gap-4 lg:w-88 lg:flex-none">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -60,6 +61,7 @@ export function AppSection({ product, locale, texts }: AppSectionProps) {
         linkText={texts.openDemo.replace("{app}", name)}
         locale={locale}
       />
+      <SideObjects app={id} />
     </section>
   );
 }

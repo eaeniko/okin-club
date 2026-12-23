@@ -6,6 +6,7 @@
   "lead": "Five apps in the making, each one for a part of your life. You will use one or all of them: what you do in one will count in the others, if you let it.",
   "demosNeedScript": "The demos need JavaScript. Everything else on this page works without it.",
   "callOkis": "Call the Okis",
+  "backToTop": "Back to the top",
   "header": {
     "navigation": "Site",
     "roadmap": "Roadmap"
@@ -144,7 +145,9 @@
   },
   "footer": {
     "socialLinksLabel": "Okin links",
-    "madeBy": "Made by eaeniko",
+    "madeBy": "Made by",
+    "rights": "© {year} Okin. Name, logo, texts and drawings: all rights reserved.",
+    "openCode": "The code is open.",
     "support": "Support on {service}.",
     "supportNote": "It unlocks nothing in the apps."
   }

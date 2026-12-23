@@ -70,6 +70,7 @@
   .scroll-icon,
   .scroll-hop,
   .scroll-strip,
+  .side-object,
   .bad-day-cloud,
   .idea-trail {
     animation-timing-function: linear;
@@ -118,6 +119,11 @@
     animation-name: scroll-strip;
   }
 
+  /* Slower than the page, like something further away. */
+  .side-object {
+    animation-name: side-object;
+  }
+
   .bad-day-cloud {
     animation-timeline: --bad-day;
     animation-name: bad-day-cloud;
@@ -155,6 +161,15 @@
 
   .idea-awake {
     animation-name: fall-asleep;
+  }
+
+  /* The button that goes back to the top is only there after the first screen. Hidden, it takes no focus. */
+  .back-to-top {
+    animation-name: back-to-top;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-range: 50vh 80vh;
   }
 
   /* On a wide screen the picture of each app comes in from its own side. */
@@ -264,6 +279,18 @@
   }
 }
 
+@keyframes side-object {
+  from {
+    translate: 0 -55%;
+    rotate: calc(var(--side-turn, 1) * -16deg);
+  }
+
+  to {
+    translate: 0 55%;
+    rotate: calc(var(--side-turn, 1) * 16deg);
+  }
+}
+
 @keyframes bad-day-cloud {
   from {
     translate: 45% -12%;
@@ -301,6 +328,17 @@
 
   to {
     opacity: 1;
+  }
+}
+
+@keyframes back-to-top {
+  from {
+    translate: 0 200%;
+    visibility: hidden;
+  }
+
+  1% {
+    visibility: visible;
   }
 }
 

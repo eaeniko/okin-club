@@ -34,7 +34,9 @@ const IDEAS_IN_PORTUGUESE = [
   "Oki de mesa",
   "Guildas",
 ];
-const FOOTER = ["Discord", "GitHub", "YouTube", "X", "Instagram", "LinkedIn"];
+const SOCIAL = ["Discord", "GitHub", "YouTube", "X", "Instagram", "LinkedIn"];
+const FOOTER = ["@eaeniko", ...SOCIAL, "The code is open."];
+const FOOTER_IN_PORTUGUESE = ["@eaeniko", ...SOCIAL, "O código é aberto."];
 // The order of the roadmap page.
 const ROADMAP_APPS = ["Skills", "Forum", "LIT", "Tracker", "Creators"];
 const TAB_STOPS: Record<string, string[]> = {
@@ -45,14 +47,16 @@ const TAB_STOPS: Record<string, string[]> = {
     ...ROADMAP_APPS.map((app) => `Try the demo: ${app}`),
     ...FOOTER,
     "Effects: Anime",
+    "#top",
   ],
   "/pt/roadmap": [
     "KINCLUB",
     "Roadmap",
     "English",
     ...ROADMAP_APPS.map((app) => `Testar a demonstração: ${app}`),
-    ...FOOTER,
+    ...FOOTER_IN_PORTUGUESE,
     "Efeitos: Anime",
+    "#top",
   ],
   "/": [
     "KINCLUB",
@@ -69,6 +73,7 @@ const TAB_STOPS: Record<string, string[]> = {
     "Join the Discord",
     ...FOOTER,
     "Effects: Anime",
+    "#top",
   ],
   "/pt": [
     "KINCLUB",
@@ -86,8 +91,9 @@ const TAB_STOPS: Record<string, string[]> = {
     "Ver o roadmap completo",
     "Seguir @okinclub no X",
     "Entrar no Discord",
-    ...FOOTER,
+    ...FOOTER_IN_PORTUGUESE,
     "Efeitos: Anime",
+    "#top",
   ],
 };
 
@@ -112,23 +118,32 @@ function readFocusedName(focused: Locator) {
   });
 }
 
-// Whether the header, which stays at the top, or the floating effects button hides the focused element. A
-// showcase taller than the space left between the two cannot fit whole: some of it has to show.
+// Whether the header, which stays at the top, or a button at a corner of the screen hides the focused element. A
+// showcase taller than the space left between them cannot fit whole: some of it has to show.
 function isCovered(focused: Locator) {
   return focused.evaluate((element) => {
     const header = document.querySelector("header");
-    const button = document.querySelector("[popovertarget]");
-    if (!header || !button) throw new Error("No header or effects button");
-    if (header.contains(element) || button === element) return false;
+    const buttons = [
+      ...document.querySelectorAll("[popovertarget], .back-to-top"),
+    ];
+    if (!header || buttons.length !== 2)
+      throw new Error("No header or no button at a corner");
+    if (header.contains(element) || buttons.includes(element)) return false;
 
     const own = element.getBoundingClientRect();
-    const floating = button.getBoundingClientRect();
+    const corners = buttons.map((button) => button.getBoundingClientRect());
+    const cornersTop = Math.min(...corners.map(({ top }) => top));
     const headerBottom = header.getBoundingClientRect().bottom;
-    const hasRoom = own.height <= floating.top - headerBottom;
+    const hasRoom = own.height <= cornersTop - headerBottom;
     if (!hasRoom) return own.bottom < headerBottom;
     return (
       own.top < headerBottom ||
-      (own.right > floating.left && own.bottom > floating.top)
+      corners.some(
+        (corner) =>
+          own.right > corner.left &&
+          own.left < corner.right &&
+          own.bottom > corner.top,
+      )
     );
   });
 }

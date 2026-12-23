@@ -69,7 +69,8 @@ const PAGES = [
       `What I want first from Okin: ${idea}. @okinclub @eaeniko`,
     followLinks: ["Follow @okinclub on X", "Join the Discord"],
     socialLinksLabel: "Okin links",
-    madeBy: "Made by eaeniko",
+    madeBy: "Made by @eaeniko",
+    openCode: "The code is open.",
     demosNeedScript:
       "The demos need JavaScript. Everything else on this page works without it.",
   },
@@ -139,7 +140,8 @@ const PAGES = [
       `O que eu quero primeiro do Okin: ${idea}. @okinclub @eaeniko`,
     followLinks: ["Seguir @okinclub no X", "Entrar no Discord"],
     socialLinksLabel: "Links do Okin",
-    madeBy: "Feito por eaeniko",
+    madeBy: "Feito por @eaeniko",
+    openCode: "O código é aberto.",
     demosNeedScript:
       "As demonstrações precisam de JavaScript. O resto da página funciona sem ele.",
   },
@@ -463,7 +465,7 @@ for (const expected of PAGES) {
       ).toHaveCount(0);
     });
 
-    test("AC-6: the footer has the six social links and nothing to buy", async ({
+    test("AC-6: the footer has the six social links, the author, the code and nothing to buy", async ({
       page,
     }) => {
       const footer = page.getByRole("contentinfo");
@@ -473,7 +475,17 @@ for (const expected of PAGES) {
           footer.getByRole("navigation", { name: expected.socialLinksLabel }),
         ),
       ).toEqual(SOCIAL_LINKS);
-      await expect(footer.getByRole("link")).toHaveCount(SOCIAL_LINKS.length);
+      const [author, ...others] = await readLinks(footer);
+      expect(author).toEqual({
+        name: "@eaeniko",
+        href: "https://x.com/eaeniko",
+      });
+      expect(others.slice(SOCIAL_LINKS.length)).toEqual([
+        {
+          name: expected.openCode,
+          href: "https://github.com/eaeniko/okin-club",
+        },
+      ]);
       expect(await page.content()).not.toMatch(/ko-fi|R\$|US\$|€/i);
     });
   });

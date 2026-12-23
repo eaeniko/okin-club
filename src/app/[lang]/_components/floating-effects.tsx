@@ -14,7 +14,7 @@ export function FloatingEffects({
 }: Readonly<{ texts: Dictionary["effects"] }>) {
   return (
     <div
-      className="fixed right-3 bottom-3 z-10 scene:right-6 scene:bottom-6"
+      className="fixed left-3 bottom-3 z-10 scene:left-6 scene:bottom-6"
       onBlur={({ currentTarget, relatedTarget }) => {
         // Open, it would cover the links of the footer the focus goes to.
         if (relatedTarget && !currentTarget.contains(relatedTarget))
@@ -45,7 +45,7 @@ export function FloatingEffects({
       <div
         id={PANEL_ID}
         popover="auto"
-        className="inset-auto right-3 bottom-17 m-0 max-w-[calc(100vw-1.5rem)] rounded-3xl border border-brand-outline bg-card p-3 text-foreground scene:right-6 scene:bottom-20"
+        className="inset-auto left-3 bottom-17 m-0 max-w-[calc(100vw-1.5rem)] rounded-3xl border border-brand-outline bg-card p-3 text-foreground scene:left-6 scene:bottom-20"
       >
         <EffectsControl texts={texts} />
       </div>

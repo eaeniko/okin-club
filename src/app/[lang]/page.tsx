@@ -9,6 +9,7 @@ import { getRoadmapItems } from "@/features/roadmap/server/roadmap";
 import { pagePath } from "@/lib/locales";
 import { AppSection } from "./_components/app-section";
 import { AppStrip } from "./_components/app-strip";
+import { BackToTop } from "./_components/back-to-top";
 import { FloatingEffects } from "./_components/floating-effects";
 import { FollowAlong } from "./_components/follow-along";
 import { Ideas } from "./_components/ideas";
@@ -82,6 +83,7 @@ export default async function LandingPage({ params }: LandingPageProps) {
       </div>
       <SiteFooter texts={texts.footer} supportLinks={SUPPORT_LINKS} />
       <FloatingEffects texts={texts.effects} />
+      <BackToTop label={texts.backToTop} />
       <DemoStage
         locale={lang}
         appNames={productNames}

@@ -25,7 +25,7 @@ export function SiteHeader({ locale, page, texts }: SiteHeaderProps) {
         </a>
         <nav
           aria-label={texts.navigation}
-          className="flex items-center gap-x-3 scene:gap-x-6"
+          className="flex items-center gap-x-1 min-[24rem]:gap-x-3 scene:gap-x-6"
         >
           <a
             href={pagePath(locale, "roadmap")}
@@ -34,6 +34,7 @@ export function SiteHeader({ locale, page, texts }: SiteHeaderProps) {
           >
             {texts.roadmap}
           </a>
+          <span aria-hidden="true" className="h-5 w-px bg-brand-outline" />
           <LanguageLinks current={locale} page={page} className={LINK} />
         </nav>
       </div>
