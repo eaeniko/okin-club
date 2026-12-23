@@ -33,7 +33,13 @@
     "failed": "The demo did not load. Check your connection. If that does not help, reload the page.",
     "tryAgain": "Try again"
   },
-  "appStrip": ["Study", "Level up", "Discover", "Talk", "Create"],
+  "appStrip": {
+    "skills": "Study",
+    "lit": "Level up",
+    "tracker": "Discover",
+    "forum": "Talk",
+    "creators": "Create"
+  },
   "principles": {
     "opening": "How we design every app",
     "title": "Gamification without pressure",
@@ -52,7 +58,7 @@
       },
       {
         "title": "Rest without guilt.",
-        "text": "In Relaxed, a bad day changes nothing. In Challenge, you keep rest days for it."
+        "text": "A bad day is part of the plan, and you choose how much it counts."
       },
       {
         "title": "The AI helps, you play.",
@@ -82,7 +88,7 @@
   "ideas": {
     "title": "Ideas on the way",
     "lead": "Okin is an ecosystem that grows. These ideas have no date yet. Pick the one you want first and tell us on X.",
-    "wantThis": "I want this one",
+    "wantThis": "Ask for this one on X",
     "post": "What I want first from Okin: {idea}. @okinclub @eaeniko",
     "items": [
       {
@@ -132,7 +138,7 @@
   "newsTitle": "News",
   "followAlong": {
     "title": "Follow along",
-    "text": "The email list comes later. Until then, what is new goes out on X and on Discord.",
+    "text": "Follow what is new on X and on Discord.",
     "xLink": "Follow @okinclub on X",
     "discordLink": "Join the Discord"
   },

@@ -8,6 +8,9 @@ const PHONE = { width: 390, height: 780 };
 const DESKTOP = { width: 1280, height: 800 };
 const NARROWEST = { width: 195, height: 640 };
 const SCROLL_STEP = 160;
+const STILL = "none none none none";
+const IN_PLACE = "matrix(1, 0, 0, 1, 0, 0)";
+const EYES = "#forum .oki-eyes";
 const MOVING_PARTS = [
   ".scroll-title",
   ".scroll-window",
@@ -60,6 +63,26 @@ for (const screen of [DESKTOP, PHONE])
       expect(arriving).not.toBe(later);
     });
 
+test.describe("with JavaScript off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("spec 009, AC-6: the page moves with the scroll all the same", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const title = page.locator(".scroll-title").last();
+    const arriving = await title.evaluate(
+      (element) => getComputedStyle(element).transform,
+    );
+
+    await title.scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, DESKTOP.height);
+
+    expect(arriving).toContain("matrix");
+    await expect(title).toHaveCSS("transform", IN_PLACE);
+  });
+});
+
 test("spec 009, AC-6: an idea wakes up on its way to the middle of the screen", async ({
   page,
 }) => {
@@ -90,7 +113,7 @@ for (const mode of ["Simple", "Paused"])
       for (const part of MOVING_PARTS) {
         const { arriving, later } = await readPlaces(page, part);
         expect(arriving, part).toBe(later);
-        expect(arriving, part).toBe("none none none none");
+        expect(arriving, part).toBe(STILL);
       }
     },
   );
@@ -103,11 +126,21 @@ test.describe("on a touch screen", () => {
   }) => {
     await page.goto("/");
 
-    const { arriving, later } = await readPlaces(page, "#forum .oki-eyes");
+    const { arriving, later } = await readPlaces(page, EYES);
 
     expect(arriving).toContain("matrix");
     expect(arriving).not.toBe(later);
   });
+
+  for (const mode of ["Simple", "Paused"])
+    test(`spec 009, AC-7: in ${mode} the eyes stay still`, async ({ page }) => {
+      await page.goto("/");
+      await chooseMode(page, mode);
+
+      const { arriving, later } = await readPlaces(page, EYES);
+
+      expect([arriving, later]).toEqual([STILL, STILL]);
+    });
 });
 
 test("spec 009, AC-8: with a mouse the scroll leaves the eyes alone", async ({
@@ -115,7 +148,7 @@ test("spec 009, AC-8: with a mouse the scroll leaves the eyes alone", async ({
 }) => {
   await page.goto("/");
 
-  const { arriving, later } = await readPlaces(page, "#forum .oki-eyes");
+  const { arriving, later } = await readPlaces(page, EYES);
 
   expect(arriving).toBe(later);
 });

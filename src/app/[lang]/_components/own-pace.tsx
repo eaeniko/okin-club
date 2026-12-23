@@ -7,7 +7,9 @@ type OwnPaceProps = Readonly<{ texts: Dictionary["ownPace"] }>;
 const TITLE_ID = "own-pace-title";
 const PACES = ["relaxed", "challenge"] as const;
 const FIRST_PACE = "relaxed";
-const asksId = (pace: (typeof PACES)[number]) => `own-pace-${pace}-asks`;
+type Pace = (typeof PACES)[number];
+const asksId = (pace: Pace) => `own-pace-${pace}-asks`;
+const badDayId = (pace: Pace) => `own-pace-${pace}-bad-day`;
 
 // No script: globals.css reads the class of the chosen radio, shows only the text of that pace and changes the picture.
 export function OwnPace({ texts }: OwnPaceProps) {
@@ -36,7 +38,7 @@ export function OwnPace({ texts }: OwnPaceProps) {
                   defaultChecked={pace === FIRST_PACE}
                   // Firefox would bring the old choice back on a reload.
                   autoComplete="off"
-                  aria-describedby={asksId(pace)}
+                  aria-describedby={`${asksId(pace)} ${badDayId(pace)}`}
                   className={`pace-${pace} peer absolute inset-x-0 inset-y-1 cursor-pointer appearance-none rounded-full`}
                 />
                 <span className="relative rounded-full px-3 py-2 font-medium text-muted-foreground group-hover:text-foreground peer-checked:bg-foreground peer-checked:text-background peer-checked:forced-selected">
@@ -62,7 +64,10 @@ export function OwnPace({ texts }: OwnPaceProps) {
                 {texts.modes[pace].asks}
               </p>
               <p className="mt-2 font-medium">{texts.badDayQuestion}</p>
-              <p className="text-pretty text-muted-foreground">
+              <p
+                id={badDayId(pace)}
+                className="text-pretty text-muted-foreground"
+              >
                 {texts.modes[pace].badDay}
               </p>
             </div>

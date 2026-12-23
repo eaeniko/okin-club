@@ -49,35 +49,37 @@ export default async function LandingPage({ params }: LandingPageProps) {
   return (
     <>
       <SiteHeader locale={lang} page="home" texts={texts.header} />
-      <main className="page-width flex flex-col gap-20 pt-8 pb-14 scene:gap-28 scene:pt-12 scene:pb-18">
-        <Opening products={products} texts={texts} />
-        <div className="flex flex-col gap-6 scene:gap-10">
-          {products.map((product) => (
-            <AppSection
-              key={product.id}
-              product={product}
-              locale={lang}
-              texts={texts.apps}
-            />
-          ))}
-        </div>
-        <AppStrip words={texts.appStrip} />
-        <Principles texts={texts.principles} />
-        <OwnPace texts={texts.ownPace} />
-        <Ideas texts={texts.ideas} />
-        <RoadmapPreview
-          items={getRoadmapItems(lang, "doing")}
-          productNames={productNames}
-          texts={texts.roadmap}
-          href={pagePath(lang, "roadmap")}
-        />
-        <NewsList
-          title={texts.newsTitle}
-          locale={lang}
-          items={getLatestNews(lang)}
-        />
-        <FollowAlong texts={texts.followAlong} />
-      </main>
+      <div className="@container">
+        <main className="page-width flex flex-col gap-20 pt-8 pb-14 scene:gap-28 scene:pt-12 scene:pb-18">
+          <Opening products={products} texts={texts} />
+          <div className="flex flex-col gap-6 scene:gap-10">
+            {products.map((product) => (
+              <AppSection
+                key={product.id}
+                product={product}
+                locale={lang}
+                texts={texts.apps}
+              />
+            ))}
+          </div>
+          <AppStrip words={texts.appStrip} />
+          <Principles texts={texts.principles} />
+          <OwnPace texts={texts.ownPace} />
+          <Ideas texts={texts.ideas} />
+          <RoadmapPreview
+            items={getRoadmapItems(lang, "doing")}
+            productNames={productNames}
+            texts={texts.roadmap}
+            href={pagePath(lang, "roadmap")}
+          />
+          <NewsList
+            title={texts.newsTitle}
+            locale={lang}
+            items={getLatestNews(lang)}
+          />
+          <FollowAlong texts={texts.followAlong} />
+        </main>
+      </div>
       <SiteFooter texts={texts.footer} supportLinks={SUPPORT_LINKS} />
       <FloatingEffects texts={texts.effects} />
       <DemoStage

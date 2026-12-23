@@ -64,7 +64,7 @@ const PAGES = [
     effectsButton: "Effects: Anime",
     news: { date: "December 21, 2026", title: "okin.club is live." },
     callOkis: "Call the Okis",
-    ideaLink: (idea: string) => `I want this one: ${idea}`,
+    ideaLink: (idea: string) => `Ask for this one on X: ${idea}`,
     ideaPost: (idea: string) =>
       `What I want first from Okin: ${idea}. @okinclub @eaeniko`,
     followLinks: ["Follow @okinclub on X", "Join the Discord"],
@@ -134,7 +134,7 @@ const PAGES = [
     effectsButton: "Efeitos: Anime",
     news: { date: "21 de dezembro de 2026", title: "O okin.club está no ar." },
     callOkis: "Chamar os Okis",
-    ideaLink: (idea: string) => `Quero esta: ${idea}`,
+    ideaLink: (idea: string) => `Pedir esta no X: ${idea}`,
     ideaPost: (idea: string) =>
       `O que eu quero primeiro do Okin: ${idea}. @okinclub @eaeniko`,
     followLinks: ["Seguir @okinclub no X", "Entrar no Discord"],
@@ -163,6 +163,34 @@ function readLinks(container: Locator) {
       href: link.getAttribute("href"),
     })),
   );
+}
+
+const SHELTERED = {
+  umbrella: "1",
+  bolt: "0",
+  life: "100",
+  bar: "none",
+};
+const HIT = { umbrella: "0", bolt: "1", life: "80", bar: "0.8 1" };
+
+// What the picture of the bad day shows, as a person sees it.
+function readBadDay(page: Page) {
+  return page.locator(".bad-day").evaluate((picture) => {
+    const read = (part: string) => {
+      const element = picture.querySelector(part);
+      if (!element) throw new Error(`No ${part} in the picture`);
+      return getComputedStyle(element);
+    };
+    const shownLives = [...picture.querySelectorAll(".life-kept, .life-lost")]
+      .filter((life) => getComputedStyle(life).opacity === "1")
+      .map((life) => life.textContent);
+    return {
+      umbrella: read(".bad-day-umbrella").opacity,
+      bolt: read(".bad-day-strike").opacity,
+      life: shownLives.join(" and "),
+      bar: read(".bad-day-life").scale,
+    };
+  });
 }
 
 type OwnPaceTexts = (typeof PAGES)[number]["ownPace"];
@@ -381,7 +409,14 @@ for (const expected of PAGES) {
       for (const title of expected.headings.slice(1 + APPS.length)) {
         const section = page.getByRole("region", { name: title, exact: true });
         await expect(section).toBeVisible();
-        await expect(section.locator(".bg-card")).toHaveCount(0);
+        const boxes = await section
+          .locator(":is(ul, li, article, div):has(h2, h3, p)")
+          .evaluateAll((parts) =>
+            parts
+              .map((part) => getComputedStyle(part).backgroundColor)
+              .filter((color) => color !== "rgba(0, 0, 0, 0)"),
+          );
+        expect(boxes, title).toEqual([]);
       }
     });
 
@@ -390,21 +425,17 @@ for (const expected of PAGES) {
     }) => {
       const { title, relaxed, challenge } = expected.ownPace;
       const section = page.getByRole("region", { name: title });
-      const picture = section.locator(".bad-day");
-      const readPicture = () =>
-        picture.evaluate((drawing) =>
-          [".bad-day-umbrella", ".bad-day-strike", ".life-kept", ".life-lost"]
-            .map((part) => drawing.querySelector(part))
-            .map((part) => part && getComputedStyle(part).opacity),
-        );
-      await expect(picture).toHaveAttribute("aria-hidden", "true");
-      await expect.poll(readPicture).toEqual(["1", "0", "1", "0"]);
+      await expect(section.locator(".bad-day")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
+      await expect.poll(() => readBadDay(page)).toEqual(SHELTERED);
 
       await section.getByText(challenge.name, { exact: true }).first().click();
-      await expect.poll(readPicture).toEqual(["0", "1", "0", "1"]);
+      await expect.poll(() => readBadDay(page)).toEqual(HIT);
 
       await section.getByText(relaxed.name, { exact: true }).first().click();
-      await expect.poll(readPicture).toEqual(["1", "0", "1", "0"]);
+      await expect.poll(() => readBadDay(page)).toEqual(SHELTERED);
     });
 
     test("spec 009, AC-5: follow along on X and on Discord, with no button that does nothing and no field to type in", async ({
@@ -514,7 +545,7 @@ test.describe("with JavaScript off", () => {
 
   for (const { address, ownPace } of PAGES)
     test(
-      `spec 004, AC-16: ${address} switches the pace without JavaScript`,
+      `spec 004, AC-16; spec 009, AC-3: ${address} switches the pace and its picture without JavaScript`,
       EVERY_BROWSER,
       async ({ page }) => {
         await page.goto(address);
@@ -526,6 +557,7 @@ test.describe("with JavaScript off", () => {
           .click();
 
         await expectOnlyCardOf(page, ownPace, "challenge");
+        await expect.poll(() => readBadDay(page)).toEqual(HIT);
       },
     );
 

@@ -61,16 +61,16 @@ describe.each(LANGUAGES)(
       );
     });
 
-    it("AC-16: each radio button is described by what its pace asks, so a screen reader hears it on choosing", () => {
+    it("AC-16: each radio button is described by what its pace asks and by its bad day, so a screen reader hears it on choosing", () => {
       render(<OwnPace texts={texts} />);
 
-      for (const { name, asks } of Object.values(texts.modes)) {
+      for (const { name, asks, badDay } of Object.values(texts.modes)) {
         const describedBy = screen
           .getByRole("radio", { name })
-          .getAttribute("aria-describedby");
-        expect(document.getElementById(describedBy ?? "")?.textContent).toBe(
-          asks,
-        );
+          .getAttribute("aria-describedby")
+          ?.split(" ")
+          .map((id) => document.getElementById(id)?.textContent);
+        expect(describedBy).toEqual([asks, badDay]);
       }
     });
 

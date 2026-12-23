@@ -31,7 +31,7 @@
   --breakpoint-scene: 47.5rem;
 }
 
-/* Static: motion.css reads it too, and Tailwind would drop a value that no class uses. */
+/* Static: motion.css and scroll-motion.css read it too, and Tailwind would drop a value that no class uses. */
 @theme static {
   /* A spring: past the target once, by 6%, and back to it. */
   --ease-spring: linear(
@@ -113,10 +113,11 @@
   }
 }
 
-/* From one side of the screen to the other, out of the page's margins. */
+/* From one side of the screen to the other, out of the page's margins. Measured on the container around the page and
+   not with 100vw, which counts the bar of the scroll as free space and leaves the page wider than the screen. */
 @utility full-bleed {
-  width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
 }
 
 /* Only the outline of the letters, in the color of the app. The letters of this font are made of parts that overlap: the

@@ -33,7 +33,13 @@
     "failed": "A demonstração não carregou. Confira sua conexão. Se não resolver, recarregue a página.",
     "tryAgain": "Tentar de novo"
   },
-  "appStrip": ["Estude", "Evolua", "Descubra", "Converse", "Crie"],
+  "appStrip": {
+    "skills": "Estude",
+    "lit": "Evolua",
+    "tracker": "Descubra",
+    "forum": "Converse",
+    "creators": "Crie"
+  },
   "principles": {
     "opening": "Como desenhamos todos os apps",
     "title": "Gamificação sem pressão",
@@ -52,7 +58,7 @@
       },
       {
         "title": "Folga sem culpa.",
-        "text": "No Tranquilo, um dia ruim não muda nada. No Desafio, você guarda folgas para esses dias."
+        "text": "Dia ruim faz parte, e você escolhe quanto ele pesa."
       },
       {
         "title": "A IA ajuda, quem joga é você.",
@@ -82,7 +88,7 @@
   "ideas": {
     "title": "Ideias a caminho",
     "lead": "O Okin é um ecossistema que cresce. Estas ideias ainda não têm data. Escolha a que você quer primeiro e conte para a gente no X.",
-    "wantThis": "Quero esta",
+    "wantThis": "Pedir esta no X",
     "post": "O que eu quero primeiro do Okin: {idea}. @okinclub @eaeniko",
     "items": [
       {
@@ -132,7 +138,7 @@
   "newsTitle": "Novidades",
   "followAlong": {
     "title": "Acompanhe de perto",
-    "text": "A lista por e-mail vem depois. Até lá, as novidades saem no X e no Discord.",
+    "text": "Siga as novidades no X e no Discord.",
     "xLink": "Seguir @okinclub no X",
     "discordLink": "Entrar no Discord"
   },

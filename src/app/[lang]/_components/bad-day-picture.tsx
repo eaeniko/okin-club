@@ -72,7 +72,7 @@ export function BadDayPicture() {
         >
           <path
             d={RAIN}
-            className="bad-day-rain stroke-brand-outline"
+            className="stroke-brand-outline"
             strokeWidth="4"
             strokeLinecap="round"
           />
@@ -100,8 +100,8 @@ export function BadDayPicture() {
         <svg viewBox="0 0 24 24" className="w-7 flex-none fill-brand-lens-red">
           <path d="M12 21L3 12A5.5 5.5 0 0 1 12 5.5A5.5 5.5 0 0 1 21 12Z" />
         </svg>
-        <span className="h-4 flex-1 overflow-clip rounded-full bg-secondary">
-          <span className="bad-day-life block h-full origin-left rounded-full bg-product" />
+        <span className="h-4 flex-1 overflow-clip rounded-full bg-secondary forced-colors:border">
+          <span className="bad-day-life block h-full origin-left rounded-full bg-product forced-selected" />
         </span>
         <span className="grid w-12 text-right text-lg font-semibold">
           <span className="life-kept">100</span>

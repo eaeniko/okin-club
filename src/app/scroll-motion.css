@@ -1,6 +1,7 @@
 /* What moves when a section arrives, in CSS only. The scroll is the clock: when the finger or the wheel stops, so does the
    page, and it works the same by touch. Simple and Paused turn all of it off (motion.css).
-   - translate, rotate and scale, never transform: the card that lifts under the mouse already uses transform.
+   - translate, rotate and scale: the card that lifts under the mouse already uses transform. Only the titles and the eyes,
+     which nothing else moves by transform at the same time, use it.
    - A text never changes its opacity: its contrast has to hold halfway through. */
 
 /* On opening the page: the title settles and the five cards land one after the other, all within half a second. */
@@ -57,7 +58,8 @@
 
   @media (width >= 48rem) {
     :root {
-      --slide-from: -3rem;
+      /* The margin of the page is 4vw. */
+      --slide-from: max(-3rem, -3vw);
     }
   }
 
@@ -73,6 +75,9 @@
     animation-timing-function: linear;
     animation-fill-mode: both;
     animation-timeline: view();
+    /* Firefox holds the page by a part of it when something above changes. Held by a part that moves, the page would
+       go on by itself after the scroll. */
+    overflow-anchor: none;
   }
 
   .scroll-title {
@@ -89,7 +94,8 @@
 
   .scroll-oki {
     animation-name: scroll-oki;
-    animation-range: entry 0% cover 40%;
+    /* Not a part of the screen: the last Oki of the page has little page below it to finish. */
+    animation-range: entry 0% entry calc(100% + 8rem);
   }
 
   .scroll-line {
@@ -185,7 +191,6 @@
 
 @keyframes arrive {
   from {
-    opacity: 0;
     translate: 0 2.5rem;
     scale: 0.92;
   }
