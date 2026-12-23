@@ -1,0 +1,11 @@
+# Plan 010: A stronger opening, softer reactions and the sides of the page
+
+- **Spec:** `specs/010-landing-opening/spec.md`
+- **Branch:** `feat/010-landing-opening`
+
+## Tasks
+- [x] 1. Header, footer and the two corners (AC-1 to AC-5).
+- [x] 2. Round shapes for the reactions (AC-6).
+- [x] 3. Drawings on the sides (AC-7, AC-8).
+- [ ] 4. `DESIGN.md`, `docs/system/`; every check, weight (AC-9); quality and front-end review.
+- [ ] 5. The opening: options on a page to play with, the owner's pick, then tests and code.
