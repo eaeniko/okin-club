@@ -22,6 +22,8 @@ To start from one, in the app's own session: open this repository with `/add-dir
   color. Motion answers the person, has weight, and has a mode with none of it.
 - **One white Oki, one costume and one color per app** (`DESIGN.md`). A world of its own per app, never five copies of a dashboard.
 - **Plain words.** No jargon, no promise of a date. English first, Portuguese from day one.
+- **Showing progress is a choice (owner, 2026-12-23).** XP and level belong to the account; the person decides whether they appear on the
+  public profile. They start private (AI).
 - **Look first (owner, 2026-12-22).** A playable prototype outside the repository, judged on a phone and on a computer; then the real
   code; then a round for security and one for performance.
 - **The AI helps, the person plays** (P-044). It never decides, buys, sends or scores in the person's place.

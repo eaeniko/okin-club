@@ -13,10 +13,11 @@ Updated 2026-12-23 · from specs 002 and 003. Color `#ff9a3d`; the Oki wears a g
 - **"Where do you study?" (owner, 2026-12-22):** people vote for the platforms they use, before the app exists; the most voted get an
   easier way in first. First names: Udemy, Alura, Coursera, Google Skills, DIO, Origamid, Curso em Vídeo, Danki Code, plus a field
   for another one. Proposed (AI): one confirmed email is one vote, up to three platforms. A vote sets the order; it promises nothing.
-  **Owner, 2026-12-23:** for now one click per IP address, which can be undone; by email later. Warning (AI): phone operators, schools and
-  companies put many people behind one IP, so honest people would find the vote already used, and could undo somebody else's. And an IP is
-  personal data. Proposed instead: the browser remembers the vote and can undo it, and the IP is only a limit against abuse, scrambled and
-  erased in a day. Both need a place to keep the count, the first of this site, so it is a spec of its own, after the privacy notice (P-051).
+  **How to count (2026-12-23).** The owner's first idea was one click per IP address, then asked whether a database only for this is worth
+  it. **It is not (AI).** Any number that adds up different people needs a place to be kept, and one vote per IP counts schools and phone
+  operators as one person. **Proposed: the question goes inside the waitlist form** (step 3 of the MVP), which needs that place anyway: one
+  confirmed email, up to three platforms. One spec, one privacy notice, and "X people want this" is a number of real people.
+  Until then the page may list the platforms being considered, with no counter. Discord is only one more place to talk (owner), not a poll.
 - The person adds the courses. Reading a platform's data is a later decision, with its terms read first.
 
 ## Look and motion

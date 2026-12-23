@@ -204,6 +204,7 @@ for the ok. `scripts/check-constitution.mjs` reads the **first column** of this 
 | Efeitos | `effects` | the motion and the reactions, in three modes | `lib/effects/` | `docs/system/effects.md` |
 | Ideias a caminho | `ideas` | what may come later, with no date | the page's dictionaries | `docs/system/site.md` |
 | Tranquilo | `relaxed` | the mode where a bad day changes nothing | `features/demos/lit/` | `docs/system/products.md` |
+| Folga | `rest` | a day kept for when things go wrong: it holds the streak and costs nothing; "rest day" on the screen in English | `features/demos/lit/` | `docs/system/products.md` |
 | Desafio | `challenge` | the mode where a missed day has a cost, unless a rest covers it | `features/demos/lit/` | `docs/system/products.md` |
 
 "Roadmap" has no row on purpose: the word is the same in both languages, and the check would read the
