@@ -205,6 +205,7 @@ value.
 | `rounded.card`, `rounded.section` | Tailwind's own | `rounded-3xl`, `rounded-4xl` |
 | the light of an app | utility `product-light` | `product-light`; `--light-x` moves it to the other side |
 | `rounded.pill` | Tailwind's own | `rounded-full` |
+| the spring of an answer (Motion) | `--ease-spring` | none: `motion.css` reads it (a new button label, 220 ms; a rolling digit, 400 ms) |
 | `spacing.base` | `--spacing` | `p-4` = 4 × base |
 
 ## Learned corrections

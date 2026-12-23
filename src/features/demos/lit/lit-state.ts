@@ -20,10 +20,14 @@ const EARLIER_XP: Record<Attribute, number> = {
   focus: 20,
 };
 
+type TaskOrigin = "sample" | "person" | "assistant";
 export type LitTask = Readonly<{
   id: string;
   text: string;
   attribute: Attribute;
+  // The one it entered the list with: any other one now is a correction of the person's.
+  firstAttribute: Attribute;
+  origin: TaskOrigin;
   isDone: boolean;
 }>;
 export type Score = Readonly<{ level: number; xp: number }>;
@@ -31,13 +35,19 @@ export type Score = Readonly<{ level: number; xp: number }>;
 export function createTasks(
   texts: Readonly<Record<SampleTaskId, string>>,
 ): readonly LitTask[] {
-  return SAMPLE_TASKS.map((task) => ({ ...task, text: texts[task.id] }));
+  return SAMPLE_TASKS.map((task) => ({
+    ...task,
+    text: texts[task.id],
+    firstAttribute: task.attribute,
+    origin: "sample",
+  }));
 }
 
 export function addTask(
   tasks: readonly LitTask[],
   typed: string,
   attribute = guessAttribute(typed),
+  origin: TaskOrigin = "person",
 ) {
   const text = Array.from(typed.trim()).slice(0, TASK_MAX_LENGTH).join("");
   if (text === "") return tasks;
@@ -46,9 +56,28 @@ export function addTask(
     id: `task-${String(tasks.length)}`,
     text,
     attribute,
+    firstAttribute: attribute,
+    origin,
     isDone: false,
   };
   return [task, ...tasks];
+}
+
+export function hasAssistantTasks(tasks: readonly LitTask[]) {
+  return tasks.some(({ origin }) => origin === "assistant");
+}
+
+// Once only: no task ever leaves the list, so the ones already in it say that they were added.
+export function addAssistantTasks(
+  tasks: readonly LitTask[],
+  texts: readonly string[],
+) {
+  if (hasAssistantTasks(tasks)) return tasks;
+  // Each new task goes first, so the last one enters before the others.
+  return texts.reduceRight(
+    (list, text) => addTask(list, text, guessAttribute(text), "assistant"),
+    tasks,
+  );
 }
 
 function changeTask(
@@ -59,16 +88,12 @@ function changeTask(
   return tasks.map((task) => (task.id === taskId ? change(task) : task));
 }
 
-function followingAttribute(attribute: Attribute): Attribute {
-  const position = ATTRIBUTES.indexOf(attribute) + 1;
-  return ATTRIBUTES[position % ATTRIBUTES.length] ?? attribute;
-}
-
-export function changeAttribute(tasks: readonly LitTask[], taskId: string) {
-  return changeTask(tasks, taskId, (task) => ({
-    ...task,
-    attribute: followingAttribute(task.attribute),
-  }));
+export function setAttribute(
+  tasks: readonly LitTask[],
+  taskId: string,
+  attribute: Attribute,
+) {
+  return changeTask(tasks, taskId, (task) => ({ ...task, attribute }));
 }
 
 export function toggleTask(tasks: readonly LitTask[], taskId: string) {

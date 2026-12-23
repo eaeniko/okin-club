@@ -1,5 +1,5 @@
 # Products (the five apps and their demos)
-Last updated: 2026-12-22 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity
+Last updated: 2026-12-23 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo (part 1)
 
 ## What it does
 Shows the five Okin apps, in this order: Skills, LIT, Tracker, Forum, Creators. Each has a sentence, who it is for, its
@@ -21,6 +21,8 @@ state, a still showcase and a demo that opens over the whole screen.
 - **Pictures:** each course and title has a CC0 photo of its theme, in `covers/`, listed in `ASSETS.md`; a unit test fails
   without the line. Plain `<img>`: `next/image` writes `style` attributes, which the site's policy blocks.
 - The showcase draws the same data the demo starts with.
+- **LIT, rules with no screen yet** (`lit-mode.ts`, `lit-progress.ts`): the two modes, rests and streak, energy, the quest of the week
+  and the achievements. The open demo still has one loop: write a task, finish it, see XP. `DemoTabs` also waits for its first screen.
 - The LIT guess is a list of word beginnings (`src/features/demos/lit/`), not AI, and is never called AI.
 
 ## Tests

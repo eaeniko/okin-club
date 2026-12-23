@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { useReaction } from "@/components/ui/reaction-layer";
 import type { DemoProps } from "../demo-registry";
-import type { Attribute } from "./guess-attribute";
+import { ATTRIBUTES, type Attribute } from "./guess-attribute";
 import { LitScore } from "./lit-score";
 import {
   addTask,
-  changeAttribute,
   createTasks,
   readScore,
+  setAttribute,
   TASK_XP,
   toggleTask,
   type LitTask,
@@ -17,6 +17,12 @@ import {
 import { LIT_TEXTS } from "./lit-texts";
 import { TaskForm } from "./task-form";
 import { TaskRow } from "./task-row";
+
+// Until the four are offered in a group, one tap picks the following one.
+function followingAttribute(attribute: Attribute): Attribute {
+  const position = ATTRIBUTES.indexOf(attribute) + 1;
+  return ATTRIBUTES[position % ATTRIBUTES.length] ?? attribute;
+}
 
 const GAINED = `+${String(TASK_XP)} XP`;
 const GIVEN_BACK = `−${String(TASK_XP)} XP`;
@@ -68,16 +74,14 @@ export default function LitDemo({ locale }: DemoProps) {
     });
   }
 
-  function correctAttribute({ id, text }: LitTask, chip: HTMLButtonElement) {
-    const next = changeAttribute(tasks, id);
-    setTasks(next);
-    const corrected = next.find((task) => task.id === id);
-    if (!corrected) return;
-    const attribute = texts.attributes[corrected.attribute];
+  function correctAttribute(task: LitTask, chip: HTMLButtonElement) {
+    const chosen = followingAttribute(task.attribute);
+    setTasks(setAttribute(tasks, task.id, chosen));
+    const attribute = texts.attributes[chosen];
     react(chip, {
       kind: "next",
       gain: attribute,
-      message: texts.moved(text, attribute),
+      message: texts.moved(task.text, attribute),
     });
   }
 

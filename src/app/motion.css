@@ -30,6 +30,75 @@
   animation: enter 320ms cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 
+/* A new label of a button. A transition and not an animation: an animation would run again on every
+   label already changed when the person goes back to Anime. */
+.label-enter {
+  display: inline-block;
+  transition:
+    transform 220ms var(--ease-spring),
+    opacity 120ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+
+/* One line of a column of digits. The column is CSS content, so the page's text has only the number. */
+.rolling-digit {
+  height: 1lh;
+  overflow: clip;
+}
+
+/* A 9 before the 0 and a 0 after the 9: the spring goes a little past the digit, and there is no gap there. */
+.rolling-digit::before {
+  content: "9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0";
+  display: block;
+  white-space: pre;
+  transform: translateY(calc((var(--digit) + 1) * -1lh));
+  transition: transform 400ms var(--ease-spring);
+}
+
+.rolling-digit[data-digit="0"] {
+  --digit: 0;
+}
+
+.rolling-digit[data-digit="1"] {
+  --digit: 1;
+}
+
+.rolling-digit[data-digit="2"] {
+  --digit: 2;
+}
+
+.rolling-digit[data-digit="3"] {
+  --digit: 3;
+}
+
+.rolling-digit[data-digit="4"] {
+  --digit: 4;
+}
+
+.rolling-digit[data-digit="5"] {
+  --digit: 5;
+}
+
+.rolling-digit[data-digit="6"] {
+  --digit: 6;
+}
+
+.rolling-digit[data-digit="7"] {
+  --digit: 7;
+}
+
+.rolling-digit[data-digit="8"] {
+  --digit: 8;
+}
+
+.rolling-digit[data-digit="9"] {
+  --digit: 9;
+}
+
 /* Answers that change the shape of a control. The other two modes keep the shape still. */
 :root:not(:has(.effects-simple:checked, .effects-paused:checked)) {
   button,

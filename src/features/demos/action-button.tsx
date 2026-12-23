@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 type ActionButtonProps = Readonly<{
   label: string;
@@ -16,6 +16,9 @@ export function ActionButton({
   onAct,
 }: ActionButtonProps) {
   const pressedRef = useRef(subject);
+  const [shown, setShown] = useState({ label, changes: 0 });
+  // During the render, so the button never shows the new label still before it slides in.
+  if (label !== shown.label) setShown({ label, changes: shown.changes + 1 });
 
   return (
     <button
@@ -33,7 +36,13 @@ export function ActionButton({
           : "cursor-pointer bg-product text-on-product hover:bg-foreground"
       }`}
     >
-      {label} <span className="sr-only">{subject}</span>
+      <span
+        key={shown.changes}
+        className={shown.changes === 0 ? "inline-block" : "label-enter"}
+      >
+        {label}
+      </span>{" "}
+      <span className="sr-only">{subject}</span>
     </button>
   );
 }

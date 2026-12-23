@@ -45,6 +45,8 @@ const TAB_STOPS: Record<string, string[]> = {
     ...APPS.map((app) => `#${app.toLowerCase()}`),
     "Call the Okis",
     ...APPS.flatMap((app) => [`Try ${app}`, `Open the ${app} demo`]),
+    "Relaxed",
+    "Try the LIT demo",
     "tell us on Discord which one you want first.",
     "See the whole roadmap",
     "Meanwhile, follow along on Discord.",
@@ -61,6 +63,8 @@ const TAB_STOPS: Record<string, string[]> = {
       `Testar o ${app}`,
       `Abrir a demonstração do ${app}`,
     ]),
+    "Tranquilo",
+    "Testar a demonstração do LIT",
     "conte no Discord qual você quer primeiro.",
     "Ver o roadmap completo",
     "Enquanto isso, acompanhe no Discord.",
@@ -72,6 +76,8 @@ const TAB_STOPS: Record<string, string[]> = {
 function readFocusedName(focused: Locator) {
   return focused.evaluate((element) => {
     const href = element.getAttribute("href") ?? "";
+    if (element instanceof HTMLInputElement)
+      return element.labels?.[0]?.textContent ?? "";
     if (href.startsWith("#") && !href.startsWith("#try-")) return href;
     const readText = (node: Node): string => {
       const isHidden =
@@ -241,7 +247,7 @@ test("AC-21: going back with Shift+Tab, the header covers nothing either", async
   await page.goto("/");
   await page.getByRole("link", { name: "LinkedIn" }).focus();
 
-  for (let step = 0; step < APPS.length * 2 + 2; step += 1) {
+  for (let step = 0; step < APPS.length * 2 + 4; step += 1) {
     await page.keyboard.press("Shift+Tab");
     const name = await readFocusedName(page.locator(":focus"));
     expect(await isCovered(page.locator(":focus")), `${name} is covered`).toBe(
@@ -366,6 +372,22 @@ test.describe("with a demo open", () => {
 
     expect(await readBackground("Courses")).not.toBe(
       await readBackground("Skill tree"),
+    );
+  });
+
+  test("spec 004, AC-16: with the colors of the system, the chosen pace still stands out", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/");
+    const readBackground = (pace: string) =>
+      page
+        .getByRole("group", { name: "How much does the game ask of you?" })
+        .getByText(pace, { exact: true })
+        .evaluate((text) => getComputedStyle(text).backgroundColor);
+
+    expect(await readBackground("Relaxed")).not.toBe(
+      await readBackground("Challenge"),
     );
   });
 

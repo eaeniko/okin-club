@@ -33,6 +33,25 @@
     "failed": "A demonstração não carregou. Confira sua conexão. Se não resolver, recarregue a página.",
     "tryAgain": "Tentar de novo"
   },
+  "ownPace": {
+    "title": "No seu ritmo",
+    "lead": "Todo app do Okin é pensado para você escolher o quanto ele exige. O LIT, ainda planejado, vai ser o primeiro com dois modos.",
+    "question": "Quanto o jogo exige de você?",
+    "badDayQuestion": "E se hoje der tudo errado?",
+    "modes": {
+      "relaxed": {
+        "name": "Tranquilo",
+        "asks": "Nada se perde, nunca. Bom para começar ou para uma fase difícil.",
+        "badDay": "Nada muda. Amanhã você continua de onde parou."
+      },
+      "challenge": {
+        "name": "Desafio",
+        "asks": "Você guarda folgas para os dias ruins. Um dia perdido sem folga tira vida. Se a vida acaba, você perde XP e um nível.",
+        "badDay": "Uma folga guardada cobre o dia. Sem folga, você perde 20 de vida."
+      }
+    },
+    "demoLink": "Testar a demonstração do LIT"
+  },
   "ideas": {
     "title": "Ideias a caminho",
     "lead": "O Okin é um ecossistema que cresce. Estas ideias ainda não têm data:",
@@ -82,7 +101,7 @@
       },
       {
         "title": "Folga sem culpa.",
-        "text": "Um dia ruim não zera nada: você guarda folgas para esses dias."
+        "text": "No Tranquilo, um dia ruim não muda nada. No Desafio, você guarda folgas para esses dias."
       },
       {
         "title": "A IA ajuda, quem joga é você.",
