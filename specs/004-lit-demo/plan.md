@@ -85,15 +85,15 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 - [ ] Reviewers: `quality-reviewer`, `front-ux-reviewer`
 - [ ] `docs/system/products.md`, `site.md`, `effects.md` updated; `specs/README.md`: "done"; `DESIGN.md`: the motion rule below,
   proposed to the owner
-- [ ] `docs/pending.md`: the rows below, from P-059 (#28 is in `main` since 2026-12-23, nothing blocks this)
+- [x] `docs/pending.md`: the rows below are P-059 to P-071, and P-045 and P-048 are updated (2026-12-23)
 
-**Part 1 (tasks 1 to 4), 2026-12-23:** the checks above, both reviewers and the three `docs/system/` files are done for it. The rows stay
-listed here until the next pull request adds them. Part 2 goes through the whole list again.
+**Part 1 (tasks 1 to 4), 2026-12-23:** the checks above, both reviewers and the three `docs/system/` files are done for it. Part 2 goes
+through the whole list again.
 
 **Motion rule to propose for `DESIGN.md`:** "The object itself tells the result: a digit rolls, a button becomes its own
 answer. One thing moves per action, and it settles like something with weight (2026-12-22)."
 
-**Rows for `docs/pending.md`:** a skill for interface animation, type `kit` (owner, 2026-12-22: yes; it is written from the look the owner approves) · Skills and Tracker move from `ChoiceButtons` to `DemoTabs` · opening a demo on a chosen tab by
+**Rows for `docs/pending.md`** (added on 2026-12-23, P-059 to P-071): a skill for interface animation, type `kit` (owner, 2026-12-22: yes; it is written from the look the owner approves) · Skills and Tracker move from `ChoiceButtons` to `DemoTabs` · opening a demo on a chosen tab by
 address · the LIT weekly boss without made-up users · what the real Forum needs (moderation, reports, minors, one vote per
 account, how points are earned and spent) · what the real Creators needs: moderation of the videos sent, their copyright,
 minors sending them, payment of campaigns and its legal side, the platforms' API terms · an address that
