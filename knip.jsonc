@@ -1,5 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // Next.js resolves "server-only" by itself, so it is imported without being a dependency.
-  "ignoreDependencies": ["server-only"]
+  "ignoreDependencies": ["server-only"],
+  // Tools run by hand: how to call each one is at the top of its file.
+  "entry": ["scripts/prototypes/*.mjs"]
 }
