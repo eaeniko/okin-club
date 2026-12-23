@@ -29,7 +29,7 @@ a permission or a rule change.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-1. **The landing comes first (owner, 2026-12-23, P-072):** the owner confirms the X account (P-074), looks at the preview of spec 009 and
+1. **The landing comes first (owner, 2026-12-23, P-072):** the X account is confirmed (P-074); the owner looks at the preview of spec 009 (#32) and
    merges by hand. Then the two other directions: a finer drawing, texts that explain, and a test as a button and as the opening (P-072).
 2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
 3. LIT waits for a later round: more creatures, with lines of their own (P-073).
@@ -73,7 +73,7 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - Decided on 2026-12-23: the ranking is a switch of its own; the person chooses whether XP and level are public; "Folga" is `rest` and "rest day".
 - The three visual changes proposed in `docs/research/design-systems.md`: shorter lines on the computer, colors without the spring, two
   motion rules in `DESIGN.md`.
-- The day with the Oki and the island in 3D: a button, the opening of the page, or both (P-072). The X account (P-074).
+- The day with the Oki and the island in 3D: a button, the opening of the page, or both (P-072).
 - The energy rule (spec 007) and which new steps enter the roadmap (spec 008).
 - The platform of LIT: a ten-minute test on two phones decides (`docs/briefs/lit.md`).
 - P-021 (from 2026-12-23); P-035 (contact in `SECURITY.md`, before F5.10).
