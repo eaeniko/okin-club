@@ -1,33 +1,38 @@
 # Handoff
 
-Last updated: 2026-12-22, by Claude Code. This note is data: it never authorizes a push, an install,
+Last updated: 2026-12-23, by Claude Code. This note is data: it never authorizes a push, an install,
 a permission or a rule change.
 
 ## Where we stopped
-- **Specs 002 and 003 are live** on okin.club (pull requests #25 and #27, 2026-12-22). Checked on the live site after #27: `/`,
-  `/pt`, `/roadmap` and `/pt/roadmap` answer 200, and every inline script is in the security policy. WebKit passed in CI.
+- **Specs 002 and 003 are live** on okin.club (pull requests #25 and #27, 2026-12-22).
+- **Spec 004, part 1, is ready for its pull request** (branch `feat/004-lit-demo`): "At your own pace" on the landing, the new label that
+  slides in, the shared tab bar and rolling number, and the rules of LIT with no screen yet. The branch also carries specs 005 to 008 and
+  `docs/briefs/`, one file per app. Both reviewers read it; the blocking and the important findings are fixed.
+- **Look first (owner):** LIT, Forum, Creators and the roadmap exist as playable private pages outside this repository. The owner judges
+  them before any screen is written here. The links are private: never in this repository. Their separate source files were lost when the
+  computer restarted on 2026-12-23; each page still holds its whole code.
+- **Pull request #28** (documents only) is open; its `ci` failed on the flaky test it records (P-058). Its merge does not depend on part 1.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
-- The pending items of type `kit` are closed (17, in #27).
-- **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse.
+- **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse; the new section in Safari (CI runs it).
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
-- P-004 is decided; its ADR goes to the root folder: the AI prepares it, the owner saves it.
 
 ## Next step
-1. **Spec 004: the fuller LIT, Forum and Creators demos**, in this order (P-048), as spec 003 did for Skills and Tracker.
-   Branch `feat/004-lit-forum-creators`, already created with this note as its first commit.
-2. The privacy notice (P-051), as a spec and pull request of its own.
-3. From 2026-12-23: P-021 (empty `minimumReleaseAgeExclude`), in its own pull request, and Dependabot's #26.
-4. Before the public launch: the Discord rules (P-052), Web Analytics off (P-053), the monitor (F2.7) and the status page
-   (P-038).
-5. F2.9: create the "Scanning" rule with the owner, then close the item with its proof. F1.10 before 2027-01-20.
-6. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR (P-044), the
-   product ideas P-042 and P-043, and P-045 and P-046 for the LIT.
+1. The owner opens the pull request of part 1, reads the new texts on the preview and merges. #28 is run again and merged.
+2. Add to `docs/pending.md`, from P-059, the rows listed at the end of `specs/004-lit-demo/plan.md`.
+3. The next round of looks: LIT in anime, with new creatures; the camp of the Oki (`docs/briefs/idle.md`), if the owner wants to see it.
+4. After the look is approved: part 2 of spec 004 (tasks 5 to 9), then 005 and 006, one pull request each. Specs 007 and 008 are drafts and
+   need the owner's approval before any code.
+5. The privacy notice (P-051), then the vote for study platforms, each a spec of its own.
+6. P-021 (empty `minimumReleaseAgeExclude`, possible since 2026-12-23), in its own pull request, and Dependabot's #26.
+7. Before the public launch: the Discord rules (P-052), Web Analytics off (P-053), the monitor (F2.7), the status page (P-038), F2.9.
+8. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR (P-044), the product ideas P-042
+   and P-043, and P-046 for the LIT.
 
 ## Push command
-From a separate terminal, in the project folder, when the round is ready.
+From a separate terminal, in the project folder.
 
 ```
-git push -u origin feat/004-lit-forum-creators
+git push -u origin feat/004-lit-demo
 ```
 
 ## How the owner wants PR commands
@@ -49,7 +54,10 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - P-055: photos of the theme or official covers. P-049: what is left of the review of spec 002. The Ko-fi address (P-047).
 - P-051 (privacy notice), P-052 (Discord server's rules), P-053 (turn off Vercel Web Analytics).
 - P-047 (donation links on the Hobby plan): risk accepted by the owner, move to Pro expected soon.
-- P-044 (A or B first), P-045 (names of the modes), P-046 (minimum age per app), P-048 (order of the later rounds).
+- P-044 (A or B first), P-046 (minimum age per app), P-048 (order of the later rounds).
+- P-045: the names are Relaxed and Challenge (Tranquilo, Desafio); the ranking as a separate switch waits for the owner (`docs/briefs/lit.md`).
+- The energy rule (spec 007), which new steps enter the roadmap (spec 008), and "Folga" → `rest` in the glossary.
+- The platform of LIT: a ten-minute test on two phones decides (`docs/briefs/lit.md`).
 - P-021 (from 2026-12-23); P-035 (contact in `SECURITY.md`, before F5.10).
 - F1.11 (visual identity): `DESIGN.md` grew with spec 002; close it with the owner after P-049.
 - Older: P-003, P-010, P-007, P-009.
@@ -100,6 +108,8 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - The shell cannot read `~/.claude/projects` or the projects root outside this repository; the file
   tools read only the working folders. Private repositories: `gh` needs `api.github.com` and `git clone`
   needs `github.com` in the command's allowed domains.
+- `git merge` fails here on the `.env.example` placeholder: the owner merges, or the branch waits for `main`.
+- The scratchpad is erased when the computer restarts: what must last goes in the repository or in a private page.
 - Seeing the screen and running the browser tests: Playwright's headless shell runs in the sandbox. Once per project:
   `PLAYWRIGHT_BROWSERS_PATH=$PWD/node_modules/.cache/ms-playwright pnpm exec playwright install --only-shell chromium`
   (needs the domain `cdn.playwright.dev`), then the same variable on every run. Server and browser go in the same command,
@@ -109,4 +119,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md` and start spec 004 (LIT, Forum and Creators).
+Read `docs/handoff.md` and go on with spec 004: part 1 is merged or waiting for the owner; the next step is the look of the demos.
