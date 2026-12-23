@@ -85,10 +85,10 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 - [ ] Reviewers: `quality-reviewer`, `front-ux-reviewer`
 - [ ] `docs/system/products.md`, `site.md`, `effects.md` updated; `specs/README.md`: "done"; `DESIGN.md`: the motion rule below,
   proposed to the owner
-- [ ] `docs/pending.md`, after #28 is in `main` (it uses P-057 and P-058): the rows below, from P-059
+- [ ] `docs/pending.md`: the rows below, from P-059 (#28 is in `main` since 2026-12-23, nothing blocks this)
 
 **Part 1 (tasks 1 to 4), 2026-12-23:** the checks above, both reviewers and the three `docs/system/` files are done for it. The rows stay
-listed here because #28 changes the same lines of `docs/pending.md`: the next pull request adds them. Part 2 goes through the whole list again.
+listed here until the next pull request adds them. Part 2 goes through the whole list again.
 
 **Motion rule to propose for `DESIGN.md`:** "The object itself tells the result: a digit rolls, a button becomes its own
 answer. One thing moves per action, and it settles like something with weight (2026-12-22)."
@@ -103,5 +103,5 @@ official design systems (`docs/research/design-systems.md`): read again by 2027-
 kit, type `kit` (owner, 2026-12-23: yes) · that research moves to the owner's private research repository, in a folder of this site,
 **after** the kit's next updates (owner, 2026-12-23); the addresses to it in `docs/` change in the same task · three visual changes the
 research proposes (shorter lines on the computer, colors without the spring, two motion rules in `DESIGN.md`), waiting for the owner's ok · the ten-minute test of a game inside an app (`docs/briefs/lit.md`), and the kit's note on Flutter and Flame, type
-`kit` · the vote for study platforms goes inside the waitlist spec (`docs/briefs/skills.md`) · P-045 updated (two modes,
+`kit` · the vote for study platforms: one tap on the landing, no email, a spec of its own (owner, 2026-12-23; `docs/briefs/skills.md`) · P-045 updated (two modes,
 Tranquilo and Desafio) · P-048 updated (what is left).

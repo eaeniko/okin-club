@@ -70,8 +70,8 @@ it never names an open flaw or a detail of a defense, as `docs/system/roadmap.md
   (`okin.club/skills`, P-048), with the pieces of the version being made and a few lines a week. In depth: the conversation, on
   Discord now and on the Forum when it opens. Nobody needs to follow the owner's posts to know what is happening: the weekly post
   and the lines on the page come from the same journal. This spec builds only the first depth.
-- **The vote "Where do you study?" and its email list are not in this spec:** they keep personal data, so they are a "large" spec of
-  their own, together with the waitlist (P-005, MVP step 3).
+- **The vote "Where do you study?" is not in this spec:** it is one tap on the landing, with no email (owner, 2026-12-23), and it needs a
+  place on a server to keep the numbers, so it is a "large" spec of its own. The email list is the waitlist (P-005, MVP step 3).
 
 ## Open questions
 1. The look: does the trail stay?

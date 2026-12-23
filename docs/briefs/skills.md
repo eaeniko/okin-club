@@ -12,12 +12,16 @@ Updated 2026-12-23 · from specs 002 and 003. Color `#ff9a3d`; the Oki wears a g
 - The courses are also a **skill tree** that grows with the lessons.
 - **"Where do you study?" (owner, 2026-12-22):** people vote for the platforms they use, before the app exists; the most voted get an
   easier way in first. First names: Udemy, Alura, Coursera, Google Skills, DIO, Origamid, Curso em Vídeo, Danki Code, plus a field
-  for another one. Proposed (AI): one confirmed email is one vote, up to three platforms. A vote sets the order; it promises nothing.
-  **How to count (2026-12-23).** The owner's first idea was one click per IP address, then asked whether a database only for this is worth
-  it. **It is not (AI).** Any number that adds up different people needs a place to be kept, and one vote per IP counts schools and phone
-  operators as one person. **Proposed: the question goes inside the waitlist form** (step 3 of the MVP), which needs that place anyway: one
-  confirmed email, up to three platforms. One spec, one privacy notice, and "X people want this" is a number of real people.
-  Until then the page may list the platforms being considered, with no counter. Discord is only one more place to talk (owner), not a poll.
+  for another one. A vote sets the order; it promises nothing.
+  **How to vote (owner, 2026-12-23): practical, on the landing itself.** One tap on a platform, with no form and no email first. This
+  replaces the AI's proposal of putting the question inside the waitlist form.
+  Proposed (AI), for its spec: up to three platforms; a second tap takes the vote back; the number rolls at once and the browser remembers
+  the choice. After the vote, an optional line offers the notice of the launch, which is the waitlist.
+  The count: one vote per browser and a limit of requests per network, without keeping the IP address. That slows cheating down, it does
+  not stop it, so the page says "votes", never "people", and the number only sets the order.
+  It needs one small place on a server to keep the numbers. The waitlist may need one too, so it is chosen once, for both, in the spec that
+  comes first (ADR 0005 leaves that choice to the waitlist spec: update it). The look comes before that, in a playable page whose numbers
+  are marked as an example. Discord is only one more place to talk (owner), not a poll.
 - The person adds the courses. Reading a platform's data is a later decision, with its terms read first.
 
 ## Look and motion
