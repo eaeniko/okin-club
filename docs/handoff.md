@@ -15,7 +15,8 @@ a permission or a rule change.
   boxes; its sections move with the scroll, with CSS only; the ideas open a post on X. The branch also carries the tools of
   `scripts/prototypes/` and two pending rows, from `docs/landing-round-4` (that branch needs no pull request of its own).
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
-  world of Okin (an island in 3D). The owner decides whether one of them becomes a second way to visit Okin (P-072).
+  world of Okin (an island in 3D). The owner saw both on 2026-12-23: spec 009 first; the two others later, as other ways to visit Okin, after
+  a round that makes them finer and gives them more text (P-072).
 - **The open items are written down:** P-059 to P-074 in `docs/pending.md`.
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
@@ -29,7 +30,7 @@ a permission or a rule change.
 
 ## Next step
 1. **The landing comes first (owner, 2026-12-23, P-072):** the owner confirms the X account (P-074), looks at the preview of spec 009 and
-   merges by hand; then says what to do with the two other directions.
+   merges by hand. Then the two other directions: a finer drawing, texts that explain, and a test as a button and as the opening (P-072).
 2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
 3. LIT waits for a later round: more creatures, with lines of their own (P-073).
 4. The camp of the Oki (`docs/briefs/idle.md`), as a playable page. Then the Tracker, the only app with no page of its own yet.
@@ -72,7 +73,7 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - Decided on 2026-12-23: the ranking is a switch of its own; the person chooses whether XP and level are public; "Folga" is `rest` and "rest day".
 - The three visual changes proposed in `docs/research/design-systems.md`: shorter lines on the computer, colors without the spring, two
   motion rules in `DESIGN.md`.
-- Whether a day with the Oki or the island in 3D becomes a second way to visit Okin (P-072), and the X account (P-074).
+- The day with the Oki and the island in 3D: a button, the opening of the page, or both (P-072). The X account (P-074).
 - The energy rule (spec 007) and which new steps enter the roadmap (spec 008).
 - The platform of LIT: a ten-minute test on two phones decides (`docs/briefs/lit.md`).
 - P-021 (from 2026-12-23); P-035 (contact in `SECURITY.md`, before F5.10).
@@ -142,4 +143,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md` and go on with the landing round (P-072): what the owner said about the preview of spec 009 and the two other pages.
+Read `docs/handoff.md` and go on with the landing round (P-072): what the owner said about the preview of spec 009, then the finer version of the two other pages.
