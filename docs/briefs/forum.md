@@ -1,6 +1,6 @@
 # Brief: Forum
 
-Updated 2026-12-22 · from specs 002 and 005 and the second prototype. Color `#7c5cff`; the Oki carries a speech bubble.
+Updated 2026-12-23 · from specs 002 and 005 and the second prototype. Color `#7c5cff`; the Oki carries a speech bubble.
 
 **In one sentence:** the Okin community's forum, where helping someone counts more than being loud.
 **For whom:** people who want to talk with others who gamify their lives. Aged 13 and over, so moderation is not optional.
@@ -23,6 +23,13 @@ Updated 2026-12-22 · from specs 002 and 005 and the second prototype. Color `#7
 - **Learned the hard way:** the first version opened a topic in a panel on the left with a scroll bar of its own, beside a column that
   stayed. The owner found it broken. One thing open, one place to scroll.
 - Esc or a click outside never throws a written text away.
+
+## Ideas from a reference (owner, 2026-12-23: a gamer profile site; ideas only, nothing copied)
+- **Kinds of community:** official, group of friends, creator, fans of something. Each with its posts, events, tags and "about".
+- **The feed has three doors:** everything, who I follow, mine.
+- **Seasons:** a ranking where everybody starts from zero, with the rules one tap away. Helping and playing never share a table.
+- **An event a month** chosen by votes, which gives people a reason to come back and a subject to talk about.
+- **Most active** counts help given ("This helped"), never the number of posts: counting posts rewards noise.
 
 ## To decide in the app
 - How points are earned, and a limit per day so that helping cannot be farmed.

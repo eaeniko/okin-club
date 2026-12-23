@@ -10,7 +10,7 @@ whom, how it should look and move, what the prototypes proved and what is still 
   in the app's own repository.
 - `(owner)` was said by the owner; `(AI)` is a proposal the owner accepted or has not reviewed yet (P-049).
 
-Files: [skills](skills.md) · [lit](lit.md) · [tracker](tracker.md) · [forum](forum.md) · [creators](creators.md)
+Files: [skills](skills.md) · [lit](lit.md) · [tracker](tracker.md) · [forum](forum.md) · [creators](creators.md) · [idle](idle.md)
 
 To start from one, in the app's own session: open this repository with `/add-dir` and ask
 "Read `docs/briefs/<app>.md` in okin-club and tell me what still holds before we write `docs/product.md`."
