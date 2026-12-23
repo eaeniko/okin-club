@@ -1,10 +1,9 @@
 import { readStreak, type Pace } from "./lit-mode";
 import { readScore, type LitTask, type SampleTaskId } from "./lit-state";
 
-export const ENERGY_MAX = 5;
-export const QUEST_PAGES = 100;
+const ENERGY_MAX = 5;
 // The level after the one the demo starts at.
-export const GOAL_LEVEL = 5;
+const GOAL_LEVEL = 5;
 
 const READING_TASK: SampleTaskId = "read";
 const READING_TASK_PAGES = 10;
@@ -12,7 +11,7 @@ const READING_TASK_PAGES = 10;
 const EARLIER_PAGES = 50;
 const STREAK_GOAL_DAYS = 7;
 
-export const ACHIEVEMENTS = [
+const ACHIEVEMENTS = [
   "firstRest",
   "sevenDays",
   "ownTask",

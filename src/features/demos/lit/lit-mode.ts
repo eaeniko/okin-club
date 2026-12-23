@@ -1,5 +1,4 @@
-export const MODES = ["relaxed", "challenge"] as const;
-export type Mode = (typeof MODES)[number];
+export type Mode = "relaxed" | "challenge";
 
 export type Pace = Readonly<{
   mode: Mode;
