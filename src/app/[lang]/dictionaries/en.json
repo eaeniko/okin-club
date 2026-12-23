@@ -33,6 +33,25 @@
     "failed": "The demo did not load. Check your connection. If that does not help, reload the page.",
     "tryAgain": "Try again"
   },
+  "ownPace": {
+    "title": "At your own pace",
+    "lead": "Every Okin app is designed so you choose how much it pushes you. LIT, still planned, will be the first with two modes.",
+    "question": "How much does the game ask of you?",
+    "badDayQuestion": "What if today goes wrong?",
+    "modes": {
+      "relaxed": {
+        "name": "Relaxed",
+        "asks": "Nothing is ever lost. Good for starting out, or for a hard time.",
+        "badDay": "Nothing changes. Tomorrow you go on from where you stopped."
+      },
+      "challenge": {
+        "name": "Challenge",
+        "asks": "You keep rest days for bad days. Miss a day without one and you lose life. If life runs out, you lose XP and a level.",
+        "badDay": "A rest day you kept covers it. Without one, you lose 20 life."
+      }
+    },
+    "demoLink": "Try the LIT demo"
+  },
   "ideas": {
     "title": "Ideas on the way",
     "lead": "Okin is an ecosystem that grows. These ideas have no date yet:",
@@ -82,7 +101,7 @@
       },
       {
         "title": "Rest without guilt.",
-        "text": "A bad day does not reset anything: you keep days off for it."
+        "text": "In Relaxed, a bad day changes nothing. In Challenge, you keep rest days for it."
       },
       {
         "title": "The AI helps, you play.",

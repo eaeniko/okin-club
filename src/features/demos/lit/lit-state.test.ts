@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { ATTRIBUTES } from "./guess-attribute";
 import {
+  addAssistantTasks,
   addTask,
-  changeAttribute,
   createTasks,
+  hasAssistantTasks,
   readScore,
+  setAttribute,
   toggleTask,
   type LitTask,
 } from "./lit-state";
@@ -16,6 +19,7 @@ const TASKS = createTasks({
 });
 
 const NEW_TASK = "Study English";
+const SUGGESTED = ["Buy fruit", NEW_TASK];
 
 function lastAdded(tasks: readonly LitTask[]) {
   const [task] = tasks;
@@ -65,7 +69,7 @@ describe("lit state", () => {
 
   it("AC-10: another attribute on a completed task takes its XP along", () => {
     const before = readScore(TASKS);
-    const moved = changeAttribute(TASKS, "read");
+    const moved = setAttribute(TASKS, "read", "vigor");
     const after = readScore(moved);
 
     expect(moved.find(({ id }) => id === "read")?.attribute).toBe("vigor");
@@ -79,12 +83,20 @@ describe("lit state", () => {
     });
   });
 
-  it("AC-10: four taps on the attribute go around and come back", () => {
-    let tasks = TASKS;
-    for (let tap = 0; tap < 4; tap += 1) tasks = changeAttribute(tasks, "run");
+  it.each(ATTRIBUTES)(
+    "spec 004, AC-6: a task takes the attribute %s at once, the others keep theirs, and a repeated press changes nothing more",
+    (attribute) => {
+      const once = setAttribute(TASKS, "run", attribute);
 
-    expect(tasks).toEqual(TASKS);
-  });
+      expect(once).toEqual(
+        TASKS.map((task) =>
+          task.id === "run" ? { ...task, attribute } : task,
+        ),
+      );
+      expect(setAttribute(once, "run", attribute)).toEqual(once);
+      expect(setAttribute(once, "run", "vigor")).toEqual(TASKS);
+    },
+  );
 
   it("AC-10: a new task comes first, open, with its guessed attribute and its own id", () => {
     const one = addTask(TASKS, NEW_TASK);
@@ -109,5 +121,46 @@ describe("lit state", () => {
 
   it.each(["<b>oi</b>", "🎮"])("AC-10: %j stays as typed", (text) => {
     expect(lastAdded(addTask(TASKS, ` ${text} `)).text).toBe(text);
+  });
+
+  it.each([
+    { texts: SUGGESTED },
+    { texts: ["Comprar fruta", "Estudar inglês"] },
+  ])(
+    "spec 004, AC-8: the assistant's $texts come first, in its order, open and guessed",
+    ({ texts }) => {
+      const added = addAssistantTasks(TASKS, texts);
+
+      expect(
+        added.slice(0, 2).map(({ text, attribute, isDone }) => ({
+          text,
+          attribute,
+          isDone,
+        })),
+      ).toEqual([
+        { text: texts[0], attribute: "vigor", isDone: false },
+        { text: texts[1], attribute: "intelligence", isDone: false },
+      ]);
+      expect(added.slice(2)).toEqual(TASKS);
+      expect(new Set(added.map(({ id }) => id)).size).toBe(6);
+    },
+  );
+
+  it("spec 004, AC-8: the assistant's tasks enter once, even after they are done or corrected", () => {
+    const once = addAssistantTasks(TASKS, SUGGESTED);
+    const { id } = lastAdded(once);
+    const worked = setAttribute(toggleTask(once, id), id, "focus");
+
+    expect(hasAssistantTasks(TASKS)).toBe(false);
+    expect(hasAssistantTasks(once)).toBe(true);
+    expect(addAssistantTasks(once, SUGGESTED)).toBe(once);
+    expect(addAssistantTasks(worked, SUGGESTED)).toBe(worked);
+  });
+
+  it("spec 004, AC-8: the same words typed by the person do not count as the assistant's", () => {
+    const typed = addTask(TASKS, "Buy fruit");
+
+    expect(hasAssistantTasks(typed)).toBe(false);
+    expect(addAssistantTasks(typed, ["Buy fruit"])).toHaveLength(6);
   });
 });

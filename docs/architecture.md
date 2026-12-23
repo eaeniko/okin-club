@@ -203,6 +203,8 @@ for the ok. `scripts/check-constitution.mjs` reads the **first column** of this 
 | Demonstração | `demo` | the app to try, over the whole screen; saves nothing | `features/demos/<app>/` | `docs/system/products.md` |
 | Efeitos | `effects` | the motion and the reactions, in three modes | `lib/effects/` | `docs/system/effects.md` |
 | Ideias a caminho | `ideas` | what may come later, with no date | the page's dictionaries | `docs/system/site.md` |
+| Tranquilo | `relaxed` | the mode where a bad day changes nothing | `features/demos/lit/` | `docs/system/products.md` |
+| Desafio | `challenge` | the mode where a missed day has a cost, unless a rest covers it | `features/demos/lit/` | `docs/system/products.md` |
 
 "Roadmap" has no row on purpose: the word is the same in both languages, and the check would read the
 English folder `features/roadmap/` as a Portuguese term. It means what comes next for each product, read
