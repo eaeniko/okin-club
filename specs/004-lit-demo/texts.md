@@ -9,7 +9,7 @@ reviews them with the spec and again on the preview. Taken from the prototype (c
 |---|---|---|
 | Tab bar name | LIT screens | Telas do LIT |
 | Tabs | Today · Hero · Achievements · Mode | Hoje · Herói · Conquistas · Modo |
-| Header (screen reader) | Energy: {n} · Streak of {n} days · Rests kept: {n} · Mode: {mode} | Energia: {n} · Sequência de {n} dias · Folgas guardadas: {n} · Modo: {mode} |
+| Header (screen reader) | Energy: {n} · Streak of {n} days · Rest days kept: {n} · Mode: {mode} | Energia: {n} · Sequência de {n} dias · Folgas guardadas: {n} · Modo: {mode} |
 
 ## Today
 | Part | English | Portuguese |
@@ -26,9 +26,9 @@ reviews them with the spec and again on the preview. Taken from the prototype (c
 | Part | English | Portuguese |
 |---|---|---|
 | Oki's line | {n} left. Which one is easiest? Start there. · Just one left. No rush. · All done! · Today is a rest day. I'm resting too. | Faltam {n}. Qual é a mais fácil? Comece por ela. · Só falta uma. Sem pressa. · Tudo feito! · Hoje é folga. Eu também vou descansar. |
-| Week | On Wednesday you used a rest and the streak went on. A bad day resets nothing. | Na quarta você usou uma folga e a sequência seguiu. Um dia ruim não zera nada. |
-| Rest button / after | Today didn't work out: use a rest / Rest used today | Hoje não deu: usar folga / Folga usada hoje |
-| Relaxed line | In Relaxed, a bad day changes nothing: no rest needed. | No Tranquilo, um dia ruim não muda nada: não precisa de folga. |
+| Week | On Wednesday you used a rest day and the streak went on. | Na quarta você usou uma folga e a sequência seguiu. |
+| Rest button / after | Today didn't work out: use a rest day / Rest day used | Hoje não deu: usar folga / Folga usada hoje |
+| Relaxed line | In Relaxed, a bad day changes nothing: no rest day needed. | No Tranquilo, um dia ruim não muda nada: não precisa de folga. |
 | Energy | Tasks fill your energy. The minigame that spends it is planned. | Tarefas enchem sua energia. O minigame que a usa está planejado. |
 
 ## Achievements
@@ -40,14 +40,14 @@ reviews them with the spec and again on the preview. Taken from the prototype (c
 ## Mode (demo) and "At your own pace" (landing)
 | Part | English | Portuguese |
 |---|---|---|
-| Demo title | How much does the game ask of you? | Quanto o jogo cobra de você? |
+| Demo title | How much does the game ask of you? | Quanto o jogo exige de você? |
 | Demo lead | You choose the risk. Going down is one tap; going up waits for the next season. | Você escolhe o risco. Para baixar, é só tocar; para subir, espere a próxima temporada. |
 | Bad-day button | What if today goes wrong? | E se hoje der tudo errado? |
-| Relaxed | Nothing is ever lost. Good to start, or for a hard phase. | Nada se perde, nunca. Bom para começar ou para uma fase difícil. |
+| Relaxed | Nothing is ever lost. Good for starting out, or for a hard time. | Nada se perde, nunca. Bom para começar ou para uma fase difícil. |
 | Relaxed, bad day | Nothing changes. Tomorrow you go on from where you stopped. | Nada muda. Amanhã você continua de onde parou. |
-| Challenge | Rests hold your streak. A missed day without one costs life, and at zero life, XP and a level. | Folgas seguram sua sequência. Um dia perdido sem folga custa vida e, com a vida zerada, XP e um nível. |
-| Challenge, bad day | A rest you kept covers it. Without one: −20 life. | Uma folga guardada cobre o dia. Sem folga: −20 de vida. |
+| Challenge | You keep rest days for bad days. Miss a day without one and you lose life. If life runs out, you lose XP and a level. | Você guarda folgas para os dias ruins. Um dia perdido sem folga tira vida. Se a vida acaba, você perde XP e um nível. |
+| Challenge, bad day | A rest day you kept covers it. Without one, you lose 20 life. | Uma folga guardada cobre o dia. Sem folga, você perde 20 de vida. |
 | Buttons | Your mode now · Switch now · From the next season · Marked for the next season | Seu modo agora · Mudar agora · Na próxima temporada · Marcado para a próxima temporada |
 | Landing title | At your own pace | No seu ritmo |
-| Landing lead | Every Okin app is designed so you choose how much it pushes you. LIT, still planned, will be the first with two modes. | Todo app do Okin é pensado para você escolher o quanto ele te cobra. O LIT, ainda planejado, vai ser o primeiro com dois modos. |
-| Landing link | See it in the LIT demo | Ver na demonstração do LIT |
+| Landing lead | Every Okin app is designed so you choose how much it pushes you. LIT, still planned, will be the first with two modes. | Todo app do Okin é pensado para você escolher o quanto ele exige. O LIT, ainda planejado, vai ser o primeiro com dois modos. |
+| Landing link | Try the LIT demo | Testar a demonstração do LIT |

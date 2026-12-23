@@ -19,34 +19,34 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 - **Interface:** `DemoTabs<Tab extends string>({ label, tabs, names, chosen, onChoose, children })`: `tabs` is the ordered
   list of ids, `names` maps id to text, `chosen` and `onChoose` are the caller's (controlled), `children` is the chosen
   tab's content, inside the one `tabpanel`. State lives in the caller, so a tab change loses nothing (AC-4).
-- [ ] Tests: roles, names and ids tied (`aria-controls`, `aria-labelledby`, from `useId`); one tab in the Tab order;
+- [x] Tests: roles, names and ids tied (`aria-controls`, `aria-labelledby`, from `useId`); one tab in the Tab order;
   Left/Right wrap and choose; Home/End; a click chooses; other keys, and arrows with Ctrl, Alt or Meta, are left to the
   browser; focus follows the choice; a small caller with a counter keeps its number across tabs.
-- [ ] Code: the look of `ChoiceButtons` (pill, 44 px, `flex-wrap`, `forced-selected`), chosen by `aria-selected`. The panel
+- [x] Code: the look of `ChoiceButtons` (pill, 44 px, `flex-wrap`, `forced-selected`), chosen by `aria-selected`. The panel
   is focusable (`tabIndex={0}`) so the keyboard reaches a tab with no button in it.
-- [ ] Commit: `feat(demos): shared tab bar for the demos`
+- [x] Commit: `feat(demos): shared tab bar for the demos`
 
 ### Task 2: shared motion (AC-19, AC-20, AC-21)
 - **Files:** new `src/features/demos/rolling-number.tsx` + test; `src/app/globals.css` (`--ease-spring` in `@theme`),
   `src/app/motion.css`, `src/features/demos/action-button.tsx` + a test for it.
-- [ ] Tests: `RollingNumber({ value })` gives a screen reader one text with the whole number (`sr-only`), the drawn digits are
+- [x] Tests: `RollingNumber({ value })` gives a screen reader one text with the whole number (`sr-only`), the drawn digits are
   `aria-hidden`; from 9 to 10 the new digit appears; a negative or fractional value is shown as plain text. `ActionButton`:
   one accessible name before and after the label changes; no change of label, no new element.
-- [ ] Code: each digit is a column of 0 to 9 moved by `data-digit` rules in `motion.css` (no `style`), `tabular-nums`, 400 ms with
+- [x] Code: each digit is a column of 0 to 9 moved by `data-digit` rules in `motion.css` (no `style`), `tabular-nums`, 400 ms with
   `ease-spring`. The label slides in with a keyed `<span>`. Simple and Paused already stop every transition.
-- [ ] `--ease-spring`: a `linear()` curve of a spring that passes the target once (about 6%) and settles.
-- [ ] Commit: `feat(demos): rolling numbers and a spring for the answers`
+- [x] `--ease-spring`: a `linear()` curve of a spring that passes the target once (about 6%) and settles.
+- [x] Commit: `feat(demos): rolling numbers and a spring for the answers`
 
 ### Task 3: "At your own pace" on the landing (AC-16, AC-17, AC-18)
 - **Files:** new `src/app/[lang]/_components/own-pace.tsx` + test; `page.tsx` (between the apps and `Ideas`),
   `dictionaries/en.json` and `pt.json` (`ownPace`), `motion.css` or `globals.css` for the rule that shows the chosen card;
   `tests/e2e/content.spec.ts` and `accessibility.spec.ts` as needed.
-- [ ] Tests: a server component with a `fieldset`, two radios (`autoComplete="off"`, Relaxed checked), both cards in the HTML;
+- [x] Tests: a server component with a `fieldset`, two radios (`autoComplete="off"`, Relaxed checked), both cards in the HTML;
   no "available", date or number of users in either language; the link goes to `#try-lit`. End to end: with JavaScript off,
   choosing Challenge shows its card and hides the other from everybody (`display: none`); arrow keys switch.
-- [ ] Code: no `"use client"`. CSS `:has(.pace-challenge:checked)` on the section shows one card.
-- [ ] `pnpm build`, then the end-to-end files above and `weight.spec.ts` (15 KB on arrival) in Chromium.
-- [ ] Commit: `feat(site): "at your own pace" on the landing`
+- [x] Code: no `"use client"`. CSS `:has(.pace-challenge:checked)` on the section shows one card.
+- [x] `pnpm build`, then the end-to-end files above and `weight.spec.ts` (15 KB on arrival) in Chromium.
+- [x] Commit: `feat(site): "at your own pace" on the landing`
 
 **Base ready:** the branches `feat/005-forum-demo` and `feat/006-creators-demo` start from this commit.
 
@@ -55,7 +55,7 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 ### Task 4: state (AC-7, AC-10, AC-11, AC-13)
 - **Files:** `lit-state.ts` (`setAttribute` replaces the cycle), new `lit-progress.ts` (energy, quest, achievements) and
   `lit-mode.ts` (mode, rest, streak), each with its test. Pure functions; nothing derived is kept; no `Date`.
-- [ ] Commit: `feat(demos): rules of the LIT energy, quest, rests and modes`
+- [x] Commit: `feat(demos): rules of the LIT energy, quest, rests and modes`
 
 ### Task 5: header and tabs (AC-5, AC-14)
 - **Files:** `lit-header.tsx` (from `lit-score.tsx`), `lit-demo.tsx`, `lit-texts.ts` split per tab.
@@ -87,11 +87,19 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
   proposed to the owner
 - [ ] `docs/pending.md`, after #28 is in `main` (it uses P-057 and P-058): the rows below, from P-059
 
+**Part 1 (tasks 1 to 4), 2026-12-23:** the checks above, both reviewers and the three `docs/system/` files are done for it. The rows stay
+listed here because #28 changes the same lines of `docs/pending.md`: the next pull request adds them. Part 2 goes through the whole list again.
+
 **Motion rule to propose for `DESIGN.md`:** "The object itself tells the result: a digit rolls, a button becomes its own
 answer. One thing moves per action, and it settles like something with weight (2026-12-22)."
 
 **Rows for `docs/pending.md`:** a skill for interface animation, type `kit` (owner, 2026-12-22: yes; it is written from the look the owner approves) · Skills and Tracker move from `ChoiceButtons` to `DemoTabs` · opening a demo on a chosen tab by
 address · the LIT weekly boss without made-up users · what the real Forum needs (moderation, reports, minors, one vote per
 account, how points are earned and spent) · what the real Creators needs: moderation of the videos sent, their copyright,
-minors sending them, payment of campaigns and its legal side, the platforms' API terms · P-045 updated (two modes,
+minors sending them, payment of campaigns and its legal side, the platforms' API terms · an address that
+changes to `#try-<app>` at the exact moment React wakes up is lost, and the demo does not open (seen only by a script; 22 taps out of 22
+worked with the processor 6 times slower) · dense research of the official sources on motion and design the owner sent on 2026-12-22, read
+again every 3 to 6 months · the ten-minute test of a game inside an app (`docs/briefs/lit.md`), and the kit's note on Flutter and Flame, type
+`kit` · glossary: "Folga" → `rest`, "rest day" on the screen, waiting for the owner's ok · the vote for study platforms, a spec of its own
+(`docs/briefs/skills.md`) · P-045 updated (two modes,
 Tranquilo and Desafio) · P-048 updated (what is left).

@@ -8,7 +8,10 @@
   `docs/architecture.md`
 - **Branch:** `feat/004-lit-demo`
 - **Companion file:** `texts.md` (the new words, in both languages)
-- **Order:** this spec owns the shared tab bar that specs 005 (Forum) and 006 (Creators) use: it merges first.
+- **Order:** this spec owns the shared pieces that specs 005 (Forum) and 006 (Creators) use: it merges first. The tab bar is for LIT and
+  Creators; the Forum has screens with Back (corrected on 2026-12-23, as spec 005 says).
+- **Two pull requests (2026-12-23):** part 1 has the shared pieces, the landing section and the rules (AC-1, 2, 4, 13, 16 to 21, and the
+  rule of AC-6 to 8, 10 and 11). Part 2, after the look is approved, has the LIT screens (AC-3, 5, 9, 12, 14, 15 and the rest of those).
 
 ## Modules applied
 - [x] Front end and UX: `specs/_modules/front-ux.md`
@@ -126,6 +129,10 @@ Security and data: not applicable, no trigger. No input leaves the page, no rout
 - **Motion learned from a reference, rebuilt here (owner asked; AI chose the three pieces).** The owner sent a video of
   interface animations. What makes it good is not the amount of motion: the object itself tells the result (a digit
   rolls, a button becomes its own answer) and settles like something with weight. No code or drawing was copied.
+- **Texts after the review of part 1 (AI, 2026-12-23; the owner reads them on the preview):** "folga" is "rest day" in English everywhere;
+  "Quanto o jogo exige" instead of "cobra", which also means "charges money"; the link says "Try the LIT demo", because the demo has no
+  modes yet; the principle "Rest without guilt" says what happens in each mode, instead of "a bad day does not reset anything", which
+  Challenge contradicts.
 - **Energy is the ticket to the minigame (owner):** the game is what finished tasks give. Its rules are in spec 007.
 - **Assistant named "Assistant", not "voice assistant" (AI):** voice needs a provider of its own (P-044).
 - **Split by panel (AI):** a file per tab, the header and the assistant; state rules in pure files; no file over 300
