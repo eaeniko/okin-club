@@ -41,16 +41,16 @@
     "modes": {
       "relaxed": {
         "name": "Relaxed",
-        "asks": "Nothing is ever lost. Good to start, or for a hard phase.",
+        "asks": "Nothing is ever lost. Good for starting out, or for a hard time.",
         "badDay": "Nothing changes. Tomorrow you go on from where you stopped."
       },
       "challenge": {
         "name": "Challenge",
-        "asks": "Rests hold your streak. A missed day without one costs life, and at zero life, XP and a level.",
-        "badDay": "A rest you kept covers it. Without one: −20 life."
+        "asks": "You keep rest days for bad days. Miss a day without one and you lose life. If life runs out, you lose XP and a level.",
+        "badDay": "A rest day you kept covers it. Without one, you lose 20 life."
       }
     },
-    "demoLink": "See it in the LIT demo"
+    "demoLink": "Try the LIT demo"
   },
   "ideas": {
     "title": "Ideas on the way",
@@ -101,7 +101,7 @@
       },
       {
         "title": "Rest without guilt.",
-        "text": "A bad day does not reset anything: you keep days off for it."
+        "text": "In Relaxed, a bad day changes nothing. In Challenge, you keep rest days for it."
       },
       {
         "title": "The AI helps, you play.",

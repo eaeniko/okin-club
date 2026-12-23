@@ -113,11 +113,17 @@
   }
 }
 
-/* "At your own pace": only the card of the chosen pace shows. Out of any layer, so it wins over the card's own
-   display. A browser without :has() shows both cards. */
-.own-pace:has(.pace-relaxed:checked) .challenge-card,
-.own-pace:has(.pace-challenge:checked) .relaxed-card {
-  display: none;
+/* "At your own pace": the two cards share one place, as tall as the taller one, so the page below never moves, and only
+   the card of the chosen pace shows. A browser without :has() shows both, one under the other. */
+@supports selector(:has(*)) {
+  .pace-cards > * {
+    grid-area: 1 / 1;
+  }
+
+  .own-pace:has(.pace-relaxed:checked) .challenge-card,
+  .own-pace:has(.pace-challenge:checked) .relaxed-card {
+    visibility: hidden;
+  }
 }
 
 @layer base {

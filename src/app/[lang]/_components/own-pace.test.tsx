@@ -12,7 +12,7 @@ const LANGUAGES = [
     title: "At your own pace",
     relaxed: "Relaxed",
     challenge: "Challenge",
-    link: "See it in the LIT demo",
+    link: "Try the LIT demo",
     planned: "LIT, still planned,",
   },
   {
@@ -21,7 +21,7 @@ const LANGUAGES = [
     title: "No seu ritmo",
     relaxed: "Tranquilo",
     challenge: "Desafio",
-    link: "Ver na demonstração do LIT",
+    link: "Testar a demonstração do LIT",
     planned: "O LIT, ainda planejado,",
   },
 ];
@@ -59,6 +59,19 @@ describe.each(LANGUAGES)(
         "checked",
         false,
       );
+    });
+
+    it("AC-16: each radio button is described by what its pace asks, so a screen reader hears it on choosing", () => {
+      render(<OwnPace texts={texts} />);
+
+      for (const { name, asks } of Object.values(texts.modes)) {
+        const describedBy = screen
+          .getByRole("radio", { name })
+          .getAttribute("aria-describedby");
+        expect(document.getElementById(describedBy ?? "")?.textContent).toBe(
+          asks,
+        );
+      }
     });
 
     it("AC-16: the HTML has both cards, each with what it asks and its bad day, and no style attribute", () => {

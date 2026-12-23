@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+// Runs in the three engines (playwright.config.ts).
+const EVERY_BROWSER = { tag: "@every-browser" };
 const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
 const PAGES = [
   {
@@ -11,15 +13,15 @@ const PAGES = [
       title: "At your own pace",
       relaxed: {
         name: "Relaxed",
-        asks: "Nothing is ever lost. Good to start, or for a hard phase.",
+        asks: "Nothing is ever lost. Good for starting out, or for a hard time.",
         badDay: "Nothing changes. Tomorrow you go on from where you stopped.",
       },
       challenge: {
         name: "Challenge",
-        asks: "Rests hold your streak. A missed day without one costs life, and at zero life, XP and a level.",
-        badDay: "A rest you kept covers it. Without one: −20 life.",
+        asks: "You keep rest days for bad days. Miss a day without one and you lose life. If life runs out, you lose XP and a level.",
+        badDay: "A rest day you kept covers it. Without one, you lose 20 life.",
       },
-      demoLink: "See it in the LIT demo",
+      demoLink: "Try the LIT demo",
     },
     pause: "One button turns off everything that feels like a game.",
     languageLink: { name: "Português", href: "/pt", lang: "pt-BR" },
@@ -82,10 +84,11 @@ const PAGES = [
       },
       challenge: {
         name: "Desafio",
-        asks: "Folgas seguram sua sequência. Um dia perdido sem folga custa vida e, com a vida zerada, XP e um nível.",
-        badDay: "Uma folga guardada cobre o dia. Sem folga: −20 de vida.",
+        asks: "Você guarda folgas para os dias ruins. Um dia perdido sem folga tira vida. Se a vida acaba, você perde XP e um nível.",
+        badDay:
+          "Uma folga guardada cobre o dia. Sem folga, você perde 20 de vida.",
       },
-      demoLink: "Ver na demonstração do LIT",
+      demoLink: "Testar a demonstração do LIT",
     },
     pause: "Um botão desliga tudo o que é jogo.",
     languageLink: { name: "English", href: "/", lang: "en" },
@@ -168,7 +171,11 @@ async function expectOnlyCardOf(
   const hidden = shown === "relaxed" ? "challenge" : "relaxed";
   for (const text of [texts[shown].asks, texts[shown].badDay])
     await expect(section.getByText(text, { exact: true })).toBeVisible();
-  await expect(section.locator(`.${hidden}-card`)).toHaveCSS("display", "none");
+  // Hidden from everybody, a screen reader too, but it keeps its place.
+  await expect(section.locator(`.${hidden}-card`)).toHaveCSS(
+    "visibility",
+    "hidden",
+  );
   await expect(section.getByRole("heading", { level: 3 })).toHaveText([
     texts[shown].name,
   ]);
@@ -294,35 +301,44 @@ for (const expected of PAGES) {
       );
     });
 
-    test("spec 004, AC-16, AC-17: the arrow keys switch between the two paces, and a link opens the LIT demo", async ({
-      page,
-    }) => {
-      const { title, relaxed, challenge, demoLink } = expected.ownPace;
-      const section = page.getByRole("region", { name: title });
-      const relaxedRadio = section.getByRole("radio", { name: relaxed.name });
-      const challengeRadio = section.getByRole("radio", {
-        name: challenge.name,
-      });
-      await expect(section.getByRole("radio")).toHaveCount(2);
-      await expect(relaxedRadio).toBeChecked();
-      await expectOnlyCardOf(page, expected.ownPace, "relaxed");
+    test(
+      "spec 004, AC-16, AC-17: the arrow keys switch between the two paces, nothing below moves, and a link opens the LIT demo",
+      EVERY_BROWSER,
+      async ({ page }) => {
+        const { title, relaxed, challenge, demoLink } = expected.ownPace;
+        const section = page.getByRole("region", { name: title });
+        const link = section.getByRole("link", { name: demoLink });
+        // From the top of the section: the page itself scrolls when a radio button gets the focus.
+        const readLinkTop = async () =>
+          Number((await link.boundingBox())?.y) -
+          Number((await section.boundingBox())?.y);
+        const linkTop = await readLinkTop();
+        const relaxedRadio = section.getByRole("radio", { name: relaxed.name });
+        const challengeRadio = section.getByRole("radio", {
+          name: challenge.name,
+        });
+        await expect(section.getByRole("radio")).toHaveCount(2);
+        await expect(relaxedRadio).toBeChecked();
+        await expectOnlyCardOf(page, expected.ownPace, "relaxed");
 
-      await relaxedRadio.focus();
-      await page.keyboard.press("ArrowRight");
-      await expect(challengeRadio).toBeChecked();
-      await expectOnlyCardOf(page, expected.ownPace, "challenge");
-      // The effects control is another group: its choice stays.
-      await expect(
-        page.getByRole("button", { name: expected.effectsButton }),
-      ).toBeVisible();
+        await relaxedRadio.focus();
+        await page.keyboard.press("ArrowRight");
+        await expect(challengeRadio).toBeChecked();
+        await expectOnlyCardOf(page, expected.ownPace, "challenge");
+        expect(await readLinkTop()).toBeCloseTo(linkTop, 1);
+        // The effects control is another group: its choice stays.
+        await expect(
+          page.getByRole("button", { name: expected.effectsButton }),
+        ).toBeVisible();
 
-      await page.keyboard.press("ArrowLeft");
-      await expect(relaxedRadio).toBeChecked();
-      await expectOnlyCardOf(page, expected.ownPace, "relaxed");
+        await page.keyboard.press("ArrowLeft");
+        await expect(relaxedRadio).toBeChecked();
+        await expectOnlyCardOf(page, expected.ownPace, "relaxed");
 
-      await section.getByRole("link", { name: demoLink }).click();
-      await expect(page.getByRole("dialog", { name: "LIT" })).toBeVisible();
-    });
+        await link.click();
+        await expect(page.getByRole("dialog", { name: "LIT" })).toBeVisible();
+      },
+    );
 
     test("spec 003, AC-10: the landing shows only what is being done, with a link to the roadmap; the news has the date in the page's language", async ({
       page,
@@ -447,19 +463,21 @@ test.describe("with JavaScript off", () => {
   test.use({ javaScriptEnabled: false });
 
   for (const { address, ownPace } of PAGES)
-    test(`spec 004, AC-16: ${address} switches the pace without JavaScript`, async ({
-      page,
-    }) => {
-      await page.goto(address);
-      await expectOnlyCardOf(page, ownPace, "relaxed");
+    test(
+      `spec 004, AC-16: ${address} switches the pace without JavaScript`,
+      EVERY_BROWSER,
+      async ({ page }) => {
+        await page.goto(address);
+        await expectOnlyCardOf(page, ownPace, "relaxed");
 
-      await page
-        .getByRole("group")
-        .getByText(ownPace.challenge.name, { exact: true })
-        .click();
+        await page
+          .getByRole("group")
+          .getByText(ownPace.challenge.name, { exact: true })
+          .click();
 
-      await expectOnlyCardOf(page, ownPace, "challenge");
-    });
+        await expectOnlyCardOf(page, ownPace, "challenge");
+      },
+    );
 
   for (const { address, headings, openDemo, demosNeedScript } of PAGES) {
     test(`AC-19: ${address} keeps its texts and showcases, and says what needs JavaScript`, async ({

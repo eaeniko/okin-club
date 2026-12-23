@@ -6,6 +6,7 @@ type OwnPaceProps = Readonly<{ texts: Dictionary["ownPace"] }>;
 const TITLE_ID = "own-pace-title";
 const PACES = ["relaxed", "challenge"] as const;
 const FIRST_PACE = "relaxed";
+const asksId = (pace: (typeof PACES)[number]) => `own-pace-${pace}-asks`;
 
 // No script: globals.css reads the class of the chosen radio and shows only the card of that pace.
 export function OwnPace({ texts }: OwnPaceProps) {
@@ -33,6 +34,7 @@ export function OwnPace({ texts }: OwnPaceProps) {
                 defaultChecked={pace === FIRST_PACE}
                 // Firefox would bring the old choice back on a reload.
                 autoComplete="off"
+                aria-describedby={asksId(pace)}
                 className={`pace-${pace} peer absolute inset-x-0 inset-y-1 cursor-pointer appearance-none rounded-full`}
               />
               <span className="relative rounded-full px-3 py-2 font-medium text-muted-foreground group-hover:text-foreground peer-checked:bg-foreground peer-checked:text-background peer-checked:forced-selected">
@@ -42,19 +44,23 @@ export function OwnPace({ texts }: OwnPaceProps) {
           ))}
         </div>
       </fieldset>
-      {PACES.map((pace) => (
-        <div
-          key={pace}
-          className={`${pace}-card flex w-full max-w-165 flex-col gap-2 rounded-3xl border border-border bg-card p-5`}
-        >
-          <h3 className="text-lg font-semibold">{texts.modes[pace].name}</h3>
-          <p className="text-pretty">{texts.modes[pace].asks}</p>
-          <p className="mt-2 font-medium">{texts.badDayQuestion}</p>
-          <p className="text-pretty text-muted-foreground">
-            {texts.modes[pace].badDay}
-          </p>
-        </div>
-      ))}
+      <div className="pace-cards grid w-full max-w-165 gap-4">
+        {PACES.map((pace) => (
+          <div
+            key={pace}
+            className={`${pace}-card flex flex-col gap-2 rounded-3xl border border-border bg-card p-5`}
+          >
+            <h3 className="text-lg font-semibold">{texts.modes[pace].name}</h3>
+            <p id={asksId(pace)} className="text-pretty">
+              {texts.modes[pace].asks}
+            </p>
+            <p className="mt-2 font-medium">{texts.badDayQuestion}</p>
+            <p className="text-pretty text-muted-foreground">
+              {texts.modes[pace].badDay}
+            </p>
+          </div>
+        ))}
+      </div>
       <a
         href="#try-lit"
         className="inline-flex min-h-11 items-center rounded-lg font-medium underline underline-offset-4 hover:no-underline"
