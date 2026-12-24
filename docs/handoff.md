@@ -15,7 +15,8 @@ a permission or a rule change.
 - **Spec 010 is merged and live** (#33, 2026-12-24): an opening with one app at a time, the five Okis together, a rain at the end.
 - **Spec 011 is done (2026-12-24)**, on the branch `feat/011-landing-refinement`, for the owner to push: reactions with a brush and smoke, ten drawings
   with volume that also show on a phone, and a rain that waits for the end of the scroll. The owner picked all three on a private page that holds the
-  whole code of the prototype, the discarded styles included. The owner looks at the preview on a phone before the merge (P-036).
+  whole code of the prototype, the discarded styles included. The first CI run of its pull request (#35) failed in WebKit only: the drawing now
+  reads the place of the control right before it erases it, and the test no longer counts its own delay. The owner looks at the preview on a phone before the merge (P-036).
 - **The three openings the owner compared** stay on a private page, as a reference (P-075).
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
@@ -140,7 +141,8 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - Seeing the screen and running the browser tests: Playwright's headless shell runs in the sandbox. Once per project:
   `PLAYWRIGHT_BROWSERS_PATH=$PWD/node_modules/.cache/ms-playwright pnpm exec playwright install --only-shell chromium`
   (needs the domain `cdn.playwright.dev`), then the same variable on every run. Server and browser go in the same command,
-  because each command has its own network. Save pictures in the session's scratchpad. Firefox runs too; WebKit does not.
+  because each command has its own network. Save pictures in the session's scratchpad. Firefox and WebKit run too
+  (since 2026-12-24: the owner installed the system libraries of WebKit). Start the site with `NEXT_TELEMETRY_DISABLED=1`, or it may hang.
 - `pnpm lint:dead` fails in place on the empty `.mcp.json` placeholder: run knip on a copy of the committed files, or let
   CI run it.
 - **The code of a playable page:** the page itself is the lasting copy. The artifacts server's `read_file`, with `paths: ["index.html"]`, saves

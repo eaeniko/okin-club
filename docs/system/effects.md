@@ -61,7 +61,8 @@ to a screen reader. If the browser is so busy that the demo is already on the gr
 - **The text stays clear.** The canvas is over the page, so the shape the control has at that moment is erased from each drawing, last of all:
   the word may pass over the control as it lands, and does not cover it. The control moves with every frame of the screen, and so between two
   drawings the paint it reaches is erased too. With the keyboard, the ring of the
-  focus is erased with it (6 px around the control). In LIT the protected area includes the task's name, in the Forum the vote count.
+  focus is erased with it (6 px around the control). Safari moves the control even while the code of one frame runs, so its place is read
+  again right before the erase. In LIT the protected area includes the task's name, in the Forum the vote count.
 - **The things that fly** in `unlock` are the two drawings of the app, as files (`public/drawings/`, `site.md`). They are asked for when a demo is open in
   Anime, and never in the other modes. A reaction does not wait for them: one that did not arrive is left out, and the rest is drawn.
   Each one is copied once to a small canvas when it arrives: drawing the SVG again nine times took 8 ms more per drawing, with the CPU 6 times slower.
