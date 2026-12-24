@@ -38,7 +38,8 @@ What the spec implies and is most likely to bite a person. Each line has a test 
 |---|---|
 | `src/lib/effects/reaction-kinds.ts` | kinds, lives, words |
 | `src/lib/effects/reaction-tones.ts` (new) | the tones made from the color of the app |
-| `src/lib/effects/draw-smoke.ts` (new) | puffs, clouds, dust of the start, dust of the ground |
+| `src/lib/effects/draw-smoke.ts` (new) | puffs, clouds |
+| `src/lib/effects/draw-dust.ts` (new) | dust of the start, dust of the ground |
 | `src/lib/effects/draw-brush.ts` (new) | a stroke along a path, the wide stroke, the paths (around, under) |
 | `src/lib/effects/draw-drops.ts` (new) | a drop of paint, the drops that leave a stroke |
 | `src/lib/effects/draw-things.ts` (new) | the things of the app in the air, and loading their files |
@@ -93,14 +94,14 @@ No code of the site. **The owner looks before Task 2 starts.**
   - `drawPuff(ctx, puff, tones)`, `drawClouds(ctx, scene, time, clouds)`, `drawStartDust(ctx, scene, time)`, `drawGroundDust(ctx, scene, time)`.
   - `type StrokePath = (part: number) => Point`; `pathAround(scene, ring): StrokePath`; `pathUnder(scene): StrokePath`; `drawStroke(ctx, path, stroke)`; `drawWideStroke(ctx, scene, stroke)`.
   - `drawDrop(ctx, drop)`, `drawSpray(ctx, scene, time, spray)`.
-- [ ] Failing tests:
+- [x] Failing tests:
   - `mixColors("#ffffff", "#000000", 0.5)` is `#808080`; `mixColors("#fff", "#000", 1)` is `#ffffff`; a tone of Skills is not the one of LIT.
   - With a stand-in for `Path2D` and for the canvas that writes down points, `roundRect` and `globalAlpha`, for every kind and at 0.06, 0.15, 0.3, 0.6 s:
     `roundRect` is never called (AC-2); `globalAlpha` is never under 1 (AC-5); something is drawn at 0.06 s.
   - Everything has left at the end: for every kind, at its life plus 0.06 s, nothing is drawn.
   - The size tells how big it was: at 0.2 s, the farthest point from the control is nearer in `save` than in `complete`, and nearer in `complete` than in `unlock`.
-- [ ] Run `pnpm test src/lib/effects`, watch them fail.
-- [ ] Code, by kind, from the prototype:
+- [x] Run `pnpm test src/lib/effects`, watch them fail.
+- [x] Code, by kind, from the prototype:
 
   | Kind | From the prototype |
   |---|---|
@@ -112,7 +113,7 @@ No code of the site. **The owner looks before Task 2 starts.**
   | `land` | `MIX.land`: nine puffs in each bottom corner of the screen |
 
   The gray is `--color-drawing-line: #a39bc8`, which Task 5 uses too. It goes in `@theme static`: Tailwind drops a color that no class uses, and the canvas would read nothing. What nothing uses any more (`fadeDrawing`, `THIN_INK_WIDTH`, `popOut` if so) leaves.
-- [ ] `pnpm test`, `pnpm lint`, `pnpm lint:dead`, `pnpm lint:dup` pass. Commit `feat(effects): reactions painted with a brush, with smoke and drops`.
+- [x] `pnpm test`, `pnpm lint`, `pnpm lint:dead`, `pnpm lint:dup` pass. Commit `feat(effects): reactions painted with a brush, with smoke and drops`.
 
 ### Task 4: the control takes part (AC-3, AC-4, AC-7)
 - **Files:** `control-motion.ts` (new, with its test), `reaction-engine.ts`, `draw-shapes.ts`, `src/features/demos/lit/task-row.tsx` (`press` and `relative` on the box and name),
