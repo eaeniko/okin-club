@@ -164,21 +164,21 @@ No code of the site. **The owner looks before Task 2 starts.**
 
 ### Task 7: the things on the window (AC-10, AC-11, AC-12)
 - **Files:** `window-objects.tsx` (new), `showcase.tsx`, `app-section.tsx`, `scroll-motion.css`, `tests/e2e/window-objects.spec.ts` (new).
-- [ ] Failing e2e, both languages, at 195, 320, 360, 390, 768, 1024, 1280 and 1439 px, for the five apps, scrolled to rest:
+- [x] Failing e2e, both languages, at 195, 320, 360, 390, 768, 1024, 1280 and 1439 px, for the five apps, scrolled to rest:
   - The first thing is there; the second one from 384 px up. At 1440 px none of them is, and the ones on the sides are.
   - Their box touches no box of a line of text, a link or a button of the page, and does not leave its section. The page is not wider.
   - The bottom of each one is at most 6 px from the top edge of the window. `elementFromPoint` on one of them is not the drawing.
   - In Simple, in Paused and with "reduce motion", no animation and the same place.
-- [ ] Code: inside the link of the window (they go up with it under the mouse), `aria-hidden`, `pointer-events-none`, `min-[90rem]:hidden`. 94 px at `right: 6px` and 56 px at `right: 88px`, as on the page.
+- [x] Code: inside the link of the window (they go up with it under the mouse), `aria-hidden`, `pointer-events-none`, `min-[90rem]:hidden`. 94 px at `right: 6px` and 56 px at `right: 88px`, as on the page.
   They stand beside the "Try" button: below `lg` its row keeps free on the right the room they take, so the button and the address wrap before they touch; from `lg` to 90rem the window gets a margin above.
   In `scroll-motion.css`, the frames `stand` of the page with `view()`, without the change of opacity: they come from above and land with a squash.
-- [ ] Pass in the three engines (`@every-browser` on the test of the places). Commit `feat(landing): the things of each app stand on its window on smaller screens`.
+- [x] Pass in the three engines (`@every-browser` on the test of the places). Commit `feat(landing): the things of each app stand on its window on smaller screens`.
 
 ### Task 8: the rain waits (AC-13 to AC-16)
 - **Files:** `floor-watch.ts` (new), `rain-motion.ts`, `rain-scene.tsx`, `rain-row.tsx`, `rain.tsx`, `tests/e2e/okis-together.spec.ts`, `tests/e2e/rain-start.spec.ts` (new).
 - **Produces:** `watchFloor(floor: Element, onStill: () => void): () => void` (floor on the screen and 250 ms without a scroll; once); `startRain(pit: HTMLElement): Readonly<{ pour: () => void; stop: () => void }>`.
 - [ ] Decisions the code follows:
-  - The five Okis are written once, in `RainRow`, with `.rain-body[data-stands-up]`, and stay in the page the whole time. Their places are CSS: center at `50% + (place - 2) * min(19.5%, 1.5 * size)`, and a size of at most 17% of the width, so that the five fit side by side from 320 px up, with `place` from a class (`[--place:3]`),
+  - The five Okis are written once, in `RainRow`, with `.rain-body[data-stands-up]`, and stay in the page the whole time. Their places are CSS: center at `50% + (place - 2) * min(19.5%, 1.5 * size)`, and a size of at most 16.5% of the width, so that the five fit side by side from 320 px up, with `place` from a class (`[--place:3]`),
     as the policy refuses `style`. `RainScene` has only what falls. The movement of an Oki is a shift from its CSS place, and `stop` takes it away.
   - Nothing moves before the first `pour`. `pour` puts the things above the pit again and makes the Okis hop from where they are, one after the other (260 ms, then 90 ms apart).
   - "Make it rain again" calls `pour` at once; before the code is here, it loads it and then pours, without waiting.
