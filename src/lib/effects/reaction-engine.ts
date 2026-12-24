@@ -13,7 +13,8 @@ import type { ShapeScene } from "./shape-primitives";
 
 type DrawnReaction = Readonly<{
   kind: ReactionKind;
-  word: string;
+  // Something small has none: only its gain shows.
+  word: string | null;
   gain?: string;
 }>;
 type Shot = DrawnReaction &
@@ -60,26 +61,36 @@ function drawLabel(
   time: number,
 ) {
   const { kind, word, gain, button, style } = shot;
+  const gainSize = gain === undefined ? null : measureGain(ctx, gain, style);
+  const moment = {
+    ...style,
+    time,
+    life: REACTION_LIVES_MS[kind] / SECOND_MS,
+    isMuted: kind === "undo",
+  };
+  if (kind === "save" || word === null) {
+    if (gain === undefined || gainSize === null) return;
+    // Without a word, the gain takes its place.
+    const { word: place } = placeReaction({
+      button,
+      screen,
+      word: gainSize,
+      gain: null,
+    });
+    drawGain(ctx, gain, { ...gainSize, x: place.x, y: place.y }, moment);
+    return;
+  }
   const shape = measureWord(ctx, kind, word, style);
   const placed = placeReaction({
     button,
     screen,
     word: shape.box,
-    gain: gain === undefined ? null : measureGain(ctx, gain, style),
+    gain: gainSize,
   });
-  const moment = {
-    time,
-    life: REACTION_LIVES_MS[kind] / SECOND_MS,
-    isMuted: kind === "undo",
-  };
-  drawWord(
-    ctx,
-    shape,
-    { ...placed.word, scale: placed.wordScale },
-    { ...style, ...moment },
-  );
+  const wordPlace = { ...placed.word, scale: placed.wordScale };
+  drawWord(ctx, shape, wordPlace, moment);
   if (gain !== undefined && placed.gain)
-    drawGain(ctx, gain, placed.gain, { ...style, ...moment });
+    drawGain(ctx, gain, placed.gain, moment);
 }
 
 // Follows the size of the window; giving the canvas a size also cleans it.
@@ -117,8 +128,9 @@ function paint(
   });
   for (const { shot, scene, time } of scenes)
     drawShapes(ctx, shot.kind, scene, time);
-  for (const { scene } of scenes) eraseButton(ctx, scene);
   for (const { shot, time } of scenes) drawLabel(ctx, shot, screen, time);
+  // Last: a word that arrives from close to the eye passes over the controls.
+  for (const { scene } of scenes) eraseButton(ctx, scene);
 }
 
 function createShot(

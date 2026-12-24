@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REACTION_KINDS, REACTION_LIVES_MS } from "./reaction-kinds";
+import { REACTION_LIVES_MS } from "./reaction-kinds";
 import { createReactionRate } from "./reaction-rate";
 
 const START = 5000;
@@ -24,13 +24,14 @@ describe("createReactionRate", () => {
 });
 
 describe("REACTION_LIVES_MS", () => {
-  it.each(REACTION_KINDS)(
-    "AC-18, spec 003 AC-2: %s is over in 0.9 s, an unlock in 1.2 s",
-    (kind) => {
-      expect(REACTION_LIVES_MS[kind]).toBeGreaterThan(0);
-      expect(REACTION_LIVES_MS[kind]).toBeLessThanOrEqual(
-        kind === "unlock" ? 1200 : 900,
-      );
-    },
-  );
+  it("spec 011, AC-5: each kind lasts as long as the owner approved", () => {
+    expect(REACTION_LIVES_MS).toEqual({
+      complete: 1000,
+      unlock: 1450,
+      save: 650,
+      next: 900,
+      undo: 900,
+      land: 900,
+    });
+  });
 });

@@ -132,7 +132,6 @@ describe("ReactionLayer", () => {
   it.each<{ kind: ReactionKind; en: string; pt: string }>([
     { kind: "complete", en: "POW!", pt: "PÁ!" },
     { kind: "unlock", en: "TA-DA!", pt: "TCHAN!" },
-    { kind: "save", en: "DING!", pt: "PLIM!" },
     { kind: "next", en: "WHOOSH!", pt: "VUSH!" },
     { kind: "undo", en: "POOF!", pt: "PUF!" },
   ])("AC-15: $kind says $en, or $pt in Portuguese", ({ kind, en, pt }) => {
@@ -150,6 +149,35 @@ describe("ReactionLayer", () => {
       expect.anything(),
       expect.objectContaining({ kind, word: pt }),
     );
+  });
+
+  it.each(["en", "pt"] as const)(
+    "spec 011, AC-1: something small is drawn with its gain and no word, in %s",
+    (locale) => {
+      renderLayer("anime", { kind: "save", locale });
+
+      clickAction();
+
+      expect(play).toHaveBeenLastCalledWith(
+        screen.getByRole("button", { name: "Do it" }),
+        { kind: "save", word: null, gain: "+20 XP" },
+      );
+    },
+  );
+
+  it("spec 011, AC-8: in Simple, the gain of a short reaction still stays 0.8 s", () => {
+    renderLayer("simple", { kind: "save" });
+
+    clickAction();
+
+    act(() => {
+      vi.advanceTimersByTime(799);
+    });
+    expect(screen.getByText("+20 XP")).toBeDefined();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.queryByText("+20 XP")).toBeNull();
   });
 
   it("AC-18: the fourth reaction inside one second shows only the gain", () => {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useReaction } from "@/components/ui/reaction-layer";
+import type { ReactionKind } from "@/lib/effects/reaction-kinds";
 import type { DemoProps } from "../demo-registry";
 import {
   countVotes,
@@ -14,6 +15,12 @@ import {
 } from "./forum-state";
 import { FORUM_TEXTS, REPLY_AUTHORS, TOPIC_AUTHOR } from "./forum-texts";
 import { ReplyCard } from "./reply-card";
+
+// A vote against is something small, not something taken back.
+const VOTE_KINDS: Record<VoteDirection, ReactionKind> = {
+  up: "complete",
+  down: "save",
+};
 
 function writeChange(change: number) {
   return `${change < 0 ? "−" : "+"}${String(Math.abs(change))}`;
@@ -36,7 +43,7 @@ export default function ForumDemo({ locale }: DemoProps) {
     const result =
       ownVote === null ? texts.voteTakenBack : texts.voted[ownVote];
     react(votes, {
-      kind: ownVote === "up" ? "complete" : "undo",
+      kind: ownVote === null ? "undo" : VOTE_KINDS[ownVote],
       gain: writeChange(count - countVotes(state[replyId])),
       message: `${result} ${texts.votes(REPLY_AUTHORS[replyId], count)}`,
     });

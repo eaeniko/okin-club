@@ -79,6 +79,32 @@ describe("placeReaction", () => {
     },
   );
 
+  it.each(PLACES)(
+    "spec 011, AC-7: the largest word ends inside a small screen, above or below a control at %s of its height",
+    (down) => {
+      const screen = { width: 320, height: 568 };
+      const button = {
+        x: EDGE,
+        y: EDGE + (screen.height - 2 * EDGE - BUTTON_HEIGHT) * down,
+        width: screen.width - 2 * EDGE,
+        height: BUTTON_HEIGHT,
+      };
+
+      const { word } = placeReaction({
+        button,
+        screen,
+        word: { width: 330, height: 90 },
+        gain: null,
+      });
+
+      expect(word.x).toBeGreaterThanOrEqual(0);
+      expect(word.y).toBeGreaterThanOrEqual(0);
+      expect(word.x + word.width).toBeLessThanOrEqual(screen.width);
+      expect(word.y + word.height).toBeLessThanOrEqual(screen.height);
+      expect(doTouch(word, button)).toBe(false);
+    },
+  );
+
   it("AC-16: with room, the word is whole, centered above the button, with the gain at its right", () => {
     const button = { x: 600, y: 400, width: 100, height: 48 };
     const placed = placeReaction({

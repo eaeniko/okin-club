@@ -1,14 +1,21 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  REACTION_LIVES_MS,
+  type ReactionKind,
+} from "../../src/lib/effects/reaction-kinds";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
-// The rule is 0.9 s (an unlock, 1.2 s), and reaction-rate.test.ts checks it. Here the clock is the one of a machine that may
-// be slow: this only says that the drawing goes away.
+// Each kind has its own time (spec 011, AC-5), and reaction-rate.test.ts checks it. Here the clock is
+// the one of a machine that may be slow: this only says that the drawing goes away.
 const GONE_BY_MS = 5000;
+// Until here there is a lot to see. A small reaction is over sooner: its end, when it gets smaller, does not count.
+const FULL_UNTIL_MS = 700;
+const LEAVE_MS = 200;
 // What it takes to reach the reaction and the control it comes from.
 type DemoAction = Readonly<{
   app: string;
-  kind: string;
+  kind: ReactionKind;
   role?: "button" | "checkbox";
   before?: string;
   action: string;
@@ -18,6 +25,7 @@ type DemoAction = Readonly<{
   // Part of what a screen reader hears.
   result: string;
 }>;
+const DOWNVOTE = "Downvote @ana's reply";
 const DEMOS: DemoAction[] = [
   {
     app: "skills",
@@ -45,11 +53,20 @@ const DEMOS: DemoAction[] = [
   },
   {
     app: "forum",
-    kind: "undo",
-    action: "Downvote @ana's reply",
+    kind: "save",
+    action: DOWNVOTE,
     clearArea: "div",
     gain: "−1",
     result: "@ana's reply has 13 votes.",
+  },
+  {
+    app: "forum",
+    kind: "undo",
+    before: DOWNVOTE,
+    action: DOWNVOTE,
+    clearArea: "div",
+    gain: "+1",
+    result: "@ana's reply has 14 votes.",
   },
   {
     app: "creators",
@@ -171,7 +188,7 @@ function readCanvasSize(page: Page) {
 }
 
 for (const demo of DEMOS) {
-  test(`AC-15, AC-16, AC-18: ${demo.kind} is drawn around the button and its text, never over them, and goes away`, async ({
+  test(`AC-15, AC-16, AC-18: ${demo.kind} in ${demo.app} is drawn around the button and its text, never over them, and goes away`, async ({
     page,
   }) => {
     const button = await openDemo(page, demo);
@@ -184,7 +201,11 @@ for (const demo of DEMOS) {
     expect(isEmptyBefore).toBe(true);
     expect(paints.length).toBeGreaterThan(3);
     expect(paints.filter(({ onButton }) => onButton > 0)).toEqual([]);
-    const early = paints.filter(({ ageMs }) => ageMs < 700);
+    const fullUntilMs = Math.min(
+      FULL_UNTIL_MS,
+      REACTION_LIVES_MS[demo.kind] - LEAVE_MS,
+    );
+    const early = paints.filter(({ ageMs }) => ageMs < fullUntilMs);
     expect(Math.min(...early.map(({ all }) => all))).toBeGreaterThan(500);
     expect(lifeMs).toBeLessThan(GONE_BY_MS);
   });
@@ -248,9 +269,9 @@ for (const { mode, moving } of [
   { mode: "Paused", moving: [] },
 ]) {
   for (const demo of DEMOS) {
-    const { app, role = "button", before, action, gain, result } = demo;
+    const { app, kind, role = "button", before, action, gain, result } = demo;
     test(
-      `AC-10, AC-15, AC-17: in ${mode} the loop of ${app} works, and only its gain shows, still and off the button`,
+      `AC-10, AC-15, AC-17: in ${mode} ${kind} in the loop of ${app} works, and only its gain shows, still and off the button`,
       EVERY_BROWSER,
       async ({ page }) => {
         await page.goto(`/#try-${app}`);

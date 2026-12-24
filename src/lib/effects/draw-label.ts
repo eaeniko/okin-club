@@ -9,11 +9,12 @@ export type LabelStyle = Readonly<{
   textFont: string;
 }>;
 
-const WORD_SIZES_PX: Record<ReactionKind, number> = {
-  complete: 38,
-  unlock: 50,
-  save: 32,
-  next: 32,
+// Something small has no word (spec 011, AC-1).
+type WordKind = Exclude<ReactionKind, "save">;
+const WORD_SIZES_PX: Record<WordKind, number> = {
+  complete: 43,
+  unlock: 67,
+  next: 36,
   undo: 30,
   land: 44,
 };
@@ -25,19 +26,24 @@ const WORD = {
   spacing: 0.05,
   outline: 0.26,
   shadow: 0.11,
-  staggerS: 0.045,
-  popS: 0.2,
-  leaveS: 0.28,
-  leaveRise: 10,
-  sink: 12,
-  sinkS: 0.4,
 };
+// How the word lands on the hit: from close to the eye, a little too far, and a short swing back.
+const LANDING = {
+  startScale: 1.9,
+  landedScale: 0.92,
+  lengthS: 0.13,
+  swingDecay: 16,
+  swingSpeed: 40,
+};
+// Gone a moment before the end of the life, so the last drawing never cuts it.
+const LEAVE = { beforeEndS: 0.2, lengthS: 0.18 };
+// Smaller than this there is nothing to see.
+const SMALLEST_SCALE = 0.02;
 const GAIN = {
   height: 28,
   padding: 12,
-  delayS: 0.14,
-  popS: 0.22,
-  drop: 8,
+  delayS: 0.08,
+  popS: 0.2,
   line: 2,
 };
 
@@ -52,7 +58,7 @@ type WordShape = Readonly<{
 
 export function measureWord(
   ctx: Canvas,
-  kind: ReactionKind,
+  kind: WordKind,
   word: string,
   { brandFont }: LabelStyle,
 ): WordShape {
@@ -114,12 +120,35 @@ function drawLetter(
   ctx.fillText(letter, 0, 0);
 }
 
-type Moment = Readonly<{ time: number; life: number; isMuted: boolean }>;
+export type Moment = Readonly<{ time: number; life: number; isMuted: boolean }>;
 
-// A win pops up and leaves upwards; an undo only sinks into its place and fades.
-function wordShift({ time, life, isMuted }: Moment) {
-  if (isMuted) return WORD.sink * (easeOut(progress(time, 0, WORD.sinkS)) - 1);
-  return -WORD.leaveRise * progress(time, life - WORD.leaveS, WORD.leaveS);
+function landingScale(time: number) {
+  const { startScale, landedScale, lengthS, swingDecay, swingSpeed } = LANDING;
+  const landing = progress(time, 0, lengthS);
+  if (landing < 1)
+    return startScale - (startScale - landedScale) * easeOut(landing);
+  const sinceHit = time - lengthS;
+  const swing =
+    Math.exp(-sinceHit * swingDecay) * Math.cos(sinceHit * swingSpeed);
+  return 1 - (1 - landedScale) * swing;
+}
+
+function leavingScale({ time, life }: Moment) {
+  return 1 - progress(time, life - LEAVE.beforeEndS, LEAVE.lengthS) ** 2;
+}
+
+// Nothing fades: a win lands from close to the eye, an undo only pops up, and both leave by getting smaller.
+export function wordScale(moment: Moment): number {
+  const { time, isMuted } = moment;
+  const arrival = isMuted
+    ? popOut(progress(time, 0, LANDING.lengthS))
+    : landingScale(time);
+  return arrival * leavingScale(moment);
+}
+
+function gainScale(moment: Moment) {
+  const arrival = popOut(progress(moment.time, GAIN.delayS, GAIN.popS));
+  return arrival * leavingScale(moment);
 }
 
 export function drawWord(
@@ -128,33 +157,26 @@ export function drawWord(
   place: Rect & Readonly<{ scale: number }>,
   { colors, brandFont, ...moment }: LabelStyle & Moment,
 ) {
-  const { time, life, isMuted } = moment;
-  const letterColors = isMuted
+  const scale = wordScale(moment);
+  if (scale < SMALLEST_SCALE) return;
+  const letterColors = moment.isMuted
     ? { ink: colors.ink, front: colors.shade, back: colors.outline }
     : { ink: colors.ink, front: colors.paper, back: colors.product };
-  // Close to the edge of the screen the word moves less, so it is never cut.
-  const top = Math.max(0, place.y + wordShift(moment));
   ctx.save();
-  ctx.translate(place.x + place.width / 2, top + place.height / 2);
-  ctx.scale(place.scale, place.scale);
+  ctx.translate(place.x + place.width / 2, place.y + place.height / 2);
+  ctx.scale(place.scale * scale, place.scale * scale);
   ctx.rotate(WORD.tilt);
   ctx.transform(1, 0, WORD.slant, 1, 0, 0);
-  ctx.globalAlpha = 1 - progress(time, life - WORD.leaveS, WORD.leaveS);
   ctx.font = `800 ${String(shape.sizePx)}px ${brandFont}`;
   ctx.textAlign = "center";
   ctx.lineJoin = "round";
   let left = -shape.lineWidth / 2;
   for (const [index, { letter, width }] of shape.letters.entries()) {
-    const arrival = progress(time, index * WORD.staggerS, WORD.popS);
-    const grow = popOut(arrival);
-    if (arrival > 0) {
-      ctx.save();
-      ctx.translate(left + width / 2, shape.ascent / 2);
-      ctx.rotate(index % 2 === 0 ? -WORD.letterTilt : WORD.letterTilt);
-      ctx.scale(grow, grow);
-      drawLetter(ctx, letter, shape.sizePx, letterColors);
-      ctx.restore();
-    }
+    ctx.save();
+    ctx.translate(left + width / 2, shape.ascent / 2);
+    ctx.rotate(index % 2 === 0 ? -WORD.letterTilt : WORD.letterTilt);
+    drawLetter(ctx, letter, shape.sizePx, letterColors);
+    ctx.restore();
     left += width;
   }
   ctx.restore();
@@ -164,18 +186,15 @@ export function drawGain(
   ctx: Canvas,
   gain: string,
   { x, y, width, height }: Rect,
-  { colors, textFont, time, life, isMuted }: LabelStyle & Moment,
+  { colors, textFont, ...moment }: LabelStyle & Moment,
 ) {
-  const arrival = progress(time, GAIN.delayS, GAIN.popS);
+  const { isMuted } = moment;
+  const scale = gainScale(moment);
+  if (scale < SMALLEST_SCALE) return;
   const color = isMuted ? colors.shade : colors.gain;
   ctx.save();
-  ctx.globalAlpha =
-    Math.min(1, arrival * 2) *
-    (1 - progress(time, life - WORD.leaveS, WORD.leaveS));
-  ctx.translate(
-    x + width / 2,
-    y + height / 2 + GAIN.drop * (1 - popOut(arrival)),
-  );
+  ctx.translate(x + width / 2, y + height / 2);
+  ctx.scale(scale, scale);
   ctx.beginPath();
   ctx.roundRect(-width / 2, -height / 2, width, height, height / 2);
   ctx.fillStyle = colors.ink;
