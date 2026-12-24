@@ -25,6 +25,11 @@ const [ERROR_SCRIPTS, PAGE_SCRIPTS] = [4, 5];
 // Where `next build` writes a page: by itself, and when the host sets NEXT_ADAPTER_PATH (Vercel).
 const LAYOUTS = { plain: "app", adapter: "route-cache/APP_PAGE/0a1b/$" };
 
+// The folder in src/app that writes a page: one for both languages.
+function sourceRoute(route: string) {
+  return route.replace(/^\/(?:en|pt)(?=\/|$)/, "/[lang]");
+}
+
 type FakeBuild = Readonly<{
   layout?: keyof typeof LAYOUTS;
   // Code of the fake: the page data of a `route`, and the policy of a `source` from its `scriptHashes`.
@@ -33,6 +38,8 @@ type FakeBuild = Readonly<{
   pages?: Record<string, string>;
   // Prerendered pages with no file on the disk.
   lost?: string[];
+  // Pages rendered on each visit: Next.js writes no file for them.
+  dynamicPages?: string[];
   // Sources of header rules that next.config.ts does not have today.
   extraRules?: string[];
 }>;
@@ -46,8 +53,18 @@ function buildSite({
   scriptSources = "[\"'self'\", ...scriptHashes]",
   pages = PAGES,
   lost = [],
+  dynamicPages = [],
   extraRules = [],
 }: FakeBuild = {}) {
+  const staticRoutes = Object.keys(pages).map((route) => [
+    route,
+    { srcRoute: sourceRoute(route), dataRoute: `${route}.rsc` },
+  ]);
+  const appRoutes = [...Object.keys(PAGES).map(sourceRoute), ...dynamicPages];
+  const appPaths = appRoutes.map((route) => [
+    `${route === "/" ? "" : route}/page`,
+    route,
+  ]);
   writeFileSync(
     path.join(site, NEXT_COMMAND),
     `const { mkdirSync, readFileSync, writeFileSync } = require("node:fs");
@@ -63,8 +80,10 @@ function buildSite({
          writeFileSync(folder + route + ".html", html + script(route));
      for (const file of [folder + "/_global-error", ".next/server/pages/404", ".next/server/pages/500"])
        writeFileSync(file + ".html", "<html>" + script(file));
-     const routes = Object.fromEntries(Object.keys(pages).map((route) => [route, { dataRoute: route + ".rsc" }]));
-     routes["/robots.txt"] = { dataRoute: null };
+     const routes = ${JSON.stringify(Object.fromEntries(staticRoutes))};
+     routes["/robots.txt"] = { srcRoute: "/robots.txt", dataRoute: null };
+     const appPaths = { ...${JSON.stringify(Object.fromEntries(appPaths))}, "/api/route": "/api" };
+     writeFileSync(".next/app-path-routes-manifest.json", JSON.stringify(appPaths));
      writeFileSync(".next/prerender-manifest.json", JSON.stringify({ routes }));
      const rules = [["/:path*", lists.anyAddress], ...Object.entries(lists.byPage), ["/_next/static/:path*", []]];
      for (const source of ${JSON.stringify(extraRules)}) rules.push([source, []]);
@@ -217,6 +236,16 @@ describe("build-site.mjs", () => {
       "/en/about has no address in scripts/built-pages.mjs.",
     );
   });
+
+  it.each(["/[lang]/about", "/"])(
+    "spec 013, AC-5: the build stops on %s when it is rendered on each visit",
+    (route) => {
+      const { status, stderr } = buildSite({ dynamicPages: [route] });
+
+      expect(status).toBe(1);
+      expect(stderr.trim()).toBe(`${route} is not a static page.`);
+    },
+  );
 
   it("spec 013, AC-7: the build prints how many scripts and characters each address has", () => {
     const { stdout } = buildSite();

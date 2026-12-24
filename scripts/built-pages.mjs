@@ -20,10 +20,21 @@ const PAGES_ERROR_ROUTES = ["/404", "/500"];
 /** The public address of each page of the site. */
 export const PAGE_ADDRESSES = SITE_PAGES.map(({ address }) => address);
 
+const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
+const readPrerenderedRoutes = () => readJson(".next/prerender-manifest.json").routes;
+
 // A page has a data file of its own (.rsc); an image, robots.txt or the sitemap has none.
 function readStaticRoutes() {
-  const { routes } = JSON.parse(readFileSync(".next/prerender-manifest.json", "utf8"));
+  const routes = readPrerenderedRoutes();
   return Object.keys(routes).filter((route) => routes[route].dataRoute?.endsWith(".rsc"));
+}
+
+// A page rendered on each visit writes no file, so nothing else here would see it.
+function checkEveryPageIsStatic() {
+  const prerendered = Object.values(readPrerenderedRoutes()).map(({ srcRoute }) => srcRoute);
+  for (const [file, route] of Object.entries(readJson(".next/app-path-routes-manifest.json")))
+    if (file.endsWith("/page") && !prerendered.includes(route))
+      throw new Error(`${route} is not a static page.`);
 }
 
 /**
@@ -42,7 +53,8 @@ function findAddress(name) {
 }
 
 /**
- * Every page the build wrote. Throws when one is missing: its scripts would be left out of the policy.
+ * Every page the build wrote. Throws when one is missing or is not static: its scripts would be left out
+ * of the policy.
  * The address is null for an error page.
  * @returns {{ name: string, html: string, address: string | null }[]}
  */
@@ -60,5 +72,6 @@ export function readBuiltPages() {
     if (language && !findPage(route).html.includes(`<html lang="${language}"`))
       throw new Error(`${route} has no lang="${language}".`);
   }
+  checkEveryPageIsStatic();
   return pages.map((page) => ({ ...page, address: findAddress(page.name) }));
 }
