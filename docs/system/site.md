@@ -1,6 +1,7 @@
 # Site (addresses, languages, look, headers)
-Last updated: 2026-12-23 · Specs that changed this area: specs/001-under-construction, specs/002-landing,
-specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow, specs/010-landing-opening
+Last updated: 2026-12-24 · Specs that changed this area: specs/001-under-construction, specs/002-landing,
+specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow, specs/010-landing-opening,
+specs/011-landing-refinement
 
 ## What it does
 okin.club shows two pages, the landing and the roadmap, in English and in Portuguese. The landing has what Okin is, five apps that can be tried for a
@@ -20,6 +21,7 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 | `/sitemap.xml`, `/robots.txt` | generated at build time |
 | `/ads.txt` | the file in `public/` (P-006) |
 | `/link-cover-en.png`, `/link-cover-pt.png` | the picture of a shared link, one per language |
+| `/drawings/<app>-0.svg`, `/drawings/<app>-1.svg` | the two drawings of an app, for the largest reaction of its demo |
 | anything else, `/PT` included | 404 in both languages (`src/app/not-found.tsx`) |
 
 ## Rules
@@ -44,9 +46,16 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
     goes from about 1 to 6 seconds on a slow phone.
   - It also waits for the fonts (`data-letters-ready`): when they come late, its width changes and the page jumps (CLS 0.54 instead of 0.005).
 - **The Okis together** (`okis-together.tsx`, `together.css`), after the apps: the Okis, one band of words and "Call the Okis".
-- **The rain** (`rain.tsx`), at the end: a row of still Okis in the HTML. In Anime, near the end of the page, `rain-scene.tsx` comes by
-  `import()` and takes its place: `falling-bodies.ts` is the movement, in plain numbers with unit tests, and `rain-motion.ts` ties it to the
-  page. It stops out of the screen. A finger only makes them hop, so the page still scrolls.
+- **The rain** (`rain.tsx`), at the end. The five Okis (`rain-row.tsx`) stand on the footer in the HTML, and the rain moves these same five.
+  - In Anime, 600 px before its place, `rain-scene.tsx` comes by `import()` with what falls: the ten drawings and three dots per app.
+    `falling-bodies.ts` is the movement, in plain numbers with unit tests, and `rain-motion.ts` ties it to the page.
+  - It starts by itself once, when the floor is on the screen and the page has been still for 250 ms (`floor-watch.ts`). The floor and not the
+    whole place, which can be taller than the screen.
+  - "Make it rain again" does not wait for any of it, and works before the first rain too.
+  - The mouse pushes, takes and throws; a finger only makes them hop, so the page still scrolls. Out of the screen it stops.
+  - In Simple and in Paused the Okis just stand, and the button is not there. A change of mode puts them back in their places at once; back in
+    Anime, the rain waits for the floor again.
+  - If the file does not arrive, the Okis stand and the button tries again. Without JavaScript they stand, with no button.
 - **"At your own pace"** (right after the principles) has two radio buttons, Relaxed and Challenge, read by the CSS: no
   JavaScript. The picture beside them shows the same bad day in both: an umbrella and life at 100, or a bolt and life at 80. The two
   texts share one place, so the page never moves on a choice; the hidden one is hidden from a screen reader too, and so is the picture.
@@ -60,7 +69,14 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - **The two corners:** the effects button on the left and the link back to the top on the right. The link
   waits below the first screen and sticks to the corner (`position: sticky`), so nothing has to hide it. `#top` is an element before the header:
   the focus goes there too.
-- **The sides** (`side-objects.tsx`, `app-drawings.tsx`): two drawings per app, from 90rem up. The section around them has to be `relative`.
+- **The ten drawings,** two per app, have one source: `drawings/<app>-drawings.tsx`. `drawing-sheet.tsx` writes each one once in the page, as a
+  `<symbol>`, and `app-drawing.tsx` shows it with a `<use>`, in the colors of where it is: the opening, the sides, the windows and the rain.
+  - A canvas cannot read them from the page, so they are files too, in `public/drawings/`. `drawings.test.tsx` makes the files from the
+    source and compares them: after a change in a drawing or in a color, `pnpm test -u` writes them again. Never edit one by hand.
+- **The sides** (`side-objects.tsx`): the two drawings of an app, from 90rem up. The section around them has to be `relative`.
+- **The things on the window** (`window-objects.tsx`): below 90rem the same two stand on the top edge of the showcase, inside its link, which has
+  to be `relative`; the second one from 24rem up. `app-section.tsx` keeps their room beside the "Try" button, or on a line of its own where
+  it does not fit; from 64rem the room is a margin of the showcase. They fall into place with the scroll (`scroll-motion.css`).
 - The flags of the languages are drawings (`flag.tsx`), because Windows shows an emoji flag as two letters.
 - A new main sentence needs new covers: they are screenshots with the site's fonts and Okis.
 - **No code runs on a visit.** Inside `src/app/[lang]/` a Next.js image file (`opengraph-image.png`) would

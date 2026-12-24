@@ -19,6 +19,9 @@ colors:
   brand-outline: "#6A6494"     # strong outline: the dashed hexagon of an idea, the brim of the cap
   brand-lens-red: "#FF4F5E"    # the Tracker's glasses, left lens; life, and life lost
   brand-lens-cyan: "#22D3EE"   # the Tracker's glasses, right lens
+  drawing-shade: "#CDC7E6"     # the dark side of what is white in a drawing
+  drawing-line: "#A39BC8"      # the lines of a text in a drawing; the gray of what is taken back
+  drawing-ink: "#14121F"       # what is dark in a drawing: a hole, a lens, a question mark
   # product: the color of the app around it, read from data-app. Outside an app: foreground.
   product-skills: "#FF9A3D"
   product-lit: "#3D8BFF"
@@ -27,6 +30,7 @@ colors:
   product-creators: "#FF4FA3"
   on-product: "#0A0910"        # text on any product color: always the dark ink
   # product-text: 60% product, 40% foreground. The product color as text on a dark background.
+  # drawing-light, drawing-deep: the light and the dark tone of the product color inside a drawing ("Colors").
   # primary: to decide with the landing (its main action)
   # success, warning, danger: to decide with the first form
 typography:
@@ -86,14 +90,26 @@ as a soft light behind its section. For anyone aged 13 and over, mostly on a pho
 
 ## Colors
 Dark mode only (ADR 0003). White on almost black does the work. Each app has **one** color, `product`, used
-only on its button, its costume and its light, on what is drawn inside its showcase and its demo, on its word across the page
-and on the picture of the bad day (LIT). `ring`
+only on its button, its costume, its light and its two drawings, on what is drawn inside its showcase and its demo, on its word
+across the page, on its reactions, on its dots in the rain and on the picture of the bad day (LIT). `ring`
 is the brand's own strong color and marks the keyboard focus.
 
 - `product` comes from the closest `data-app` attribute (`skills`, `lit`, `tracker`, `forum`, `creators`): a
   component never names an app's color.
 - Text on `product` is always `on-product`: white on the Forum purple is only 3.9:1.
 - Colored text on a dark background is `product-text`, never `product`: the Forum purple on a card is only 4.2:1.
+- **The tones of a drawing.** The one color of the app has a light and a dark tone, in flat areas, never a gradient. They are made from
+  `product`, so a drawing never names a color. They are for drawings only, and are not the light behind a section (`product-light`).
+
+  | Where | Light tone | Dark tone | The rest |
+  |---|---|---|---|
+  | The ten drawings | `drawing-light`: 58% product, 42% `foreground` | `drawing-deep`: 64% product, 36% `background` | white is `foreground`, with `drawing-shade` on its dark side |
+  | The same, in the opening, on the app's own color | 60% product, 40% `background` | `background` | what had the product color is `#1D1928`; `drawing-ink` is the product color; `drawing-line` is `#8D85B3` |
+  | The paint of a reaction | 52% product, 48% `foreground` | 62% product, 38% `background` | the locks that catch the light in "next step": 55% product, 45% the dark tone |
+  | The smoke of a reaction | `foreground` | 40% product, 60% `foreground` | its folds: 66% product, 34% `foreground` |
+
+  What is taken back has no product color: `drawing-line`, with `brand-outline` as its dark tone. The line around every shape of a reaction is
+  `background`.
 - `border` only divides; an outline that means something is `brand-outline`.
 
 Minimum WCAG AA contrast: 4.5:1 for normal text, 3:1 for large text, icons and outlines (`brand-outline` on
@@ -115,7 +131,10 @@ width, always at the top. From 47.5rem (760px, the `scene` breakpoint) cards
 stand side by side.
 
 From 90rem (1440px) the page has room to spare on both sides. Beside each app, one large drawing of its world on each side, half out of the
-screen, that moves slower than the page. They are decoration: hidden from a screen reader, never over the content, and gone on a smaller screen.
+screen, that moves slower than the page. Below 90rem the same two stand on the top edge of the window of the app instead, at its right end: the
+first one 5.875rem wide, the second one 3.5rem and only from 24rem (384px) up. The page keeps a free strip for them, beside the
+button or above the window. On the sides or on the window, they are decoration: hidden from a screen reader, never over a text or a control,
+never in the way of a click.
 
 ## Elevation & Depth
 The brand is flat: no gradient and no shadow on the logo, the Oki or a button. Two exceptions, both from the
@@ -163,7 +182,8 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   Focus there is dark too: yellow does not show on orange. Five buttons choose the app, always with its name. In Anime a line goes around the
   chosen one. Everything fits in the first screen of a phone, with the bars of the browser there: the Oki takes the height that is left.
 - **The Okis together:** the five of them, behind one tilted band with a word per app, each on the color of its app.
-- **Rain:** the end of the page. The Okis and their things fall on the footer and pile up. It has its own place and never covers a text.
+- **Rain:** the end of the page. The five Okis stand on the footer, in every mode. In Anime their things fall on them and pile up, once the
+  person got to the floor and stopped. It has its own place and never covers a text.
 - **Words across the page:** one word per app, only the outline, in the app's color. Once per page, and only a drawing:
   10% of the width of the screen, from 3rem to 8rem.
 - **Logo:** the "O" with eyes, then "KIN" in Unbounded 800 and "CLUB" in 300. The "O" is 0.78 of the font
@@ -188,9 +208,27 @@ the blink) and **Paused** (nothing). With `prefers-reduced-motion` the page star
 choice, on this page, turns motion on. Interface transitions: 150 to 250 ms, only in Anime.
 
 Motion is quick and has weight: a demo falls and lands in 400 ms, with a word and dust; a pressed button squashes; a card
-lifts under the mouse; a bar goes a little past its place and comes back. A reaction is over in 0.9 s (an unlock, 1.2 s),
-at 24 drawings a second. It is drawn with round shapes only (a cloud, rings, drops, bubbles, round tails), in one layer and in flat colors:
-no spikes, stars or triangles. Under a shape that moves, the place it left still answers to the mouse.
+lifts under the mouse; a bar goes a little past its place and comes back. Under a shape that moves, the place it left still answers
+to the mouse.
+
+A reaction is painted with a brush, at 24 drawings a second, and its size says how big the thing was:
+
+| Kind | When | What is drawn | Word | Over in |
+|---|---|---|---|---|
+| `save`, small | something is added or saved | a line under the control, a few drops, one puff | none | 0.65 s |
+| `complete`, good | something is done | one stroke around the control, drops, smoke | yes | 1 s |
+| `unlock`, big | a level, a prize | a wide stroke behind, one around, a lot of smoke, the two things of the app in the air | yes, the largest | 1.45 s |
+| `next` | the next step | a wide stroke to the right; the dust of the start stays behind | yes | 0.9 s |
+| `undo` | something is taken back | the stroke goes back, in gray, and the paint runs down | yes, muted | 0.9 s |
+| `land` | a demo hits the ground | dust from the two bottom corners of the screen | yes | 0.9 s |
+
+- **Strokes, smoke and drops** have two flat tones and a dark line around them. The thin ends of a stroke are allowed; a star or a spike is
+  not. Nothing fades: a shape leaves by getting smaller or thinner.
+- **The control takes part:** it leans with the stroke and grows (in an undo it shrinks, in "next step" it also runs to the right), and a spring
+  brings it back in 0.62 s. It gets at most 21px wider on each side, and an edge leans about 10px at most.
+- **The white flash of the hit** is only in `complete` (0.09 s) and `unlock` (0.15 s). A control with no background of its own does not turn
+  white: the first drawings of its stroke do.
+- **The text of the control stays clear** the whole time: nothing is ever drawn over it, not even the word.
 
 ## Voice and tone
 Short, warm and concrete, with no hype and no promise of a date. In Portuguese the brand is masculine ("o
@@ -215,6 +253,8 @@ value.
 | `colors.<name>` | `--color-<name>` | `bg-<name>`, `text-<name>`, `stroke-<name>`, `fill-<name>` |
 | `colors.product-<app>` | `--color-product`, set by `[data-app="<app>"]` | `bg-product`, `stroke-product`, `fill-product` |
 | `colors.product-text` | `--color-product-text`, mixed under each `[data-app]` | `text-product-text` |
+| `drawing-light`, `drawing-deep` | `--color-drawing-light`, `--color-drawing-deep`, mixed under each `[data-app]`; `opening.css` has its own | `fill-drawing-light`, `fill-drawing-deep`, `stroke-drawing-deep` |
+| `colors.drawing-shade`, `colors.drawing-line`, `colors.drawing-ink` | `--color-drawing-shade`, `--color-drawing-line`, `--color-drawing-ink` | `fill-drawing-shade`, `stroke-drawing-line`, `fill-drawing-ink`, `stroke-drawing-ink` |
 | `typography.caption` | `--text-xs` (0.75rem) | `text-xs` |
 | `typography.ui` | `--text-sm` (0.875rem) | `text-sm` |
 | `typography.body` | `--text-base` (1rem) | `text-base` |
@@ -249,6 +289,8 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
 - What answers to the mouse needs an answer for the finger too (2026-12-23, spec 009): on a touch screen the eyes of the Okis
   follow the page.
 - Pointed shapes in two layers made the answer to a click look heavy (2026-12-23, spec 010): round shapes, one layer.
+  Replaced by spec 011 (2026-12-24): strokes, smoke and drops have two tones and a dark line, and a stroke may end thin. Still no star and
+  no spike.
 - Two bands of words moving on the same screen are too much (2026-12-23, spec 010): one band per screen.
 - A line that shows the time goes around the whole shape it marks (2026-12-23, spec 010): on one side only, with a border on all
   four, it seemed to stop before the end.
@@ -256,3 +298,7 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
 - Good ideas do not have to compete (2026-12-24, spec 010): three openings, each in a place of its own on the page, made it
   more alive than any one of them alone. One idea per screen, several per page.
 - The shadow of an Oki is on the ground, behind it (2026-12-24, spec 010).
+- The first shape of a reaction is never the outline of the button (2026-12-24, spec 011): a copy of the button that grows looks like an
+  effect of the interface, not like something drawn by hand.
+- What happens once waits until the person can see all of it (2026-12-24, spec 011): the rain started before the person got to the end
+  of the page, and most people missed it.

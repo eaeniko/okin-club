@@ -104,6 +104,13 @@ Security and data: not applicable, no trigger (static page; drawings and motion;
   most 10 px; "next step" runs at most half of the free space on its right; a control with no background of its own (a task, the votes) does not turn white,
   the first drawings of its stroke do; the controls are erased from the drawing last, in the shape they have at that moment, so not even the word covers them; the label
   of the gain comes and goes by its size; the dust of a landing is nine lumps of very different sizes in each corner, up to 1.7 times larger on a wide screen.
+- **The text of the "Try" button never breaks because of the things on the window:** where they do not fit beside it, they stand in a free strip above
+  the window. A button in two lines would cost more than a little height.
+- **The side shift at the start of their fall changes with the width:** none on a phone, 18 px from 768 px, the other way from 1024 px, where the window
+  comes from the side too. The page must never get wider.
+- **In the rain, the size of an Oki follows the width of the screen** (at most 16.5% of it), so that the five stand side by side from 320 px up. An Oki on
+  its way up weighs more, so that what falls does not stop its hop. The tap of a finger is never a drag: the browser may move the click to the
+  middle of what was touched, and the hop would be lost.
 
 ## Not proven yet
 - A real phone, above all a slow one, and a screen reader (P-036).
