@@ -26,34 +26,6 @@ const SNAP = { overshoot: 0.12, peak: 0.28 };
 export function snapOut(part: number) {
   const { overshoot, peak } = SNAP;
   if (part < peak) return (1 + overshoot) * easeOut(progress(part, 0, peak));
-  return 1 + overshoot * (1 - (part - peak) / (1 - peak)) ** CUBE;
-}
-
-type StrokeTimes = Readonly<{ runS: number; dryStartS: number; dryS: number }>;
-
-// The brush runs from the start of the reaction; later the paint leaves, from its first end to the last one.
-export function spanStroke(
-  time: number,
-  { runS, dryStartS, dryS }: StrokeTimes,
-) {
-  return {
-    from: easeOut(progress(time, dryStartS, dryS)),
-    to: easeOut(progress(time, 0, runS)),
-  };
-}
-
-type PuffTimes = Readonly<{
-  startS: number;
-  growS: number;
-  holdS: number;
-  leaveS: number;
-}>;
-
-// How large a lump of smoke is, in parts of its size: out at once, and later smaller until it is gone.
-export function scalePuff(
-  time: number,
-  { startS, growS, holdS, leaveS }: PuffTimes,
-) {
-  const grow = snapOut(progress(time, startS, growS));
-  return grow * (1 - progress(time, holdS, leaveS));
+  const settling = overshoot * (1 - (part - peak) / (1 - peak)) ** CUBE;
+  return Math.max(0, 1 + settling);
 }

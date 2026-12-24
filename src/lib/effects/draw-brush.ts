@@ -1,4 +1,4 @@
-import { clamp } from "./reaction-timing";
+import { clamp, easeOut, progress } from "./reaction-timing";
 import {
   fillInked,
   noise,
@@ -41,15 +41,17 @@ export function pathAround(
   };
 }
 
-const LINE = { length: 1.12, gap: 11, bend: -5, bendTurn: 3, slope: 6 };
+// How far under the control something small is painted.
+export const UNDER_GAP = 11;
+const LINE = { length: 1.12, bend: -5, bendTurn: 3, slope: 6 };
 
-// One line under the control, as who ticks it.
+// One line under the control, like a tick under a finished item.
 export function pathUnder({ button }: ShapeScene): StrokePath {
   return (part) => ({
     x: (part - 1 / 2) * button.width * LINE.length,
     y:
       button.height / 2 +
-      LINE.gap +
+      UNDER_GAP +
       Math.sin(part * LINE.bendTurn) * LINE.bend +
       LINE.slope * (1 - part),
   });
@@ -57,6 +59,19 @@ export function pathUnder({ button }: ShapeScene): StrokePath {
 
 // What is painted of a path: the paint starts at "from", and the brush is at "to".
 type StrokeSpan = Readonly<{ from: number; to: number }>;
+type StrokeTimes = Readonly<{ runS: number; dryStartS: number; dryS: number }>;
+
+// The brush runs from the start of the reaction; later the paint leaves, from its first end to the last one.
+export function spanStroke(
+  time: number,
+  { runS, dryStartS, dryS }: StrokeTimes,
+): StrokeSpan {
+  return {
+    from: easeOut(progress(time, dryStartS, dryS)),
+    to: easeOut(progress(time, 0, runS)),
+  };
+}
+
 type Stroke = StrokeSpan &
   Readonly<{
     width: number;
@@ -241,7 +256,7 @@ const LOCKS = {
 };
 const LOCK_NOISE = { body: 900, end: 930 };
 // The locks that catch the light: near one side, with a gap between them.
-const LIT_LOCKS = { first: 2, end: 0.42, gap: 4 };
+const LIT_LOCKS = { first: 2, end: 0.42, skipped: 4 };
 
 function traceLock(
   { from, to, length, width }: WideStroke,
@@ -303,8 +318,8 @@ export function drawWideStroke(
     const lock = traceLock(stroke, seed, { index, count });
     if (lock.length === 0) continue;
     traceShape(all, lock);
-    const { first, end, gap } = LIT_LOCKS;
-    if (index >= first && index < count * end && index !== gap)
+    const { first, end, skipped } = LIT_LOCKS;
+    if (index >= first && index < count * end && index !== skipped)
       traceShape(lit, lock);
   }
   ctx.save();

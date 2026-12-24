@@ -1,6 +1,5 @@
-import { clamp, easeOut, progress, scalePuff } from "./reaction-timing";
+import { easeOut, progress, snapOut } from "./reaction-timing";
 import {
-  fillCircle,
   fillInked,
   FULL_TURN,
   INK_WIDTH,
@@ -11,7 +10,8 @@ import {
   type ShapeScene,
 } from "./shape-primitives";
 
-type Puff = Point & Readonly<{ radius: number; seed: number; turn: number }>;
+export type Puff = Point &
+  Readonly<{ radius: number; seed: number; turn: number }>;
 type SmokeTones = Pick<
   ReactionTones,
   "ink" | "smoke" | "smokeShade" | "smokeFold"
@@ -84,16 +84,36 @@ export function drawPuff(ctx: Canvas, puff: Puff, tones: SmokeTones) {
   ctx.save();
   ctx.clip(path);
   ctx.fillStyle = tones.smoke;
+  ctx.beginPath();
   for (const lobe of lobes) {
     const lightX = lobe.x - lobe.radius * LIGHT.left;
     const lightY = lobe.y - lobe.radius * LIGHT.up;
-    fillCircle(ctx, { x: lightX, y: lightY }, lobe.radius * LIGHT.size);
+    const lightRadius = lobe.radius * LIGHT.size;
+    ctx.moveTo(lightX + lightRadius, lightY);
+    ctx.arc(lightX, lightY, lightRadius, 0, FULL_TURN);
   }
+  ctx.fill();
   ctx.restore();
   if (radius < PUFF.foldFromRadius) return;
   ctx.lineWidth = line * PUFF.foldLine;
   ctx.strokeStyle = tones.smokeFold;
   drawFolds(ctx, puff);
+}
+
+type PuffTimes = Readonly<{
+  startS: number;
+  growS: number;
+  leaveStartS: number;
+  leaveS: number;
+}>;
+
+// How large a lump of smoke is, in parts of its size: out at once, and later smaller until it is gone.
+export function scalePuff(
+  time: number,
+  { startS, growS, leaveStartS, leaveS }: PuffTimes,
+) {
+  const grow = snapOut(progress(time, startS, growS));
+  return grow * (1 - progress(time, leaveStartS, leaveS));
 }
 
 type Clouds = Readonly<{
@@ -103,7 +123,7 @@ type Clouds = Readonly<{
   far: number;
   size: number;
   startS: number;
-  holdS: number;
+  leaveStartS: number;
   lift: number;
 }>;
 const CLOUDS = {
@@ -118,9 +138,9 @@ const CLOUDS = {
   growS: 0.2,
   largest: 1.3,
   shrink: 0.8,
-  size: 0.75,
+  sizeFactor: 0.75,
   sizeJitter: 0.5,
-  holdJitterS: 0.14,
+  leaveJitterS: 0.14,
   leaveS: 0.42,
   turn: 0.4,
 };
@@ -134,7 +154,7 @@ export function drawClouds(
   clouds: Clouds,
 ) {
   const { button, seed, tones } = scene;
-  const { count, near, far, size, startS, holdS, lift } = clouds;
+  const { count, near, far, size, startS, leaveStartS, lift } = clouds;
   const go = easeOut(progress(time, startS, CLOUDS.travelS));
   for (let index = 0; index < count; index += 1) {
     const chance = noise(seed, index + CLOUD_NOISE.angle);
@@ -150,7 +170,7 @@ export function drawClouds(
     const scale = scalePuff(time, {
       ...CLOUDS,
       startS,
-      holdS: holdS + CLOUDS.holdJitterS * chance,
+      leaveStartS: leaveStartS + CLOUDS.leaveJitterS * chance,
     });
     const puff = {
       x: side * Math.cos(angle) * (button.width / 2 + reach),
@@ -160,7 +180,7 @@ export function drawClouds(
       radius:
         size *
         (CLOUDS.largest - (CLOUDS.shrink * index) / count) *
-        (CLOUDS.size + CLOUDS.sizeJitter * sizeChance) *
+        (CLOUDS.sizeFactor + CLOUDS.sizeJitter * sizeChance) *
         scale,
       seed: seed + index,
       turn: side * (CLOUDS.turn + chance) * go,
@@ -169,153 +189,91 @@ export function drawClouds(
   }
 }
 
-const START_DUST = {
-  count: 6,
-  size: 20,
-  startS: 0.02,
-  gapS: 0.025,
-  travelS: 0.62,
-  growS: 0.2,
-  holdS: 0.28,
-  holdGapS: 0.05,
-  leaveS: 0.36,
-  inset: 8,
-  near: 6,
-  far: 20,
-  farJitter: 62,
-  spacing: 5,
-  rows: 3,
-  floor: 0.5,
-  rowHeight: 0.34,
-  rise: 6,
-  riseJitter: 20,
-  largest: 1.15,
-  shrink: 0.14,
-  sizeStart: 0.8,
-  sizeJitter: 0.4,
-  turn: -1.1,
+const SAVE_PUFF = {
+  startX: 0.46,
+  startY: 8,
+  left: 16,
+  up: 6,
+  radius: 12,
+  travelStartS: 0.05,
+  travelS: 0.45,
+  startS: 0.04,
+  growS: 0.18,
+  leaveStartS: 0.22,
+  leaveS: 0.32,
+  turn: -0.6,
 };
-const START_DUST_NOISE = { rise: 610, travel: 630 };
 
-// Everything runs to the right, and the dust of the start stays behind.
-export function drawStartDust(ctx: Canvas, scene: ShapeScene, time: number) {
-  const { button, seed, tones } = scene;
-  const dust = START_DUST;
-  for (let index = 0; index < dust.count; index += 1) {
-    const chance = noise(seed, index + START_DUST_NOISE.rise);
-    const travelChance = noise(seed, index + START_DUST_NOISE.travel);
-    const startS = dust.startS + dust.gapS * index;
-    const go = easeOut(progress(time, startS, dust.travelS));
-    const travel = dust.near + (dust.far + dust.farJitter * travelChance) * go;
-    const rowY = dust.floor - dust.rowHeight * (index % dust.rows);
-    const scale = scalePuff(time, {
-      ...dust,
-      startS,
-      holdS: dust.holdS + dust.holdGapS * index,
-    });
-    const puff = {
-      x: -button.width / 2 + dust.inset - travel - index * dust.spacing,
-      y:
-        button.height * rowY - (dust.rise + dust.riseJitter * chance) * go ** 2,
-      radius:
-        dust.size *
-        (dust.largest - dust.shrink * index) *
-        (dust.sizeStart + dust.sizeJitter * chance) *
-        scale,
-      seed: seed + index,
-      turn: dust.turn * go,
-    };
-    drawPuff(ctx, puff, tones);
-  }
-}
-
-const GROUND_DUST = {
-  count: 9,
-  // The numbers below are for a screen up to this wide; on a wider one the dust is larger, up to a limit.
-  screenWidth: 760,
-  largestScale: 1.7,
-  waves: 4,
-  waveGapS: 0.01,
-  travelS: 0.75,
-  growS: 0.2,
-  holdS: 0.24,
-  holdJitterS: 0.24,
-  leaveS: 0.4,
-  startX: -12,
-  travel: 18,
-  far: 165,
-  farStart: 0.65,
-  farJitter: 0.5,
-  startY: -2,
-  rise: 8,
-  high: 64,
-  highShrink: 34,
-  lowness: 1.4,
-  // One lump in three is large.
-  largeEvery: 3,
-  large: 37,
-  largeShrink: 13,
-  small: 17,
-  smallJitter: 9,
-  turn: 0.3,
-  turnJitter: 1.2,
-};
-const GROUND_DUST_NOISE = { side: 20, travel: 700, height: 740, size: 780 };
-
-function placeGroundPuff(
-  seed: number,
+export function drawSavePuff(
+  ctx: Canvas,
+  { button, seed, tones }: ShapeScene,
   time: number,
-  {
-    side,
-    index,
-    scale,
-  }: Readonly<{ side: number; index: number; scale: number }>,
-): Puff {
-  const dust = GROUND_DUST;
-  const place = index + side * GROUND_DUST_NOISE.side;
-  const chance = noise(seed, place + GROUND_DUST_NOISE.travel);
-  const heightChance = noise(seed, place + GROUND_DUST_NOISE.height);
-  const sizeChance = noise(seed, place + GROUND_DUST_NOISE.size);
-  const far = index / (dust.count - 1);
-  const startS = dust.waveGapS * (index % dust.waves);
-  const go = easeOut(progress(time, startS, dust.travelS));
-  const travel =
-    dust.travel + dust.far * far * (dust.farStart + dust.farJitter * chance);
-  const rise =
-    dust.rise +
-    (dust.high - dust.highShrink * far) * heightChance ** dust.lowness;
-  const size =
-    index % dust.largeEvery === 0
-      ? dust.large - dust.largeShrink * far
-      : dust.small + dust.smallJitter * sizeChance;
-  const life = {
-    ...dust,
-    startS,
-    holdS: dust.holdS + dust.holdJitterS * chance,
-  };
-  return {
-    x: -side * (dust.startX + travel * go) * scale,
-    y: -(dust.startY + rise * go) * scale,
-    radius: size * scale * scalePuff(time, life),
-    seed: seed + index,
-    turn: -side * (dust.turn + dust.turnJitter * chance) * go,
-  };
+) {
+  const puff = SAVE_PUFF;
+  const go = easeOut(progress(time, puff.travelStartS, puff.travelS));
+  drawPuff(
+    ctx,
+    {
+      x: -button.width * puff.startX - puff.left * go,
+      y: button.height / 2 + puff.startY - puff.up * go,
+      radius: puff.radius * scalePuff(time, puff),
+      seed,
+      turn: puff.turn * go,
+    },
+    tones,
+  );
 }
 
-// The app hits the ground: the dust leaves the two bottom corners of the screen. Large lumps at the corner and
-// behind, small ones ahead and at any height.
-export function drawGroundDust(ctx: Canvas, scene: ShapeScene, time: number) {
-  const { button, screen, seed, tones } = scene;
-  const { count, screenWidth, largestScale } = GROUND_DUST;
-  const scale = clamp(screen.width / screenWidth, 1, largestScale);
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.translate(
-      (side < 0 ? 0 : screen.width) - (button.x + button.width / 2),
-      screen.height - (button.y + button.height / 2),
-    );
-    for (let index = 0; index < count; index += 1)
-      drawPuff(ctx, placeGroundPuff(seed, time, { side, index, scale }), tones);
-    ctx.restore();
+const UNDO_PUFFS = {
+  count: 3,
+  startS: 0.2,
+  gapS: 0.07,
+  lifeS: 0.54,
+  startX: 0.42,
+  spacing: 0.08,
+  left: 8,
+  leftStep: 14,
+  startY: 0.3,
+  up: 20,
+  upStep: 6,
+  radius: 17,
+  radiusStep: 4,
+  growSpeed: 2.6,
+  leaveStart: 0.45,
+  leave: 0.55,
+  turn: -1.4,
+};
+
+// The gray breath of something taken back.
+export function drawUndoPuffs(
+  ctx: Canvas,
+  { button, seed, tones }: ShapeScene,
+  time: number,
+) {
+  const puffs = UNDO_PUFFS;
+  const smoke = {
+    ink: tones.ink,
+    smoke: tones.gray,
+    smokeShade: tones.grayShade,
+    smokeFold: tones.grayFold,
+  };
+  for (let index = 0; index < puffs.count; index += 1) {
+    const startS = puffs.startS + puffs.gapS * index;
+    const part = progress(time, startS, puffs.lifeS);
+    const puff = {
+      x:
+        -button.width * (puffs.startX + puffs.spacing * index) -
+        (puffs.left + puffs.leftStep * index) * part,
+      y:
+        button.height * puffs.startY -
+        (puffs.up - puffs.upStep * index) * easeOut(part),
+      radius:
+        (puffs.radius - puffs.radiusStep * index) *
+        snapOut(part * puffs.growSpeed) *
+        (1 - progress(part, puffs.leaveStart, puffs.leave)),
+      seed: seed + index,
+      turn: puffs.turn * part,
+    };
+    drawPuff(ctx, puff, smoke);
   }
 }

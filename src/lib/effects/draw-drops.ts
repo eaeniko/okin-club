@@ -80,7 +80,7 @@ const SPRAY = {
   // Never quite the end of the path, which the brush takes too long to reach.
   end: 0.98,
   ahead: 0.01,
-  speed: 0.35,
+  speedFactor: 0.35,
   speedJitter: 0.8,
   flat: 0.7,
   awayX: 0.55,
@@ -88,13 +88,12 @@ const SPRAY = {
   jump: 40,
   // Half of the pull down, in pixels for each second squared.
   fall: 420,
-  size: 0.35,
+  sizeFactor: 0.35,
   sizeJitter: 1.1,
   leaveStart: 0.45,
   leave: 0.55,
   tail: 1.6,
   tailJitter: 3.4,
-  // One drop in four is white.
   whiteEvery: 4,
 };
 const SPRAY_NOISE = { place: 20, speed: 44, size: 66 };
@@ -110,7 +109,7 @@ function findSpeed(
     : path(part + SPRAY.ahead);
   const length = Math.hypot(next.x - start.x, next.y - start.y) || 1;
   const away = Math.hypot(start.x, start.y) || 1;
-  const run = speed * (SPRAY.speed + SPRAY.speedJitter * chances.speed);
+  const run = speed * (SPRAY.speedFactor + SPRAY.speedJitter * chances.speed);
   const push = (speed * chances.size) / away;
   return {
     x: ((next.x - start.x) / length) * run + start.x * push * SPRAY.awayX,
@@ -149,7 +148,7 @@ export function drawSpray(
       y: start.y + speed.y * age + SPRAY.fall * age ** 2,
       radius:
         size *
-        (SPRAY.size + SPRAY.sizeJitter * chances.size ** 2) *
+        (SPRAY.sizeFactor + SPRAY.sizeJitter * chances.size ** 2) *
         (1 - leave),
       angle: Math.atan2(speed.y + 2 * SPRAY.fall * age, speed.x),
       tail:
