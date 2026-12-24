@@ -1,6 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { chooseMode } from "./effects-panel";
-import { waitFrames } from "./wait-frames";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -14,6 +13,12 @@ const PHONE = { width: 390, height: 780 };
 const SETTLED = { timeout: 25_000 };
 // A round thing pressed by the ones above it goes a little into the ground.
 const DEEPEST = -5;
+// The pit is about 380 px high, and the pile at rest goes up to 260.
+const PILE_TOP = 300;
+// A touch makes an Oki go up from 27 to 147 px. Left alone, it moves up to 4.
+const RISE_PX = 15;
+// How far below the center of an Oki the tests touch it.
+const LOWEST_TOUCH_PX = 16;
 
 const goToTheEnd = (page: Page) =>
   page.evaluate(() => {
@@ -38,7 +43,7 @@ async function waitForThePile(page: Page) {
     expect(heights.length).toBeGreaterThan(APP_COUNT);
     for (const height of heights) {
       expect(height).toBeGreaterThan(DEEPEST);
-      expect(height).toBeLessThan(260);
+      expect(height).toBeLessThan(PILE_TOP);
     }
   }).toPass(SETTLED);
 }
@@ -153,107 +158,162 @@ test("spec 010, AC-16: the button makes it rain again", async ({ page }) => {
 
   await page.getByRole("button", { name: RAIN_AGAIN }).click();
 
-  const highest = Math.max(...(await readHeights(page, BODIES)));
-  expect(highest).toBeGreaterThan(300);
+  await expect
+    .poll(
+      async () => {
+        const heights = await readHeights(page, BODIES);
+        return heights.filter((height) => height > PILE_TOP).length;
+      },
+      { intervals: [20] },
+    )
+    // Not one or two, which would only be hopping.
+    .toBeGreaterThan(2 * APP_COUNT);
   await waitForThePile(page);
 });
-
-// The one nothing lies on: under the pile an Oki can hardly move.
-async function findHighestOki(page: Page) {
-  const tops = await page
-    .locator(FALLING_OKIS)
-    .evaluateAll((all) => all.map((oki) => oki.getBoundingClientRect().top));
-  return page.locator(FALLING_OKIS).nth(tops.indexOf(Math.min(...tops)));
-}
 
 async function readCenter(oki: Locator) {
   const box = await oki.boundingBox();
   if (!box) throw new Error("No Oki in the pile");
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
+const distanceTo = async (oki: Locator, place: { x: number; y: number }) => {
+  const center = await readCenter(oki);
+  return Math.hypot(center.x - place.x, center.y - place.y);
+};
 
-// How high it goes right after the touch: the hop an Oki makes by itself comes every few seconds, and not now.
-async function readRise(
+// Time only goes on when the test says so: neither a slow machine nor an Oki that hops by itself changes what a touch did.
+async function stopTimeAtTheEnd(page: Page) {
+  await page.clock.install();
+  await page.goto("/");
+  await goToTheEnd(page);
+  await waitForThePile(page);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
+  await page.clock.runFor(10_000);
+}
+
+// One with nothing above it, as under the pile an Oki can hardly move, and that no button in the corners covers.
+async function findFreeOki(page: Page) {
+  const okis = page.locator(FALLING_OKIS);
+  const findPlace = () =>
+    okis.evaluateAll(
+      (all, { everything, lowest }) => {
+        const read = (element: Element) => {
+          const { left, top, width, height } = element.getBoundingClientRect();
+          return { x: left + width / 2, y: top + height / 2, width };
+        };
+        const others = [...document.querySelectorAll(everything)];
+        return all.findIndex((oki) => {
+          const { x, y, width } = read(oki);
+          const isUnder = others.some((other) => {
+            const above = read(other);
+            // They are round: one that only leans on its side is out of the way.
+            const reach = 0.35 * (width + above.width);
+            return (
+              other !== oki && above.y < y && Math.abs(above.x - x) < reach
+            );
+          });
+          const isUncovered = [y, y + lowest].every((height) =>
+            oki.contains(document.elementFromPoint(x, height)),
+          );
+          return !isUnder && isUncovered;
+        });
+      },
+      { everything: BODIES, lowest: LOWEST_TOUCH_PX },
+    );
+
+  let place = await findPlace();
+  // Each rain falls in its own way: with none free, another one.
+  for (let rain = 0; place < 0 && rain < 30; rain += 1) {
+    await page.getByRole("button", { name: RAIN_AGAIN }).click();
+    await expect(page.locator(BODIES).first().locator("..")).toBeInViewport();
+    await page.clock.runFor(10_000);
+    place = await findPlace();
+  }
+  expect(place).toBeGreaterThanOrEqual(0);
+  return okis.nth(place);
+}
+
+// A little at a time: what the mouse or the finger did may take a moment to reach the page.
+const goOn = async (page: Page, look: () => Promise<number>) => {
+  await page.clock.runFor(50);
+  return look();
+};
+
+async function expectToRise(
   page: Page,
   touch: (left: number, top: number) => Promise<void>,
 ) {
-  const oki = await findHighestOki(page);
+  const oki = await findFreeOki(page);
   const before = await readCenter(oki);
   await touch(before.x, before.y);
-  let rise = 0;
-  for (let look = 0; look < 12; look += 1) {
-    rise = Math.max(rise, before.y - (await readCenter(oki)).y);
-    await waitFrames(page, 1);
-  }
-  return rise;
+  await expect
+    .poll(() => goOn(page, async () => before.y - (await readCenter(oki)).y))
+    .toBeGreaterThan(RISE_PX);
 }
 
 test("spec 010, AC-16: the mouse holds an Oki and throws it", async ({
   page,
 }) => {
-  await page.goto("/");
-  await goToTheEnd(page);
-  await waitForThePile(page);
-  const oki = await findHighestOki(page);
-
+  await stopTimeAtTheEnd(page);
+  const oki = await findFreeOki(page);
   const before = await readCenter(oki);
+  const hand = { x: before.x, y: before.y - 100 };
+
   await page.mouse.move(before.x, before.y);
   await page.mouse.down();
-  await page.mouse.move(before.x, before.y - 160, { steps: 8 });
+  await page.mouse.move(hand.x, hand.y, { steps: 8 });
   await expect
-    .poll(async () => (await readCenter(oki)).y)
-    .toBeLessThan(before.y - 80);
+    .poll(() => goOn(page, () => distanceTo(oki, hand)))
+    .toBeLessThan(20);
+  // It stays in the hand: a hop would be on the way down by now.
+  await page.clock.runFor(700);
+  expect(await distanceTo(oki, hand)).toBeLessThan(20);
+
   await page.mouse.up();
-  await waitForThePile(page);
+  const away = { x: hand.x + (hand.x > 640 ? -300 : 300), y: hand.y };
+  await page.mouse.move(away.x, away.y);
+  await expect
+    .poll(() => goOn(page, async () => (await readCenter(oki)).y))
+    .toBeGreaterThan(hand.y + 5);
+  // Let go, it no longer follows the mouse.
+  await page.clock.runFor(700);
+  expect(await distanceTo(oki, away)).toBeGreaterThan(150);
 });
 
-test("spec 010, AC-16: a click makes an Oki hop, and the right button does not hold it", async ({
+test("spec 010, AC-16: a click makes an Oki hop", async ({ page }) => {
+  await stopTimeAtTheEnd(page);
+
+  await expectToRise(page, (left, top) => page.mouse.click(left, top));
+});
+
+test("spec 010, AC-16: the right button does not hold an Oki", async ({
   page,
 }) => {
-  await page.goto("/");
-  await goToTheEnd(page);
-  await waitForThePile(page);
-
-  await expect
-    .poll(() => readRise(page, (left, top) => page.mouse.click(left, top)))
-    .toBeGreaterThan(40);
-
-  await waitForThePile(page);
-  const oki = await findHighestOki(page);
+  await stopTimeAtTheEnd(page);
+  const oki = await findFreeOki(page);
   const before = await readCenter(oki);
+
   await page.mouse.move(before.x, before.y);
   await page.mouse.down({ button: "right" });
-  await page.mouse.move(before.x, before.y - 200, { steps: 4 });
-  await waitFrames(page, 30);
-  expect(before.y - (await readCenter(oki)).y).toBeLessThan(150);
+  await page.mouse.move(before.x, before.y - 100, { steps: 4 });
+  // Longer than an Oki in the hand takes to get there.
+  for (let look = 0; look < 10; look += 1)
+    await goOn(page, () => distanceTo(oki, before));
+
+  expect(before.y - (await readCenter(oki)).y).toBeLessThan(60);
   await page.mouse.up({ button: "right" });
 });
 
 test("spec 010, AC-16: the mouse pushes what it passes over, without pressing", async ({
   page,
 }) => {
-  await page.goto("/");
-  await goToTheEnd(page);
-  await waitForThePile(page);
-  const readPlaces = () =>
-    page
-      .locator(BODIES)
-      .evaluateAll((bodies) =>
-        bodies.map((body) => body.getBoundingClientRect().x),
-      );
-  const pit = await page.locator(BODIES).first().locator("..").boundingBox();
-  if (!pit) throw new Error("No pit");
-  const before = await readPlaces();
+  await stopTimeAtTheEnd(page);
 
-  const height = pit.y + pit.height - 60;
-  await page.mouse.move(pit.x + 40, height);
-  await page.mouse.move(pit.x + pit.width - 40, height, { steps: 25 });
-
-  const after = await readPlaces();
-  const moved = after.filter(
-    (place, order) => Math.abs(place - (before[order] ?? place)) > 15,
-  );
-  expect(moved.length).toBeGreaterThan(3);
+  await expectToRise(page, async (left, top) => {
+    // From below: above it there is nothing in the way.
+    for (let move = 0; move < 10; move += 1)
+      await page.mouse.move(left, top + LOWEST_TOUCH_PX - (move % 2));
+  });
 });
 
 test("spec 010, AC-16: turning the phone gives everything its new size, and it stays on the footer", async ({
@@ -296,20 +356,14 @@ test.describe("on a touch screen", () => {
   test("spec 010, AC-16: a finger makes an Oki hop, and still scrolls the page", async ({
     page,
   }) => {
-    await page.goto("/");
-    await goToTheEnd(page);
-    await waitForThePile(page);
+    await stopTimeAtTheEnd(page);
     const okis = page.locator(FALLING_OKIS);
     await expect(okis.first().locator("..")).toHaveCSS(
       "touch-action",
       "manipulation",
     );
 
-    await expect
-      .poll(() =>
-        readRise(page, (left, top) => page.touchscreen.tap(left, top)),
-      )
-      .toBeGreaterThan(40);
+    await expectToRise(page, (left, top) => page.touchscreen.tap(left, top));
   });
 });
 
