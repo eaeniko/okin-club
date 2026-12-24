@@ -90,6 +90,7 @@ Security and data: not applicable, no trigger (static page; drawings and motion;
 - **Drawings with volume, not an outline or a giant one (owner):** they hold up both at 50 px and at 250 px.
 - **Longer than the rule of spec 003** (0.9 s, and 1.2 s for an unlock): the hit is over in 0.15 s, and only what is left in the air takes longer. These
   are the times the owner saw and approved.
+- **The light tone of two drawings is white, not the color of the app:** the open book and the popcorn, as on the page the owner approved (AC-9 holds for the other eight).
 - **24 drawings a second, as today.** The private page draws as fast as the screen does. If the preview looks less smooth than that page, the owner
   decides there.
 - **The Okis wait in place of an empty floor:** whoever stops halfway sees something complete, and the start becomes a surprise for them too.

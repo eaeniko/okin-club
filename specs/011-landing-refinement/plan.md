@@ -143,8 +143,8 @@ No code of the site. **The owner looks before Task 2 starts.**
   tests `drawings/drawings.test.tsx`, `tests/e2e/drawings.spec.ts` (new).
 - **Produces:** `DRAWING_ORDERS = [0, 1] as const`; `type DrawingOrder`; `drawingFile(app: AppId, order: DrawingOrder): string` → `/drawings/lit-0.svg`; `<DrawingSheet />`;
   `<AppDrawing app order />` with the props of today, now one `<use href="#drawing-lit-0">` in a `viewBox` of 200.
-- [ ] Tokens in `@theme`: `drawing-shade #cdc7e6`, `drawing-line #a39bc8` (Task 3), `drawing-ink #14121f`. Under `[data-app]:not([data-app="base"])`, beside `product-text`: `product-light` (58% of the color, the rest
-  `foreground`) and `product-deep` (64%, the rest `background`). `.opening-ink`, on the color of the app: product `#1d1928`, light 60% of the color with `background`, deep `background`, ink the color of the app, line `#8d85b3`. The costume of the Oki has the same class:
+- [ ] Tokens in `@theme`: `drawing-shade #cdc7e6`, `drawing-line #a39bc8` (Task 3), `drawing-ink #14121f`. Under `[data-app]:not([data-app="base"])`, beside `product-text`: `drawing-light` (58% of the color, the rest
+  `foreground`) and `drawing-deep` (64%, the rest `background`). `.opening-ink`, on the color of the app: product `#1d1928`, light 60% of the color with `background`, deep `background`, ink the color of the app, line `#8d85b3`. The costume of the Oki has the same class:
   its `product` stays `background`, so the drawings get a class of their own there.
 - [ ] Failing tests:
   - For each of the ten: the drawing, with every color class changed to the `fill` or `stroke` of that app, matches its file (`toMatchFileSnapshot`, with a path from the test's own folder); `pnpm test -u` writes the files. The file has `width` and
