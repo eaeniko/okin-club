@@ -60,7 +60,7 @@ No code of the site. **The owner looks before Task 2 starts.**
 - [x] The controls without a background of their own (row of LIT, votes) cannot turn white: there, the first drawings of the stroke are white instead.
 - [x] Check with a script at the three widths: nothing painted over the name, no sideways scroll, no error. 30 cases, 0 px over a control; the same check on a
   version without the erased control fails in 10 of 10.
-- [ ] Give the owner the link. Write the numbers that changed under "Decisions" of the spec; commit `docs(specs): ...`.
+- [x] Give the owner the link (approved on 2026-12-24). Write the numbers that changed under "Decisions" of the spec; commit `docs(specs): ...`.
 
 ### Task 2: kinds, times and words (AC-1, AC-5, AC-8)
 - **Files:** `reaction-kinds.ts`, `reaction-engine.ts`, `draw-label.ts`, `src/components/ui/{still-gain,reaction-layer}.tsx`, `src/features/demos/forum/forum-demo.tsx`; tests

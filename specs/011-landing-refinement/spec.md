@@ -98,7 +98,7 @@ Security and data: not applicable, no trigger (static page; drawings and motion;
   below 90rem. Learned corrections: the first shape of a reaction is never the outline of the button; what happens once waits until the person
   can see all of it.
 
-- **On the real controls (private page, fifth round, 2026-12-24; the owner still has to look).** Tried on "Add", tasks with one, two and four lines, the
+- **On the real controls (private page, fifth round; approved by the owner on 2026-12-24).** Tried on "Add", tasks with one, two and four lines, the
   chip, the votes, "Mark as helpful" and a demo that lands, at 320, 390 and 1280 px. What it added: the control grows at most 21 px on each side and an edge leans at
   most 10 px; "next step" runs at most half of the free space on its right; a control with no background of its own (a task, the votes) does not turn white,
   the first drawings of its stroke do; the controls are erased from the drawing last, in the shape they have at that moment, so not even the word covers them; the label
