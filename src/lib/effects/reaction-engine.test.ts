@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCanvasStandIn } from "./canvas-stand-in";
+import { FLASH_MS } from "./control-motion";
 import { measureGain } from "./draw-label";
 import { drawShapes } from "./draw-shapes";
 import { createReactionEngine } from "./reaction-engine";
@@ -16,17 +17,39 @@ const MIDDLE_MS = 325;
 const SCREEN = { width: 1280, height: 860 };
 const BUTTON = { x: 600, y: 400, width: 100, height: 48 };
 const GAIN = "+20 XP";
+// The colors of the stand-in are the names of their variables.
+const PAPER = "--color-foreground";
+const PRODUCT = "--color-product";
+const REST = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+// Run to the right, leaning and larger: around the center, like the browser does it.
+const MOVED = { a: 1.2, b: 0, c: -0.3, d: 1.1, e: 12, f: 0 };
 
 let drawNextFrame: FrameRequestCallback | undefined;
+let matrix = REST;
+let backgroundColor = "rgb(139, 92, 246)";
 
 beforeEach(() => {
   drawNextFrame = undefined;
+  matrix = REST;
+  backgroundColor = "rgb(139, 92, 246)";
   vi.spyOn(performance, "now").mockReturnValue(START_MS);
   vi.stubGlobal("window", { devicePixelRatio: 1 });
   vi.stubGlobal("getComputedStyle", () => ({
     borderTopLeftRadius: "24px",
+    width: `${String(BUTTON.width)}px`,
+    height: `${String(BUTTON.height)}px`,
+    transform: "",
+    backgroundColor,
     getPropertyValue: (name: string) => name,
   }));
+  vi.stubGlobal(
+    "DOMMatrix",
+    vi.fn(function readMatrix() {
+      return matrix;
+    }),
+  );
+  vi.stubGlobal("document", { documentElement: { clientWidth: 1280 } });
+  vi.stubGlobal("cancelAnimationFrame", vi.fn());
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
     drawNextFrame = callback;
     return 1;
@@ -38,24 +61,65 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Plays a reaction of the button and gives what is painted in the middle of its life.
-function paintReaction(
-  reaction: Parameters<ReturnType<typeof createReactionEngine>["play"]>[1],
-) {
+type EngineReaction = Parameters<
+  ReturnType<typeof createReactionEngine>["play"]
+>[1];
+
+// The box of the browser goes around the control as it is now.
+function readBox() {
+  const width = BUTTON.width * matrix.a + BUTTON.height * Math.abs(matrix.c);
+  const height = BUTTON.height * matrix.d;
+  return {
+    x: BUTTON.x + BUTTON.width / 2 + matrix.e - width / 2,
+    y: BUTTON.y + BUTTON.height / 2 + matrix.f - height / 2,
+    width,
+    height,
+  };
+}
+
+function createTarget() {
+  const cancels: ReturnType<typeof vi.fn>[] = [];
+  const animate = vi.fn<
+    (frames: Keyframe[], durationMs: number) => { cancel: () => void }
+  >(() => {
+    const cancel = vi.fn();
+    cancels.push(cancel);
+    return { cancel };
+  });
+  const target = {
+    isConnected: true,
+    getBoundingClientRect: readBox,
+    animate,
+  };
+  return { target, element: target as unknown as Element, animate, cancels };
+}
+
+function createEngine() {
   const { ctx, paints } = createCanvasStandIn();
   const canvas = {
     clientWidth: SCREEN.width,
     clientHeight: SCREEN.height,
     getContext: () => ctx,
   } as unknown as HTMLCanvasElement;
-  const target = {
-    isConnected: true,
-    getBoundingClientRect: () => BUTTON,
-  } as unknown as Element;
+  return { engine: createReactionEngine(canvas), ctx, paints };
+}
 
-  createReactionEngine(canvas).play(target, reaction);
+// Plays a reaction of the button and gives what is painted in the middle of its life.
+function paintReaction(reaction: EngineReaction) {
+  const { engine, ctx, paints } = createEngine();
+  engine.play(createTarget().element, reaction);
   drawNextFrame?.(START_MS + MIDDLE_MS);
   return { ctx, paints };
+}
+
+const COMPLETE: EngineReaction = { kind: "complete", word: "POW!" };
+
+// The tones of the drawing at one moment of the reaction.
+function readTones(ageMs: number) {
+  vi.mocked(drawShapes).mockClear();
+  drawNextFrame?.(START_MS + ageMs);
+  const [, , scene] = vi.mocked(drawShapes).mock.lastCall ?? [];
+  return scene?.tones;
 }
 
 describe("createReactionEngine", () => {
@@ -87,7 +151,7 @@ describe("createReactionEngine", () => {
 
     expect(scene?.tones).toMatchObject({
       ink: "--color-background",
-      base: "--color-product",
+      base: PRODUCT,
       gray: "--color-drawing-line",
       grayShade: "--color-brand-outline",
     });
@@ -112,5 +176,114 @@ describe("createReactionEngine", () => {
       x: BUTTON.x + BUTTON.width / 2,
       y: BUTTON.y + BUTTON.height / 2,
     });
+  });
+  it("spec 011, AC-7: the drawing keeps the place at rest, and the control is erased with the shape it has now", () => {
+    matrix = MOVED;
+    const { paints } = paintReaction(COMPLETE);
+
+    const [, , scene] = vi.mocked(drawShapes).mock.lastCall ?? [];
+    expect(scene?.button.x).toBeCloseTo(BUTTON.x);
+    expect(scene?.button.y).toBeCloseTo(BUTTON.y);
+    expect(scene?.button).toMatchObject({
+      width: BUTTON.width,
+      height: BUTTON.height,
+    });
+    const erased = paints.at(-1);
+    const box = readBox();
+    expect(erased?.x).toBeCloseTo(box.x + box.width / 2);
+
+    const top = Math.min(...(erased?.points.map((point) => point.y) ?? []));
+    expect(top).toBeCloseTo(box.y);
+  });
+
+  it("spec 011, AC-7: a control that left the page keeps its last place and its last shape", () => {
+    const { engine, paints } = createEngine();
+    const { target, element } = createTarget();
+    matrix = MOVED;
+    engine.play(element, COMPLETE);
+    drawNextFrame?.(START_MS + MIDDLE_MS);
+    const before = paints.at(-1);
+
+    target.isConnected = false;
+    matrix = REST;
+    drawNextFrame?.(START_MS + 2 * MIDDLE_MS);
+
+    expect(paints.at(-1)).toEqual(before);
+  });
+
+  it("spec 011, AC-3: a new reaction of the control stops the movement before it", () => {
+    const { engine } = createEngine();
+    const { element, animate, cancels } = createTarget();
+
+    engine.play(element, { kind: "save", word: null });
+    engine.play(element, { kind: "save", word: null });
+
+    expect(animate).toHaveBeenCalledTimes(2);
+    expect(cancels[0]).toHaveBeenCalledOnce();
+    expect(cancels[1]).not.toHaveBeenCalled();
+  });
+
+  it("spec 011, AC-3: stop takes the movement and the flash away, of one control or of all", () => {
+    const { engine } = createEngine();
+    const [first, second] = [createTarget(), createTarget()];
+    engine.play(first.element, COMPLETE);
+    engine.play(second.element, COMPLETE);
+
+    engine.stop(first.element);
+    for (const cancel of first.cancels) expect(cancel).toHaveBeenCalledOnce();
+    for (const cancel of second.cancels) expect(cancel).not.toHaveBeenCalled();
+
+    engine.stop();
+    expect(second.cancels).toHaveLength(2);
+    for (const cancel of second.cancels) expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it("spec 011, AC-4: a control with a background of its own turns white, and its stroke does not", () => {
+    const { engine } = createEngine();
+    const { element, animate } = createTarget();
+
+    engine.play(element, COMPLETE);
+
+    const flash = {
+      backgroundColor: "var(--color-foreground)",
+      color: "var(--color-background)",
+    };
+    expect(animate).toHaveBeenLastCalledWith([flash, flash], FLASH_MS.complete);
+    expect(readTones(0)?.base).toBe(PRODUCT);
+  });
+
+  it.each(["rgba(0, 0, 0, 0)", "color(srgb 1 1 1 / 0)"])(
+    "spec 011, AC-4: with the background %s, the stroke is white instead, and only while the flash lasts",
+    (color) => {
+      backgroundColor = color;
+      const { engine } = createEngine();
+      const { element, animate } = createTarget();
+
+      engine.play(element, COMPLETE);
+
+      expect(animate).toHaveBeenCalledOnce();
+      expect(readTones(80)).toMatchObject({ base: PAPER, light: PAPER });
+      // Sooner than the next of the 24 drawings a second.
+      expect(readTones(FLASH_MS.complete)?.base).toBe(PRODUCT);
+    },
+  );
+
+  it("spec 011, AC-4: a black background with no blue is still a background", () => {
+    backgroundColor = "rgb(0, 0, 0)";
+    const { engine } = createEngine();
+    const { element, animate } = createTarget();
+
+    engine.play(element, COMPLETE);
+
+    expect(animate).toHaveBeenCalledTimes(2);
+  });
+
+  it("spec 011, AC-4: something small never turns its stroke white", () => {
+    backgroundColor = "rgba(0, 0, 0, 0)";
+    const { engine } = createEngine();
+
+    engine.play(createTarget().element, { kind: "save", word: null });
+
+    expect(readTones(0)?.base).toBe(PRODUCT);
   });
 });

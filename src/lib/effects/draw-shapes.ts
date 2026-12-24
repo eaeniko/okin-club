@@ -206,11 +206,13 @@ export function drawShapes(
   });
 }
 
-// The canvas is over the page: with the shape of the button erased, the drawing looks like it comes from behind.
-export function eraseButton(ctx: Canvas, scene: ShapeScene) {
+// The canvas is over the page: with the shape of the button erased, the drawing looks like it comes from behind. The matrix
+// is the movement the button has at that moment.
+export function eraseButton(ctx: Canvas, scene: ShapeScene, matrix: DOMMatrix) {
   const { button, cornerRadius } = scene;
   const { width, height } = button;
   atButton(ctx, scene, () => {
+    ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
     ctx.roundRect(-width / 2, -height / 2, width, height, cornerRadius);

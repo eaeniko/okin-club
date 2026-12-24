@@ -1,4 +1,10 @@
 import {
+  FLASH_MS,
+  hasOwnBackground,
+  moveControl,
+  readControlPlace,
+} from "./control-motion";
+import {
   drawGain,
   drawWord,
   measureGain,
@@ -26,7 +32,10 @@ type Shot = DrawnReaction &
     cornerRadius: number;
     style: LabelStyle;
     tones: ReactionTones;
-  }> & { button: Rect };
+    // Only of a control that cannot turn white itself: the first drawings of its stroke are white instead.
+    flashTones: ReactionTones | null;
+    stopMotion: () => void;
+  }> & { button: Rect; matrix: DOMMatrix; isWhite: boolean };
 
 const SECOND_MS = 1000;
 // The first drawing already shows something: the answer to a click is felt at once.
@@ -50,11 +59,6 @@ function readStyle(target: Element): LabelStyle {
     brandFont: read("--font-unbounded"),
     textFont: read("--font-fredoka"),
   };
-}
-
-function readRect(target: Element): Rect {
-  const { x, y, width, height } = target.getBoundingClientRect();
-  return { x, y, width, height };
 }
 
 function drawLabel(
@@ -107,6 +111,10 @@ function resetCanvas(canvas: HTMLCanvasElement): Size {
   return { width, height };
 }
 
+function isFlashing({ kind, bornMs, flashTones }: Shot, nowMs: number) {
+  return flashTones !== null && nowMs - bornMs < FLASH_MS[kind];
+}
+
 function paint(
   canvas: HTMLCanvasElement,
   shots: readonly Shot[],
@@ -116,9 +124,15 @@ function paint(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const scenes = shots.map((shot) => {
-    // A button that left the page keeps its last place.
-    if (shot.target.isConnected) shot.button = readRect(shot.target);
-    const { button, cornerRadius, tones } = shot;
+    // A button that left the page keeps its last place and its last movement.
+    if (shot.target.isConnected) {
+      const { rest, matrix } = readControlPlace(shot.target);
+      shot.button = rest;
+      shot.matrix = matrix;
+    }
+    shot.isWhite = isFlashing(shot, nowMs);
+    const { button, cornerRadius, isWhite, flashTones } = shot;
+    const tones = isWhite && flashTones ? flashTones : shot.tones;
     const scene: ShapeScene = {
       button,
       cornerRadius,
@@ -133,7 +147,7 @@ function paint(
     drawShapes(ctx, shot.kind, scene, time);
   for (const { shot, time } of scenes) drawLabel(ctx, shot, screen, time);
   // Last: a word that arrives from close to the eye passes over the controls.
-  for (const { scene } of scenes) eraseButton(ctx, scene);
+  for (const { shot, scene } of scenes) eraseButton(ctx, scene, shot.matrix);
 }
 
 function createShot(
@@ -141,20 +155,29 @@ function createShot(
   reaction: DrawnReaction,
   seed: number,
 ): Shot {
-  const button = readRect(target);
+  const { rest: button, matrix } = readControlPlace(target);
   const radius = Number.parseFloat(
     getComputedStyle(target).borderTopLeftRadius,
   );
   const style = readStyle(target);
+  const tones = createTones(style.colors);
+  const { paper } = tones;
   return {
     ...reaction,
     target,
     button,
+    matrix,
     seed,
     bornMs: performance.now(),
     style,
-    tones: createTones(style.colors),
+    tones,
+    flashTones: hasOwnBackground(target)
+      ? null
+      : { ...tones, base: paper, light: paper },
+    isWhite: false,
     cornerRadius: Math.min(radius, button.width / 2, button.height / 2),
+    // Last: the flash changes the background that was read above.
+    stopMotion: moveControl(target, reaction.kind),
   };
 }
 
@@ -188,22 +211,31 @@ export function createReactionEngine(
       rest();
       return;
     }
+    // The white does not wait for the next drawing to leave: it would last longer than a flash may.
+    if (shots.some((shot) => shot.isWhite && !isFlashing(shot, nowMs)))
+      clock.reset();
     if (clock.isDue(nowMs)) paint(canvas, shots, nowMs);
     frame = requestAnimationFrame(drawFrame);
   }
 
+  function drop(target?: Element) {
+    const dropped = shots.filter(
+      (shot) => target === undefined || shot.target === target,
+    );
+    for (const shot of dropped) shot.stopMotion();
+    shots = shots.filter((shot) => !dropped.includes(shot));
+  }
+
   function stop(target?: Element) {
-    shots = target ? shots.filter((shot) => shot.target !== target) : [];
+    drop(target);
     if (shots.length === 0) rest();
   }
 
   function play(target: Element, reaction: DrawnReaction) {
     seed += 1;
-    shots = [
-      // The newest reaction of a button takes the place of the one before.
-      ...shots.filter((shot) => shot.target !== target),
-      createShot(target, reaction, seed),
-    ];
+    // The newest reaction of a button takes the place of the one before.
+    drop(target);
+    shots = [...shots, createShot(target, reaction, seed)];
     // The answer to a click does not wait for the next drawing of another reaction.
     clock.reset();
     if (frame === 0) frame = requestAnimationFrame(drawFrame);

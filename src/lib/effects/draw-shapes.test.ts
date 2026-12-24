@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { createCanvasStandIn, PathStandIn } from "./canvas-stand-in";
-import { drawShapes } from "./draw-shapes";
+import { drawShapes, eraseButton } from "./draw-shapes";
 import { REACTION_LIVES_MS, type ReactionKind } from "./reaction-kinds";
 import { createTones } from "./reaction-tones";
 import type { Point, ShapeScene } from "./shape-primitives";
@@ -364,4 +364,27 @@ describe("spec 011, AC-1: the parts of each reaction", () => {
       expect(wide[side] / narrow[side]).toBeCloseTo(1.7);
     }
   });
+});
+
+it("spec 011, AC-7: the control is erased with the lean, the size and the run it has", () => {
+  const { ctx, paints } = createCanvasStandIn();
+  const { button } = SCENE;
+  const center = findCenter(SCENE);
+  const matrix = { a: 1.2, b: 0, c: -0.3, d: 1.1, e: 12, f: 0 };
+
+  eraseButton(ctx, SCENE, matrix as DOMMatrix);
+
+  const [erased, ...others] = paints;
+  const points = erased?.points ?? [];
+  const top = Math.min(...points.map((point) => point.y));
+  const topLine = points
+    .filter((point) => point.y - top < 0.01)
+    .map((point) => point.x);
+  const topShift = (matrix.c * -button.height) / 2 + matrix.e;
+  expect(others).toEqual([]);
+  expect(erased?.globalCompositeOperation).toBe("destination-out");
+  expect(center.y - top).toBeCloseTo((button.height / 2) * matrix.d);
+  expect((Math.min(...topLine) + Math.max(...topLine)) / 2).toBeCloseTo(
+    center.x + topShift,
+  );
 });
