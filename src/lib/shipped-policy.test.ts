@@ -56,14 +56,17 @@ describe("readShippedPolicy", () => {
 });
 
 describe("readShippedPolicy with an address rule it does not know", () => {
-  it.each(["/about(.*)", "/files/*", "/files/:name", "/:path*/x"])(
-    "AC-24: stops on %s instead of guessing",
-    (source) => {
-      expect(() => readShippedPolicy([headerRule(source, "any")], "/")).toThrow(
-        source,
-      );
-    },
-  );
+  it.each([
+    "/(en)/:path*",
+    "/about(.*)",
+    "/files/*",
+    "/files/:name",
+    "/:path*/x",
+  ])("AC-24: stops on %s instead of guessing", (source) => {
+    expect(() => readShippedPolicy([headerRule(source, "any")], "/")).toThrow(
+      source,
+    );
+  });
 
   it("AC-24: does not take a name that only starts the same way", () => {
     const files = headerRule("/files/:path*", "files");

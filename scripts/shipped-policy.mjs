@@ -17,10 +17,10 @@ const POLICY_HEADER = "content-security-policy";
 function coversAddress(source, address) {
   if (PLAIN_PATH.test(source)) return address.toLowerCase() === source.toLowerCase();
 
-  const folder = source.slice(0, -ANY_PATH.length).toLowerCase();
-  if (!source.endsWith(ANY_PATH) || folder.includes(":"))
+  const folder = source.slice(0, -ANY_PATH.length);
+  if (!source.endsWith(ANY_PATH) || (folder !== "" && !PLAIN_PATH.test(folder)))
     throw new Error(`Header rule with an address this check does not know: ${source}`);
-  return `${address.toLowerCase()}/`.startsWith(`${folder}/`);
+  return `${address.toLowerCase()}/`.startsWith(`${folder.toLowerCase()}/`);
 }
 
 /**
