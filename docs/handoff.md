@@ -104,8 +104,8 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - Go back to `pnpm audit --prod`, or add `continue-on-error` to the audit, when a high advisory in a
   development package blocks CI. If its fix is younger than 7 days: an exact-version
   `minimumReleaseAgeExclude` exception with the reason in the PR.
-- Widen `.prettierignore` to Markdown, or turn sonarjs off for more than the four P-056 rules.
-- Fix `scripts/check-constitution.mjs` here: it is the kit's (P-056).
+- Widen `.prettierignore` to Markdown, or turn a sonarjs rule off.
+- Change `scripts/check-constitution.mjs` here: it is the kit's, and is copied from it.
 - Add a placeholder script or turn a check off to get CI or a hook to pass.
 - Widen `minimumReleaseAgeExclude` beyond exact versions, add `eslint-import-resolver-typescript@3.10.1`
   to `trustPolicyExclude`, or turn off `trustPolicy` or `strictDepBuilds` to get an install through.
