@@ -286,6 +286,37 @@ test("spec 010, AC-16: a click makes an Oki hop", async ({ page }) => {
   await expectToRise(page, (left, top) => page.mouse.click(left, top));
 });
 
+test("spec 010, AC-16: an Oki that was dragged does not hop when it is let go, whatever kind of click the browser sends", async ({
+  page,
+}) => {
+  await stopTimeAtTheEnd(page);
+  const oki = await findFreeOki(page);
+  const before = await readCenter(oki);
+
+  await oki.evaluate(
+    (element, { clientX, clientY }) => {
+      // The one that hops by itself now and then is another one.
+      const isFirst = element.matches(":first-child");
+      Math.random = () => (isFirst ? 0.99 : 0);
+      const press = { bubbles: true, clientX, clientY };
+      const release = { ...press, clientX: clientX + 10 };
+      const mouse = { pointerType: "mouse" };
+      element.dispatchEvent(
+        new PointerEvent("pointerdown", { ...press, ...mouse }),
+      );
+      element.dispatchEvent(
+        new PointerEvent("pointerup", { ...release, ...mouse }),
+      );
+      // A plain one does not say if it was the mouse.
+      element.dispatchEvent(new MouseEvent("click", release));
+    },
+    { clientX: before.x, clientY: before.y },
+  );
+  await page.clock.runFor(100);
+
+  expect(before.y - (await readCenter(oki)).y).toBeLessThan(RISE_PX);
+});
+
 test("spec 010, AC-16: the right button does not hold an Oki", async ({
   page,
 }) => {

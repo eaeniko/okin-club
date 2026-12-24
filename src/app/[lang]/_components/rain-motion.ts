@@ -141,14 +141,17 @@ function listen(pit: HTMLElement, drops: readonly Drop[]) {
     mouse: { x: 0, y: 0 },
   };
   let start = { x: 0, y: 0 };
+  // From the press, as not every browser says it in the click.
+  let isMouse = false;
 
   pit.addEventListener(
     "pointerdown",
     (event) => {
       start = readPlace(pit, event);
       hand.mouse = start;
+      isMouse = event.pointerType === "mouse";
       // A finger that goes down here may only want to scroll the page.
-      if (event.pointerType === "mouse" && event.button === 0)
+      if (isMouse && event.button === 0)
         hand.held = findBody(drops, event) ?? null;
     },
     { signal },
@@ -177,8 +180,7 @@ function listen(pit: HTMLElement, drops: readonly Drop[]) {
       const end = readPlace(pit, event);
       // A finger does not drag, and the browser may move its click to the middle of what it touched.
       const isDrag =
-        event.pointerType === "mouse" &&
-        Math.hypot(end.x - start.x, end.y - start.y) > DRAG_START_PX;
+        isMouse && Math.hypot(end.x - start.x, end.y - start.y) > DRAG_START_PX;
       const body = findBody(drops, event);
       if (body && !isDrag) hop(body, Math.random());
     },
