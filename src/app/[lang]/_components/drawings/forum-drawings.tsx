@@ -7,13 +7,13 @@ function Question() {
   return (
     <>
       <path
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         transform="translate(6 7)"
         d={QUESTION_BUBBLE}
       />
       <path className="fill-product" d={QUESTION_BUBBLE} />
       <path
-        className="fill-none stroke-product-light"
+        className="fill-none stroke-drawing-light"
         strokeWidth="2.2"
         d="M24 60V47Q24 34 37 34H112M122 34H128"
       />
@@ -30,7 +30,7 @@ function Question() {
         d="M74 57H112"
       />
       <path
-        className="fill-none stroke-product-light"
+        className="fill-none stroke-drawing-light"
         strokeWidth="2.6"
         d="M74 69H98M120 57H128M34 92H164M34 102H158M34 112H92"
       />
@@ -42,7 +42,7 @@ function Answer() {
   return (
     <>
       <path
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         transform="translate(4 5)"
         d={ANSWER_BUBBLE}
       />
@@ -84,7 +84,7 @@ function ThankYouCard() {
         className="fill-product"
         d="M100 73c-17-11-24-19-24-28a12.5 12.5 0 0 1 24-5a12.5 12.5 0 0 1 24 5c0 9-7 17-24 28Z"
       />
-      <path className="fill-product-light" d="M80 44a8 8 0 0 1 9-10" />
+      <path className="fill-drawing-light" d="M80 44a8 8 0 0 1 9-10" />
       <path
         className="fill-none stroke-drawing-line"
         strokeWidth="2.2"
@@ -102,11 +102,11 @@ function EnvelopeFront() {
         d="M18 86L100 144L182 86V172Q182 180 174 180H26Q18 180 18 172Z"
       />
       <path
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         d="M182 86V172Q182 176 179 178.5L118 131Z"
       />
       <path
-        className="fill-product-light"
+        className="fill-drawing-light"
         opacity=".45"
         d="M18 86V172Q18 176 21 178.5L82 131Z"
       />
@@ -115,7 +115,7 @@ function EnvelopeFront() {
         d="M21 178.5L90 124Q100 116 110 124L179 178.5Q177 180 174 180H26Q23 180 21 178.5Z"
       />
       <path
-        className="fill-none stroke-product-light"
+        className="fill-none stroke-drawing-light"
         strokeWidth="2"
         d="M24 176L90 124Q100 116 110 124L176 176"
       />
@@ -127,7 +127,7 @@ function Letter() {
   return (
     <>
       <path
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         d="M20 86L90 32Q100 25 110 32L180 86Z"
       />
       <ThankYouCard />

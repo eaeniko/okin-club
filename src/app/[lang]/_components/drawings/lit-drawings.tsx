@@ -6,18 +6,18 @@ function PotionLiquid() {
         d="M50 122H150C151 126 151 128 151 131A51 48 0 0 1 49 131C49 128 49 126 50 122Z"
       />
       <path
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         d="M141 122H150C151 126 151 128 151 131A51 48 0 0 1 68 168C108 172 138 154 141 122Z"
       />
       <ellipse
-        className="fill-product-light"
+        className="fill-drawing-light"
         cx="100"
         cy="122"
         rx="50"
         ry="9"
       />
       <ellipse className="fill-product" cx="104" cy="123.5" rx="38" ry="5" />
-      <g className="fill-product-light">
+      <g className="fill-drawing-light">
         <circle cx="76" cy="148" r="6" />
         <circle cx="94" cy="160" r="3.5" />
         <circle cx="108" cy="145" r="4.5" />
@@ -25,7 +25,7 @@ function PotionLiquid() {
       </g>
       <circle className="fill-foreground" cx="74" cy="146" r="1.8" />
       <circle className="fill-foreground" cx="106.5" cy="143.5" r="1.3" />
-      <g className="fill-none stroke-product-light" strokeWidth="2">
+      <g className="fill-none stroke-drawing-light" strokeWidth="2">
         <circle cx="92" cy="104" r="4" />
         <circle cx="104" cy="92" r="2.5" />
       </g>
@@ -39,7 +39,7 @@ function PotionCork() {
       <path className="fill-drawing-shade" d="M88 10Q100 7 112 10L111 38H89Z" />
       <path className="fill-foreground" d="M88 10Q92 9 96 8.5V38H89Z" />
       <path
-        className="fill-none stroke-product-deep"
+        className="fill-none stroke-drawing-deep"
         strokeWidth="1.6"
         d="M101 16h3M106 23h2M99 26h2M103 31h3"
       />
@@ -113,7 +113,7 @@ function Potion() {
 
 function ShieldRivets() {
   return (
-    <g className="fill-product-deep stroke-product-deep">
+    <g className="fill-drawing-deep stroke-drawing-deep">
       <circle cx="30" cy="39" r="2.6" />
       <circle cx="170" cy="39" r="2.6" />
       <circle cx="100" cy="18" r="2.6" />
@@ -140,11 +140,11 @@ function Shield() {
         d="M100 25C120 38 143 44 165 44.5C166 98 149 148 100 177.5C51 148 34 98 35 44.5C57 44 80 38 100 25Z"
       />
       <path
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         d="M100 25C120 38 143 44 165 44.5C166 98 149 148 100 177.5Z"
       />
       <path
-        className="fill-none stroke-product-light"
+        className="fill-none stroke-drawing-light"
         strokeWidth="1.8"
         d="M100 37C118 48 137 53 156 54C156 100 140 141 100 166.5C60 141 44 100 44 54C63 53 82 48 100 37Z"
       />

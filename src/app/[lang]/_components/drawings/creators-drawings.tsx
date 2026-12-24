@@ -20,7 +20,7 @@ export function CapsuleClip() {
 function MicrophoneStand() {
   return (
     <>
-      <ellipse className="fill-product-deep" cx="100" cy="187" rx="46" ry="9" />
+      <ellipse className="fill-drawing-deep" cx="100" cy="187" rx="46" ry="9" />
       <ellipse className="fill-foreground" cx="100" cy="182" rx="46" ry="9" />
       <ellipse
         className="fill-drawing-shade"
@@ -44,7 +44,7 @@ function MicrophoneStand() {
       <circle className="fill-foreground" cx="54" cy="62" r="7" />
       <circle className="fill-foreground" cx="146" cy="62" r="7" />
       <path
-        className="fill-none stroke-product-deep"
+        className="fill-none stroke-drawing-deep"
         strokeWidth="2"
         d="M51 62H57M143 62H149"
       />
@@ -58,7 +58,7 @@ function MicrophoneBand() {
       <path className="fill-foreground" d="M66 74H134V84H66Z" />
       <path className="fill-drawing-shade" d="M118 74H134V84H118Z" />
       <path
-        className="fill-none stroke-product-deep"
+        className="fill-none stroke-drawing-deep"
         strokeWidth="1.2"
         d="M66 77H134"
       />
@@ -72,10 +72,10 @@ function Microphone() {
       <MicrophoneStand />
       <path className="fill-product" d={CAPSULE} />
       <g clipPath={`url(#${CAPSULE_CLIP_ID})`}>
-        <path className="fill-product-light" d="M68 6H80V118H68Z" />
-        <path className="fill-product-deep" d="M118 6H132V118H118Z" />
+        <path className="fill-drawing-light" d="M68 6H80V118H68Z" />
+        <path className="fill-drawing-deep" d="M118 6H132V118H118Z" />
         <path
-          className="fill-none stroke-product-deep"
+          className="fill-none stroke-drawing-deep"
           strokeWidth="1.6"
           d={GRILLE}
         />
@@ -111,13 +111,13 @@ function CameraTop() {
         height="12"
         rx="3"
       />
-      <path className="fill-product-light" d="M91 44H99L94 50H91Z" />
+      <path className="fill-drawing-light" d="M91 44H99L94 50H91Z" />
       <path
         className="fill-product"
         d="M42 47Q42 45 44 45H58Q60 45 60 47V54H42Z"
       />
       <path
-        className="fill-none stroke-product-deep"
+        className="fill-none stroke-drawing-deep"
         strokeWidth="1.3"
         d="M46 45V54M50 45V54M54 45V54"
       />
@@ -144,9 +144,9 @@ function CameraBody() {
         height="98"
         rx="13"
       />
-      <path className="fill-product-deep" d="M20 82H182V148H20Z" />
+      <path className="fill-drawing-deep" d="M20 82H182V148H20Z" />
       <path
-        className="fill-none stroke-product-light"
+        className="fill-none stroke-drawing-light"
         strokeWidth="2"
         opacity=".8"
         d="M34 71H168"
@@ -162,7 +162,7 @@ function CameraBody() {
         d="M20 79A13 13 0 0 1 33 66H46V164H33A13 13 0 0 1 20 151Z"
       />
       <path
-        className="fill-product-light"
+        className="fill-drawing-light"
         opacity=".7"
         d="M20 79A13 13 0 0 1 33 66H35V164H33A13 13 0 0 1 20 151Z"
       />
@@ -173,7 +173,7 @@ function CameraBody() {
 function CameraLens() {
   return (
     <>
-      <circle className="fill-product-deep" cx="110" cy="119" r="50" />
+      <circle className="fill-drawing-deep" cx="110" cy="119" r="50" />
       <circle className="fill-foreground" cx="106" cy="116" r="50" />
       <path className="fill-drawing-shade" d="M106 66A50 50 0 0 1 106 166Z" />
       <circle className="fill-drawing-ink" cx="106" cy="116" r="44" />
@@ -188,10 +188,10 @@ function CameraLens() {
       />
       <circle className="fill-product" cx="106" cy="116" r="33" />
       <circle className="fill-drawing-ink" cx="106" cy="116" r="29" />
-      <circle className="fill-product-deep" cx="106" cy="116" r="22" />
+      <circle className="fill-drawing-deep" cx="106" cy="116" r="22" />
       <circle className="fill-drawing-ink" cx="106" cy="116" r="12" />
       <path
-        className="fill-product-light"
+        className="fill-drawing-light"
         d="M88 108A20 20 0 0 1 103 96.5L104 102A14.5 14.5 0 0 0 93.5 110Z"
       />
       <circle className="fill-foreground" cx="115" cy="125" r="3" />

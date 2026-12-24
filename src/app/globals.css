@@ -21,8 +21,8 @@
   /* Each app sets its own below; outside an app there is no product color. */
   --color-product: var(--color-foreground);
   --color-product-text: var(--color-foreground);
-  --color-product-light: var(--color-foreground);
-  --color-product-deep: var(--color-foreground);
+  --color-drawing-light: var(--color-foreground);
+  --color-drawing-deep: var(--color-foreground);
   --color-on-product: #0a0910;
 
   --text-display: clamp(1.6875rem, 3.5vw, 2.75rem);
@@ -220,12 +220,12 @@
       var(--color-foreground)
     );
     /* The light and the shadow of a drawing. */
-    --color-product-light: color-mix(
+    --color-drawing-light: color-mix(
       in srgb,
       var(--color-product) 58%,
       var(--color-foreground)
     );
-    --color-product-deep: color-mix(
+    --color-drawing-deep: color-mix(
       in srgb,
       var(--color-product) 64%,
       var(--color-background)

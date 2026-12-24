@@ -114,7 +114,7 @@ function Popcorn() {
         d="M38 82Q100 100 162 82"
       />
       <path
-        className="fill-none stroke-product-deep"
+        className="fill-none stroke-drawing-deep"
         strokeWidth="1.5"
         opacity=".5"
         d="M39 88Q100 106 161 88"
@@ -135,7 +135,7 @@ function ReelHole({ angle }: Readonly<{ angle: number }>) {
   return (
     <>
       <circle
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         cx={round(x)}
         cy={round(y)}
         r="20"
@@ -154,7 +154,7 @@ function ReelScrew({ angle }: Readonly<{ angle: number }>) {
   const { x, y } = findOnReel(angle, 62);
   return (
     <circle
-      className="fill-product-light"
+      className="fill-drawing-light"
       cx={round(x)}
       cy={round(y)}
       r="2.6"
@@ -169,7 +169,7 @@ function ReelHub() {
       <path className="fill-drawing-shade" d="M97 75A16 16 0 0 1 97 107Z" />
       <circle className="fill-drawing-ink" cx="97" cy="91" r="5.5" />
       <path
-        className="fill-none stroke-product-deep"
+        className="fill-none stroke-drawing-deep"
         strokeWidth="2"
         d="M97 78.5V82M97 100V103.5M84.5 91H88M106 91H109.5"
       />
@@ -191,14 +191,14 @@ function FilmReel() {
         strokeLinecap="butt"
         d="M62 166C102 190 146 172 198 185M54 176C98 200 146 183 198 197"
       />
-      <circle className="fill-product-deep" cx="105" cy="96" r="82" />
+      <circle className="fill-drawing-deep" cx="105" cy="96" r="82" />
       <circle className="fill-product" cx="97" cy="91" r="82" />
       <path
-        className="fill-product-light"
+        className="fill-drawing-light"
         d="M97 9A82 82 0 0 0 15 91H22A75 75 0 0 1 97 16Z"
       />
       <circle
-        className="fill-none stroke-product-deep"
+        className="fill-none stroke-drawing-deep"
         strokeWidth="2"
         cx="97"
         cy="91"

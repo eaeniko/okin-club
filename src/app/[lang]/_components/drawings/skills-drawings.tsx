@@ -40,7 +40,7 @@ function RibbonBookmark() {
         d="M109 50C117 84 110 132 116 188L122.5 180L131 186C124 132 131 80 122 43.5Z"
       />
       <path
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         d="M116 46C124 82 117 130 122.5 180L131 186C124 132 131 80 122 43.5Z"
       />
     </>
@@ -51,7 +51,7 @@ function OpenBook() {
   return (
     <>
       <path
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         d="M10 64Q10 57 17 57L94 66H106L183 57Q190 57 190 64V163Q190 169 183 170L108 177Q100 181 92 177L17 170Q10 169 10 163Z"
       />
       <path
@@ -67,7 +67,7 @@ function OpenBook() {
         d="M181 52C152 44 120 46 100 62V166C120 152 152 150 181 158Z"
       />
       <path
-        className="fill-none stroke-product-deep"
+        className="fill-none stroke-drawing-deep"
         strokeWidth="1"
         d="M19 154C48 146 80 148 100 162C120 148 152 146 181 154"
       />
@@ -103,7 +103,7 @@ function PencilEraser() {
       <path className="fill-drawing-shade" d="M83 26H117V48H83Z" />
       <path className="fill-foreground" d="M88 26H94V48H88Z" />
       <path
-        className="fill-none stroke-product-deep"
+        className="fill-none stroke-drawing-deep"
         strokeWidth="1.4"
         d="M83 31.5H117M83 35H117M83 42.5H117"
       />
@@ -123,7 +123,7 @@ function PencilTip() {
         d="M108 148Q112 140 116 148L103.5 186H100Z"
       />
       <path
-        className="fill-product-deep"
+        className="fill-drawing-deep"
         d="M94.9 181.5Q100 178.5 105.1 181.5L101.5 194Q100 197 98.5 194Z"
       />
     </>
@@ -135,8 +135,8 @@ function Pencil() {
     <g transform="rotate(36 100 100)">
       <PencilEraser />
       <path className="fill-product" d="M84 48H116V148H84Z" />
-      <path className="fill-product-light" d="M84 48H93V148H84Z" />
-      <path className="fill-product-deep" d="M108 48H116V148H108Z" />
+      <path className="fill-drawing-light" d="M84 48H93V148H84Z" />
+      <path className="fill-drawing-deep" d="M108 48H116V148H108Z" />
       <path
         className="fill-none stroke-foreground"
         strokeWidth="2"

@@ -61,8 +61,8 @@ const readTones = (page: Page, place: string) =>
       return {
         address: String(drawing.getAttribute("href")),
         product: resolve(drawing, "product"),
-        light: resolve(drawing, "product-light"),
-        deep: resolve(drawing, "product-deep"),
+        light: resolve(drawing, "drawing-light"),
+        deep: resolve(drawing, "drawing-deep"),
         ink: resolve(drawing, "drawing-ink"),
         line: resolve(drawing, "drawing-line"),
         appColor: resolve(around, "product"),

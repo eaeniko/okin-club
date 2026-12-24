@@ -150,8 +150,8 @@ describe("the ten drawings", () => {
       expect(source).not.toMatch(/\b(?:style|class)\b/);
       expect(colors.size).toBeGreaterThanOrEqual(3);
       expect(colors).toContain(readColor(tokens, "product"));
-      expect(colors).toContain(readColor(tokens, "product-deep"));
-      expect(colors.has(readColor(tokens, "product-light"))).toBe(
+      expect(colors).toContain(readColor(tokens, "drawing-deep"));
+      expect(colors.has(readColor(tokens, "drawing-light"))).toBe(
         !WITHOUT_LIGHT_TONE.includes(drawingId(app, order)),
       );
     },
