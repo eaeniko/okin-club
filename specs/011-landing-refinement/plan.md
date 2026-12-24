@@ -143,15 +143,15 @@ No code of the site. **The owner looks before Task 2 starts.**
   tests `drawings/drawings.test.tsx`, `tests/e2e/drawings.spec.ts` (new).
 - **Produces:** `DRAWING_ORDERS = [0, 1] as const`; `type DrawingOrder`; `drawingFile(app: AppId, order: DrawingOrder): string` → `/drawings/lit-0.svg`; `<DrawingSheet />`;
   `<AppDrawing app order />` with the props of today, now one `<use href="#drawing-lit-0">` in a `viewBox` of 200.
-- [ ] Tokens in `@theme`: `drawing-shade #cdc7e6`, `drawing-line #a39bc8` (Task 3), `drawing-ink #14121f`. Under `[data-app]:not([data-app="base"])`, beside `product-text`: `drawing-light` (58% of the color, the rest
+- [x] Tokens in `@theme`: `drawing-shade #cdc7e6`, `drawing-line #a39bc8` (Task 3), `drawing-ink #14121f`. Under `[data-app]:not([data-app="base"])`, beside `product-text`: `drawing-light` (58% of the color, the rest
   `foreground`) and `drawing-deep` (64%, the rest `background`). `.opening-ink`, on the color of the app: product `#1d1928`, light 60% of the color with `background`, deep `background`, ink the color of the app, line `#8d85b3`. The costume of the Oki has the same class:
   its `product` stays `background`, so the drawings get a class of their own there.
-- [ ] Failing tests:
+- [x] Failing tests:
   - For each of the ten: the drawing, with every color class changed to the `fill` or `stroke` of that app, matches its file (`toMatchFileSnapshot`, with a path from the test's own folder); `pnpm test -u` writes the files. The file has `width` and
     `height` 200 (Firefox needs them on a canvas), at least three tones, no `style`, no `class`.
   - e2e: the page has ten `symbol[id^="drawing-"]`, no id twice, and every `use` finds its own; in the opening, on a side and in the rain a drawing has a painted size over 0.
-- [ ] Code: the paths of `art.js`, classes `p l d w s m k r` to the tokens above. The clip of the microphone is an id of the sheet, which has no size but is not `display: none` (a clip inside one is not applied).
-- [ ] All pass, `rain-scene` chunk smaller than before. Look at the opening, a side and the rain in a screenshot, in the five apps. Commit `feat(landing): ten drawings with volume, from one source`.
+- [x] Code: the paths of `art.js`, classes `p l d w s m k r` to the tokens above. The clip of the microphone is an id of the sheet, which has no size but is not `display: none` (a clip inside one is not applied).
+- [x] All pass, `rain-scene` chunk smaller than before. Look at the opening, a side and the rain in a screenshot, in the five apps. Commit `feat(landing): ten drawings with volume, from one source`.
 
 ### Task 6: the things of the app fly (AC-6)
 - **Files:** `draw-things.ts` (new, with its test), `draw-shapes.ts`, `reaction-engine.ts`, `reaction-layer.tsx` (new prop `app: AppId`), `demo-content.tsx`; `tests/e2e/reactions.spec.ts`.
