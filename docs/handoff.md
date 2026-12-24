@@ -13,7 +13,7 @@ a permission or a rule change.
 - **#28, #30 and #31 are merged too** (documents only, 2026-12-23).
 - **Spec 009 is merged** (#32, 2026-12-23): after the apps the landing has no boxes, and its sections move with the scroll.
 - **Spec 010 is merged and live** (#33, 2026-12-24): an opening with one app at a time, the five Okis together, a rain at the end.
-- **Spec 011 and its plan are approved (2026-12-24). Tasks 1 (approved by the owner) to 5 are done** (`specs/011-landing-refinement/`, branch `feat/011-landing-refinement`, not pushed):
+- **Spec 011 and its plan are approved (2026-12-24). Tasks 1 (approved by the owner) to 6 are done** (`specs/011-landing-refinement/`, branch `feat/011-landing-refinement`, not pushed):
   reactions with a brush and smoke, ten drawings with volume that also show on a phone, and a rain that waits for the end of the scroll. The owner
   picked all three on a private page that holds the whole code of the prototype, the discarded styles included. No code of the site yet.
 - **The three openings the owner compared** stay on a private page, as a reference (P-075).

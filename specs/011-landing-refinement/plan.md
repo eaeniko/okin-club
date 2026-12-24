@@ -156,11 +156,11 @@ No code of the site. **The owner looks before Task 2 starts.**
 ### Task 6: the things of the app fly (AC-6)
 - **Files:** `draw-things.ts` (new, with its test), `draw-shapes.ts`, `reaction-engine.ts`, `reaction-layer.tsx` (new prop `app: AppId`), `demo-content.tsx`; `tests/e2e/reactions.spec.ts`.
 - **Produces:** `loadThings(app: AppId): readonly HTMLImageElement[]`; `createReactionEngine(canvas, things)`; `ShapeScene.things`; `drawThings(ctx, scene, time)`.
-- [ ] Failing tests:
+- [x] Failing tests:
   - Unit: a picture that did not arrive (`naturalWidth` 0) is never drawn; `unlock` with two that did draws them; `complete` never does.
   - e2e: a demo open in Anime asks for the two files of its app and no other; in Simple and in Paused, for none; the page without a demo, for none.
   - e2e: with `/drawings/*` refused, `unlock` in LIT is still drawn and goes away, with no error of the page.
-- [ ] Code: `throwThings` of the prototype (nine, the near ones larger). Pass, then commit `feat(effects): the things of the app fly in a big reaction`.
+- [x] Code: `throwThings` of the prototype (nine, the near ones larger). Pass, then commit `feat(effects): the things of the app fly in a big reaction`.
 
 ### Task 7: the things on the window (AC-10, AC-11, AC-12)
 - **Files:** `window-objects.tsx` (new), `showcase.tsx`, `app-section.tsx`, `scroll-motion.css`, `tests/e2e/window-objects.spec.ts` (new).
