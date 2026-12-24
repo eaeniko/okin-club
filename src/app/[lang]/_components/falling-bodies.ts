@@ -9,9 +9,6 @@ export type Body = {
   spin: number;
   // Changes only with the width of the screen.
   radius: number;
-  // How much smaller than its radius it is for the others and for the sides of the pit. It goes away by itself, so two
-  // that start one over the other part little by little.
-  tuck: number;
   // An Oki on its side gets up by itself.
   readonly standsUp: boolean;
 };
@@ -24,11 +21,9 @@ const SPIN_DRAG_PER_S = 2.7;
 const STAND_UP_FORCE = 34;
 const GROUND = { bounce: 0.36, restSpeed: 40, friction: 5.4, grip: 36 };
 const WALL_BOUNCE = 0.5;
-const UNTUCK_PER_S = 120;
 const CONTACT = { correction: 0.8, bounce: 0.28, hitSpeed: 90, spin: 0.0016 };
 
 function moveBody(body: Body, seconds: number) {
-  body.tuck = Math.max(0, body.tuck - UNTUCK_PER_S * seconds);
   body.speedY += GRAVITY * seconds;
   body.speedX *= Math.exp(-DRAG_PER_S * seconds);
   body.spin *= Math.exp(-SPIN_DRAG_PER_S * seconds);
@@ -51,12 +46,11 @@ function keepInside(body: Body, { width, height }: Pit, seconds: number) {
     const rolling = body.speedX / radius;
     body.spin += (rolling - body.spin) * Math.min(1, GROUND.grip * seconds);
   }
-  const side = radius - body.tuck;
-  if (body.x < side) {
-    body.x = side;
+  if (body.x < radius) {
+    body.x = radius;
     body.speedX = Math.abs(body.speedX) * WALL_BOUNCE;
-  } else if (body.x > width - side) {
-    body.x = width - side;
+  } else if (body.x > width - radius) {
+    body.x = width - radius;
     body.speedX = -Math.abs(body.speedX) * WALL_BOUNCE;
   }
 }
@@ -71,7 +65,7 @@ function weigh({ radius, standsUp, speedY }: Body) {
 function collide(one: Body, other: Body) {
   const acrossX = other.x - one.x;
   const acrossY = other.y - one.y;
-  const reach = one.radius - one.tuck + other.radius - other.tuck;
+  const reach = one.radius + other.radius;
   const distance = Math.hypot(acrossX, acrossY);
   if (distance >= reach || distance === 0) return;
 
@@ -101,17 +95,6 @@ function collide(one: Body, other: Body) {
   const slide = (speedY * normalX - speedX * normalY) * CONTACT.spin;
   one.spin += slide;
   other.spin += slide;
-}
-
-// For a body that joins the others where it is: as small as it takes to touch none of them, nor the sides.
-export function tuckIn(body: Body, others: readonly Body[], { width }: Pit) {
-  const { x, y, radius } = body;
-  const rooms = others.map(
-    (other) =>
-      Math.hypot(other.x - x, other.y - y) - (other.radius - other.tuck),
-  );
-  const room = Math.min(radius, x, width - x, ...rooms);
-  body.tuck = radius - Math.max(0, room);
 }
 
 export function stepBodies(bodies: Body[], pit: Pit, seconds: number) {

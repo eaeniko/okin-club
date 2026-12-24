@@ -342,20 +342,69 @@ for (const mode of ["Simple", "Paused"])
     },
   );
 
-for (const mode of ["Simple", "Paused"])
-  for (const width of [320, 390, 768, 1440])
-    test(`spec 011, AC-16: in ${mode} five Okis stand at ${String(width)} px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
+// What the five draw, from the left side of the pit. The browser leaves the thickness of a line out of its box.
+const readDrawnSides = (page: Page) =>
+  page.locator(OKIS).evaluateAll((okis) =>
+    okis.map((oki) => {
+      const pitLeft = oki.parentElement?.getBoundingClientRect().left ?? 0;
+      const shapes = [
+        ...oki.querySelectorAll<SVGGeometryElement>(
+          "path, rect, circle, ellipse, line, polyline, polygon",
+        ),
+      ];
+      const sides = shapes.map((shape) => {
+        const { left, right } = shape.getBoundingClientRect();
+        const { stroke, strokeWidth } = getComputedStyle(shape);
+        const line =
+          stroke === "none"
+            ? 0
+            : (parseFloat(strokeWidth) * (shape.getScreenCTM()?.a ?? 1)) / 2;
+        return { left: left - line - pitLeft, right: right + line - pitLeft };
+      });
+      return {
+        left: Math.min(...sides.map(({ left }) => left)),
+        right: Math.max(...sides.map(({ right }) => right)),
+      };
+    }),
+  );
+
+async function expectToFit(page: Page) {
+  const rain = await readRain(page);
+  expectToStand(rain);
+  for (const [place, { x, radius }] of rain.okis.entries()) {
+    const next = rain.okis[place + 1];
+    if (next) expect(next.x - next.radius).toBeGreaterThan(x + radius);
+  }
+  for (const { left, right } of await readDrawnSides(page)) {
+    expect(right).toBeGreaterThan(left);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(rain.width);
+  }
+}
+
+for (const mode of ["Anime", "Simple", "Paused"])
+  test(`spec 011, AC-16: waiting in ${mode}, no Oki covers another and none is cut, from 320 to 1440 px`, async ({
+    page,
+  }) => {
+    if (mode === "Anime") await stopTimeAt(page, HALFWAY);
+    else {
       await page.goto("/");
       await chooseMode(page, mode);
-      await goToTheEnd(page);
+    }
 
-      expectToStand(await readRain(page));
-      await expect(page.locator(OKIS).first()).toBeInViewport();
-      await expect(page.locator(THINGS)).toHaveCount(0);
-    });
+    for (const width of [320, 360, 390, 768, 1024, 1440])
+      await test.step(`${String(width)} px`, async () => {
+        await page.setViewportSize({ width, height: 800 });
+        await showPart(page, WHOLE);
+        await waitForSight(page);
+        await expectToFit(page);
+        await expect(page.locator(OKIS).first()).toBeInViewport();
+      });
+
+    await expect(page.locator(THINGS)).toHaveCount(
+      mode === "Anime" ? THING_COUNT : 0,
+    );
+  });
 
 test("spec 011, AC-13: the Okis that wait do not answer to the mouse, and the ones of the rain do", async ({
   page,

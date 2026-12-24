@@ -8,10 +8,13 @@ const PLACES = [
   "[--place:3]",
   "[--place:4]",
 ];
-// Side by side around the center of the pit, which is place 2: closer to each other where the screen is narrow.
+// Side by side around the center of the pit, which is place 2. The parts of the width leave room for the widest costume:
+// no Oki covers another one, and the sides cut none.
 const PLACE_ON_THE_FLOOR =
-  "bottom-0 left-[calc(50%_+_(var(--place)_-_2)_*_min(20%,_1.5_*_var(--size))_-_var(--size)_/_2)]";
-const SIZE = "size-(--size) [--size:6rem] scene:[--size:11rem]";
+  "bottom-0 left-[calc(50%_+_(var(--place)_-_2)_*_min(19.5%,_1.5_*_var(--size))_-_var(--size)_/_2)]";
+// In cqw, from the container around the page, which is as wide as the pit: a percentage would mean two different sizes.
+const SIZE =
+  "size-(--size) [--size:min(6rem,17cqw)] scene:[--size:min(11rem,17cqw)]";
 // Only what moves can be taken: rain-motion.ts marks the pit while it rains, and after it.
 const IN_THE_RAIN =
   "in-data-raining:cursor-grab in-data-raining:will-change-transform in-data-raining:active:cursor-grabbing";

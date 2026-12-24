@@ -66,7 +66,7 @@ export const countFallen = ({ things }: Rain) =>
 export function expectToStand({ width, height, okis }: Rain) {
   expect(okis).toHaveLength(OKI_COUNT);
   for (const [place, { x, y, radius, transform }] of okis.entries()) {
-    const gap = Math.min(width / 5, 3 * radius);
+    const gap = Math.min(0.195 * width, 3 * radius);
     expect(Math.abs(x - width / 2 - (place - 2) * gap)).toBeLessThan(1);
     expect(Math.abs(y - (height - radius))).toBeLessThan(1);
     expect(transform).toBe("none");

@@ -3,7 +3,6 @@ import {
   pushAway,
   stepBodies,
   throwTo,
-  tuckIn,
   type Body,
   type Pit,
 } from "./falling-bodies";
@@ -58,7 +57,6 @@ function makeDrop<Kind extends HTMLElement | SVGElement>(element: Kind) {
     angle: 0,
     spin: 0,
     radius: readRadius(element),
-    tuck: 0,
     standsUp: element.hasAttribute("data-stands-up"),
   };
   return { element, body };
@@ -91,7 +89,6 @@ function measureOki(oki: Oki, pit: Pit, isWaiting: boolean) {
     Object.assign(body, oki.place);
     return;
   }
-  body.tuck = 0;
   const lastX = pit.width - body.radius;
   body.x = Math.max(body.radius, Math.min(body.x, lastX));
   body.y = Math.min(body.y, oki.place.y);
@@ -206,14 +203,8 @@ function makeRain(pit: HTMLElement): Rain {
   };
 }
 
-function wakeOki({ moving, size }: Rain, oki: Oki) {
-  if (moving.includes(oki)) return;
-  tuckIn(oki.body, readBodies(moving), size);
-  moving.push(oki);
-}
-
 function hopOkis(rain: Rain, held: Body | null) {
-  const { okis, nowS } = rain;
+  const { okis, moving, nowS } = rain;
   if (nowS > rain.idleHopAtS) {
     rain.idleHopAtS = nowS + IDLE_HOP_S;
     const oki = okis[Math.floor(Math.random() * okis.length)];
@@ -222,7 +213,7 @@ function hopOkis(rain: Rain, held: Body | null) {
   for (const oki of okis) {
     if (nowS < oki.hopAtS) continue;
     oki.hopAtS = Infinity;
-    wakeOki(rain, oki);
+    if (!moving.includes(oki)) moving.push(oki);
     if (oki.body !== held) hop(oki.body, Math.random());
   }
 }
