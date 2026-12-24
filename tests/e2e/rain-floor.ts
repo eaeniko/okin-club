@@ -7,6 +7,9 @@ export const OKI_COUNT = 5;
 // Two drawings and three dots for each app.
 export const THING_COUNT = 25;
 
+// Longer than the fall itself, which takes about two seconds: a slow machine draws few frames.
+export const SETTLED = { timeout: 25_000 };
+
 export const goToTheEnd = (page: Page) =>
   page.evaluate(() => {
     window.scrollTo(0, document.body.scrollHeight);

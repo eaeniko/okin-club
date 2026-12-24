@@ -114,6 +114,34 @@ describe("falling bodies (spec 010, AC-16)", () => {
     }
   });
 
+  it("spec 011, AC-14: Okis that hop in the crowd leave nobody out of the pit, nor inside another", () => {
+    const bodies = crowd().map((one, index) => ({
+      ...one,
+      standsUp: index % 5 === 0,
+    }));
+    for (let second = 0; second < 6; second += 1) {
+      // Each time to another height and another side.
+      for (const [index, oki] of bodies.entries())
+        if (oki.standsUp) hop(oki, ((index + second) % 5) / 4);
+      for (let part = 0; part < 10; part += 1) {
+        run(bodies, 0.1);
+        for (const { x, y, radius } of bodies) {
+          expect(x).toBeGreaterThanOrEqual(radius - 1);
+          expect(x).toBeLessThanOrEqual(PIT.width - radius + 1);
+          expect(y).toBeLessThanOrEqual(PIT.height - radius + 1);
+        }
+      }
+    }
+    run(bodies, 8);
+
+    for (const [index, one] of bodies.entries())
+      for (const other of bodies.slice(index + 1)) {
+        const distance = Math.hypot(one.x - other.x, one.y - other.y);
+        // How much the lowest ones are pressed depends on the pile: from 0.84 to 0.9 of the way, whatever an Oki weighs.
+        expect(distance).toBeGreaterThan((one.radius + other.radius) * 0.8);
+      }
+  });
+
   it("spec 011, AC-14: what falls on an Oki that hops does not stop it", () => {
     const oki = body({ y: 360, standsUp: true });
     const thing = body({ y: 268, radius: 26, speedY: 1300 });

@@ -257,6 +257,7 @@ export function startRain(
   const rain = makeRain(pit);
   let hands: ReturnType<typeof listen> | null = null;
   let isOnScreen = false;
+  let isOver = false;
   let frame = 0;
   let lastMs = 0;
 
@@ -294,6 +295,8 @@ export function startRain(
   ruler.observe(pit);
   return {
     pour() {
+      // The wait for the floor may end just after the page is left.
+      if (isOver) return;
       if (!hands) {
         rain.moving.push(...rain.things);
         hands = listen(pit, rain.moving);
@@ -303,6 +306,7 @@ export function startRain(
       run();
     },
     stop() {
+      isOver = true;
       cancelAnimationFrame(frame);
       watcher.disconnect();
       ruler.disconnect();

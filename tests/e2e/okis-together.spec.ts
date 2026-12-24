@@ -4,6 +4,7 @@ import {
   goToTheEnd,
   OKIS,
   RAIN_AGAIN,
+  SETTLED,
   THING_COUNT,
   THINGS,
 } from "./rain-floor";
@@ -13,8 +14,6 @@ const EVERY_BROWSER = { tag: "@every-browser" };
 const APP_COUNT = 5;
 const BODIES = ".rain-body";
 const PHONE = { width: 390, height: 780 };
-// Longer than the fall itself, which takes about two seconds.
-const SETTLED = { timeout: 25_000 };
 // A round thing pressed by the ones above it goes a little into the ground.
 const DEEPEST = -5;
 // The pit is about 380 px high, and the pile at rest goes up to 260.
@@ -239,6 +238,13 @@ const goOn = async (page: Page, look: () => Promise<number>) => {
   return look();
 };
 
+// The Oki that hops by itself now and then is another one: the last, or the first.
+const keepFromHopping = (oki: Locator) =>
+  oki.evaluate((element) => {
+    const isFirst = element.matches(":first-child");
+    Math.random = () => (isFirst ? 0.99 : 0);
+  });
+
 async function expectToRise(
   page: Page,
   touch: (left: number, top: number) => Promise<void>,
@@ -291,13 +297,11 @@ test("spec 010, AC-16: an Oki that was dragged does not hop when it is let go, w
 }) => {
   await stopTimeAtTheEnd(page);
   const oki = await findFreeOki(page);
+  await keepFromHopping(oki);
   const before = await readCenter(oki);
 
   await oki.evaluate(
     (element, { clientX, clientY }) => {
-      // The one that hops by itself now and then is another one.
-      const isFirst = element.matches(":first-child");
-      Math.random = () => (isFirst ? 0.99 : 0);
       const press = { bubbles: true, clientX, clientY };
       const release = { ...press, clientX: clientX + 10 };
       const mouse = { pointerType: "mouse" };
@@ -322,6 +326,7 @@ test("spec 010, AC-16: the right button does not hold an Oki", async ({
 }) => {
   await stopTimeAtTheEnd(page);
   const oki = await findFreeOki(page);
+  await keepFromHopping(oki);
   const before = await readCenter(oki);
 
   await page.mouse.move(before.x, before.y);
@@ -450,21 +455,6 @@ for (const mode of ["Simple", "Paused"])
       await expect(page.getByText(RAIN_AGAIN)).toBeHidden();
     },
   );
-
-for (const mode of ["Simple", "Paused"])
-  test(`spec 010, AC-16: going to ${mode} stops the rain, and coming back brings it again`, async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await goToTheEnd(page);
-    await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
-
-    await chooseMode(page, mode);
-    await expect(page.locator(THINGS)).toHaveCount(0);
-
-    await chooseMode(page, "Anime");
-    await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
-  });
 
 test.describe("with JavaScript off", () => {
   test.use({ javaScriptEnabled: false });

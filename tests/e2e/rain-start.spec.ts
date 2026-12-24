@@ -8,6 +8,7 @@ import {
   OKIS,
   RAIN_AGAIN,
   readRain,
+  SETTLED,
   showPart,
   THING_COUNT,
   THINGS,
@@ -27,6 +28,7 @@ const STILL_MS = 250;
 const FALL_MS = 10_000;
 // An Oki that hops goes up more than this. Left alone, it moves up to 4.
 const HOP_PX = 10;
+const HOP_GAP_MS = 90;
 // From one drawing to the next. A hop takes 17, and what falls on an Oki a little more.
 const JUMP_PX = 30;
 
@@ -168,6 +170,7 @@ for (const screen of [
 
       await page.clock.runFor(STILL_MS);
       const rises = waiting.okis.map(() => 0);
+      const startsMs: number[] = [];
       let before = waiting;
       for (let time = 0; time < 1500; time += FRAME_MS) {
         await page.clock.runFor(FRAME_MS);
@@ -175,6 +178,8 @@ for (const screen of [
         if (time < 100)
           expect(Math.max(...measureShifts(rain, waiting))).toBeLessThan(20);
         expect(Math.max(...measureShifts(rain, before))).toBeLessThan(JUMP_PX);
+        for (const [place, shift] of measureShifts(rain, waiting).entries())
+          if (shift > 1) startsMs[place] ??= time;
         for (const [place, { y }] of rain.okis.entries())
           rises[place] = Math.max(
             rises[place] ?? 0,
@@ -185,6 +190,11 @@ for (const screen of [
 
       expect(countFallen(before)).toBeGreaterThan(0);
       expect(Math.min(...rises)).toBeGreaterThan(HOP_PX);
+      expect(startsMs).toHaveLength(OKI_COUNT);
+      for (const [place, startMs] of startsMs.slice(1).entries())
+        expect(
+          Math.abs(startMs - (startsMs[place] ?? 0) - HOP_GAP_MS),
+        ).toBeLessThanOrEqual(2 * FRAME_MS);
       expect(await areTheSame()).toBe(true);
     },
   );
@@ -308,7 +318,7 @@ test("spec 011, AC-15, AC-16: without the file of the rain five Okis stand, and 
 
   // Its floor is not on the screen: only the button can have started it.
   await expect
-    .poll(async () => countFallen(await readRain(page)))
+    .poll(async () => countFallen(await readRain(page)), SETTLED)
     .toBe(THING_COUNT);
 });
 
@@ -322,7 +332,7 @@ for (const mode of ["Simple", "Paused"])
       await goToTheEnd(page);
       await page.getByRole("button", { name: RAIN_AGAIN }).click();
       await expect
-        .poll(async () => countFallen(await readRain(page)))
+        .poll(async () => countFallen(await readRain(page)), SETTLED)
         .toBe(THING_COUNT);
 
       await chooseMode(page, mode);
@@ -341,6 +351,28 @@ for (const mode of ["Simple", "Paused"])
       expect(await areTheSame()).toBe(true);
     },
   );
+
+test("spec 011, AC-13, AC-16: a change of mode in the quarter of a second of the wait ends it, and coming back waits all of it", async ({
+  page,
+}) => {
+  await stopTimeAt(page, HALFWAY);
+  await goToTheEnd(page);
+  await waitForSight(page);
+  await expectToWait(page, LOOK_EVERY_MS);
+
+  await chooseMode(page, "Paused");
+  await expect(page.locator(THINGS)).toHaveCount(0);
+  for (let time = 0; time < 500; time += LOOK_EVERY_MS) {
+    await page.clock.runFor(LOOK_EVERY_MS);
+    expectToStand(await readRain(page));
+  }
+
+  await chooseMode(page, "Anime");
+  await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
+  await waitForSight(page);
+  await expectToWait(page, 2 * LOOK_EVERY_MS);
+  await expectToRain(page);
+});
 
 // What the five draw, from the left side of the pit. The browser leaves the thickness of a line out of its box.
 const readDrawnSides = (page: Page) =>
@@ -368,6 +400,45 @@ const readDrawnSides = (page: Page) =>
     }),
   );
 
+// How many points on the outlines of an Oki, its costume included, are inside what the one next to it draws. Point by point:
+// the box of the headphones has an empty corner, and the bubble of the one before is there.
+const countCoveredPoints = (page: Page) =>
+  page.locator(OKIS).evaluateAll((okis) => {
+    const POINTS = 24;
+    const drawn = okis.map((oki) => [
+      ...oki.querySelectorAll<SVGGeometryElement>(
+        "path, rect, circle, ellipse",
+      ),
+    ]);
+    const isInside = (shape: SVGGeometryElement, point: DOMPoint) => {
+      const { fill, stroke } = getComputedStyle(shape);
+      const local = point.matrixTransform(shape.getScreenCTM()?.inverse());
+      return (
+        (fill !== "none" && shape.isPointInFill(local)) ||
+        (stroke !== "none" && shape.isPointInStroke(local))
+      );
+    };
+    const count = (
+      outlines: SVGGeometryElement[],
+      shapes: SVGGeometryElement[],
+    ) =>
+      outlines
+        .flatMap((outline) =>
+          Array.from({ length: POINTS }, (_, step) => {
+            const along = (step / POINTS) * outline.getTotalLength();
+            const { x, y } = outline.getPointAtLength(along);
+            const screen = outline.getScreenCTM() ?? undefined;
+            return new DOMPoint(x, y).matrixTransform(screen);
+          }),
+        )
+        .filter((point) => shapes.some((shape) => isInside(shape, point)))
+        .length;
+    return drawn.slice(1).map((oki, before) => {
+      const neighbour = drawn[before] ?? [];
+      return count(oki, neighbour) + count(neighbour, oki);
+    });
+  });
+
 async function expectToFit(page: Page) {
   const rain = await readRain(page);
   expectToStand(rain);
@@ -375,6 +446,7 @@ async function expectToFit(page: Page) {
     const next = rain.okis[place + 1];
     if (next) expect(next.x - next.radius).toBeGreaterThan(x + radius);
   }
+  expect(await countCoveredPoints(page)).toEqual([0, 0, 0, 0]);
   for (const { left, right } of await readDrawnSides(page)) {
     expect(right).toBeGreaterThan(left);
     expect(left).toBeGreaterThanOrEqual(0);

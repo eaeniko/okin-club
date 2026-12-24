@@ -238,13 +238,15 @@ for (const app of APP_IDS)
     await page.goto("/", { waitUntil: "networkidle" });
     expect(asked).toEqual([]);
 
+    const pictures = waitForPictures(page, app);
     await page.goto(`/#try-${app}`);
     await expect(page.locator("canvas")).toHaveCount(1);
     await waitForLanding(page);
+    await pictures;
 
-    await expect
-      .poll(() => asked)
-      .toEqual(DRAWING_ORDERS.map((order) => drawingFile(app, order)));
+    expect(asked).toEqual(
+      DRAWING_ORDERS.map((order) => drawingFile(app, order)),
+    );
   });
 
 for (const mode of ["Simple", "Paused"])

@@ -13,7 +13,7 @@ const DOTS = [
   "size-4 scene:size-6",
 ];
 
-type RainSceneProps = Readonly<{
+export type RainSceneProps = Readonly<{
   pitRef: RefObject<HTMLElement | null>;
   // How many times the button was pressed since Anime is on.
   pours: number;

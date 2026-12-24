@@ -5,18 +5,14 @@ import {
   useRef,
   useState,
   type ComponentType,
-  type RefObject,
   type ReactNode,
 } from "react";
 import { useEffectsMode } from "@/lib/effects/use-effects-mode";
+import type { RainSceneProps } from "./rain-scene";
 
 // Far enough for the code to be here before the person is.
 const LOAD_AT = "600px";
 
-type SceneProps = Readonly<{
-  pitRef: RefObject<HTMLElement | null>;
-  pours: number;
-}>;
 type RainProps = Readonly<{ againText: string; children: ReactNode }>;
 
 // The end of the page. The children, five Okis, stand on its floor in every mode: the rain moves them and never takes them
@@ -24,7 +20,7 @@ type RainProps = Readonly<{ againText: string; children: ReactNode }>;
 export function Rain({ againText, children }: RainProps) {
   const placeRef = useRef<HTMLDivElement>(null);
   const pitRef = useRef<HTMLDivElement>(null);
-  const [Scene, setScene] = useState<ComponentType<SceneProps>>();
+  const [Scene, setScene] = useState<ComponentType<RainSceneProps>>();
   const [pours, setPours] = useState(0);
   const [mode] = useEffectsMode();
   const isAnime = mode === "anime";

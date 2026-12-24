@@ -55,10 +55,11 @@ function keepInside(body: Body, { width, height }: Pit, seconds: number) {
   }
 }
 
-// What falls on an Oki that hops bounces off: things that come from so high would stop it at once.
+// What falls on an Oki that goes up bounces off, in a hop or thrown by the mouse: things that come from so high would stop it
+// at once.
 function weigh({ radius, standsUp, speedY }: Body) {
-  const isHopping = standsUp && speedY < -HOP.pushSpeed;
-  return radius ** 2 * (isHopping ? HOP.push : 1);
+  const isGoingUp = standsUp && speedY < -HOP.pushSpeed;
+  return radius ** 2 * (isGoingUp ? HOP.push : 1);
 }
 
 // Two that touch go apart, the heavy one less, and pass their speed to each other.
@@ -107,7 +108,7 @@ export function stepBodies(bodies: Body[], pit: Pit, seconds: number) {
   for (const body of bodies) keepInside(body, pit, seconds);
 }
 
-// "Push": how much heavier it is on the way up, from this speed on.
+// "Push": how much heavier an Oki is while it goes up faster than "pushSpeed", thrown by the mouse too.
 const HOP = { up: 560, aside: 170, spin: 4, pushSpeed: 100, push: 20 };
 
 // "Chance" goes from 0 to 1: how high, and to which side.
