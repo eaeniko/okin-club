@@ -63,20 +63,8 @@ export default defineConfig([
   ...nextTs,
   sonarjs.configs.recommended,
   {
-    name: "okin/kit-constitution-script",
-    // Copied from the kit's template; these four findings are fixed in the kit (P-056).
-    files: ["scripts/check-constitution.mjs"],
-    rules: {
-      "sonarjs/single-character-alternation": "off",
-      "sonarjs/slow-regex": "off",
-      "sonarjs/regex-complexity": "off",
-      "sonarjs/empty-string-repetition": "off",
-    },
-  },
-  {
     name: "okin/tracked-work-notes",
-    // TODO(P-NNN) is allowed; in src/, scripts/check-constitution.mjs blocks a TODO with no
-    // pending item.
+    // A work note that names its pending item is allowed; scripts/check-constitution.mjs blocks the others.
     rules: { "sonarjs/todo-tag": "off", "sonarjs/fixme-tag": "off" },
   },
   {
