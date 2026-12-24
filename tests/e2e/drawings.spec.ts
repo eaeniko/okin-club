@@ -48,14 +48,16 @@ async function expectTheTen(drawings: Locator) {
 // The tones as the browser paints them, mixes worked out, and the two colors the opening makes them from.
 const readTones = (page: Page, place: string) =>
   page.locator(place).evaluateAll((drawings) => {
-    const resolve = (element: Element | null, token: string) => {
+    const resolveColor = (element: Element | null, color: string) => {
       if (!(element instanceof HTMLElement || element instanceof SVGElement))
-        throw new Error(`Nothing to read ${token} from`);
-      element.style.fill = `var(--color-${token})`;
+        throw new Error(`Nothing to read ${color} from`);
+      element.style.fill = color;
       const { fill } = getComputedStyle(element);
       element.style.fill = "";
       return fill;
     };
+    const resolve = (element: Element | null, token: string) =>
+      resolveColor(element, `var(--color-${token})`);
     return drawings.map((drawing) => {
       const around = drawing.closest("[data-app]:not(svg)");
       return {
@@ -67,6 +69,10 @@ const readTones = (page: Page, place: string) =>
         line: resolve(drawing, "drawing-line"),
         appColor: resolve(around, "product"),
         background: resolve(around, "background"),
+        lightOnTheApp: resolveColor(
+          around,
+          "color-mix(in srgb, var(--color-product) 60%, var(--color-background))",
+        ),
       };
     });
   });
@@ -126,6 +132,7 @@ test("spec 011, AC-9: on the color of the app a drawing takes tones that show th
     expect(tones.line).toBe(OPENING_LINE);
     expect(tones.ink).toBe(tones.appColor);
     expect(tones.deep).toBe(tones.background);
+    expect(tones.light).toBe(tones.lightOnTheApp);
     expect(tones.light).not.toBe(side?.light);
     expect(tones.light).not.toBe(tones.appColor);
   }
