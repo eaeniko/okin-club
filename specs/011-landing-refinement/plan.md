@@ -121,22 +121,22 @@ No code of the site. **The owner looks before Task 2 starts.**
 - **Produces:** `FLASH_MS: Record<ReactionKind, number>` (complete 90, unlock 150, the others 0); `controlFrames(kind: ReactionKind, room: ControlRoom): Keyframe[]` with
   `ControlRoom = Readonly<{ width: number; height: number; right: number }>`; `moveControl(control: Element, kind: ReactionKind): () => void` (what it gives back stops it);
   `eraseButton(ctx, scene, matrix: DOMMatrix)`.
-- [ ] Failing unit tests of `controlFrames`: the first frame of `next` goes to the right and the last one of every kind is `none`; `land` has no frames; in a control 300 px wide no frame is more than 21 px wider
+- [x] Failing unit tests of `controlFrames`: the first frame of `next` goes to the right and the last one of every kind is `none`; `land` has no frames; in a control 300 px wide no frame is more than 21 px wider
   on each side; no lean moves an edge more than 10 px; with `right: 6`, `next` runs at most 3 px. Every value of `FLASH_MS` is at most 150, and 0 outside `complete` and `unlock`.
-- [ ] Failing e2e, at 320 and 390 px, for each real control (Add, a checkbox with a short name, one with a name that fills the row, the chip, the votes for, against and taken back, "Next stage"):
+- [x] Failing e2e, at 320 and 390 px, for each real control (Add, a checkbox with a short name, one with a name that fills the row, the chip, the votes for, against and taken back, "Next stage"):
   - At every drawing, no painted pixel in the protected area. The area is the control at rest, a grid of points, each one taken through the `transform` the control has at that moment: the box
     of `getBoundingClientRect` is larger than a control that leans, so `recordReaction` of `reactions.spec.ts` starts to use the same measure (in `tests/e2e/protected-area.ts`).
   - The page and the part of the demo that scrolls never get wider than themselves.
   - Three clicks 80 ms apart: 1.5 s later `transform` is `none` and the box is the one of before.
   - Pressed and let go outside: no reaction, box as before.
   - While `complete` and `unlock` flash, with the mouse over the button and without it, `color` is never equal to `background-color`.
-- [ ] Watch them fail, then code:
+- [x] Watch them fail, then code:
   - Frames of the prototype's `jump` (36 steps in 0.62 s): lean -5, -13, -20, 9 and -22 degrees, growth 0.07, 0.15, 0.26, -0.1 and 0.05 (save, complete, unlock, undo, next), run 22 px in `next`,
     all of them cut by the limits of the tests. Numbers of Task 1 win.
   - The flash is `background-color: paper; color: ink` on a control with a background of its own; on the others, `tones.base` and `tones.light` are `paper` while it lasts.
   - The engine starts and stops the movement with the shot (a new reaction, `stop`, a change of mode). The place of the control at rest is the center of its box less the shift of its `transform`, with
     the `width` and `height` of its computed style.
-- [ ] `pnpm test`, `pnpm build`, both e2e files pass. Commit `feat(effects): the control leans with the stroke and springs back`.
+- [x] `pnpm test`, `pnpm build`, both e2e files pass. Commit `feat(effects): the control leans with the stroke and springs back`.
 
 ### Task 5: the ten drawings (AC-9, AC-12)
 - **Files:** `drawings/*.tsx`, `drawing-sheet.tsx`, `app-drawing.tsx`, `drawing-files.ts`, `opening.tsx`, `side-objects.tsx`, `rain-scene.tsx`, `page.tsx`, `globals.css`, `opening.css`, `public/drawings/*`;
