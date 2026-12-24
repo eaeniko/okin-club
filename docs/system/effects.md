@@ -6,6 +6,9 @@ specs/009-landing-flow, specs/010-landing-opening
 | | Anime | Simple | Paused |
 |---|---|---|---|
 | Okis | blink, breathe, jump when called, eyes follow the mouse, or the scroll on a touch screen | blink | still |
+| Opening | the next app every 5 s, with a line around its button; the Oki changes and jumps | changes when chosen | changes when chosen |
+| Stage | the band runs, the Okis hop in turns | still | still |
+| End of the page | the Okis and their things fall and pile up; the mouse pushes and throws, a finger makes them hop | the five Okis stand | the five Okis stand |
 | Sections of the landing | arrive with the scroll | in place | in place |
 | The bad day of "At your own pace" | the umbrella opens, the bolt falls, the life goes down | changes at once | changes at once |
 | Demo opening | falls, lands with a word and dust | just there | just there |
@@ -24,6 +27,8 @@ specs/009-landing-flow, specs/010-landing-opening
   - Write `animation-timing-function` and `animation-fill-mode` in full: the build turns `animation: linear both` into `none`.
   - Use `translate`, `rotate` and `scale`: `transform` belongs to the card that lifts under the mouse.
   - What moves has `overflow-anchor: none`: without it, Firefox scrolls the page by itself to follow a part that moves.
+- **The eyes** follow the mouse through `follow-mouse.ts` (opening and stage), which also gives `--look-x` and `--look-y`, from -1 to 1: the
+  things around the large Oki move with them.
 - `--ease-spring` (`globals.css`) is the one spring of the answers: past the target once, by 6%, and back. `RollingNumber`
   (`src/features/demos/`, 400 ms) uses it too and is on no page yet.
 
@@ -39,4 +44,4 @@ specs/009-landing-flow, specs/010-landing-opening
 
 ## Tests
 `src/lib/effects/*.test.ts`, `reaction-layer.test.tsx`, `tests/e2e/effects.spec.ts`, `reactions.spec.ts`,
-`action-button.spec.ts`, `scroll-motion.spec.ts`.
+`action-button.spec.ts`, `scroll-motion.spec.ts`, `opening.spec.ts`, `okis-together.spec.ts`; `falling-bodies.test.ts`.

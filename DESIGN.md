@@ -155,22 +155,29 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   something that opens or for one item among equals, like the five apps.
 - **Idea:** a stop on a dashed trail, with the hexagon in outline and asleep: it is not an app yet. It wakes up as it gets
   to the middle of the screen. The trail goes down the side on a phone and across the row on a larger screen.
+- **Opening:** one app at a time, on the app's own color, which is the ground of the whole first screen. One large Oki in costume,
+  two things of its world, the main sentence with the part of life the app takes care of in a dark label, and the word of the app
+  crossing behind, pale. Text on the color is `on-product`; what has the app's color in a drawing becomes dark there, so it shows.
+  Focus there is dark too: yellow does not show on orange. Five buttons choose the app. In Anime a line goes around the chosen one.
+- **Stage:** the five Okis together, behind one tilted band with a word per app, each on the color of its app.
+- **Rain:** the end of the page. The Okis and their things fall on the footer and pile up. It has its own place and never covers a text.
 - **Words across the page:** one word per app, only the outline, in the app's color. Once per page, and only a drawing:
   10% of the width of the screen, from 3rem to 8rem.
 - **Logo:** the "O" with eyes, then "KIN" in Unbounded 800 and "CLUB" in 300. The "O" is 0.78 of the font
   size high and sits on the baseline.
 
 ## Do's and Don'ts
-- Do: one large Oki per section. The groups are the five small ones in the opening and the ones that stand on the ground of
-  the roadmap, one per item.
+- Do: one large Oki per section. The groups are the stage, the rain, the small ones in the buttons of the opening and the
+  ones that stand on the ground of the roadmap, one per item.
 - Don't: a body in another color. Every Oki is white; only the costume carries the app's color.
 - Don't: the logo's "O" and the hexagon character side by side as if both were the logo.
 - Don't: gradients as brand.
 - Don't copy the DESIGN.md of a real brand: it is a third party's identity.
 
 ## Motion
-The Okis blink and breathe, each at its own pace. Everything else moves only as an answer to the person, except
-the Tracker's example search (spec 002, AC-12). Scrolling is an answer too: a section arrives with the finger or the wheel
+The Okis blink and breathe, each at its own pace. Three places move by themselves, only in Anime (spec 010): the opening, which goes to
+the next app every 5 seconds, the stage and the rain. Never two of them on the same screen. Everything else moves only as an answer to
+the person, except the Tracker's example search (spec 002, AC-12). Scrolling is an answer too: a section arrives with the finger or the wheel
 and stops when it stops (`src/app/scroll-motion.css`). What arrives that way never fades a text, comes from the left or from
 below, and never makes the page wider. On a phone it comes from closer, so that no word starts cut by the edge. Any motion that lasts more than 5 seconds needs a visible pause
 control (WCAG 2.2.2), and pausing leaves the eyes open. Three modes: **Anime** (everything), **Simple** (only
@@ -239,4 +246,7 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
 - What answers to the mouse needs an answer for the finger too (2026-12-23, spec 009): on a touch screen the eyes of the Okis
   follow the page.
 - Pointed shapes in two layers made the answer to a click look heavy (2026-12-23, spec 010): round shapes, one layer.
+- Two bands of words moving on the same screen are too much (2026-12-23, spec 010): one band per screen.
+- A line that shows the time goes around the whole shape it marks (2026-12-23, spec 010): on one side only, with a border on all
+  four, it seemed to stop before the end.
 - Two Okis on the same screen never breathe or blink in step (2026-12-23, spec 010): the second one gets a pace of its own.

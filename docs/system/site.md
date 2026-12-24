@@ -4,7 +4,7 @@ specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow, specs/01
 
 ## What it does
 okin.club shows two pages, the landing and the roadmap, in English and in Portuguese. The landing has what Okin is, five apps that can be tried for a
-moment, the principles, "At your own pace", ideas, roadmap, news, where to follow Okin, and the social links. All pages are
+moment, the five Okis together, the principles, "At your own pace", ideas, roadmap, news, where to follow Okin, and the social links. All pages are
 prerendered at build time. The site collects nothing: no form that sends, cookie, storage, analytics or environment
 variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, `effects.md`.
 
@@ -34,6 +34,17 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - The page's texts live in `src/app/[lang]/dictionaries/` (the 404's in `src/app/not-found.tsx`), the social addresses
   in `src/app/[lang]/links.ts`. `SUPPORT_LINKS`, in the same file, is empty: the footer shows Ko-fi when it gets the
   address (P-047).
+- **The opening** (`opening.tsx`, `opening.css`): one app at a time. Five radio buttons are the one source of which; the CSS reads them, so
+  choosing works without JavaScript. The line around the chosen button is a CSS animation of 5 seconds, and `opening-turns.tsx` presses the
+  next button when it ends: no other clock. It waits for a link of the opening under the mouse, for the keyboard inside the opening, for an
+  open demo, and out of the screen. The `h1` is the whole sentence, for a screen reader; the one with the part that changes is a drawing.
+  - All the apps are in the page, one over the other, as tall as the tallest: nothing below moves. A browser without `:has()` shows Skills.
+  - The pale word comes in from opacity 0 on purpose: without it, each new word counts as the largest thing of the page, and the LCP
+    goes from about 1 to 6 seconds on a slow phone.
+- **The stage** (`stage.tsx`, `stage.css`), after the apps: the Okis, one band of words and "Call the Okis".
+- **The rain** (`rain.tsx`), at the end: a row of still Okis in the HTML. In Anime, near the end of the page, `rain-scene.tsx` comes by
+  `import()` and takes its place: `falling-bodies.ts` is the movement, in plain numbers with unit tests, and `rain-motion.ts` ties it to the
+  page. It stops out of the screen. A finger only makes them hop, so the page still scrolls.
 - **"At your own pace"** (right after the principles) has two radio buttons, Relaxed and Challenge, read by the CSS: no
   JavaScript. The picture beside them shows the same bad day in both: an umbrella and life at 100, or a bolt and life at 80. The two
   texts share one place, so the page never moves on a choice; the hidden one is hidden from a screen reader too, and so is the picture.
@@ -60,8 +71,10 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
   the first pass gives the hashes (`.site-build.json`, out of git), the second sends them in the policy, and the build
   fails if the two differ, if the policy that ships is not exactly those hashes, or if a page has an inline script that is
   not one of Next.js's known shapes (`scripts/`). `next build` alone skips this: always `pnpm build`.
-- The policy has a size limit in the build (8,000 characters; 5,785 on 2026-12-23), because it grows with the page's text.
+- The policy has a size limit in the build (8,000 characters; 6,649 on 2026-12-23), because it grows with the page's text.
   The files under `/_next/static/` get a policy without hashes.
+- What a server component draws goes twice in the HTML: the drawing, and its data for React in inline scripts, each with a hash. With some
+  thirty Okis on the landing the policy got to 7,999 characters, so `oki.tsx` is client code (P-076 has the way to make room for good).
 - One list serves the whole site, because Next.js ignores letter case when it picks the headers of an address.
 
 ## Who can do what
