@@ -46,7 +46,7 @@ to a screen reader. If the browser is so busy that the demo is already on the gr
   | `reaction-engine.ts` | the reactions that are alive, and each drawing of them |
   | `drawing-clock.ts`, `reaction-rate.ts` | 24 drawings a second; three reactions in the same second |
   | `draw-shapes.ts` | which shapes each kind uses; erases the control |
-  | `draw-brush.ts`, `draw-drops.ts`, `draw-smoke.ts`, `draw-dust.ts`, `draw-things.ts` | the strokes, the drops, the smoke, the dust, the things of the app |
+  | `draw-brush.ts`, `draw-wide-stroke.ts`, `draw-drops.ts`, `draw-smoke.ts`, `draw-dust.ts`, `draw-things.ts` | the strokes, the drops, the smoke, the dust, the things of the app |
   | `draw-label.ts`, `reaction-layout.ts` | the word and the gain; where they go |
   | `control-motion.ts` | how the control moves, and its white flash |
   | `reaction-tones.ts` | the tones, made from the color of the app |

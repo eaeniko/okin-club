@@ -7,6 +7,7 @@ type DrawingState = Readonly<{
   globalCompositeOperation: string;
   fillStyle: string;
   strokeStyle: string;
+  lineWidth: number;
 }>;
 type Place = Readonly<{
   matrix: Matrix;
@@ -14,7 +15,10 @@ type Place = Readonly<{
   scaleY: number;
   isClipped: boolean;
 }>;
-type Paint = Pick<DrawingState, "globalAlpha" | "globalCompositeOperation"> &
+type Paint = Pick<
+  DrawingState,
+  "globalAlpha" | "globalCompositeOperation" | "lineWidth"
+> &
   Pick<Place, "scaleX" | "scaleY"> &
   // Where the point 0, 0 is now.
   Point &
@@ -136,18 +140,20 @@ class CanvasStandIn {
   globalCompositeOperation = "source-over";
   fillStyle = "";
   strokeStyle = "";
+  lineWidth = 1;
   private place = START;
   private path = new PathStandIn();
   private readonly saved: { place: Place; state: DrawingState }[] = [];
 
   save() {
     const { globalAlpha, globalCompositeOperation } = this;
-    const { fillStyle, strokeStyle, place } = this;
+    const { fillStyle, strokeStyle, lineWidth, place } = this;
     const state = {
       globalAlpha,
       globalCompositeOperation,
       fillStyle,
       strokeStyle,
+      lineWidth,
     };
     this.saved.push({ place, state });
   }
@@ -256,7 +262,7 @@ class CanvasStandIn {
   }
 
   private record(call: string, color: string, more: Partial<Paint>) {
-    const { globalAlpha, globalCompositeOperation } = this;
+    const { globalAlpha, globalCompositeOperation, lineWidth } = this;
     const { matrix, scaleX, scaleY } = this.place;
     this.paints.push({
       ...matrix.origin,
@@ -264,6 +270,7 @@ class CanvasStandIn {
       scaleY,
       globalAlpha,
       globalCompositeOperation,
+      lineWidth,
       call,
       color,
       points: [],

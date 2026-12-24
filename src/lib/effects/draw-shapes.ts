@@ -1,6 +1,5 @@
 import {
   drawStroke,
-  drawWideStroke,
   pathAround,
   pathUnder,
   spanStroke,
@@ -11,6 +10,7 @@ import { drawRunningDrops, drawSpray } from "./draw-drops";
 import { drawGroundDust, drawStartDust } from "./draw-dust";
 import { drawClouds, drawSavePuff, drawUndoPuffs } from "./draw-smoke";
 import { drawThings } from "./draw-things";
+import { drawWideStroke } from "./draw-wide-stroke";
 import type { ReactionKind } from "./reaction-kinds";
 import { easeOut, progress } from "./reaction-timing";
 import type { Canvas, ShapeScene } from "./shape-primitives";

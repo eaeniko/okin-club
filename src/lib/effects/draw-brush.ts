@@ -1,6 +1,7 @@
 import { clamp, easeOut, progress } from "./reaction-timing";
 import {
   fillInked,
+  INK_WIDTH,
   noise,
   type Canvas,
   type Point,
@@ -58,7 +59,7 @@ export function pathUnder({ button }: ShapeScene): StrokePath {
 }
 
 // What is painted of a path: the paint starts at "from", and the brush is at "to".
-type StrokeSpan = Readonly<{ from: number; to: number }>;
+export type StrokeSpan = Readonly<{ from: number; to: number }>;
 type StrokeTimes = Readonly<{ runS: number; dryStartS: number; dryS: number }>;
 
 // The brush runs from the start of the reaction; later the paint leaves, from its first end to the last one.
@@ -81,7 +82,7 @@ type Stroke = StrokeSpan &
     seed: number;
   }>;
 
-const SHORTEST_STROKE = 0.02;
+export const SHORTEST_STROKE = 0.02;
 const STROKE = {
   slices: 46,
   // How far ahead of a point the path is read, to know where it goes.
@@ -98,6 +99,8 @@ const STROKE = {
   tail: 0.14,
   tip: 0.05,
   tipWidth: 0.12,
+  // The line of ink, in parts of the widest place, where the stroke is too thin for a whole one.
+  thinLine: 0.2,
 };
 // Each edge of the paint, in parts of the width from the middle of the stroke, with its own roughness.
 const EDGES = {
@@ -146,7 +149,7 @@ function sliceStroke(path: StrokePath, stroke: Stroke): Slice[] {
   });
 }
 
-function traceShape(path: Path2D, points: readonly Point[]) {
+export function traceShape(path: Path2D, points: readonly Point[]) {
   for (const [index, { x, y }] of points.entries()) {
     if (index === 0) path.moveTo(x, y);
     else path.lineTo(x, y);
@@ -183,6 +186,8 @@ const HAIRS = {
   lineJitter: 0.05,
   // Where the stroke is thinner than this, a hair would fill it.
   thinnestStroke: 2,
+  // A stroke that got thinner than this part of its width has thinner hairs too.
+  wholeStroke: 0.9,
 };
 const HAIR_NOISE = { start: 200, line: 210 };
 
@@ -190,8 +195,9 @@ const HAIR_NOISE = { start: 200, line: 210 };
 function drawDryHairs(
   ctx: Canvas,
   slices: readonly Slice[],
-  { width, ink, seed }: Stroke,
+  { width, widest, ink, seed }: Stroke & { widest: number },
 ) {
+  const hairWidth = Math.min(width, widest / HAIRS.wholeStroke);
   ctx.strokeStyle = ink;
   for (let index = 0; index < HAIRS.count; index += 1) {
     const start =
@@ -205,7 +211,7 @@ function drawDryHairs(
     const [first, ...others] = points;
     if (!first) continue;
     ctx.lineWidth =
-      width *
+      hairWidth *
       (HAIRS.line + HAIRS.lineJitter * noise(seed, index + HAIR_NOISE.line));
     ctx.beginPath();
     ctx.moveTo(first.x, first.y);
@@ -219,113 +225,16 @@ export function drawStroke(ctx: Canvas, path: StrokePath, stroke: Stroke) {
   const { from, to, color, light, ink, seed } = stroke;
   if (to - from < SHORTEST_STROKE) return;
   const slices = sliceStroke(path, stroke);
+  // A stroke that leaves gets thinner. With the ink of a whole one, it would be a black shape.
+  const widest = Math.max(...slices.map((slice) => slice.width));
+  const line = Math.min(INK_WIDTH, widest * STROKE.thinLine);
   const { left, right, lightInside, lightOutside } = EDGES;
-  fillInked(ctx, traceBetween(slices, seed, [left, right]), { color, ink });
+  fillInked(ctx, traceBetween(slices, seed, [left, right]), {
+    color,
+    ink,
+    line,
+  });
   ctx.fillStyle = light;
   ctx.fill(traceBetween(slices, seed, [lightInside, lightOutside]));
-  drawDryHairs(ctx, slices, stroke);
-}
-
-type WideStroke = StrokeSpan &
-  Readonly<{ length: number; width: number; tilt: number; light: string }>;
-
-const LOCKS = {
-  fewest: 9,
-  spacing: 7.5,
-  slices: 10,
-  shortest: 0.03,
-  // The locks at the two sides of the brush start later and stop sooner.
-  round: 3,
-  roundness: 0.5,
-  start: 0.05,
-  startJitter: 0.05,
-  dryJitter: 0.1,
-  end: 0.7,
-  endJitter: 0.3,
-  endMiddle: 0.86,
-  endEdge: 0.14,
-  // Thicker than the space between them: they cover each other.
-  thickness: 0.62,
-  body: 0.72,
-  bodyJitter: 0.7,
-  bend: 0.16,
-  tail: 0.05,
-  tailWidth: 0.25,
-  tip: 0.22,
-  tipWidth: 0.08,
-};
-const LOCK_NOISE = { body: 900, end: 930 };
-// The locks that catch the light: near one side, with a gap between them.
-const LIT_LOCKS = { first: 2, end: 0.42, skipped: 4 };
-
-function traceLock(
-  { from, to, length, width }: WideStroke,
-  seed: number,
-  { index, count }: Readonly<{ index: number; count: number }>,
-): Point[] {
-  const chance = noise(seed, index + LOCK_NOISE.body);
-  const endChance = noise(seed, index + LOCK_NOISE.end);
-  const offset = (index + 1 / 2) / count - 1 / 2;
-  const middle = 1 - (2 * Math.abs(offset)) ** LOCKS.round * LOCKS.roundness;
-  const start = Math.max(
-    from > 0 ? from + LOCKS.dryJitter * endChance : from,
-    LOCKS.start * (1 - middle) + LOCKS.startJitter * chance,
-  );
-  const end = Math.min(
-    to,
-    (LOCKS.end + LOCKS.endJitter * endChance) *
-      (LOCKS.endMiddle + LOCKS.endEdge * middle),
-  );
-  if (end - start < LOCKS.shortest) return [];
-  const body =
-    (width / count) *
-    (LOCKS.body + LOCKS.bodyJitter * chance) *
-    LOCKS.thickness;
-  const trace = (side: number) =>
-    Array.from({ length: LOCKS.slices + 1 }, (_, step) => {
-      const part = start + ((end - start) * step) / LOCKS.slices;
-      const thickness =
-        body *
-        Math.min(1, (part - start) / LOCKS.tail + LOCKS.tailWidth) *
-        Math.min(1, (end - part) / LOCKS.tip + LOCKS.tipWidth);
-      return {
-        x: (part - 1 / 2) * length,
-        y:
-          offset * width -
-          Math.sin(part * Math.PI) * width * LOCKS.bend +
-          side * thickness,
-      };
-    });
-  const back = trace(1);
-  back.reverse();
-  return [...trace(-1), ...back];
-}
-
-// A wide, flat brush dragged behind the control. Each lock of hair stops at a place of its own.
-export function drawWideStroke(
-  ctx: Canvas,
-  { seed, tones }: ShapeScene,
-  stroke: WideStroke,
-) {
-  if (stroke.to - stroke.from < SHORTEST_STROKE) return;
-  const count = Math.max(
-    LOCKS.fewest,
-    Math.round(stroke.width / LOCKS.spacing),
-  );
-  const all = new Path2D();
-  const lit = new Path2D();
-  for (let index = 0; index < count; index += 1) {
-    const lock = traceLock(stroke, seed, { index, count });
-    if (lock.length === 0) continue;
-    traceShape(all, lock);
-    const { first, end, skipped } = LIT_LOCKS;
-    if (index >= first && index < count * end && index !== skipped)
-      traceShape(lit, lock);
-  }
-  ctx.save();
-  ctx.rotate(stroke.tilt);
-  fillInked(ctx, all, { color: tones.deep, ink: tones.ink });
-  ctx.fillStyle = stroke.light;
-  ctx.fill(lit);
-  ctx.restore();
+  drawDryHairs(ctx, slices, { ...stroke, widest });
 }
