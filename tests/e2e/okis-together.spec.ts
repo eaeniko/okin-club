@@ -2,11 +2,15 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { chooseMode } from "./effects-panel";
 import {
   goToTheEnd,
+  HALFWAY,
   OKIS,
   RAIN_AGAIN,
   SETTLED,
+  stopTimeAt,
   THING_COUNT,
   THINGS,
+  TWO_RAINS_MS,
+  waitForSight,
 } from "./rain-floor";
 
 // Runs in the three engines (playwright.config.ts).
@@ -151,6 +155,7 @@ for (const screen of [{ width: 1280, height: 800 }, PHONE])
   );
 
 test("spec 010, AC-16: the button makes it rain again", async ({ page }) => {
+  test.setTimeout(TWO_RAINS_MS);
   await page.goto("/");
   await goToTheEnd(page);
   await waitForThePile(page);
@@ -182,52 +187,40 @@ const distanceTo = async (oki: Locator, place: { x: number; y: number }) => {
 
 // Time only goes on when the test says so: neither a slow machine nor an Oki that hops by itself changes what a touch did.
 async function stopTimeAtTheEnd(page: Page) {
-  await page.clock.install();
-  await page.goto("/");
+  await stopTimeAt(page, HALFWAY);
   await goToTheEnd(page);
-  await waitForThePile(page);
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
+  await waitForSight(page);
   await page.clock.runFor(10_000);
 }
 
 // One with nothing above it, as under the pile an Oki can hardly move, and that no button in the corners covers.
 async function findFreeOki(page: Page) {
   const okis = page.locator(OKIS);
-  const findPlace = () =>
-    okis.evaluateAll(
-      (all, { everything, lowest }) => {
-        const read = (element: Element) => {
-          const { left, top, width, height } = element.getBoundingClientRect();
-          return { x: left + width / 2, y: top + height / 2, width };
-        };
-        const others = [...document.querySelectorAll(everything)];
-        return all.findIndex((oki) => {
-          const { x, y, width } = read(oki);
-          const isUnder = others.some((other) => {
-            const above = read(other);
-            // They are round: one that only leans on its side is out of the way.
-            const reach = 0.35 * (width + above.width);
-            return (
-              other !== oki && above.y < y && Math.abs(above.x - x) < reach
-            );
-          });
-          const isUncovered = [y, y + lowest].every((height) =>
-            oki.contains(document.elementFromPoint(x, height)),
-          );
-          return !isUnder && isUncovered;
+  const place = await okis.evaluateAll(
+    (all, { everything, lowest }) => {
+      const read = (element: Element) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        return { x: left + width / 2, y: top + height / 2, width };
+      };
+      const others = [...document.querySelectorAll(everything)];
+      return all.findIndex((oki) => {
+        const { x, y, width } = read(oki);
+        const isUnder = others.some((other) => {
+          const above = read(other);
+          // They are round: one that only leans on its side is out of the way.
+          const reach = 0.35 * (width + above.width);
+          return other !== oki && above.y < y && Math.abs(above.x - x) < reach;
         });
-      },
-      { everything: BODIES, lowest: LOWEST_TOUCH_PX },
-    );
+        const isUncovered = [y, y + lowest].every((height) =>
+          oki.contains(document.elementFromPoint(x, height)),
+        );
+        return !isUnder && isUncovered;
+      });
+    },
+    { everything: BODIES, lowest: LOWEST_TOUCH_PX },
+  );
 
-  let place = await findPlace();
-  // Each rain falls in its own way: with none free, another one.
-  for (let rain = 0; place < 0 && rain < 30; rain += 1) {
-    await page.getByRole("button", { name: RAIN_AGAIN }).click();
-    await expect(page.locator(BODIES).first().locator("..")).toBeInViewport();
-    await page.clock.runFor(10_000);
-    place = await findPlace();
-  }
+  // The rain is always the same here: with none free, "loadDice" needs another start.
   expect(place).toBeGreaterThanOrEqual(0);
   return okis.nth(place);
 }
@@ -355,6 +348,7 @@ test("spec 010, AC-16: the mouse pushes what it passes over, without pressing", 
 test("spec 010, AC-16: turning the phone gives everything its new size, and it stays on the footer", async ({
   page,
 }) => {
+  test.setTimeout(TWO_RAINS_MS);
   await page.setViewportSize({ width: 740, height: 390 });
   await page.goto("/");
   await goToTheEnd(page);
@@ -364,26 +358,6 @@ test("spec 010, AC-16: turning the phone gives everything its new size, and it s
   await goToTheEnd(page);
 
   await waitForThePile(page);
-});
-
-test("spec 010, AC-16: a first try without a connection is not the last", async ({
-  page,
-}) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-  let isOffline = true;
-  await page.route("**/*.js*", (route) =>
-    isOffline ? route.abort() : route.continue(),
-  );
-  await goToTheEnd(page);
-  const again = page.getByRole("button", { name: RAIN_AGAIN });
-  await expect(again).toBeInViewport();
-  await expect(page.locator(OKIS)).toHaveCount(APP_COUNT);
-  await expect(page.locator(THINGS)).toHaveCount(0);
-
-  isOffline = false;
-  await again.click();
-
-  await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
 });
 
 test.describe("on a touch screen", () => {

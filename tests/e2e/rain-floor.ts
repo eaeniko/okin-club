@@ -9,6 +9,10 @@ export const THING_COUNT = 25;
 
 // Longer than the fall itself, which takes about two seconds: a slow machine draws few frames.
 export const SETTLED = { timeout: 25_000 };
+// For a test that waits for more than one in real time: the 30 s of a test would end first.
+export const TWO_RAINS_MS = 60_000;
+// The place of the rain is in sight, its floor is not.
+export const HALFWAY = 0.6;
 
 export const goToTheEnd = (page: Page) =>
   page.evaluate(() => {
@@ -25,6 +29,48 @@ export const showPart = (page: Page, part: number) =>
       if (!place) throw new Error("No place for the rain");
       window.scrollBy(0, place.top + shown * place.height - innerHeight);
     }, part);
+
+// The browser tells the page what is on the screen with the next picture, whatever the clock of the test says.
+export const waitForSight = (page: Page) =>
+  page
+    .locator(OKIS)
+    .first()
+    .evaluate(
+      (oki) =>
+        new Promise<void>((resolve) => {
+          const watcher = new IntersectionObserver(() => {
+            watcher.disconnect();
+            resolve();
+          });
+          watcher.observe(oki);
+        }),
+    );
+
+// Always the same rain: a test that fails has to fail again.
+const loadDice = (page: Page) =>
+  page.addInitScript(() => {
+    let last = 7;
+    Math.random = () => {
+      last = (last * 16_807) % 2_147_483_647;
+      return last / 2_147_483_647;
+    };
+  });
+
+// The clock of the test draws at each multiple of this. From another moment, the first drawing would come sooner, and the rain
+// would fall in another way.
+const DRAWING_MS = 16;
+
+// From here on time only goes on when the test says so: a slow machine changes nothing.
+export async function stopTimeAt(page: Page, part: number) {
+  await loadDice(page);
+  await page.clock.install();
+  await page.goto("/");
+  await showPart(page, part);
+  await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
+  const lateMs = await page.evaluate(() => performance.now());
+  await page.clock.runFor(DRAWING_MS - (lateMs % DRAWING_MS));
+}
 
 type Spot = Readonly<{
   x: number;

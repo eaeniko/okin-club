@@ -26,10 +26,25 @@ export async function waitForLanding(page: Page) {
   await expect.poll(() => readCanvasSize(page)).toEqual([0, 0]);
 }
 
-// Until its drawing is gone.
+const FIRST_DRAWING_MS = 5000;
+
+// Until its drawing is gone. The page looks for it by itself, from before the action: a small one is over in 650 ms, and a look
+// from here may come later than that.
 export async function waitForReaction(page: Page, act: () => Promise<void>) {
+  const watcher = await page
+    .locator("canvas")
+    .evaluateHandle((element, waitMs) => {
+      const canvas = element as HTMLCanvasElement;
+      const watch = async () => {
+        const endMs = performance.now() + waitMs;
+        while (canvas.width === 0 && performance.now() < endMs)
+          await new Promise(requestAnimationFrame);
+        return canvas.width > 0;
+      };
+      return { isDrawn: watch() };
+    }, FIRST_DRAWING_MS);
   await act();
-  await expect.poll(() => readCanvasSize(page)).not.toEqual([0, 0]);
+  expect(await watcher.evaluate(({ isDrawn }) => isDrawn)).toBe(true);
   await expect.poll(() => readCanvasSize(page)).toEqual([0, 0]);
 }
 

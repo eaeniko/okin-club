@@ -4,22 +4,24 @@ import {
   countFallen,
   expectToStand,
   goToTheEnd,
+  HALFWAY,
   OKI_COUNT,
   OKIS,
   RAIN_AGAIN,
   readRain,
   SETTLED,
   showPart,
+  stopTimeAt,
   THING_COUNT,
   THINGS,
+  TWO_RAINS_MS,
+  waitForSight,
 } from "./rain-floor";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
 const PHONE = { width: 390, height: 780 };
 const PHONE_ON_ITS_SIDE = { width: 780, height: 390 };
-// The place of the rain is in sight, its floor is not.
-const HALFWAY = 0.6;
 // Its floor is in sight, even where the footer below it is taller than the screen.
 const WHOLE = 1.1;
 const LOOK_EVERY_MS = 100;
@@ -31,42 +33,6 @@ const HOP_PX = 10;
 const HOP_GAP_MS = 90;
 // From one drawing to the next. A hop takes 17, and what falls on an Oki a little more.
 const JUMP_PX = 30;
-
-// The browser tells the page what is on the screen with the next picture, whatever the clock of the test says.
-const waitForSight = (page: Page) =>
-  page
-    .locator(OKIS)
-    .first()
-    .evaluate(
-      (oki) =>
-        new Promise<void>((resolve) => {
-          const watcher = new IntersectionObserver(() => {
-            watcher.disconnect();
-            resolve();
-          });
-          watcher.observe(oki);
-        }),
-    );
-
-// Always the same rain: a test that fails has to fail again.
-const loadDice = (page: Page) =>
-  page.addInitScript(() => {
-    let last = 7;
-    Math.random = () => {
-      last = (last * 16_807) % 2_147_483_647;
-      return last / 2_147_483_647;
-    };
-  });
-
-// From here on time only goes on when the test says so: a slow machine changes nothing.
-async function stopTimeAt(page: Page, part: number) {
-  await loadDice(page);
-  await page.clock.install();
-  await page.goto("/");
-  await showPart(page, part);
-  await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-}
 
 // Looks many times: a rain that starts and ends between two looks would not be seen.
 async function expectToWait(page: Page, forMs: number) {
@@ -327,6 +293,8 @@ for (const mode of ["Simple", "Paused"])
     `spec 011, AC-16: going to ${mode} puts the Okis back in their places at once, and coming back waits again`,
     EVERY_BROWSER,
     async ({ page }) => {
+      // Its first rain falls in real time (SETTLED).
+      test.setTimeout(TWO_RAINS_MS);
       await page.goto("/");
       const areTheSame = await keepOkis(page);
       await goToTheEnd(page);
@@ -343,7 +311,7 @@ for (const mode of ["Simple", "Paused"])
       await page.clock.install();
       await chooseMode(page, "Anime");
       await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
-      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
       await expectToWait(page, 500);
       await goToTheEnd(page);
       await waitForSight(page);
