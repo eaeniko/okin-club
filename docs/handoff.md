@@ -13,7 +13,7 @@ a permission or a rule change.
 - **#28, #30 and #31 are merged too** (documents only, 2026-12-23).
 - **Spec 009 is merged** (#32, 2026-12-23): after the apps the landing has no boxes, and its sections move with the scroll.
 - **Spec 010 is merged and live** (#33, 2026-12-24): an opening with one app at a time, the five Okis together, a rain at the end.
-- **Spec 011 is written and waits for the owner's approval** (`specs/011-landing-refinement/spec.md`, branch `feat/011-landing-refinement`, not pushed):
+- **Spec 011 is approved (2026-12-24) and its plan waits for the owner's ok** (`specs/011-landing-refinement/`, branch `feat/011-landing-refinement`, not pushed):
   reactions with a brush and smoke, ten drawings with volume that also show on a phone, and a rain that waits for the end of the scroll. The owner
   picked all three on a private page that holds the whole code of the prototype, the discarded styles included. No code of the site yet.
 - **The three openings the owner compared** stay on a private page, as a reference (P-075).
@@ -32,8 +32,8 @@ a permission or a rule change.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-1. **Spec 011:** the owner approves it, then the plan (`specs/011-landing-refinement/plan.md`), then the code, one task at a time. The first task is to try
-   the new reactions on the real controls of the demos (a small checkbox, a wide row): the private page only had normal buttons.
+1. **Spec 011:** the owner approves the plan (`specs/011-landing-refinement/plan.md`), then the nine tasks, one at a time. The first one has no code of the site:
+   the new reactions on the real controls of the demos (a small checkbox, a wide row), on the private page, and the owner looks before Task 2.
    The two other ways to visit Okin (P-072) come later: a finer drawing, texts that explain, and a test as a button and as the opening.
 2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
 3. LIT waits for a later round: more creatures, with lines of their own (P-073).
@@ -153,4 +153,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md` and `specs/011-landing-refinement/spec.md`. If the owner approved the spec, write its plan. If not, change what the owner asked for.
+Read `docs/handoff.md` and `specs/011-landing-refinement/plan.md`. If the owner approved the plan, do its first open task. If not, change what the owner asked for.
