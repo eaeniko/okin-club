@@ -1,4 +1,5 @@
-import { describe, expect, it, test, vi } from "vitest";
+import { describe, expect, it, test } from "vitest";
+import { createCanvasStandIn } from "./canvas-stand-in";
 import {
   drawGain,
   drawWord,
@@ -7,7 +8,6 @@ import {
   type LabelStyle,
   type Moment,
 } from "./draw-label";
-import type { Canvas } from "./shape-primitives";
 
 const LIFE_S = 1;
 const FRAMES_S = Array.from({ length: 51 }, (_, index) => index / 50);
@@ -29,29 +29,18 @@ function at(time: number, isMuted = false): Moment {
   return { time, life: LIFE_S, isMuted };
 }
 
-// A canvas that draws nothing and writes down how solid each thing painted on it is.
-function makeCanvas() {
-  const alphas: number[] = [];
-  const canvas = {
-    globalAlpha: 1,
-    save: vi.fn(),
-    restore: vi.fn(),
-    translate: vi.fn(),
-    rotate: vi.fn(),
-    transform: vi.fn(),
-    scale: vi.fn(),
-    beginPath: vi.fn(),
-    roundRect: vi.fn(),
-    measureText: (text: string) => ({
-      width: text.length * 20,
-      actualBoundingBoxAscent: 30,
-    }),
-    fill: () => alphas.push(canvas.globalAlpha),
-    stroke: () => alphas.push(canvas.globalAlpha),
-    fillText: () => alphas.push(canvas.globalAlpha),
-    strokeText: () => alphas.push(canvas.globalAlpha),
-  };
-  return { ctx: canvas as unknown as Canvas, alphas };
+// The scale of everything painted at one moment.
+function readWordScales(moment: Moment) {
+  const { ctx, paints } = createCanvasStandIn();
+  const shape = measureWord(ctx, "complete", "POW!", STYLE);
+  drawWord(ctx, shape, { ...PLACE, scale: 1 }, { ...STYLE, ...moment });
+  return paints.map(({ scale }) => scale);
+}
+
+function readGainScales(moment: Moment) {
+  const { ctx, paints } = createCanvasStandIn();
+  drawGain(ctx, "+20 XP", PLACE, { ...STYLE, ...moment });
+  return paints.map(({ scale }) => scale);
 }
 
 describe("wordScale", () => {
@@ -73,7 +62,7 @@ describe("wordScale", () => {
 
 describe("spec 011, AC-5: nothing fades", () => {
   test.each([false, true])("the word, muted: %s", (isMuted) => {
-    const { ctx, alphas } = makeCanvas();
+    const { ctx, paints } = createCanvasStandIn();
     const shape = measureWord(ctx, "undo", "POOF!", STYLE);
 
     for (const time of FRAMES_S)
@@ -84,15 +73,43 @@ describe("spec 011, AC-5: nothing fades", () => {
         { ...STYLE, ...at(time, isMuted) },
       );
 
-    expect([...new Set(alphas)]).toEqual([1]);
+    expect(new Set(paints.map(({ globalAlpha }) => globalAlpha))).toEqual(
+      new Set([1]),
+    );
   });
 
   test.each([false, true])("the gain, muted: %s", (isMuted) => {
-    const { ctx, alphas } = makeCanvas();
+    const { ctx, paints } = createCanvasStandIn();
 
     for (const time of FRAMES_S)
       drawGain(ctx, "+20 XP", PLACE, { ...STYLE, ...at(time, isMuted) });
 
-    expect([...new Set(alphas)]).toEqual([1]);
+    expect(new Set(paints.map(({ globalAlpha }) => globalAlpha))).toEqual(
+      new Set([1]),
+    );
+  });
+});
+
+describe("spec 011, AC-5: what is painted has the size of its moment", () => {
+  it("the word is painted large, then at its own size, and is gone at the end", () => {
+    const landing = readWordScales(at(0));
+    const settled = readWordScales(at(LIFE_S / 2));
+
+    expect(landing.length).toBeGreaterThan(0);
+    for (const scale of landing) expect(scale).toBeCloseTo(1.9);
+    expect(settled.length).toBeGreaterThan(0);
+    for (const scale of settled) expect(scale).toBeCloseTo(1, 1);
+    expect(readWordScales(at(LIFE_S))).toEqual([]);
+  });
+
+  it("the gain is painted at its own size, gets smaller while it leaves, and is gone at the end", () => {
+    const settled = readGainScales(at(LIFE_S / 2));
+    const leaving = readGainScales(at(LIFE_S - 0.08));
+
+    expect(settled.length).toBeGreaterThan(0);
+    for (const scale of settled) expect(scale).toBeCloseTo(1);
+    expect(leaving.length).toBeGreaterThan(0);
+    expect(Math.max(...leaving)).toBeLessThan(0.7);
+    expect(readGainScales(at(LIFE_S))).toEqual([]);
   });
 });
