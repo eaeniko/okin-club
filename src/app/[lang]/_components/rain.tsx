@@ -8,17 +8,19 @@ import {
   type ReactNode,
 } from "react";
 import { useEffectsMode } from "@/lib/effects/use-effects-mode";
+import type { RainSceneProps } from "./rain-scene";
 
 // Far enough for the code to be here before the person is.
 const LOAD_AT = "600px";
 
 type RainProps = Readonly<{ againText: string; children: ReactNode }>;
 
-// The end of the page. The children, a row of Okis that stand still, are there until the rain starts, and in the modes
-// without it. Its code only loads near the end of the page.
+// The end of the page. The children, five Okis, stand on its floor in every mode: the rain moves them and never takes them
+// away. Its code only loads near the end of the page.
 export function Rain({ againText, children }: RainProps) {
   const placeRef = useRef<HTMLDivElement>(null);
-  const [Scene, setScene] = useState<ComponentType>();
+  const pitRef = useRef<HTMLDivElement>(null);
+  const [Scene, setScene] = useState<ComponentType<RainSceneProps>>();
   const [pours, setPours] = useState(0);
   const [mode] = useEffectsMode();
   const isAnime = mode === "anime";
@@ -29,7 +31,7 @@ export function Rain({ againText, children }: RainProps) {
         setScene(() => file.RainScene);
       },
       () => {
-        // Without a connection the row of Okis stays: the button tries again.
+        // Without a connection the Okis just stand: the button tries again.
       },
     );
   }
@@ -47,6 +49,8 @@ export function Rain({ againText, children }: RainProps) {
     watcher.observe(placeRef.current);
     return () => {
       watcher.disconnect();
+      // Back in Anime, the rain waits for the floor again.
+      setPours(0);
     };
   }, [isAnime]);
 
@@ -55,8 +59,15 @@ export function Rain({ againText, children }: RainProps) {
       ref={placeRef}
       className="full-bleed relative -mb-14 h-[clamp(20rem,48svh,28rem)] scene:-mb-18"
     >
-      {/* A new key, a new rain. */}
-      {isAnime && Scene ? <Scene key={pours} /> : children}
+      {/* Only for the eye and the mouse, so it is hidden from a screen reader and takes no focus. */}
+      <div
+        ref={pitRef}
+        aria-hidden="true"
+        className="absolute inset-0 overflow-clip data-raining:touch-manipulation data-raining:select-none"
+      >
+        {children}
+        {isAnime && Scene ? <Scene pitRef={pitRef} pours={pours} /> : null}
+      </div>
       <div className="pointer-events-none page-width absolute inset-x-0 top-0">
         <button
           type="button"

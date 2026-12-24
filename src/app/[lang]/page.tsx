@@ -10,6 +10,7 @@ import { pagePath } from "@/lib/locales";
 import { AppSection } from "./_components/app-section";
 import { AppStrip } from "./_components/app-strip";
 import { BackToTop } from "./_components/back-to-top";
+import { DrawingSheet } from "./_components/drawing-sheet";
 import { FloatingEffects } from "./_components/floating-effects";
 import { FollowAlong } from "./_components/follow-along";
 import { Ideas } from "./_components/ideas";
@@ -53,6 +54,7 @@ export default async function LandingPage({ params }: LandingPageProps) {
   return (
     <>
       <SiteHeader locale={lang} page="home" texts={texts.header} />
+      <DrawingSheet />
       <div className="@container">
         <main className="page-width flex flex-col gap-20 pt-8 pb-14 scene:gap-28 scene:pt-12 scene:pb-18">
           <Opening products={products} texts={texts} />

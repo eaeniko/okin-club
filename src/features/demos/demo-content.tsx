@@ -90,7 +90,7 @@ export function DemoContent({ app, locale, titleId, texts }: DemoContentProps) {
     >
       <div className="page-width py-6 scene:py-10">
         {loaded && (
-          <loaded.ReactionLayer locale={locale}>
+          <loaded.ReactionLayer app={app} locale={locale}>
             <loaded.DemoLanding />
             <loaded.Demo locale={locale} />
           </loaded.ReactionLayer>

@@ -19,3 +19,13 @@ export function popOut(part: number) {
   const left = part - 1;
   return 1 + (OVERSHOOT + 1) * left ** CUBE + OVERSHOOT * left ** 2;
 }
+
+// Out at once, a little too far, and then it settles: what makes a hit. Past its end (a part over 1) it keeps getting
+// smaller: the smoke of an undo leaves that way.
+const SNAP = { overshoot: 0.12, peak: 0.28 };
+export function snapOut(part: number) {
+  const { overshoot, peak } = SNAP;
+  if (part < peak) return (1 + overshoot) * easeOut(progress(part, 0, peak));
+  const settling = overshoot * (1 - (part - peak) / (1 - peak)) ** CUBE;
+  return Math.max(0, 1 + settling);
+}

@@ -12,15 +12,16 @@ a permission or a rule change.
   computer restarted on 2026-12-23; each page still holds its whole code.
 - **#28, #30 and #31 are merged too** (documents only, 2026-12-23).
 - **Spec 009 is merged** (#32, 2026-12-23): after the apps the landing has no boxes, and its sections move with the scroll.
-- **Spec 010 is in pull request #33 (`feat/010-landing-opening`). The owner saw the preview on 2026-12-24 and liked it**; the shadow of the large
-  Oki was corrected after that. Part 1: header, footer, the two
-  corners, round reactions, drawings on the sides. Part 2: an opening with one app at a time, the five Okis together on one band, and a rain of
-  Okis at the end. The quality and the front-end reviews are done and their findings are fixed.
+- **Spec 010 is merged and live** (#33, 2026-12-24): an opening with one app at a time, the five Okis together, a rain at the end.
+- **Spec 011 is done (2026-12-24)**, on the branch `feat/011-landing-refinement`, for the owner to push: reactions with a brush and smoke, ten drawings
+  with volume that also show on a phone, and a rain that waits for the end of the scroll. The owner picked all three on a private page that holds the
+  whole code of the prototype, the discarded styles included. The first CI run of its pull request (#35) failed in WebKit only: the drawing now
+  reads the place of the control right before it erases it, and the test no longer counts its own delay. The owner looks at the preview on a phone before the merge (P-036).
 - **The three openings the owner compared** stay on a private page, as a reference (P-075).
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-077 in `docs/pending.md`.
+- **The open items are written down:** P-059 to P-083 in `docs/pending.md`.
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
@@ -32,9 +33,10 @@ a permission or a rule change.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-1. **After the merge of spec 010, a round of refinement (P-077), with a short spec:** reactions that change with what happened and how big it
-   was, and finer drawings on the sides. It comes before the details of the demos, which all use the reactions.
-   The two other ways to visit Okin (P-072) come later: a finer drawing, texts that explain, and a test as a button and as the opening.
+1. **Spec 011:** the owner's push, the pull request and the look at the preview on a phone.
+   Before any new text or section on the landing: P-076, the security policy is almost at its limit. Proposed to the owner and not decided: after this, stop
+   refining the landing and do the vote (item 6). The two other ways to visit Okin (P-072) come later: a finer drawing, texts that explain, and a test as a
+   button and as the opening.
 2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
 3. LIT waits for a later round: more creatures, with lines of their own (P-073).
 4. The camp of the Oki (`docs/briefs/idle.md`), as a playable page. Then the Tracker, the only app with no page of its own yet.
@@ -51,7 +53,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder.
 
 ```
-cd ~/projects/okin-global/okin-club && git push -u origin feat/010-landing-opening
+cd ~/projects/okin-global/okin-club && git push -u origin feat/011-landing-refinement
 ```
 
 If the branch was born before the last merge, GitHub refuses the merge ("not up to date with the base branch"), even with no conflict: after the push,
@@ -139,7 +141,8 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - Seeing the screen and running the browser tests: Playwright's headless shell runs in the sandbox. Once per project:
   `PLAYWRIGHT_BROWSERS_PATH=$PWD/node_modules/.cache/ms-playwright pnpm exec playwright install --only-shell chromium`
   (needs the domain `cdn.playwright.dev`), then the same variable on every run. Server and browser go in the same command,
-  because each command has its own network. Save pictures in the session's scratchpad. Firefox runs too; WebKit does not.
+  because each command has its own network. Save pictures in the session's scratchpad. Firefox and WebKit run too
+  (since 2026-12-24: the owner installed the system libraries of WebKit). Start the site with `NEXT_TELEMETRY_DISABLED=1`, or it may hang.
 - `pnpm lint:dead` fails in place on the empty `.mcp.json` placeholder: run knip on a copy of the committed files, or let
   CI run it.
 - **The code of a playable page:** the page itself is the lasting copy. The artifacts server's `read_file`, with `paths: ["index.html"]`, saves
@@ -150,8 +153,8 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   see the test fail on a broken version: one of them passed with the mouse disconnected, because the pile was still rolling.
 - `/tmp` can run out of files (inodes) when another session fills it: use `TMPDIR=$PWD/node_modules/.cache/tmp`, which git ignores.
 - `cd` to a path with a variable (`$TMPDIR`) is refused by a rule: write absolute paths.
+- `.git/config` is read-only here: make a branch from the remote one with `git switch -c <branch> --no-track origin/main`, or the command stops halfway.
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. If pull request #33 (spec 010) is merged, write the short spec of the refinement round (P-077): reactions that change with
-what happened, and finer drawings on the sides. If not, help the owner with what the preview showed.
+Read `docs/handoff.md`. If the pull request of spec 011 is merged, start P-076, then ask the owner whether the vote (P-071) comes next.

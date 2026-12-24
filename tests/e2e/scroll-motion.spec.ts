@@ -21,6 +21,7 @@ const MOVING_PARTS = [
   ".scroll-strip",
   ".bad-day-cloud",
   ".idea-trail",
+  ".window-object",
 ];
 
 // The jump of an Oki starts and ends on the ground: it is only in the air between the two.

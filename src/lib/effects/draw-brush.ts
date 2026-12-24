@@ -1,0 +1,240 @@
+import { clamp, easeOut, progress } from "./reaction-timing";
+import {
+  fillInked,
+  INK_WIDTH,
+  noise,
+  type Canvas,
+  type Point,
+  type ShapeScene,
+} from "./shape-primitives";
+
+// Where the brush is, from 0 (it lands) to 1 (it lifts), around the center of the control.
+export type StrokePath = (part: number) => Point;
+
+const RING = {
+  startAngle: 2.5,
+  sweep: 5.5,
+  tilt: -0.13,
+  // It opens while it turns, so its end does not meet its start.
+  startScale: 0.93,
+  opening: 0.2,
+  shiftX: 3,
+  shiftY: -2,
+};
+type Ring = Readonly<{ gap: number; flat?: number }>;
+
+// The circle painted around the control in one go. It does not close, and it is not centered.
+export function pathAround(
+  { button }: ShapeScene,
+  { gap, flat = 1 }: Ring,
+): StrokePath {
+  const across = Math.cos(RING.tilt);
+  const down = Math.sin(RING.tilt);
+  return (part) => {
+    const angle = RING.startAngle + RING.sweep * part;
+    const scale = RING.startScale + RING.opening * part;
+    const ringX = Math.cos(angle) * (button.width / 2 + gap) * scale;
+    const ringY = Math.sin(angle) * (button.height / 2 + gap * flat) * scale;
+    return {
+      x: ringX * across - ringY * down + RING.shiftX,
+      y: ringX * down + ringY * across + RING.shiftY,
+    };
+  };
+}
+
+// How far under the control something small is painted.
+export const UNDER_GAP = 11;
+const LINE = { length: 1.12, bend: -5, bendTurn: 3, slope: 6 };
+
+// One line under the control, like a tick under a finished item.
+export function pathUnder({ button }: ShapeScene): StrokePath {
+  return (part) => ({
+    x: (part - 1 / 2) * button.width * LINE.length,
+    y:
+      button.height / 2 +
+      UNDER_GAP +
+      Math.sin(part * LINE.bendTurn) * LINE.bend +
+      LINE.slope * (1 - part),
+  });
+}
+
+// What is painted of a path: the paint starts at "from", and the brush is at "to".
+export type StrokeSpan = Readonly<{ from: number; to: number }>;
+type StrokeTimes = Readonly<{ runS: number; dryStartS: number; dryS: number }>;
+
+// The brush runs from the start of the reaction; later the paint leaves, from its first end to the last one.
+export function spanStroke(
+  time: number,
+  { runS, dryStartS, dryS }: StrokeTimes,
+): StrokeSpan {
+  return {
+    from: easeOut(progress(time, dryStartS, dryS)),
+    to: easeOut(progress(time, 0, runS)),
+  };
+}
+
+type Stroke = StrokeSpan &
+  Readonly<{
+    width: number;
+    color: string;
+    light: string;
+    ink: string;
+    seed: number;
+  }>;
+
+export const SHORTEST_STROKE = 0.02;
+const STROKE = {
+  slices: 46,
+  // How far ahead of a point the path is read, to know where it goes.
+  ahead: 0.004,
+  // The pressure of the hand: thin where the brush lands and lifts, and never the same in the middle.
+  pressStart: 0.03,
+  press: 0.94,
+  roundness: 0.62,
+  body: 0.55,
+  swing: 0.45,
+  swingSpeed: 2.6,
+  swingStart: 0.5,
+  // Its two ends, wherever they are at the moment.
+  tail: 0.14,
+  tip: 0.05,
+  tipWidth: 0.12,
+  // The line of ink, in parts of the widest place, where the stroke is too thin for a whole one.
+  thinLine: 0.2,
+};
+// Each edge of the paint, in parts of the width from the middle of the stroke, with its own roughness.
+const EDGES = {
+  left: { offset: 0.5, noise: 0 },
+  right: { offset: -0.5, noise: 90 },
+  lightInside: { offset: -0.06, noise: 30 },
+  lightOutside: { offset: -0.38, noise: 50 },
+};
+const ROUGHNESS = { size: 0.2, steps: 60 };
+
+function measureWidth(part: number, { from, to, width }: Stroke) {
+  const press = clamp(part * STROKE.press + STROKE.pressStart, 0, 1);
+  return (
+    width *
+    Math.sin(Math.PI * press) ** STROKE.roundness *
+    (STROKE.body +
+      STROKE.swing * Math.sin(part * STROKE.swingSpeed + STROKE.swingStart)) *
+    Math.min(1, (part - from) / STROKE.tail) *
+    Math.min(1, (to - part) / STROKE.tip + STROKE.tipWidth)
+  );
+}
+
+type Slice = Readonly<{
+  part: number;
+  width: number;
+  // A point across the stroke, in parts of its width from the middle.
+  at: (offset: number) => Point;
+}>;
+
+function sliceStroke(path: StrokePath, stroke: Stroke): Slice[] {
+  const { from, to } = stroke;
+  return Array.from({ length: STROKE.slices + 1 }, (_, index) => {
+    const part = from + ((to - from) * index) / STROKE.slices;
+    const width = measureWidth(part, stroke);
+    const point = path(part);
+    const next = path(part + STROKE.ahead);
+    const length = Math.hypot(next.x - point.x, next.y - point.y) || 1;
+    return {
+      part,
+      width,
+      at: (offset) => ({
+        x: point.x - ((next.y - point.y) / length) * width * offset,
+        y: point.y + ((next.x - point.x) / length) * width * offset,
+      }),
+    };
+  });
+}
+
+export function traceShape(path: Path2D, points: readonly Point[]) {
+  for (const [index, { x, y }] of points.entries()) {
+    if (index === 0) path.moveTo(x, y);
+    else path.lineTo(x, y);
+  }
+  path.closePath();
+}
+
+type Edge = Readonly<{ offset: number; noise: number }>;
+
+function traceBetween(
+  slices: readonly Slice[],
+  seed: number,
+  [first, second]: readonly [Edge, Edge],
+) {
+  const trace = (edge: Edge) =>
+    slices.map(({ part, at }) => {
+      const step = Math.round(part * ROUGHNESS.steps);
+      const chance = noise(seed, step + edge.noise);
+      return at(edge.offset * (1 + (chance - 1 / 2) * ROUGHNESS.size));
+    });
+  const path = new Path2D();
+  const back = trace(second);
+  back.reverse();
+  traceShape(path, [...trace(first), ...back]);
+  return path;
+}
+
+const HAIRS = {
+  count: 5,
+  gap: 0.19,
+  start: 0.52,
+  startJitter: 0.3,
+  line: 0.035,
+  lineJitter: 0.05,
+  // Where the stroke is thinner than this, a hair would fill it.
+  thinnestStroke: 2,
+  // A stroke that got thinner than this part of its width has thinner hairs too.
+  wholeStroke: 0.9,
+};
+const HAIR_NOISE = { start: 200, line: 210 };
+
+// The brush runs dry at the end of the stroke, and its hairs show.
+function drawDryHairs(
+  ctx: Canvas,
+  slices: readonly Slice[],
+  { width, widest, ink, seed }: Stroke & { widest: number },
+) {
+  const hairWidth = Math.min(width, widest / HAIRS.wholeStroke);
+  ctx.strokeStyle = ink;
+  for (let index = 0; index < HAIRS.count; index += 1) {
+    const start =
+      HAIRS.start + HAIRS.startJitter * noise(seed, index + HAIR_NOISE.start);
+    const offset = (index - (HAIRS.count - 1) / 2) * HAIRS.gap;
+    const points = slices
+      .filter(
+        (slice) => slice.part > start && slice.width > HAIRS.thinnestStroke,
+      )
+      .map(({ at }) => at(offset));
+    const [first, ...others] = points;
+    if (!first) continue;
+    ctx.lineWidth =
+      hairWidth *
+      (HAIRS.line + HAIRS.lineJitter * noise(seed, index + HAIR_NOISE.line));
+    ctx.beginPath();
+    ctx.moveTo(first.x, first.y);
+    for (const { x, y } of others) ctx.lineTo(x, y);
+    ctx.stroke();
+  }
+}
+
+// One stroke of a brush along a path. The paint stays where it was put.
+export function drawStroke(ctx: Canvas, path: StrokePath, stroke: Stroke) {
+  const { from, to, color, light, ink, seed } = stroke;
+  if (to - from < SHORTEST_STROKE) return;
+  const slices = sliceStroke(path, stroke);
+  // A stroke that leaves gets thinner. With the ink of a whole one, it would be a black shape.
+  const widest = Math.max(...slices.map((slice) => slice.width));
+  const line = Math.min(INK_WIDTH, widest * STROKE.thinLine);
+  const { left, right, lightInside, lightOutside } = EDGES;
+  fillInked(ctx, traceBetween(slices, seed, [left, right]), {
+    color,
+    ink,
+    line,
+  });
+  ctx.fillStyle = light;
+  ctx.fill(traceBetween(slices, seed, [lightInside, lightOutside]));
+  drawDryHairs(ctx, slices, { ...stroke, widest });
+}

@@ -55,6 +55,13 @@ function keepInside(body: Body, { width, height }: Pit, seconds: number) {
   }
 }
 
+// What falls on an Oki that goes up bounces off, in a hop or thrown by the mouse: things that come from so high would stop it
+// at once.
+function weigh({ radius, standsUp, speedY }: Body) {
+  const isGoingUp = standsUp && speedY < -HOP.pushSpeed;
+  return radius ** 2 * (isGoingUp ? HOP.push : 1);
+}
+
 // Two that touch go apart, the heavy one less, and pass their speed to each other.
 function collide(one: Body, other: Body) {
   const acrossX = other.x - one.x;
@@ -65,8 +72,8 @@ function collide(one: Body, other: Body) {
 
   const normalX = acrossX / distance;
   const normalY = acrossY / distance;
-  const oneWeight = one.radius ** 2;
-  const otherWeight = other.radius ** 2;
+  const oneWeight = weigh(one);
+  const otherWeight = weigh(other);
   const oneShare = otherWeight / (oneWeight + otherWeight);
   const otherShare = 1 - oneShare;
   const overlap = (reach - distance) * CONTACT.correction;
@@ -101,7 +108,8 @@ export function stepBodies(bodies: Body[], pit: Pit, seconds: number) {
   for (const body of bodies) keepInside(body, pit, seconds);
 }
 
-const HOP = { up: 560, aside: 170, spin: 4 };
+// "Push": how much heavier an Oki is while it goes up faster than "pushSpeed", thrown by the mouse too.
+const HOP = { up: 560, aside: 170, spin: 4, pushSpeed: 100, push: 20 };
 
 // "Chance" goes from 0 to 1: how high, and to which side.
 export function hop(body: Body, chance: number) {

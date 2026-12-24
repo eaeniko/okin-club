@@ -54,10 +54,28 @@ describe("ForumDemo", () => {
     fireEvent.click(down);
     expect(ana.getByText("13")).toBeDefined();
     expect(react).toHaveBeenLastCalledWith(votes, {
-      kind: "undo",
+      kind: "save",
       gain: "−1",
       message: "You downvoted. @ana's reply has 13 votes.",
     });
+  });
+
+  it("spec 011, AC-1: a vote against is something small, and only a vote taken back is an undo", () => {
+    render(<ForumDemo locale="en" />);
+    const ana = reply("@ana");
+    const down = ana.getByRole("button", { name: "Downvote @ana's reply" });
+
+    fireEvent.click(ana.getByRole("button", { name: "Upvote @ana's reply" }));
+    fireEvent.click(down);
+    fireEvent.click(down);
+
+    expect(react.mock.calls.map(([, reaction]: unknown[]) => reaction)).toEqual(
+      [
+        expect.objectContaining({ kind: "complete", gain: "+1" }),
+        expect.objectContaining({ kind: "save", gain: "−2" }),
+        expect.objectContaining({ kind: "undo", gain: "+1" }),
+      ],
+    );
   });
 
   it("AC-10, AC-15: the opposite vote swaps it, and the gain says how much changed", () => {

@@ -9,6 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { AppId } from "@/lib/app-ids";
+import { loadThings } from "@/lib/effects/draw-things";
 import {
   createReactionEngine,
   type ReactionEngine,
@@ -29,9 +31,13 @@ export function useReaction(): ShowReaction {
   return react;
 }
 
-type ReactionLayerProps = Readonly<{ locale: Locale; children: ReactNode }>;
+type ReactionLayerProps = Readonly<{
+  app: AppId;
+  locale: Locale;
+  children: ReactNode;
+}>;
 
-export function ReactionLayer({ locale, children }: ReactionLayerProps) {
+export function ReactionLayer({ app, locale, children }: ReactionLayerProps) {
   const [mode] = useEffectsMode();
   const isDrawn = mode === "anime";
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -43,13 +49,13 @@ export function ReactionLayer({ locale, children }: ReactionLayerProps) {
 
   useEffect(() => {
     if (!isDrawn || !canvasRef.current) return;
-    const engine = createReactionEngine(canvasRef.current);
+    const engine = createReactionEngine(canvasRef.current, loadThings(app));
     engineRef.current = engine;
     return () => {
       engine.stop();
       engineRef.current = null;
     };
-  }, [isDrawn]);
+  }, [app, isDrawn]);
 
   const react = useCallback<ShowReaction>(
     (target, { kind, gain, message }) => {

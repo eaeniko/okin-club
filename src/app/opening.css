@@ -26,6 +26,19 @@
   --color-on-product: var(--opening-color);
 }
 
+/* The same for the two things, which have tones: the light one is still the app's color, darker than the ground. */
+.opening-drawing {
+  --color-product: #1d1928;
+  --color-drawing-light: color-mix(
+    in srgb,
+    var(--opening-color) 60%,
+    var(--color-background)
+  );
+  --color-drawing-deep: var(--color-background);
+  --color-drawing-ink: var(--opening-color);
+  --color-drawing-line: #8d85b3;
+}
+
 /* All the apps share one place, as tall as the tallest, so nothing below moves. */
 .opening-part {
   grid-area: 1 / 1;

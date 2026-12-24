@@ -91,7 +91,8 @@ okin-club/
 │                        tests; e2e/plans/ the test plans
 ├─ ASSETS.md             every file somebody else made: where it came from and its license
 ├─ public/               files served as they are: ads.txt (AdSense authorization of the domain),
-│                        link-cover-<lang>.png (the picture of a shared link)
+│                        link-cover-<lang>.png (the picture of a shared link), drawings/ (the drawings
+│                        of the apps as files, written by a test: docs/system/site.md)
 └─ src/
    ├─ app/               routes only: globals.css, icons, metadata files, the 404;
    │                     [lang]/ layout and pages, one tree for both languages (spec 001);

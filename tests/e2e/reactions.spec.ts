@@ -1,23 +1,38 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { APP_IDS } from "../../src/lib/app-ids";
+import { DRAWING_ORDERS, drawingFile } from "../../src/lib/drawing-files";
+import {
+  REACTION_LIVES_MS,
+  type ReactionKind,
+} from "../../src/lib/effects/reaction-kinds";
+import { chooseMode } from "./effects-panel";
+import {
+  readCanvasSize,
+  waitForLanding,
+  waitForPictures,
+  waitForReaction,
+} from "./open-demo";
+import { GONE_BY_MS, recordReaction } from "./protected-area";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
-// The rule is 0.9 s (an unlock, 1.2 s), and reaction-rate.test.ts checks it. Here the clock is the one of a machine that may
-// be slow: this only says that the drawing goes away.
-const GONE_BY_MS = 5000;
+// Until here there is a lot to see. A small reaction is over sooner: its end, when it gets smaller, does not count.
+const FULL_UNTIL_MS = 700;
+const LEAVE_MS = 200;
 // What it takes to reach the reaction and the control it comes from.
 type DemoAction = Readonly<{
   app: string;
-  kind: string;
+  kind: ReactionKind;
   role?: "button" | "checkbox";
   before?: string;
   action: string;
-  // The part of the screen the drawing never covers, around the control: its text or its count.
-  clearArea?: string;
+  // The control that reacts, when it is around the one that is pressed.
+  controlSelector?: string;
   gain: string;
   // Part of what a screen reader hears.
   result: string;
 }>;
+const DOWNVOTE = "Downvote @ana's reply";
 const DEMOS: DemoAction[] = [
   {
     app: "skills",
@@ -32,7 +47,7 @@ const DEMOS: DemoAction[] = [
     role: "checkbox",
     before: "Go to the gym",
     action: "Pay the electricity bill",
-    clearArea: "label > span",
+    controlSelector: "label > span",
     gain: "Level 5",
     result: "You reached level 5!",
   },
@@ -45,11 +60,20 @@ const DEMOS: DemoAction[] = [
   },
   {
     app: "forum",
-    kind: "undo",
-    action: "Downvote @ana's reply",
-    clearArea: "div",
+    kind: "save",
+    action: DOWNVOTE,
+    controlSelector: "div",
     gain: "−1",
     result: "@ana's reply has 13 votes.",
+  },
+  {
+    app: "forum",
+    kind: "undo",
+    before: DOWNVOTE,
+    action: DOWNVOTE,
+    controlSelector: "div",
+    gain: "+1",
+    result: "@ana's reply has 14 votes.",
   },
   {
     app: "creators",
@@ -61,6 +85,7 @@ const DEMOS: DemoAction[] = [
 ];
 
 const [SKILLS_DEMO] = DEMOS;
+const LEVEL_UP = DEMOS.find(({ kind }) => kind === "unlock");
 
 // Opens a demo in Anime and gives the control that reacts.
 async function openDemo(page: Page, demo: DemoAction | undefined) {
@@ -69,122 +94,34 @@ async function openDemo(page: Page, demo: DemoAction | undefined) {
   await page.goto(`/#try-${app}`);
   const control = page.getByRole(role, { name: action });
   await expect(control).toBeVisible();
-  // The demo falls onto the screen, with a drawing of its own: wait for both to end.
-  await page.waitForFunction(
-    () =>
-      !document
-        .getAnimations()
-        .some(
-          (animation) =>
-            animation instanceof CSSAnimation &&
-            animation.animationName === "demo-fall",
-        ),
-  );
-  await expect.poll(() => readCanvasSize(page)).toEqual([0, 0]);
+  await waitForLanding(page);
   await control.scrollIntoViewIfNeeded();
-  if (before !== undefined) {
-    await page.getByRole(role, { name: before }).click();
-    await expect.poll(() => readCanvasSize(page)).not.toEqual([0, 0]);
-    await expect.poll(() => readCanvasSize(page)).toEqual([0, 0]);
-  }
+  if (before !== undefined)
+    await waitForReaction(page, () =>
+      page.getByRole(role, { name: before }).click(),
+    );
   return control;
 }
 
-type Paint = { ageMs: number; all: number; onButton: number };
-
-// Clicks the action and looks at the canvas about twelve times a second until it is empty again.
-function recordReaction(action: Locator, clearArea = "*") {
-  return action.evaluate(
-    async (button, { goneByMs, area }) => {
-      const canvas = document.querySelector("canvas");
-      const ctx = canvas?.getContext("2d");
-      const clearElement = button.closest(area);
-      if (!canvas || !ctx || !clearElement || !(button instanceof HTMLElement))
-        throw new Error("No canvas");
-      const countPainted = (box: DOMRect) => {
-        const ratio = canvas.width / canvas.clientWidth;
-        const { data } = ctx.getImageData(
-          Math.round(box.x * ratio),
-          Math.round(box.y * ratio),
-          Math.round(box.width * ratio),
-          Math.round(box.height * ratio),
-        );
-        return data.filter((value, index) => index % 4 === 3 && value > 0)
-          .length;
-      };
-      const nextFrame = () =>
-        new Promise((resolve) => {
-          requestAnimationFrame(resolve);
-        });
-
-      const isEmptyBefore = canvas.width === 0;
-      const start = performance.now();
-      button.click();
-      const paints: Paint[] = [];
-      let lastLook = 0;
-      let ageMs = 0;
-      do {
-        await nextFrame();
-        ageMs = performance.now() - start;
-        if (canvas.width > 0 && ageMs - lastLook > 80) {
-          lastLook = ageMs;
-          const box = clearElement.getBoundingClientRect();
-          // The largest box that fits inside the round corners.
-          const { borderTopLeftRadius } = getComputedStyle(clearElement);
-          const radius = Math.min(
-            Number.parseFloat(borderTopLeftRadius),
-            box.width / 2,
-            box.height / 2,
-          );
-          const inset = radius * (1 - Math.SQRT1_2) + 1;
-          const text = new DOMRect(
-            box.x + inset,
-            box.y + inset,
-            box.width - 2 * inset,
-            box.height - 2 * inset,
-          );
-          const screen = new DOMRect(
-            0,
-            0,
-            canvas.clientWidth,
-            canvas.clientHeight,
-          );
-          paints.push({
-            ageMs,
-            all: countPainted(screen),
-            onButton: countPainted(text),
-          });
-        }
-      } while (canvas.width > 0 && ageMs < goneByMs);
-      return { isEmptyBefore, paints, lifeMs: ageMs };
-    },
-    { goneByMs: GONE_BY_MS, area: clearArea },
-  );
-}
-
-function readCanvasSize(page: Page) {
-  return page.locator("canvas").evaluate((element) => {
-    const { width, height } = element as HTMLCanvasElement;
-    const ratio = Math.min(2, window.devicePixelRatio);
-    return [width / ratio, height / ratio];
-  });
-}
-
 for (const demo of DEMOS) {
-  test(`AC-15, AC-16, AC-18: ${demo.kind} is drawn around the button and its text, never over them, and goes away`, async ({
+  test(`AC-15, AC-16, AC-18: ${demo.kind} in ${demo.app} is drawn around the button and its text, never over them, and goes away`, async ({
     page,
   }) => {
     const button = await openDemo(page, demo);
 
-    const { isEmptyBefore, paints, lifeMs } = await recordReaction(
-      button,
-      demo.clearArea,
-    );
+    const { isEmptyBefore, drawings, lifeMs } = await recordReaction(button, {
+      controlSelector: demo.controlSelector,
+    });
 
     expect(isEmptyBefore).toBe(true);
-    expect(paints.length).toBeGreaterThan(3);
-    expect(paints.filter(({ onButton }) => onButton > 0)).toEqual([]);
-    const early = paints.filter(({ ageMs }) => ageMs < 700);
+    expect(drawings.length).toBeGreaterThan(3);
+    expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
+    const fullUntilMs = Math.min(
+      FULL_UNTIL_MS,
+      REACTION_LIVES_MS[demo.kind] - LEAVE_MS,
+    );
+    const early = drawings.filter(({ ageMs }) => ageMs < fullUntilMs);
+    expect(early.length).toBeGreaterThan(0);
     expect(Math.min(...early.map(({ all }) => all))).toBeGreaterThan(500);
     expect(lifeMs).toBeLessThan(GONE_BY_MS);
   });
@@ -248,9 +185,9 @@ for (const { mode, moving } of [
   { mode: "Paused", moving: [] },
 ]) {
   for (const demo of DEMOS) {
-    const { app, role = "button", before, action, gain, result } = demo;
+    const { app, kind, role = "button", before, action, gain, result } = demo;
     test(
-      `AC-10, AC-15, AC-17: in ${mode} the loop of ${app} works, and only its gain shows, still and off the button`,
+      `AC-10, AC-15, AC-17: in ${mode} ${kind} in the loop of ${app} works, and only its gain shows, still and off the button`,
       EVERY_BROWSER,
       async ({ page }) => {
         await page.goto(`/#try-${app}`);
@@ -282,3 +219,139 @@ for (const { mode, moving } of [
     );
   }
 }
+
+// The files of the drawings that the page asked for, in order.
+function watchDrawingFiles(page: Page) {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/drawings/")) asked.push(pathname);
+  });
+  return asked;
+}
+
+for (const app of APP_IDS)
+  test(`spec 011, AC-6: ${app} open in Anime asks for its own two drawings and no other, and the page alone for none`, async ({
+    page,
+  }) => {
+    const asked = watchDrawingFiles(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    expect(asked).toEqual([]);
+
+    const pictures = waitForPictures(page, app);
+    await page.goto(`/#try-${app}`);
+    await expect(page.locator("canvas")).toHaveCount(1);
+    await waitForLanding(page);
+    await pictures;
+
+    expect(asked).toEqual(
+      DRAWING_ORDERS.map((order) => drawingFile(app, order)),
+    );
+  });
+
+for (const mode of ["Simple", "Paused"])
+  test(`spec 011, AC-6: a demo open in ${mode} asks for no drawing`, async ({
+    page,
+  }) => {
+    const asked = watchDrawingFiles(page);
+    await page.goto("/");
+    await chooseMode(page, mode);
+
+    await page.goto("/#try-lit");
+    await page.getByRole("checkbox", { name: "Go to the gym" }).click();
+    await expect(page.getByRole("status")).not.toBeEmpty();
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.locator("canvas")).toHaveCount(0);
+    expect(asked).toEqual([]);
+  });
+
+test("spec 011, AC-6: without the drawings, unlock in LIT is still drawn and goes away, with no error", async ({
+  page,
+}) => {
+  const refused: string[] = [];
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/drawings/*", async (route) => {
+    refused.push(new URL(route.request().url()).pathname);
+    await route.abort();
+  });
+  const control = await openDemo(page, LEVEL_UP);
+
+  const { drawings, lifeMs } = await recordReaction(control, {
+    controlSelector: LEVEL_UP?.controlSelector,
+  });
+
+  expect(refused).toHaveLength(DRAWING_ORDERS.length);
+  expect(drawings.length).toBeGreaterThan(3);
+  expect(Math.max(...drawings.map(({ all }) => all))).toBeGreaterThan(500);
+  expect(lifeMs).toBeLessThan(GONE_BY_MS);
+  expect(errors).toEqual([]);
+});
+
+test(
+  "spec 011, AC-6: in unlock, both things of LIT really reach the canvas",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    // Each browser draws an SVG file in its own way: what counts is how many pixels each call changed.
+    await page.addInitScript(() => {
+      const { prototype } = CanvasRenderingContext2D;
+      const draw = Reflect.get(prototype, "drawImage") as (
+        ...args: unknown[]
+      ) => void;
+      const HALF_PX = 40;
+      // The file goes to a small canvas once, and that copy goes to the drawing.
+      const files = new Map<unknown, string>();
+      Object.defineProperty(prototype, "drawImage", {
+        value(this: CanvasRenderingContext2D, ...args: unknown[]) {
+          const [source] = args;
+          if (source instanceof HTMLImageElement) {
+            files.set(this.canvas, new URL(source.src).pathname);
+            draw.apply(this, args);
+            return;
+          }
+          const { e: centerX, f: centerY } = this.getTransform();
+          const read = () => {
+            const { data } = this.getImageData(
+              Math.round(centerX) - HALF_PX,
+              Math.round(centerY) - HALF_PX,
+              2 * HALF_PX,
+              2 * HALF_PX,
+            );
+            return new Uint32Array(data.buffer);
+          };
+          const before = read();
+          draw.apply(this, args);
+          const changed = read().filter(
+            (pixel, index) => pixel !== before[index],
+          ).length;
+          const pathname = files.get(source) ?? "not a copy of a file";
+          const { dataset } = document.documentElement;
+          const most = JSON.parse(dataset.drawn ?? "{}") as Record<
+            string,
+            number
+          >;
+          most[pathname] = Math.max(most[pathname] ?? 0, changed);
+          dataset.drawn = JSON.stringify(most);
+        },
+      });
+    });
+    const pictures = waitForPictures(page, "lit");
+    const control = await openDemo(page, LEVEL_UP);
+    await pictures;
+
+    await waitForReaction(page, () => control.click());
+
+    const drawn = await page.evaluate(
+      () =>
+        JSON.parse(document.documentElement.dataset.drawn ?? "{}") as Record<
+          string,
+          number
+        >,
+    );
+    const files = DRAWING_ORDERS.map((order) => drawingFile("lit", order));
+    expect(new Set(Object.keys(drawn))).toEqual(new Set(files));
+    for (const changed of Object.values(drawn))
+      expect(changed).toBeGreaterThan(200);
+  },
+);

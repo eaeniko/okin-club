@@ -1,7 +1,8 @@
 import { Oki } from "@/components/ui/oki";
 import type { Product } from "@/features/products/server/products";
+import { DRAWING_ORDERS } from "@/lib/drawing-files";
 import type { Dictionary } from "../dictionaries";
-import { AppDrawing, DRAWING_ORDERS } from "./app-drawings";
+import { AppDrawing } from "./app-drawing";
 import { OpeningPicks } from "./opening-picks";
 import { OpeningTurns } from "./opening-turns";
 
@@ -129,11 +130,7 @@ function DressedOki({ products }: Pick<OpeningProps, "products">) {
         >
           {products.map(({ id }) => (
             <div key={id} data-app={id} className="opening-part opening-thing">
-              <AppDrawing
-                app={id}
-                order={order}
-                className="opening-ink overflow-visible"
-              />
+              <AppDrawing app={id} order={order} className="opening-drawing" />
             </div>
           ))}
         </div>

@@ -20,11 +20,14 @@ const EFFECTS_TEXTS = {
   simple: "Simple",
   paused: "Paused",
 };
-const { play, stop } = vi.hoisted(() => ({ play: vi.fn(), stop: vi.fn() }));
+const { play, stop, createEngine } = vi.hoisted(() => {
+  const engine = { play: vi.fn(), stop: vi.fn() };
+  return { ...engine, createEngine: vi.fn(() => engine) };
+});
 
 // jsdom has no canvas: the drawing itself is tested in the browser (tests/e2e/reactions.spec.ts).
 vi.mock("@/lib/effects/reaction-engine", () => ({
-  createReactionEngine: () => ({ play, stop }),
+  createReactionEngine: createEngine,
 }));
 
 function ActionButton({ kind }: Readonly<{ kind: ReactionKind }>) {
@@ -55,7 +58,7 @@ function renderLayer(
   render(
     <>
       <EffectsControl texts={EFFECTS_TEXTS} />
-      <ReactionLayer locale={locale}>
+      <ReactionLayer app="lit" locale={locale}>
         <ActionButton kind={kind} />
       </ReactionLayer>
     </>,
@@ -75,6 +78,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("ReactionLayer", () => {
@@ -129,10 +133,36 @@ describe("ReactionLayer", () => {
     expect(screen.queryByText("+20 XP")).toBeNull();
   });
 
+  it("spec 011, AC-6: the drawing gets the two things of its app, asked for once", () => {
+    const pictures: HTMLImageElement[] = [];
+    vi.stubGlobal(
+      "Image",
+      class extends window.Image {
+        constructor() {
+          super();
+          pictures.push(this);
+        }
+      },
+    );
+    renderLayer("anime");
+
+    clickAction();
+    clickAction();
+
+    expect(createEngine).toHaveBeenCalledOnce();
+    expect(createEngine).toHaveBeenCalledWith(expect.any(HTMLCanvasElement), [
+      expect.any(HTMLCanvasElement),
+      expect.any(HTMLCanvasElement),
+    ]);
+    expect(pictures.map(({ src }) => new URL(src).pathname)).toEqual([
+      "/drawings/lit-0.svg",
+      "/drawings/lit-1.svg",
+    ]);
+  });
+
   it.each<{ kind: ReactionKind; en: string; pt: string }>([
     { kind: "complete", en: "POW!", pt: "PÁ!" },
     { kind: "unlock", en: "TA-DA!", pt: "TCHAN!" },
-    { kind: "save", en: "DING!", pt: "PLIM!" },
     { kind: "next", en: "WHOOSH!", pt: "VUSH!" },
     { kind: "undo", en: "POOF!", pt: "PUF!" },
   ])("AC-15: $kind says $en, or $pt in Portuguese", ({ kind, en, pt }) => {
@@ -150,6 +180,35 @@ describe("ReactionLayer", () => {
       expect.anything(),
       expect.objectContaining({ kind, word: pt }),
     );
+  });
+
+  it.each(["en", "pt"] as const)(
+    "spec 011, AC-1: something small is drawn with its gain and no word, in %s",
+    (locale) => {
+      renderLayer("anime", { kind: "save", locale });
+
+      clickAction();
+
+      expect(play).toHaveBeenLastCalledWith(
+        screen.getByRole("button", { name: "Do it" }),
+        { kind: "save", word: null, gain: "+20 XP" },
+      );
+    },
+  );
+
+  it("spec 011, AC-8: in Simple, the gain of a short reaction still stays 0.8 s", () => {
+    renderLayer("simple", { kind: "save" });
+
+    clickAction();
+
+    act(() => {
+      vi.advanceTimersByTime(799);
+    });
+    expect(screen.getByText("+20 XP")).toBeDefined();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.queryByText("+20 XP")).toBeNull();
   });
 
   it("AC-18: the fourth reaction inside one second shows only the gain", () => {
@@ -186,7 +245,7 @@ describe("ReactionLayer", () => {
       );
     }
     render(
-      <ReactionLayer locale="en">
+      <ReactionLayer app="lit" locale="en">
         <ActionButton kind="complete" />
         <Landing />
       </ReactionLayer>,

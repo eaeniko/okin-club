@@ -15,10 +15,14 @@
   --color-brand-outline: #6a6494;
   --color-brand-lens-red: #ff4f5e;
   --color-brand-lens-cyan: #22d3ee;
+  --color-drawing-shade: #cdc7e6;
+  --color-drawing-ink: #14121f;
 
   /* Each app sets its own below; outside an app there is no product color. */
   --color-product: var(--color-foreground);
   --color-product-text: var(--color-foreground);
+  --color-drawing-light: var(--color-foreground);
+  --color-drawing-deep: var(--color-foreground);
   --color-on-product: #0a0910;
 
   --text-display: clamp(1.6875rem, 3.5vw, 2.75rem);
@@ -31,8 +35,12 @@
   --breakpoint-scene: 47.5rem;
 }
 
-/* Static: motion.css and scroll-motion.css read it too, and Tailwind would drop a value that no class uses. */
+/* Static: motion.css, scroll-motion.css and the canvas of the reactions read these, and Tailwind would drop a value that
+   no class uses. */
 @theme static {
+  /* The gray of what is taken back (src/lib/effects/reaction-tones.ts), and of some lines inside the drawings. */
+  --color-drawing-line: #a39bc8;
+
   /* A spring: past the target once, by 6%, and back to it. */
   --ease-spring: linear(
     0,
@@ -210,6 +218,17 @@
       in srgb,
       var(--color-product) 60%,
       var(--color-foreground)
+    );
+    /* The light and the shadow of a drawing. */
+    --color-drawing-light: color-mix(
+      in srgb,
+      var(--color-product) 58%,
+      var(--color-foreground)
+    );
+    --color-drawing-deep: color-mix(
+      in srgb,
+      var(--color-product) 64%,
+      var(--color-background)
     );
   }
 

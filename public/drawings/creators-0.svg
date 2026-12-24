@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round">
+<clipPath id="drawing-capsule">
+<path d="M68 40A32 32 0 0 1 132 40V84A32 32 0 0 1 68 84Z"/>
+</clipPath>
+<ellipse cx="100" cy="187" rx="46" ry="9" fill="#a7366e"/>
+<ellipse cx="100" cy="182" rx="46" ry="9" fill="#f4f1ff"/>
+<ellipse cx="100" cy="181" rx="36" ry="5.5" fill="#cdc7e6"/>
+<path d="M95 134H105V182H95Z" fill="#cdc7e6"/>
+<path d="M95 134H98.5V182H95Z" fill="#f4f1ff"/>
+<path stroke-width="6" d="M54 60V84C54 118 76 134 100 134C124 134 146 118 146 84V60" fill="none" stroke="#f4f1ff"/>
+<path stroke-width="5" d="M54 64H68M146 64H132" fill="none" stroke="#cdc7e6"/>
+<circle cx="54" cy="62" r="7" fill="#f4f1ff"/>
+<circle cx="146" cy="62" r="7" fill="#f4f1ff"/>
+<path stroke-width="2" d="M51 62H57M143 62H149" fill="none" stroke="#a7366e"/>
+<path d="M68 40A32 32 0 0 1 132 40V84A32 32 0 0 1 68 84Z" fill="#ff4fa3"/>
+<g clip-path="url(#drawing-capsule)">
+<path d="M68 6H80V118H68Z" fill="#fa93ca"/>
+<path d="M118 6H132V118H118Z" fill="#a7366e"/>
+<path stroke-width="1.6" d="M72 8V74M79 8V74M86 8V74M93 8V74M100 8V74M107 8V74M114 8V74M121 8V74M128 8V74M66 16H134M66 23H134M66 30H134M66 37H134M66 44H134M66 51H134M66 58H134M66 65H134M66 72H134" fill="none" stroke="#a7366e"/>
+</g>
+<path d="M66 74H134V84H66Z" fill="#f4f1ff"/>
+<path d="M118 74H134V84H118Z" fill="#cdc7e6"/>
+<path stroke-width="1.2" d="M66 77H134" fill="none" stroke="#a7366e"/>
+<circle cx="100" cy="98" r="4.5" fill="#f4f1ff"/>
+<path stroke-width="3" opacity=".8" d="M76 36A24 24 0 0 1 88 19" fill="none" stroke="#f4f1ff"/>
+</svg>

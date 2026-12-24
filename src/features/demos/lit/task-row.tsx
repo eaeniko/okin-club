@@ -27,9 +27,10 @@ export function TaskRow({
         {/* The reaction is drawn around the box and the name together, so it never covers the name. */}
         <span
           ref={contentRef}
-          className="flex min-w-0 items-center gap-3 rounded-lg"
+          className="press relative flex min-w-0 items-center gap-3 rounded-lg"
         >
-          <span className="relative size-7 flex-none">
+          {/* Over what a pressed control adds around itself (motion.css): the press ends on the box, where it started. */}
+          <span className="relative z-1 size-7 flex-none">
             <input
               type="checkbox"
               checked={isDone}

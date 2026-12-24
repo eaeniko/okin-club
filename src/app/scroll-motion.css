@@ -26,15 +26,18 @@
 /* Written out one by one: the build turns the short "animation: linear both" into "none" and loses the "both", and then
    nothing keeps its last place. */
 @supports (animation-timeline: view()) {
-  /* How far a line comes from: on a phone it must not start cut by the edge of the screen. */
+  /* How far to the side a line and a thing on a window come from: on a phone they must not start cut by the edge of the
+     screen, nor make the page wider. */
   :root {
     --slide-from: -0.75rem;
+    --stand-from: 0rem;
   }
 
   @media (width >= 48rem) {
     :root {
       /* The margin of the page is 4vw. */
       --slide-from: max(-3rem, -3vw);
+      --stand-from: 1.125rem;
     }
   }
 
@@ -46,6 +49,7 @@
   .scroll-hop,
   .scroll-strip,
   .side-object,
+  .window-object,
   .bad-day-cloud,
   .idea-trail {
     animation-timing-function: linear;
@@ -99,6 +103,16 @@
     animation-name: side-object;
   }
 
+  .window-object {
+    transform-origin: 50% 100%;
+    animation-name: window-object;
+    animation-range: entry 5% cover 42%;
+  }
+
+  .window-object-late {
+    animation-range: entry 20% cover 52%;
+  }
+
   .bad-day-cloud {
     animation-timeline: --bad-day;
     animation-name: bad-day-cloud;
@@ -140,6 +154,11 @@
 
   /* On a wide screen the picture of each app comes in from its own side. */
   @media (width >= 64rem) {
+    /* The window comes from the side too, and takes the things on it along: more would make the page wider. */
+    :root {
+      --stand-from: -1.75rem;
+    }
+
     .scroll-window {
       --window-from: 6rem 3rem;
     }
@@ -241,6 +260,29 @@
   to {
     translate: 0 55%;
     rotate: calc(var(--side-turn, 1) * 16deg);
+  }
+}
+
+/* From above, onto the edge of the window, with a squash. */
+@keyframes window-object {
+  from {
+    translate: var(--stand-from) -5.625rem;
+    rotate: 24deg;
+  }
+
+  62% {
+    translate: 0 0;
+    rotate: -5deg;
+    scale: 1;
+  }
+
+  74% {
+    rotate: 0deg;
+    scale: 1.14 0.8;
+  }
+
+  88% {
+    scale: 0.96 1.05;
   }
 }
 

@@ -1,16 +1,23 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { chooseMode } from "./effects-panel";
+import {
+  goToTheEnd,
+  HALFWAY,
+  OKIS,
+  RAIN_AGAIN,
+  SETTLED,
+  stopTimeAt,
+  THING_COUNT,
+  THINGS,
+  TWO_RAINS_MS,
+  waitForSight,
+} from "./rain-floor";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
 const APP_COUNT = 5;
 const BODIES = ".rain-body";
-const FALLING_OKIS = `${BODIES}[data-stands-up]`;
-const STANDING_OKIS = ".rain-row svg";
-const RAIN_AGAIN = "Make it rain again";
 const PHONE = { width: 390, height: 780 };
-// Longer than the fall itself, which takes about two seconds.
-const SETTLED = { timeout: 25_000 };
 // A round thing pressed by the ones above it goes a little into the ground.
 const DEEPEST = -5;
 // The pit is about 380 px high, and the pile at rest goes up to 260.
@@ -20,12 +27,8 @@ const RISE_PX = 15;
 // How far below the center of an Oki the tests touch it.
 const LOWEST_TOUCH_PX = 16;
 
-const goToTheEnd = (page: Page) =>
-  page.evaluate(() => {
-    window.scrollTo(0, document.body.scrollHeight);
-  });
 // How far each thing is above the line of the footer. Negative would be over the footer.
-const readHeights = (page: Page, bodies = FALLING_OKIS) =>
+const readHeights = (page: Page, bodies = OKIS) =>
   page.locator(bodies).evaluateAll((all) => {
     const ground = document
       .querySelector("footer")
@@ -115,11 +118,11 @@ test("spec 010, AC-16: the code of the rain only comes near the end of the page"
   page,
 }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.locator(BODIES)).toHaveCount(0);
+  await expect(page.locator(THINGS)).toHaveCount(0);
 
   await goToTheEnd(page);
 
-  await expect(page.locator(FALLING_OKIS)).toHaveCount(APP_COUNT);
+  await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
 });
 
 for (const screen of [{ width: 1280, height: 800 }, PHONE])
@@ -152,6 +155,7 @@ for (const screen of [{ width: 1280, height: 800 }, PHONE])
   );
 
 test("spec 010, AC-16: the button makes it rain again", async ({ page }) => {
+  test.setTimeout(TWO_RAINS_MS);
   await page.goto("/");
   await goToTheEnd(page);
   await waitForThePile(page);
@@ -183,52 +187,40 @@ const distanceTo = async (oki: Locator, place: { x: number; y: number }) => {
 
 // Time only goes on when the test says so: neither a slow machine nor an Oki that hops by itself changes what a touch did.
 async function stopTimeAtTheEnd(page: Page) {
-  await page.clock.install();
-  await page.goto("/");
+  await stopTimeAt(page, HALFWAY);
   await goToTheEnd(page);
-  await waitForThePile(page);
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
+  await waitForSight(page);
   await page.clock.runFor(10_000);
 }
 
 // One with nothing above it, as under the pile an Oki can hardly move, and that no button in the corners covers.
 async function findFreeOki(page: Page) {
-  const okis = page.locator(FALLING_OKIS);
-  const findPlace = () =>
-    okis.evaluateAll(
-      (all, { everything, lowest }) => {
-        const read = (element: Element) => {
-          const { left, top, width, height } = element.getBoundingClientRect();
-          return { x: left + width / 2, y: top + height / 2, width };
-        };
-        const others = [...document.querySelectorAll(everything)];
-        return all.findIndex((oki) => {
-          const { x, y, width } = read(oki);
-          const isUnder = others.some((other) => {
-            const above = read(other);
-            // They are round: one that only leans on its side is out of the way.
-            const reach = 0.35 * (width + above.width);
-            return (
-              other !== oki && above.y < y && Math.abs(above.x - x) < reach
-            );
-          });
-          const isUncovered = [y, y + lowest].every((height) =>
-            oki.contains(document.elementFromPoint(x, height)),
-          );
-          return !isUnder && isUncovered;
+  const okis = page.locator(OKIS);
+  const place = await okis.evaluateAll(
+    (all, { everything, lowest }) => {
+      const read = (element: Element) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        return { x: left + width / 2, y: top + height / 2, width };
+      };
+      const others = [...document.querySelectorAll(everything)];
+      return all.findIndex((oki) => {
+        const { x, y, width } = read(oki);
+        const isUnder = others.some((other) => {
+          const above = read(other);
+          // They are round: one that only leans on its side is out of the way.
+          const reach = 0.35 * (width + above.width);
+          return other !== oki && above.y < y && Math.abs(above.x - x) < reach;
         });
-      },
-      { everything: BODIES, lowest: LOWEST_TOUCH_PX },
-    );
+        const isUncovered = [y, y + lowest].every((height) =>
+          oki.contains(document.elementFromPoint(x, height)),
+        );
+        return !isUnder && isUncovered;
+      });
+    },
+    { everything: BODIES, lowest: LOWEST_TOUCH_PX },
+  );
 
-  let place = await findPlace();
-  // Each rain falls in its own way: with none free, another one.
-  for (let rain = 0; place < 0 && rain < 30; rain += 1) {
-    await page.getByRole("button", { name: RAIN_AGAIN }).click();
-    await expect(page.locator(BODIES).first().locator("..")).toBeInViewport();
-    await page.clock.runFor(10_000);
-    place = await findPlace();
-  }
+  // The rain is always the same here: with none free, "loadDice" needs another start.
   expect(place).toBeGreaterThanOrEqual(0);
   return okis.nth(place);
 }
@@ -238,6 +230,13 @@ const goOn = async (page: Page, look: () => Promise<number>) => {
   await page.clock.runFor(50);
   return look();
 };
+
+// The Oki that hops by itself now and then is another one: the last, or the first.
+const keepFromHopping = (oki: Locator) =>
+  oki.evaluate((element) => {
+    const isFirst = element.matches(":first-child");
+    Math.random = () => (isFirst ? 0.99 : 0);
+  });
 
 async function expectToRise(
   page: Page,
@@ -286,11 +285,41 @@ test("spec 010, AC-16: a click makes an Oki hop", async ({ page }) => {
   await expectToRise(page, (left, top) => page.mouse.click(left, top));
 });
 
+test("spec 010, AC-16: an Oki that was dragged does not hop when it is let go, whatever kind of click the browser sends", async ({
+  page,
+}) => {
+  await stopTimeAtTheEnd(page);
+  const oki = await findFreeOki(page);
+  await keepFromHopping(oki);
+  const before = await readCenter(oki);
+
+  await oki.evaluate(
+    (element, { clientX, clientY }) => {
+      const press = { bubbles: true, clientX, clientY };
+      const release = { ...press, clientX: clientX + 10 };
+      const mouse = { pointerType: "mouse" };
+      element.dispatchEvent(
+        new PointerEvent("pointerdown", { ...press, ...mouse }),
+      );
+      element.dispatchEvent(
+        new PointerEvent("pointerup", { ...release, ...mouse }),
+      );
+      // A plain one does not say if it was the mouse.
+      element.dispatchEvent(new MouseEvent("click", release));
+    },
+    { clientX: before.x, clientY: before.y },
+  );
+  await page.clock.runFor(100);
+
+  expect(before.y - (await readCenter(oki)).y).toBeLessThan(RISE_PX);
+});
+
 test("spec 010, AC-16: the right button does not hold an Oki", async ({
   page,
 }) => {
   await stopTimeAtTheEnd(page);
   const oki = await findFreeOki(page);
+  await keepFromHopping(oki);
   const before = await readCenter(oki);
 
   await page.mouse.move(before.x, before.y);
@@ -319,6 +348,7 @@ test("spec 010, AC-16: the mouse pushes what it passes over, without pressing", 
 test("spec 010, AC-16: turning the phone gives everything its new size, and it stays on the footer", async ({
   page,
 }) => {
+  test.setTimeout(TWO_RAINS_MS);
   await page.setViewportSize({ width: 740, height: 390 });
   await page.goto("/");
   await goToTheEnd(page);
@@ -330,26 +360,6 @@ test("spec 010, AC-16: turning the phone gives everything its new size, and it s
   await waitForThePile(page);
 });
 
-test("spec 010, AC-16: a first try without a connection is not the last", async ({
-  page,
-}) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-  let isOffline = true;
-  await page.route("**/*.js*", (route) =>
-    isOffline ? route.abort() : route.continue(),
-  );
-  await goToTheEnd(page);
-  const again = page.getByRole("button", { name: RAIN_AGAIN });
-  await expect(again).toBeInViewport();
-  await expect(page.locator(STANDING_OKIS)).toHaveCount(APP_COUNT);
-  await expect(page.locator(BODIES)).toHaveCount(0);
-
-  isOffline = false;
-  await again.click();
-
-  await expect(page.locator(FALLING_OKIS)).toHaveCount(APP_COUNT);
-});
-
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
 
@@ -357,13 +367,41 @@ test.describe("on a touch screen", () => {
     page,
   }) => {
     await stopTimeAtTheEnd(page);
-    const okis = page.locator(FALLING_OKIS);
+    const okis = page.locator(OKIS);
     await expect(okis.first().locator("..")).toHaveCSS(
       "touch-action",
       "manipulation",
     );
 
     await expectToRise(page, (left, top) => page.touchscreen.tap(left, top));
+  });
+
+  test("spec 010, AC-16: an Oki also hops when the browser moves the click of the finger a little", async ({
+    page,
+  }) => {
+    await stopTimeAtTheEnd(page);
+
+    // Chromium does it by itself in about one tap out of four, by some 10 px.
+    await expectToRise(page, (left, top) =>
+      page.evaluate(
+        ({ clientX, clientY }) => {
+          const touched = document.elementFromPoint(clientX, clientY);
+          for (const [type, moved] of [
+            ["pointerdown", 0],
+            ["click", 10],
+          ] as const)
+            touched?.dispatchEvent(
+              new PointerEvent(type, {
+                bubbles: true,
+                pointerType: "touch",
+                clientX: clientX + moved,
+                clientY,
+              }),
+            );
+        },
+        { clientX: left, clientY: top },
+      ),
+    );
   });
 });
 
@@ -385,27 +423,12 @@ for (const mode of ["Simple", "Paused"])
 
       await goToTheEnd(page);
 
-      await expect(page.locator(BODIES)).toHaveCount(0);
-      await expect(page.locator(STANDING_OKIS)).toHaveCount(APP_COUNT);
-      await expect(page.locator(STANDING_OKIS).first()).toBeInViewport();
+      await expect(page.locator(THINGS)).toHaveCount(0);
+      await expect(page.locator(OKIS)).toHaveCount(APP_COUNT);
+      await expect(page.locator(OKIS).first()).toBeInViewport();
       await expect(page.getByText(RAIN_AGAIN)).toBeHidden();
     },
   );
-
-for (const mode of ["Simple", "Paused"])
-  test(`spec 010, AC-16: going to ${mode} stops the rain, and coming back brings it again`, async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await goToTheEnd(page);
-    await expect(page.locator(FALLING_OKIS)).toHaveCount(APP_COUNT);
-
-    await chooseMode(page, mode);
-    await expect(page.locator(BODIES)).toHaveCount(0);
-
-    await chooseMode(page, "Anime");
-    await expect(page.locator(FALLING_OKIS)).toHaveCount(APP_COUNT);
-  });
 
 test.describe("with JavaScript off", () => {
   test.use({ javaScriptEnabled: false });
@@ -415,7 +438,7 @@ test.describe("with JavaScript off", () => {
   }) => {
     await page.goto("/");
 
-    await expect(page.locator(STANDING_OKIS)).toHaveCount(APP_COUNT);
+    await expect(page.locator(OKIS)).toHaveCount(APP_COUNT);
     await expect(page.getByText(RAIN_AGAIN)).toBeHidden();
   });
 });

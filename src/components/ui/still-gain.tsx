@@ -5,6 +5,9 @@ import {
 } from "@/lib/effects/reaction-kinds";
 import { placeReaction } from "@/lib/effects/reaction-layout";
 
+// Without the drawing there is only a text, and it needs time to be read.
+const SHORTEST_STILL_GAIN_MS = 800;
+
 export type StillGainValue = Readonly<{
   id: number;
   target: Element;
@@ -36,9 +39,12 @@ export function StillGain({ value, onEnd }: StillGainProps) {
   }, [target]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      onEnd(id);
-    }, REACTION_LIVES_MS[kind]);
+    const timer = setTimeout(
+      () => {
+        onEnd(id);
+      },
+      Math.max(SHORTEST_STILL_GAIN_MS, REACTION_LIVES_MS[kind]),
+    );
     return () => {
       clearTimeout(timer);
     };

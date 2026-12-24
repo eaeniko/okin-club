@@ -1,5 +1,5 @@
 import type { AppId } from "@/lib/app-ids";
-import { AppDrawing } from "./app-drawings";
+import { AppDrawing } from "./app-drawing";
 
 const SHAPE =
   "side-object absolute w-[clamp(6.5rem,calc((100cqw-71.5rem)*0.34),16rem)]";

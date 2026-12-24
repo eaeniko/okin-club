@@ -1,6 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { effectsButton, openEffects } from "./effects-panel";
+import { waitForLanding, waitForReaction } from "./open-demo";
+import {
+  countFallen,
+  goToTheEnd,
+  readRain,
+  SETTLED,
+  THING_COUNT,
+} from "./rain-floor";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -8,8 +16,9 @@ const LANDINGS = ["/", "/pt"];
 const ADDRESSES = [...LANDINGS, "/roadmap", "/pt/roadmap"];
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // A 390 px phone zoomed to 200%, the narrowest phone, both sides of the width where the header fits in
-// one line, and both sides of the width where a showcase stands beside its text.
-const WIDTHS = [195, 320, 759, 760, 1023, 1024];
+// one line, and both sides of the width where a showcase stands beside its text. 640 is a computer of 1280 px zoomed
+// to 200%.
+const WIDTHS = [195, 320, 640, 759, 760, 1023, 1024];
 const SCREEN_HEIGHT = 640;
 const MIN_TARGET_HEIGHT = 44;
 const PHONE = { width: 390, height: SCREEN_HEIGHT };
@@ -104,6 +113,20 @@ const TAB_STOPS: Record<string, string[]> = {
     "#top",
   ],
 };
+
+// The two tasks that take LIT to the next level, in this order.
+const LEVEL_UPS = [
+  {
+    address: "/",
+    tasks: ["Go to the gym", "Pay the electricity bill"],
+    result: "You reached level 5!",
+  },
+  {
+    address: "/pt",
+    tasks: ["Ir à academia", "Pagar a conta de luz"],
+    result: "Você chegou ao nível 5!",
+  },
+];
 
 function readFocusedName(focused: Locator) {
   return focused.evaluate((element) => {
@@ -278,6 +301,43 @@ for (const address of ADDRESSES) {
     ).toEqual([]);
   });
 }
+
+for (const address of LANDINGS)
+  test(`spec 011, AC-14: axe finds no violation at the end of ${address}, after the rain`, async ({
+    page,
+  }) => {
+    await page.goto(address);
+    await goToTheEnd(page);
+    await expect
+      .poll(async () => countFallen(await readRain(page)), SETTLED)
+      .toBe(THING_COUNT);
+
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(WCAG_TAGS)
+      .analyze();
+
+    expect(violations).toEqual([]);
+  });
+
+// A new level, the largest reaction: what it leaves on the screen, in Anime.
+for (const { address, tasks, result } of LEVEL_UPS)
+  test(`spec 011, AC-8: axe finds no violation in LIT on ${address} after a new level`, async ({
+    page,
+  }) => {
+    const dialog = await openDemo(page, address, "LIT");
+    await waitForLanding(page);
+    for (const name of tasks)
+      await waitForReaction(page, () =>
+        dialog.getByRole("checkbox", { name }).click(),
+      );
+    await expect(dialog.getByRole("status")).toContainText(result);
+
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(WCAG_TAGS)
+      .analyze();
+
+    expect(violations).toEqual([]);
+  });
 
 test("AC-21: the keyboard of a phone makes the page smaller instead of covering it, and the zoom stays free", async ({
   page,
