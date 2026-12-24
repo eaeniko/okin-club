@@ -300,8 +300,16 @@ test(
         ...args: unknown[]
       ) => void;
       const HALF_PX = 40;
+      // The file goes to a small canvas once, and that copy goes to the drawing.
+      const files = new Map<unknown, string>();
       Object.defineProperty(prototype, "drawImage", {
         value(this: CanvasRenderingContext2D, ...args: unknown[]) {
+          const [source] = args;
+          if (source instanceof HTMLImageElement) {
+            files.set(this.canvas, new URL(source.src).pathname);
+            draw.apply(this, args);
+            return;
+          }
           const { e: centerX, f: centerY } = this.getTransform();
           const read = () => {
             const { data } = this.getImageData(
@@ -317,7 +325,7 @@ test(
           const changed = read().filter(
             (pixel, index) => pixel !== before[index],
           ).length;
-          const { pathname } = new URL((args[0] as HTMLImageElement).src);
+          const pathname = files.get(source) ?? "not a copy of a file";
           const { dataset } = document.documentElement;
           const most = JSON.parse(dataset.drawn ?? "{}") as Record<
             string,
