@@ -90,7 +90,7 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
   the first pass gives the hashes (`.site-build.json`, out of git), the second sends them in the policy, and the build
   fails if the two differ, if the policy that ships is not exactly those hashes, or if a page has an inline script that is
   not one of Next.js's known shapes (`scripts/`). `next build` alone skips this: always `pnpm build`.
-- The policy has a size limit in the build (8,000 characters; 6,649 on 2026-12-23), because it grows with the page's text.
+- The policy has a size limit in the build (8,000 characters; 7,621 on 2026-12-24), because it grows with the page's text.
   The files under `/_next/static/` get a policy without hashes.
 - What a server component draws goes twice in the HTML: the drawing, and its data for React in inline scripts, each with a hash. With some
   thirty Okis on the landing the policy got to 7,999 characters, so `oki.tsx` is client code (P-076 has the way to make room for good).
