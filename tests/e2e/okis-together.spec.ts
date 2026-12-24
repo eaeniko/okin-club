@@ -1,13 +1,17 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { chooseMode } from "./effects-panel";
+import {
+  goToTheEnd,
+  OKIS,
+  RAIN_AGAIN,
+  THING_COUNT,
+  THINGS,
+} from "./rain-floor";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
 const APP_COUNT = 5;
 const BODIES = ".rain-body";
-const FALLING_OKIS = `${BODIES}[data-stands-up]`;
-const STANDING_OKIS = ".rain-row svg";
-const RAIN_AGAIN = "Make it rain again";
 const PHONE = { width: 390, height: 780 };
 // Longer than the fall itself, which takes about two seconds.
 const SETTLED = { timeout: 25_000 };
@@ -20,12 +24,8 @@ const RISE_PX = 15;
 // How far below the center of an Oki the tests touch it.
 const LOWEST_TOUCH_PX = 16;
 
-const goToTheEnd = (page: Page) =>
-  page.evaluate(() => {
-    window.scrollTo(0, document.body.scrollHeight);
-  });
 // How far each thing is above the line of the footer. Negative would be over the footer.
-const readHeights = (page: Page, bodies = FALLING_OKIS) =>
+const readHeights = (page: Page, bodies = OKIS) =>
   page.locator(bodies).evaluateAll((all) => {
     const ground = document
       .querySelector("footer")
@@ -115,11 +115,11 @@ test("spec 010, AC-16: the code of the rain only comes near the end of the page"
   page,
 }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.locator(BODIES)).toHaveCount(0);
+  await expect(page.locator(THINGS)).toHaveCount(0);
 
   await goToTheEnd(page);
 
-  await expect(page.locator(FALLING_OKIS)).toHaveCount(APP_COUNT);
+  await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
 });
 
 for (const screen of [{ width: 1280, height: 800 }, PHONE])
@@ -193,7 +193,7 @@ async function stopTimeAtTheEnd(page: Page) {
 
 // One with nothing above it, as under the pile an Oki can hardly move, and that no button in the corners covers.
 async function findFreeOki(page: Page) {
-  const okis = page.locator(FALLING_OKIS);
+  const okis = page.locator(OKIS);
   const findPlace = () =>
     okis.evaluateAll(
       (all, { everything, lowest }) => {
@@ -341,13 +341,13 @@ test("spec 010, AC-16: a first try without a connection is not the last", async 
   await goToTheEnd(page);
   const again = page.getByRole("button", { name: RAIN_AGAIN });
   await expect(again).toBeInViewport();
-  await expect(page.locator(STANDING_OKIS)).toHaveCount(APP_COUNT);
-  await expect(page.locator(BODIES)).toHaveCount(0);
+  await expect(page.locator(OKIS)).toHaveCount(APP_COUNT);
+  await expect(page.locator(THINGS)).toHaveCount(0);
 
   isOffline = false;
   await again.click();
 
-  await expect(page.locator(FALLING_OKIS)).toHaveCount(APP_COUNT);
+  await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
 });
 
 test.describe("on a touch screen", () => {
@@ -357,13 +357,41 @@ test.describe("on a touch screen", () => {
     page,
   }) => {
     await stopTimeAtTheEnd(page);
-    const okis = page.locator(FALLING_OKIS);
+    const okis = page.locator(OKIS);
     await expect(okis.first().locator("..")).toHaveCSS(
       "touch-action",
       "manipulation",
     );
 
     await expectToRise(page, (left, top) => page.touchscreen.tap(left, top));
+  });
+
+  test("spec 010, AC-16: an Oki also hops when the browser moves the click of the finger a little", async ({
+    page,
+  }) => {
+    await stopTimeAtTheEnd(page);
+
+    // Chromium does it by itself in about one tap out of four, by some 10 px.
+    await expectToRise(page, (left, top) =>
+      page.evaluate(
+        ({ clientX, clientY }) => {
+          const touched = document.elementFromPoint(clientX, clientY);
+          for (const [type, moved] of [
+            ["pointerdown", 0],
+            ["click", 10],
+          ] as const)
+            touched?.dispatchEvent(
+              new PointerEvent(type, {
+                bubbles: true,
+                pointerType: "touch",
+                clientX: clientX + moved,
+                clientY,
+              }),
+            );
+        },
+        { clientX: left, clientY: top },
+      ),
+    );
   });
 });
 
@@ -385,9 +413,9 @@ for (const mode of ["Simple", "Paused"])
 
       await goToTheEnd(page);
 
-      await expect(page.locator(BODIES)).toHaveCount(0);
-      await expect(page.locator(STANDING_OKIS)).toHaveCount(APP_COUNT);
-      await expect(page.locator(STANDING_OKIS).first()).toBeInViewport();
+      await expect(page.locator(THINGS)).toHaveCount(0);
+      await expect(page.locator(OKIS)).toHaveCount(APP_COUNT);
+      await expect(page.locator(OKIS).first()).toBeInViewport();
       await expect(page.getByText(RAIN_AGAIN)).toBeHidden();
     },
   );
@@ -398,13 +426,13 @@ for (const mode of ["Simple", "Paused"])
   }) => {
     await page.goto("/");
     await goToTheEnd(page);
-    await expect(page.locator(FALLING_OKIS)).toHaveCount(APP_COUNT);
+    await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
 
     await chooseMode(page, mode);
-    await expect(page.locator(BODIES)).toHaveCount(0);
+    await expect(page.locator(THINGS)).toHaveCount(0);
 
     await chooseMode(page, "Anime");
-    await expect(page.locator(FALLING_OKIS)).toHaveCount(APP_COUNT);
+    await expect(page.locator(THINGS)).toHaveCount(THING_COUNT);
   });
 
 test.describe("with JavaScript off", () => {
@@ -415,7 +443,7 @@ test.describe("with JavaScript off", () => {
   }) => {
     await page.goto("/");
 
-    await expect(page.locator(STANDING_OKIS)).toHaveCount(APP_COUNT);
+    await expect(page.locator(OKIS)).toHaveCount(APP_COUNT);
     await expect(page.getByText(RAIN_AGAIN)).toBeHidden();
   });
 });

@@ -4,6 +4,7 @@ import {
   pushAway,
   stepBodies,
   throwTo,
+  tuckIn,
   type Body,
 } from "./falling-bodies";
 
@@ -17,6 +18,7 @@ const body = (changes: Partial<Body> = {}): Body => ({
   angle: 0,
   spin: 0,
   radius: 40,
+  tuck: 0,
   standsUp: false,
   ...changes,
 });
@@ -111,6 +113,71 @@ describe("falling bodies (spec 010, AC-16)", () => {
       expect(x).toBeGreaterThan(0);
       expect(x).toBeLessThan(PIT.width);
       expect(y).toBeLessThan(PIT.height);
+    }
+  });
+});
+
+describe("five Okis that start one over the other (spec 011, AC-14)", () => {
+  const PHONE_PIT = { width: 320, height: 384 };
+  const RADIUS = 48;
+  // The places of rain-row.tsx on a phone of 320 px: each one 64 px from the next, and the ones at the ends past the side.
+  const okis = () =>
+    [32, 96, 160, 224, 288].map((place) =>
+      body({
+        x: place,
+        y: PHONE_PIT.height - RADIUS,
+        radius: RADIUS,
+        standsUp: true,
+      }),
+    );
+
+  it("spec 011, AC-14: they hop one after the other and part little by little, with no jump", () => {
+    const moving: Body[] = [];
+    for (const [order, oki] of okis().entries()) {
+      tuckIn(oki, moving, PHONE_PIT);
+      hop(oki, order / 4);
+      moving.push(oki);
+      for (let time = 0; time < 0.09; time += STEP_S) {
+        const before = moving.map(({ x, y }) => ({ x, y }));
+        stepBodies(moving, PHONE_PIT, STEP_S);
+        for (const [index, { x, y }] of moving.entries()) {
+          const from = before[index] ?? { x: 0, y: 0 };
+          // The highest hop alone takes 4.8.
+          expect(Math.hypot(x - from.x, y - from.y)).toBeLessThan(6);
+        }
+      }
+    }
+  });
+
+  it("spec 011, AC-14: what falls on an Oki that hops does not stop it", () => {
+    const [oki] = [
+      body({ y: PIT.height - RADIUS, radius: RADIUS, standsUp: true }),
+    ];
+    const thing = body({ y: oki.y - 100, radius: 26, speedY: 1300 });
+    hop(oki, 0);
+    run([oki, thing], 0.2);
+
+    // Alone it goes up 70, and with the thing on its head, 5.
+    expect(PIT.height - RADIUS - oki.y).toBeGreaterThan(40);
+  });
+
+  it("spec 011, AC-14: a while later none is inside another, nor past the sides", () => {
+    const moving = okis();
+    for (const [order, oki] of moving.entries()) {
+      tuckIn(oki, moving.slice(0, order), PHONE_PIT);
+      hop(oki, order / 4);
+    }
+    for (let time = 0; time < 6; time += STEP_S)
+      stepBodies(moving, PHONE_PIT, STEP_S);
+
+    for (const [index, one] of moving.entries()) {
+      expect(one.tuck).toBe(0);
+      expect(one.x).toBeGreaterThanOrEqual(RADIUS - 1);
+      expect(one.x).toBeLessThanOrEqual(PHONE_PIT.width - RADIUS + 1);
+      for (const other of moving.slice(index + 1))
+        expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(
+          2 * RADIUS * 0.85,
+        );
     }
   });
 });
