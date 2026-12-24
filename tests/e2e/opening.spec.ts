@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { demoLink } from "./app-links";
 import { chooseMode, effectsButton } from "./effects-panel";
+import { readLayoutShift, watchLayoutShift } from "./layout-shift";
 import { waitFrames } from "./wait-frames";
 
 // Runs in the three engines (playwright.config.ts).
@@ -248,16 +249,7 @@ for (const screen of [
     page,
   }) => {
     const releaseLetters = await holdLetters(page);
-    await page.addInitScript(() => {
-      new PerformanceObserver((list) => {
-        const { dataset } = document.documentElement;
-        for (const entry of list.getEntries())
-          if ("value" in entry)
-            dataset.shift = String(
-              Number(dataset.shift ?? 0) + Number(entry.value),
-            );
-      }).observe({ type: "layout-shift", buffered: true });
-    });
+    await watchLayoutShift(page);
     await page.setViewportSize(screen);
     await page.goto("/", { waitUntil: "commit" });
     await waitForScript(page);
@@ -269,7 +261,7 @@ for (const screen of [
     await releaseLetters();
 
     await expect(page.locator(".opening-word-run").first()).toBeVisible();
-    const shift = await page.locator("html").getAttribute("data-shift");
+    const shift = await readLayoutShift(page);
     expect(shift).not.toBeNull();
     // The target of the project (docs/architecture.md, Performance).
     expect(Number(shift)).toBeLessThan(0.1);

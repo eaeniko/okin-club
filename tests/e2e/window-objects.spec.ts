@@ -11,7 +11,10 @@ const LANDINGS = [
 const WINDOW = ".scroll-window";
 const THINGS = ".window-object";
 const SCREEN_HEIGHT = 900;
-const NARROW_WIDTHS = [195, 320, 360, 383, 384, 390, 768, 1024, 1280, 1439];
+// 195 and 640 are a phone of 390 px and a computer of 1280 px, both zoomed to 200%.
+const NARROW_WIDTHS = [
+  195, 320, 360, 383, 384, 390, 640, 768, 1024, 1280, 1439,
+];
 const WIDE_WIDTH = 1440;
 const PHONE = { width: 390, height: SCREEN_HEIGHT };
 // From here up there is room for the second thing.

@@ -2,6 +2,9 @@ import { readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { demoLink } from "./app-links";
+import { readLayoutShift, watchLayoutShift } from "./layout-shift";
+import { countFallen, goToTheEnd, readRain, SETTLED } from "./rain-floor";
+import { waitFrames } from "./wait-frames";
 
 // How our own JavaScript is weighed (AC-27). The browser says which scripts it downloaded, so nothing
 // depends on the names the build gives to its files. The framework's scripts are the ones the build
@@ -13,6 +16,12 @@ const BYTES_PER_KB = 1000;
 const FIRST_LOAD_LIMIT = 15 * BYTES_PER_KB;
 const DEMO_LIMIT = 60 * BYTES_PER_KB;
 const PAGE_LIMIT = 45 * BYTES_PER_KB;
+// The target of the project (docs/architecture.md, Performance).
+const SHIFT_LIMIT = 0.1;
+const SCREENS = [
+  { width: 390, height: 664 },
+  { width: 1366, height: 650 },
+];
 const OUR_FIRST_CODE = "effectsReady";
 // A text only the code of that demo has.
 const DEMO_CODE: Record<string, string> = {
@@ -82,6 +91,42 @@ for (const address of ["/", "/pt"]) {
     test.info().annotations.push({ type: "bytes", description: String(bytes) });
   });
 }
+
+// A little at a time, as with a wheel: what comes in with the scroll has its time to move.
+async function scrollToTheEnd(page: Page, step: number) {
+  const readLeft = () =>
+    page.evaluate(
+      () => document.body.scrollHeight - window.innerHeight - window.scrollY,
+    );
+  while ((await readLeft()) > step) {
+    await page.evaluate((distance) => {
+      window.scrollBy(0, distance);
+    }, step);
+    await waitFrames(page, 2);
+  }
+  await goToTheEnd(page);
+}
+
+for (const address of ["/", "/pt"])
+  for (const screen of SCREENS)
+    test(`spec 011, AC-17: at ${String(screen.width)} px nothing jumps on ${address} from the top to the rain`, async ({
+      page,
+    }) => {
+      await watchLayoutShift(page);
+      await page.setViewportSize(screen);
+      await page.goto(address);
+
+      await scrollToTheEnd(page, screen.height / 2);
+      await expect
+        .poll(async () => countFallen(await readRain(page)), SETTLED)
+        .toBeGreaterThan(0);
+
+      const shift = Number(await readLayoutShift(page));
+      expect(shift).toBeLessThan(SHIFT_LIMIT);
+      test
+        .info()
+        .annotations.push({ type: "shift", description: String(shift) });
+    });
 
 for (const [app, ownText] of Object.entries(DEMO_CODE)) {
   test(`AC-27: ${app}, with the effects, is at most 60 KB`, async ({
