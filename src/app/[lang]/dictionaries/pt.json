@@ -3,9 +3,29 @@
   "pageDescription": "O Okin transforma o dia a dia em um jogo que você controla. Cinco apps em construção: experimente uma demonstração de cada um.",
   "coverAlt": "O Okin transforma o dia a dia em um jogo que você controla. Cinco Okis brancos, cada um vestido para o seu app.",
   "mainSentence": "O Okin transforma o dia a dia em um jogo que você controla.",
-  "lead": "São cinco apps em construção, cada um para uma parte da sua vida. Você vai usar um só ou todos: o que fizer em um vai poder contar nos outros, se você deixar.",
+  "opening": {
+    "before": "O Okin transforma",
+    "after": "em um jogo que você controla.",
+    "parts": {
+      "skills": "seus cursos",
+      "lit": "suas tarefas",
+      "tracker": "suas séries",
+      "forum": "suas dúvidas",
+      "creators": "seus vídeos"
+    },
+    "choose": "Escolha um app",
+    "learnMore": "Saiba mais",
+    "aboutApp": "sobre o {app}",
+    "hold": "Parar a troca de apps"
+  },
+  "together": {
+    "title": "Um só ou todos juntos",
+    "text": "São cinco apps em construção, cada um para uma parte da sua vida. Você vai usar um só ou todos: o que fizer em um vai poder contar nos outros, se você deixar.",
+    "callOkis": "Chamar os Okis"
+  },
+  "rainAgain": "Chover de novo",
   "demosNeedScript": "As demonstrações precisam de JavaScript. O resto da página funciona sem ele.",
-  "callOkis": "Chamar os Okis",
+  "backToTop": "Voltar ao topo",
   "header": {
     "navigation": "Site",
     "roadmap": "Roadmap"
@@ -144,7 +164,9 @@
   },
   "footer": {
     "socialLinksLabel": "Links do Okin",
-    "madeBy": "Feito por eaeniko",
+    "madeBy": "Feito por",
+    "rights": "© {year} Okin. Nome, logo, textos e desenhos: todos os direitos reservados.",
+    "openCode": "O código é aberto.",
     "support": "Apoie no {service}.",
     "supportNote": "Não libera nada nos apps."
   }

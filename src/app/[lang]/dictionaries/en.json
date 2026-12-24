@@ -3,9 +3,29 @@
   "pageDescription": "Okin turns everyday life into a game you control. Five apps in the making: try a demo of each one.",
   "coverAlt": "Okin turns everyday life into a game you control. Five white Okis, each one dressed for its app.",
   "mainSentence": "Okin turns everyday life into a game you control.",
-  "lead": "Five apps in the making, each one for a part of your life. You will use one or all of them: what you do in one will count in the others, if you let it.",
+  "opening": {
+    "before": "Okin turns",
+    "after": "into a game you control.",
+    "parts": {
+      "skills": "your courses",
+      "lit": "your to-dos",
+      "tracker": "your shows",
+      "forum": "your questions",
+      "creators": "your videos"
+    },
+    "choose": "Choose an app",
+    "learnMore": "Learn more",
+    "aboutApp": "about {app}",
+    "hold": "Stop changing the app"
+  },
+  "together": {
+    "title": "Just one, or all of them together",
+    "text": "Five apps in the making, each one for a part of your life. You will use one or all of them: what you do in one will count in the others, if you let it.",
+    "callOkis": "Call the Okis"
+  },
+  "rainAgain": "Make it rain again",
   "demosNeedScript": "The demos need JavaScript. Everything else on this page works without it.",
-  "callOkis": "Call the Okis",
+  "backToTop": "Back to the top",
   "header": {
     "navigation": "Site",
     "roadmap": "Roadmap"
@@ -144,7 +164,9 @@
   },
   "footer": {
     "socialLinksLabel": "Okin links",
-    "madeBy": "Made by eaeniko",
+    "madeBy": "Made by",
+    "rights": "© {year} Okin. Name, logo, texts and drawings: all rights reserved.",
+    "openCode": "The code is open.",
     "support": "Support on {service}.",
     "supportNote": "It unlocks nothing in the apps."
   }

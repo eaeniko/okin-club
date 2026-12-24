@@ -28,6 +28,7 @@ const PAGES = [
     headings: [
       "Okin turns everyday life into a game you control.",
       ...APPS,
+      "Just one, or all of them together",
       "Gamification without pressure",
       "At your own pace",
       "Ideas on the way",
@@ -63,13 +64,16 @@ const PAGES = [
     seeRoadmap: "See the whole roadmap",
     effectsButton: "Effects: Anime",
     news: { date: "December 21, 2026", title: "okin.club is live." },
+    holdApps: "Stop changing the app",
     callOkis: "Call the Okis",
+    rainAgain: "Make it rain again",
     ideaLink: (idea: string) => `Ask for this one on X: ${idea}`,
     ideaPost: (idea: string) =>
       `What I want first from Okin: ${idea}. @okinclub @eaeniko`,
     followLinks: ["Follow @okinclub on X", "Join the Discord"],
     socialLinksLabel: "Okin links",
-    madeBy: "Made by eaeniko",
+    madeBy: "Made by @eaeniko",
+    openCode: "The code is open.",
     demosNeedScript:
       "The demos need JavaScript. Everything else on this page works without it.",
   },
@@ -98,6 +102,7 @@ const PAGES = [
     headings: [
       "O Okin transforma o dia a dia em um jogo que você controla.",
       ...APPS,
+      "Um só ou todos juntos",
       "Gamificação sem pressão",
       "No seu ritmo",
       "Ideias a caminho",
@@ -133,13 +138,16 @@ const PAGES = [
     seeRoadmap: "Ver o roadmap completo",
     effectsButton: "Efeitos: Anime",
     news: { date: "21 de dezembro de 2026", title: "O okin.club está no ar." },
+    holdApps: "Parar a troca de apps",
     callOkis: "Chamar os Okis",
+    rainAgain: "Chover de novo",
     ideaLink: (idea: string) => `Pedir esta no X: ${idea}`,
     ideaPost: (idea: string) =>
       `O que eu quero primeiro do Okin: ${idea}. @okinclub @eaeniko`,
     followLinks: ["Seguir @okinclub no X", "Entrar no Discord"],
     socialLinksLabel: "Links do Okin",
-    madeBy: "Feito por eaeniko",
+    madeBy: "Feito por @eaeniko",
+    openCode: "O código é aberto.",
     demosNeedScript:
       "As demonstrações precisam de JavaScript. O resto da página funciona sem ele.",
   },
@@ -260,30 +268,6 @@ for (const expected of PAGES) {
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
     });
 
-    test("AC-2: the opening has a card per app, with its state and a link to its section", async ({
-      page,
-    }) => {
-      const cards = await page
-        .getByRole("main")
-        .getByRole("listitem")
-        .locator('a[href^="#"]')
-        .evaluateAll((links) =>
-          links.map((link) => ({
-            href: link.getAttribute("href"),
-            text: link.textContent,
-            okis: link.querySelectorAll("svg[data-app]").length,
-          })),
-        );
-
-      expect(cards).toEqual(
-        APPS.map((app, index) => ({
-          href: `#${app.toLowerCase()}`,
-          text: `${app}${expected.states[index] ?? ""}`,
-          okis: 1,
-        })),
-      );
-    });
-
     for (const [index, app] of APPS.entries()) {
       test(`AC-2: ${app} has its sentence, audience, state and two links to the demo`, async ({
         page,
@@ -316,9 +300,8 @@ for (const expected of PAGES) {
     test("AC-1; spec 009, AC-4: ideas and principles are complete, and each idea opens X with its post written", async ({
       page,
     }) => {
-      const [principlesTitle = "", , ideasTitle = ""] = expected.headings.slice(
-        1 + APPS.length,
-      );
+      const [, principlesTitle = "", , ideasTitle = ""] =
+        expected.headings.slice(1 + APPS.length);
       const ideas = page.getByRole("region", { name: ideasTitle });
       const principles = page.getByRole("region", { name: principlesTitle });
 
@@ -444,7 +427,12 @@ for (const expected of PAGES) {
       const buttons = page.getByRole("button");
 
       await expect(buttons).toHaveText(
-        [expected.callOkis, expected.effectsButton],
+        [
+          expected.holdApps,
+          expected.callOkis,
+          expected.rainAgain,
+          expected.effectsButton,
+        ],
         { useInnerText: true },
       );
       const followAlong = page.getByRole("region", {
@@ -463,7 +451,7 @@ for (const expected of PAGES) {
       ).toHaveCount(0);
     });
 
-    test("AC-6: the footer has the six social links and nothing to buy", async ({
+    test("AC-6: the footer has the six social links, the author, the code and nothing to buy", async ({
       page,
     }) => {
       const footer = page.getByRole("contentinfo");
@@ -473,7 +461,17 @@ for (const expected of PAGES) {
           footer.getByRole("navigation", { name: expected.socialLinksLabel }),
         ),
       ).toEqual(SOCIAL_LINKS);
-      await expect(footer.getByRole("link")).toHaveCount(SOCIAL_LINKS.length);
+      const [author, ...others] = await readLinks(footer);
+      expect(author).toEqual({
+        name: "@eaeniko",
+        href: "https://x.com/eaeniko",
+      });
+      expect(others.slice(SOCIAL_LINKS.length)).toEqual([
+        {
+          name: expected.openCode,
+          href: "https://github.com/eaeniko/okin-club",
+        },
+      ]);
       expect(await page.content()).not.toMatch(/ko-fi|R\$|US\$|€/i);
     });
   });

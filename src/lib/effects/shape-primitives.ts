@@ -44,35 +44,10 @@ export function pointAround(
   };
 }
 
-export function tracePolygon(ctx: Canvas, points: readonly Point[]) {
+export function fillCircle(ctx: Canvas, { x, y }: Point, radius: number) {
   ctx.beginPath();
-  for (const { x, y } of points) ctx.lineTo(x, y);
-  ctx.closePath();
-}
-
-// The outline first and the color over it: the ink stays whole outside the shape.
-export function inkAndFill(ctx: Canvas, ink: string, fill: string) {
-  ctx.strokeStyle = ink;
-  ctx.stroke();
-  ctx.fillStyle = fill;
+  ctx.arc(x, y, Math.max(0, radius), 0, FULL_TURN);
   ctx.fill();
-}
-
-const STAR_TIPS = 4;
-const STAR_WAIST = 0.3;
-export function drawStar(ctx: Canvas, center: Point, radius: number) {
-  const corners = STAR_TIPS * 2;
-  tracePolygon(
-    ctx,
-    Array.from({ length: corners }, (_, index) => {
-      const angle = (index / corners) * FULL_TURN - Math.PI / 2;
-      const reach = index % 2 === 0 ? radius : radius * STAR_WAIST;
-      return {
-        x: center.x + Math.cos(angle) * reach,
-        y: center.y + Math.sin(angle) * reach,
-      };
-    }),
-  );
 }
 
 // Fades what is drawn so far as one picture: faded one by one, the shapes would show through each other.

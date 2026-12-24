@@ -14,7 +14,7 @@ export function FloatingEffects({
 }: Readonly<{ texts: Dictionary["effects"] }>) {
   return (
     <div
-      className="fixed right-3 bottom-3 z-10 scene:right-6 scene:bottom-6"
+      className="fixed left-3 bottom-3 z-10 scene:left-6 scene:bottom-6"
       onBlur={({ currentTarget, relatedTarget }) => {
         // Open, it would cover the links of the footer the focus goes to.
         if (relatedTarget && !currentTarget.contains(relatedTarget))
@@ -24,7 +24,7 @@ export function FloatingEffects({
       <button
         type="button"
         popoverTarget={PANEL_ID}
-        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-brand-outline bg-secondary px-4 text-sm font-medium hover:border-foreground"
+        className="corner-button flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-brand-outline bg-secondary px-4 text-sm font-medium hover:border-foreground"
       >
         <svg
           aria-hidden="true"
@@ -33,7 +33,7 @@ export function FloatingEffects({
         >
           <path d="M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z" />
         </svg>
-        <span>
+        <span className="max-[19rem]:sr-only">
           {texts.label}:{" "}
           {EFFECTS_MODES.map((mode) => (
             <span key={mode} className={`shown-in-${mode}`}>
@@ -45,7 +45,7 @@ export function FloatingEffects({
       <div
         id={PANEL_ID}
         popover="auto"
-        className="inset-auto right-3 bottom-17 m-0 max-w-[calc(100vw-1.5rem)] rounded-3xl border border-brand-outline bg-card p-3 text-foreground scene:right-6 scene:bottom-20"
+        className="inset-auto left-3 bottom-17 m-0 max-w-[calc(100vw-1.5rem)] rounded-3xl border border-brand-outline bg-card p-3 text-foreground scene:left-6 scene:bottom-20"
       >
         <EffectsControl texts={texts} />
       </div>

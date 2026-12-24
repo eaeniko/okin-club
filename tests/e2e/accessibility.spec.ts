@@ -34,7 +34,9 @@ const IDEAS_IN_PORTUGUESE = [
   "Oki de mesa",
   "Guildas",
 ];
-const FOOTER = ["Discord", "GitHub", "YouTube", "X", "Instagram", "LinkedIn"];
+const SOCIAL = ["Discord", "GitHub", "YouTube", "X", "Instagram", "LinkedIn"];
+const FOOTER = ["@eaeniko", ...SOCIAL, "The code is open."];
+const FOOTER_IN_PORTUGUESE = ["@eaeniko", ...SOCIAL, "O código é aberto."];
 // The order of the roadmap page.
 const ROADMAP_APPS = ["Skills", "Forum", "LIT", "Tracker", "Creators"];
 const TAB_STOPS: Record<string, string[]> = {
@@ -45,49 +47,61 @@ const TAB_STOPS: Record<string, string[]> = {
     ...ROADMAP_APPS.map((app) => `Try the demo: ${app}`),
     ...FOOTER,
     "Effects: Anime",
+    "#top",
   ],
   "/pt/roadmap": [
     "KINCLUB",
     "Roadmap",
     "English",
     ...ROADMAP_APPS.map((app) => `Testar a demonstração: ${app}`),
-    ...FOOTER,
+    ...FOOTER_IN_PORTUGUESE,
     "Efeitos: Anime",
+    "#top",
   ],
   "/": [
     "KINCLUB",
     "Roadmap",
     "Português",
-    ...APPS.map((app) => `#${app.toLowerCase()}`),
-    "Call the Okis",
+    "Stop changing the app",
+    "Try Skills",
+    "#skills",
+    "Skills",
     ...APPS.flatMap((app) => [`Try ${app}`, `Open the ${app} demo`]),
+    "Call the Okis",
     "Relaxed",
     "Try the LIT demo",
     ...IDEAS.map((idea) => `Ask for this one on X: ${idea}`),
     "See the whole roadmap",
     "Follow @okinclub on X",
     "Join the Discord",
+    "Make it rain again",
     ...FOOTER,
     "Effects: Anime",
+    "#top",
   ],
   "/pt": [
     "KINCLUB",
     "Roadmap",
     "English",
-    ...APPS.map((app) => `#${app.toLowerCase()}`),
-    "Chamar os Okis",
+    "Parar a troca de apps",
+    "Testar o Skills",
+    "#skills",
+    "Skills",
     ...APPS.flatMap((app) => [
       `Testar o ${app}`,
       `Abrir a demonstração do ${app}`,
     ]),
+    "Chamar os Okis",
     "Tranquilo",
     "Testar a demonstração do LIT",
     ...IDEAS_IN_PORTUGUESE.map((idea) => `Pedir esta no X: ${idea}`),
     "Ver o roadmap completo",
     "Seguir @okinclub no X",
     "Entrar no Discord",
-    ...FOOTER,
+    "Chover de novo",
+    ...FOOTER_IN_PORTUGUESE,
     "Efeitos: Anime",
+    "#top",
   ],
 };
 
@@ -112,23 +126,32 @@ function readFocusedName(focused: Locator) {
   });
 }
 
-// Whether the header, which stays at the top, or the floating effects button hides the focused element. A
-// showcase taller than the space left between the two cannot fit whole: some of it has to show.
+// Whether the header, which stays at the top, or a button at a corner of the screen hides the focused element. A
+// showcase taller than the space left between them cannot fit whole: some of it has to show.
 function isCovered(focused: Locator) {
   return focused.evaluate((element) => {
     const header = document.querySelector("header");
-    const button = document.querySelector("[popovertarget]");
-    if (!header || !button) throw new Error("No header or effects button");
-    if (header.contains(element) || button === element) return false;
+    const buttons = [
+      ...document.querySelectorAll("[popovertarget], .back-to-top"),
+    ];
+    if (!header || buttons.length !== 2)
+      throw new Error("No header or no button at a corner");
+    if (header.contains(element) || buttons.includes(element)) return false;
 
     const own = element.getBoundingClientRect();
-    const floating = button.getBoundingClientRect();
+    const corners = buttons.map((button) => button.getBoundingClientRect());
+    const cornersTop = Math.min(...corners.map(({ top }) => top));
     const headerBottom = header.getBoundingClientRect().bottom;
-    const hasRoom = own.height <= floating.top - headerBottom;
+    const hasRoom = own.height <= cornersTop - headerBottom;
     if (!hasRoom) return own.bottom < headerBottom;
     return (
       own.top < headerBottom ||
-      (own.right > floating.left && own.bottom > floating.top)
+      corners.some(
+        (corner) =>
+          own.right > corner.left &&
+          own.left < corner.right &&
+          own.bottom > corner.top,
+      )
     );
   });
 }
@@ -142,8 +165,12 @@ function readCutTexts(elements: Locator) {
         (element) =>
           element instanceof HTMLElement &&
           !element.closest("noscript") &&
-          !element.matches(".sr-only, legend, input, :has(> .scroll-strip)") &&
-          element.clientWidth > 0 &&
+          !element.matches(
+            ".sr-only, legend, input, :has(> .scroll-strip), .opening-color, .together, .together-band",
+          ) &&
+          element.textContent !== "" &&
+          // One pixel wide: a text only for a screen reader.
+          element.clientWidth > 1 &&
           element.scrollWidth > element.clientWidth + 1,
       )
       .map((element) => `${element.tagName}: ${element.textContent}`),
@@ -245,7 +272,9 @@ for (const address of ADDRESSES) {
     await openEffects(page);
 
     expect(
-      await readLowTargets(page.locator("button, label, a:not(p a)")),
+      await readLowTargets(
+        page.locator("button:not(.sr-only), label, a:not(p a)"),
+      ),
     ).toEqual([]);
   });
 }

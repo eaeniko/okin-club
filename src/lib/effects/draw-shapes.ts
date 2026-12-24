@@ -1,26 +1,17 @@
 import type { ReactionKind } from "./reaction-kinds";
 import { easeOut, progress } from "./reaction-timing";
-import { drawFocusLines, drawRays, drawShards, drawSpikes } from "./draw-burst";
+import { drawDrops, drawRings, drawCloud } from "./draw-burst";
 import {
-  drawStar,
   fadeDrawing,
+  fillCircle,
   FULL_TURN,
-  inkAndFill,
   noise,
   pointAround,
-  THIN_INK_WIDTH,
-  tracePolygon,
   type Canvas,
   type ShapeScene,
 } from "./shape-primitives";
 
-const PUFFS = {
-  count: 7,
-  radius: 14,
-  growS: 0.26,
-  highlight: 0.8,
-  highlightShift: 0.14,
-};
+const PUFFS = { count: 7, radius: 14, growS: 0.26 };
 type Puffs = Readonly<{ distance: number; scale: number; drift: number }>;
 
 function drawPuffs(
@@ -30,7 +21,9 @@ function drawPuffs(
   { distance, scale, drift }: Puffs,
 ) {
   const grow = easeOut(progress(time, 0, PUFFS.growS));
-  const clouds = Array.from({ length: PUFFS.count }, (_, index) => {
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = scene.colors.shade;
+  for (let index = 0; index < PUFFS.count; index += 1) {
     const size = 1 + noise(scene.seed, index) / 2;
     const { x, y } = pointAround(
       scene,
@@ -38,34 +31,15 @@ function drawPuffs(
         FULL_TURN,
       distance * grow,
     );
-    return {
-      x,
-      y: y + drift * time,
-      radius: PUFFS.radius * size * scale * grow,
-    };
-  });
-  const paintClouds = (color: string, size: number, shift: number) => {
-    ctx.fillStyle = color;
-    for (const { x, y, radius } of clouds) {
-      const offset = radius * shift;
-      ctx.beginPath();
-      ctx.arc(x - offset, y - offset, radius * size, 0, FULL_TURN);
-      ctx.fill();
-    }
-  };
-  ctx.globalAlpha = 1;
-  ctx.lineWidth = THIN_INK_WIDTH;
-  ctx.strokeStyle = scene.colors.ink;
-  for (const { x, y, radius } of clouds) {
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, FULL_TURN);
-    ctx.stroke();
+    fillCircle(
+      ctx,
+      { x, y: y + drift * time },
+      PUFFS.radius * size * scale * grow,
+    );
   }
-  paintClouds(scene.colors.outline, 1, 0);
-  paintClouds(scene.colors.shade, PUFFS.highlight, PUFFS.highlightShift);
 }
 
-type Sparkles = Readonly<{
+type Bubbles = Readonly<{
   count: number;
   radius: number;
   distance: number;
@@ -73,69 +47,69 @@ type Sparkles = Readonly<{
   gapS: number;
   lifeS: number;
 }>;
-// Each sparkle grows and closes once, one after the other: it never twinkles.
-function drawSparkles(
+const BUBBLE = { line: 4, rise: 26 };
+
+// Each bubble rises, grows and closes once, one after the other: it never twinkles.
+function drawBubbles(
   ctx: Canvas,
   scene: ShapeScene,
   time: number,
-  sparkles: Sparkles,
+  bubbles: Bubbles,
 ) {
-  const { count, radius, distance, startS, gapS, lifeS } = sparkles;
+  const { count, radius, distance, startS, gapS, lifeS } = bubbles;
+  const { colors, seed } = scene;
   ctx.globalAlpha = 1;
-  ctx.lineWidth = THIN_INK_WIDTH;
   for (let index = 0; index < count; index += 1) {
     const life = progress(time, startS + index * gapS, lifeS);
     if (life <= 0 || life >= 1) continue;
-    const chance = noise(scene.seed, index);
-    // Neighbors light up apart from each other, all around the button.
+    const chance = noise(seed, index);
+    // Neighbors show up apart from each other, all around the button.
     const angle = ((index * 2 + chance) / count) * FULL_TURN;
-    const center = pointAround(scene, angle, distance * (1 + chance / 2));
-    drawStar(ctx, center, radius * (1 + chance / 2) * Math.sin(Math.PI * life));
-    const { colors } = scene;
-    inkAndFill(
-      ctx,
-      colors.ink,
-      index % 2 === 0 ? colors.paper : colors.product,
-    );
+    const { x, y } = pointAround(scene, angle, distance * (1 + chance / 2));
+    const size = radius * (1 / 2 + chance) * Math.sin(Math.PI * life);
+    const center = { x, y: y - BUBBLE.rise * life };
+    const color = index % 2 === 0 ? colors.product : colors.paper;
+    if (index % 2 === 0) {
+      ctx.fillStyle = color;
+      fillCircle(ctx, center, size);
+      continue;
+    }
+    ctx.lineWidth = BUBBLE.line;
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, size, 0, FULL_TURN);
+    ctx.stroke();
   }
 }
 
 const SPEED = {
-  count: 9,
-  overflow: 34,
-  length: 130,
-  thickness: 8,
+  count: 7,
+  overflow: 30,
+  length: 110,
+  thickness: 9,
   travel: 150,
   growS: 0.34,
   fadeStartS: 0.36,
   fadeS: 0.28,
-  bluntness: 1.6,
 };
-// Long tails that rush past the button, to the right.
+// Round tails that rush past the button, to the right.
 function drawSpeedLines(ctx: Canvas, scene: ShapeScene, time: number) {
   const { button, colors, seed } = scene;
   const rush = easeOut(progress(time, 0, SPEED.growS));
   const height = button.height + 2 * SPEED.overflow;
   ctx.globalAlpha = 1 - progress(time, SPEED.fadeStartS, SPEED.fadeS);
-  ctx.lineWidth = THIN_INK_WIDTH;
   for (let index = 0; index < SPEED.count; index += 1) {
     const chance = noise(seed, index);
-    const middle = (index / (SPEED.count - 1) - 1 / 2) * height;
-    const half = SPEED.thickness * (1 / 2 + chance);
+    const line = (index / (SPEED.count - 1) - 1 / 2) * height;
     const tail = SPEED.length * (1 / 2 + chance);
     const start = -button.width / 2 + (chance - 1 / 2) * SPEED.overflow;
     const head = start + (button.width + SPEED.travel * chance) * rush;
-    tracePolygon(ctx, [
-      { x: head - tail - button.width * (1 - rush), y: middle },
-      { x: head - half * SPEED.bluntness, y: middle - half },
-      { x: head, y: middle },
-      { x: head - half * SPEED.bluntness, y: middle + half },
-    ]);
-    inkAndFill(
-      ctx,
-      colors.ink,
-      index % 2 === 0 ? colors.product : colors.paper,
-    );
+    ctx.lineWidth = SPEED.thickness * (1 / 2 + chance);
+    ctx.strokeStyle = index % 2 === 0 ? colors.product : colors.paper;
+    ctx.beginPath();
+    ctx.moveTo(head - tail - button.width * (1 - rush), line);
+    ctx.lineTo(head, line);
+    ctx.stroke();
   }
 }
 
@@ -160,68 +134,44 @@ function fadePart(time: number) {
   return progress(time, FADE.startS, FADE.lengthS);
 }
 
-const IMPACT_S = 0.08;
-const BURST = {
-  reach: 46,
-  base: 13,
-  backReach: 66,
-  backBase: 26,
-  puffDistance: 34,
-};
+const BURST = { radius: 25, distance: 12, drops: 10 };
 function drawBurst(
   ctx: Canvas,
   scene: ShapeScene,
   time: number,
   scale: number,
 ) {
-  const { colors } = scene;
-  drawPuffs(ctx, scene, time, {
-    distance: BURST.puffDistance * scale,
-    scale,
-    drift: 0,
-  });
-  drawSpikes(ctx, scene, time + IMPACT_S, {
-    reach: BURST.backReach * scale,
-    base: BURST.backBase * scale,
-    fill: colors.paper,
-  });
-  drawSpikes(ctx, scene, time, {
-    reach: BURST.reach * scale,
-    base: BURST.base * scale,
-    fill: colors.product,
+  drawCloud(ctx, scene, time, {
+    radius: BURST.radius * scale,
+    distance: BURST.distance * scale,
   });
   drawRing(ctx, scene);
   fadeDrawing(ctx, scene, fadePart(time));
-  drawRays(ctx, scene, time, scale);
-  drawShards(ctx, scene, time, scale);
+  drawDrops(ctx, scene, time, {
+    count: Math.round(BURST.drops * scale),
+    scale,
+  });
 }
 
-const BIG = 1.5;
-const FEW_SPARKLES: Sparkles = {
-  count: 5,
-  radius: 13,
-  distance: 40,
-  startS: 0.12,
-  gapS: 0.08,
-  lifeS: 0.4,
-};
-const MANY_SPARKLES: Sparkles = {
+const BIG = 1.35;
+const ONE_RING = { count: 1, scale: 1 };
+const TWO_RINGS = { count: 2, scale: 2.4 };
+const MANY_BUBBLES: Bubbles = {
   count: 9,
-  radius: 24,
-  distance: 22,
+  radius: 13,
+  distance: 24,
   startS: -0.12,
   gapS: 0.045,
   lifeS: 0.46,
 };
-const LAST_SPARKLES: Sparkles = {
-  count: 9,
-  radius: 16,
-  distance: 62,
+const LAST_BUBBLES: Bubbles = {
+  count: 6,
+  radius: 12,
+  distance: 66,
   startS: 0.16,
   gapS: 0.07,
   lifeS: 0.42,
 };
-const SMALL = 0.55;
 const SMOKE: Puffs = { distance: 9, scale: 1.1, drift: 26 };
 
 const DUST: Puffs = { distance: 30, scale: 1.8, drift: -40 };
@@ -247,16 +197,15 @@ const SHAPES: Record<
 > = {
   complete(ctx, scene, time) {
     drawBurst(ctx, scene, time, 1);
-    drawSparkles(ctx, scene, time, FEW_SPARKLES);
   },
   unlock(ctx, scene, time) {
-    drawFocusLines(ctx, scene, time);
+    drawRings(ctx, scene, time, TWO_RINGS);
     drawBurst(ctx, scene, time, BIG);
-    drawSparkles(ctx, scene, time, LAST_SPARKLES);
+    drawBubbles(ctx, scene, time, LAST_BUBBLES);
   },
   save(ctx, scene, time) {
-    drawRays(ctx, scene, time, SMALL);
-    drawSparkles(ctx, scene, time, MANY_SPARKLES);
+    drawRings(ctx, scene, time, ONE_RING);
+    drawBubbles(ctx, scene, time, MANY_BUBBLES);
   },
   next: drawSpeedLines,
   undo(ctx, scene, time) {
@@ -266,7 +215,6 @@ const SHAPES: Record<
   land(ctx, scene, time) {
     drawGroundDust(ctx, scene, time);
     fadeDrawing(ctx, scene, fadePart(time));
-    drawRays(ctx, scene, time, SMALL);
   },
 };
 

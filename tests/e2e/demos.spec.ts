@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { demoLink } from "./app-links";
 import { chooseMode, expectModeOnButton } from "./effects-panel";
 
 const PAGES = [
@@ -75,7 +76,7 @@ function demoText(page: Page, name: string) {
 }
 
 async function openByClick(page: Page, name: string) {
-  await page.getByRole("link", { name: `Try ${name}`, exact: true }).click();
+  await demoLink(page, name).click();
   await expect(page.getByRole("dialog", { name })).toBeVisible();
 }
 
@@ -90,16 +91,20 @@ for (const { address, notice, close, tryLit, showcase } of PAGES) {
     async ({ page }) => {
       await page.goto(address);
       for (const linkName of [tryLit, showcase]) {
-        const link = page.getByRole("link", { name: linkName, exact: true });
+        const link = demoLink(page, "LIT", linkName);
         await link.click();
 
         const dialog = page.getByRole("dialog", { name: "LIT" });
         await expect(dialog).toBeInViewport({ ratio: 1 });
-        const { width, height } = await dialog.evaluate((element) => {
-          const box = element.getBoundingClientRect();
-          return { width: box.width, height: box.height };
-        });
-        expect({ width, height }).toEqual(page.viewportSize());
+        // While it falls it is a little smaller (motion.css, "demo-fall").
+        await expect
+          .poll(() =>
+            dialog.evaluate((element) => {
+              const { width, height } = element.getBoundingClientRect();
+              return { width, height };
+            }),
+          )
+          .toEqual(page.viewportSize());
         await expect(dialog.getByText(notice)).toBeVisible();
         await expect(page).toHaveURL(/#try-lit$/);
         const closing = dialog.getByRole("button", { name: close });
@@ -119,7 +124,7 @@ test(
   EVERY_BROWSER,
   async ({ page }) => {
     await page.goto("/");
-    const link = page.getByRole("link", { name: "Try Forum" });
+    const link = demoLink(page, "Forum");
     await link.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog", { name: "Forum" })).toBeVisible();
@@ -137,7 +142,7 @@ test(
   EVERY_BROWSER,
   async ({ page }) => {
     await page.goto("/");
-    const link = page.getByRole("link", { name: "Try Tracker" });
+    const link = demoLink(page, "Tracker");
     await link.scrollIntoViewIfNeeded();
     const scrollBefore = await page.evaluate(() => window.scrollY);
     expect(scrollBefore).toBeGreaterThan(0);
@@ -177,7 +182,7 @@ test.describe("on a phone", () => {
     EVERY_BROWSER,
     async ({ page }) => {
       await page.goto("/");
-      await page.getByRole("link", { name: "Try LIT" }).tap();
+      await demoLink(page, "LIT").tap();
       await expect(page.getByRole("dialog", { name: "LIT" })).toBeVisible();
       const scrollBefore = await page.evaluate(() => window.scrollY);
 
@@ -246,7 +251,7 @@ test(
     await closeButton(page).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("link", { name: "Try Skills" })).toBeFocused();
+    await expect(demoLink(page, "Skills")).toBeFocused();
   },
 );
 
@@ -257,7 +262,7 @@ test("AC-13: a demo is downloaded only when it opens", async ({ page }) => {
   });
   await page.goto("/", { waitUntil: "networkidle" });
   const scriptsBefore = scripts.length;
-  await page.getByRole("link", { name: "Try Skills" }).hover();
+  await demoLink(page, "Skills").hover();
   expect(scripts).toHaveLength(scriptsBefore);
 
   await openByClick(page, "Skills");

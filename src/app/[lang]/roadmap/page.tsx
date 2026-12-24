@@ -4,6 +4,7 @@ import { getProducts } from "@/features/products/server/products";
 import { RoadmapBoard } from "@/features/roadmap/components/roadmap-board";
 import { getRoadmap } from "@/features/roadmap/server/roadmap";
 import { pagePath } from "@/lib/locales";
+import { BackToTop } from "../_components/back-to-top";
 import { FloatingEffects } from "../_components/floating-effects";
 import { SiteFooter } from "../_components/site-footer";
 import { SiteHeader } from "../_components/site-header";
@@ -56,6 +57,7 @@ export default async function RoadmapPage({ params }: RoadmapPageProps) {
       </main>
       <SiteFooter texts={texts.footer} supportLinks={SUPPORT_LINKS} />
       <FloatingEffects texts={texts.effects} />
+      <BackToTop label={texts.backToTop} />
     </>
   );
 }

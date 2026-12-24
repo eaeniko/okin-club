@@ -4,31 +4,6 @@
      which nothing else moves by transform at the same time, use it.
    - A text never changes its opacity: its contrast has to hold halfway through. */
 
-/* On opening the page: the title settles and the five cards land one after the other, all within half a second. */
-.arrive-title {
-  animation: arrive-title 380ms var(--ease-spring);
-}
-
-.arrive {
-  animation: arrive 340ms var(--ease-spring) backwards;
-}
-
-.arrive:nth-child(2) {
-  animation-delay: 35ms;
-}
-
-.arrive:nth-child(3) {
-  animation-delay: 70ms;
-}
-
-.arrive:nth-child(4) {
-  animation-delay: 105ms;
-}
-
-.arrive:nth-child(5) {
-  animation-delay: 140ms;
-}
-
 /* The bad day: the picture answers to the choice of a pace. */
 .bad-day-umbrella,
 .bad-day-strike,
@@ -70,6 +45,7 @@
   .scroll-icon,
   .scroll-hop,
   .scroll-strip,
+  .side-object,
   .bad-day-cloud,
   .idea-trail {
     animation-timing-function: linear;
@@ -116,6 +92,11 @@
 
   .scroll-strip {
     animation-name: scroll-strip;
+  }
+
+  /* Slower than the page, like something further away. */
+  .side-object {
+    animation-name: side-object;
   }
 
   .bad-day-cloud {
@@ -180,19 +161,6 @@
       animation-fill-mode: both;
       animation-timeline: --oki;
     }
-  }
-}
-
-@keyframes arrive-title {
-  from {
-    transform: translateX(-1.5rem) skewX(-6deg);
-  }
-}
-
-@keyframes arrive {
-  from {
-    translate: 0 2.5rem;
-    scale: 0.92;
   }
 }
 
@@ -261,6 +229,18 @@
 
   to {
     translate: calc(90vw - 100%);
+  }
+}
+
+@keyframes side-object {
+  from {
+    translate: 0 -55%;
+    rotate: calc(var(--side-turn, 1) * -16deg);
+  }
+
+  to {
+    translate: 0 55%;
+    rotate: calc(var(--side-turn, 1) * 16deg);
   }
 }
 

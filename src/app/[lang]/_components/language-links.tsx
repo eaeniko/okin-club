@@ -6,6 +6,7 @@ import {
   type Locale,
   type SitePage,
 } from "@/lib/locales";
+import { Flag } from "./flag";
 
 type LanguageLinksProps = Readonly<{
   current: Locale;
@@ -27,6 +28,7 @@ export function LanguageLinks({
       hrefLang={LANGUAGE_TAGS[locale]}
       className={className}
     >
+      <Flag locale={locale} className="mr-2 h-3.5 max-[22rem]:hidden" />
       {LANGUAGE_NAMES[locale]}
     </a>
   ));

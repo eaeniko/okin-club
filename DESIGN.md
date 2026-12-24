@@ -104,14 +104,18 @@ Two families, self-hosted with `next/font`: **Unbounded** for the logo (800, and
 the page and of its sections and the names of the apps; **Fredoka** for everything else (400 for text, 500 for
 names, 600 for buttons). A 12px (0.75rem) floor for captions only; interface at 14px (0.875rem); reading at 16px
 (1rem). Below 19rem (a phone zoomed in) the titles go down to 1.25rem, so no word breaks in the middle.
+The main sentence, in the opening, goes from 1.5rem on a phone to 2.875rem, and only there: it shares the first screen with a large Oki.
 
 ## Layout
 One column up to 77.5rem wide, text aligned to the left, title up to 58rem. A fluid layout: it works from 320px
 wide (the WCAG reflow criterion) up to a large screen, with no horizontal scroll, and a phone zoomed to 200%
-(195px) still shows everything. The header has only the logo, "Roadmap"
-and the other language: one line at any width, always at the top. From 47.5rem (760px, the `scene` breakpoint) cards
-stand side by side. Five cards never
-leave a gap: one column, then three and two, then five.
+(195px) still shows everything. The header has only the logo, "Roadmap",
+a line and the other language, with its flag beside its name (never the flag alone: a flag is a country, not a language). Below 22rem (352px) only the name fits. One line at any
+width, always at the top. From 47.5rem (760px, the `scene` breakpoint) cards
+stand side by side.
+
+From 90rem (1440px) the page has room to spare on both sides. Beside each app, one large drawing of its world on each side, half out of the
+screen, that moves slower than the page. They are decoration: hidden from a screen reader, never over the content, and gone on a smaller screen.
 
 ## Elevation & Depth
 The brand is flat: no gradient and no shadow on the logo, the Oki or a button. Two exceptions, both from the
@@ -132,8 +136,11 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   smaller than 16px: below it, an iPhone zooms in. Focus: the 3px `ring` outline of every control, with the border as
   it is.
 - **Effects control:** three radio buttons in a `secondary` pill, 44px high; the chosen one is `foreground`
-  with dark text. On a page it opens from one small button at the bottom right corner, which names the current mode;
-  the footer leaves room for the button. In a demo it is in the top bar.
+  with dark text. On a page it opens from one small button at the bottom left corner, which names the current mode;
+  the footer leaves room for it. In a demo it is in the top bar.
+- **Back to the top:** a round link of 44px at the bottom right corner, there only after the first screen.
+- **The two corner buttons** float over any color: their focus is the yellow line with a dark one on each side. Below 19rem the effects button
+  shows only its icon, so the two never touch.
 - **Picture:** a photo of the theme of a course or a title, never an official cover, poster or logo. CC0 only, with a line
   in `ASSETS.md`. Text over it is white on black at 75%.
 - **Choice buttons:** the screens of a demo, or a filter: pills with a `brand-outline` border, the chosen one
@@ -150,22 +157,30 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   something that opens or for one item among equals, like the five apps.
 - **Idea:** a stop on a dashed trail, with the hexagon in outline and asleep: it is not an app yet. It wakes up as it gets
   to the middle of the screen. The trail goes down the side on a phone and across the row on a larger screen.
+- **Opening:** one app at a time, on the app's own color, which is the ground of the whole first screen. One large Oki in costume,
+  two things of its world, the main sentence with the part of life the app takes care of in a dark label, and the word of the app
+  crossing behind, pale. Text on the color is `on-product`; what has the app's color in a drawing becomes dark there, so it shows.
+  Focus there is dark too: yellow does not show on orange. Five buttons choose the app, always with its name. In Anime a line goes around the
+  chosen one. Everything fits in the first screen of a phone, with the bars of the browser there: the Oki takes the height that is left.
+- **The Okis together:** the five of them, behind one tilted band with a word per app, each on the color of its app.
+- **Rain:** the end of the page. The Okis and their things fall on the footer and pile up. It has its own place and never covers a text.
 - **Words across the page:** one word per app, only the outline, in the app's color. Once per page, and only a drawing:
   10% of the width of the screen, from 3rem to 8rem.
 - **Logo:** the "O" with eyes, then "KIN" in Unbounded 800 and "CLUB" in 300. The "O" is 0.78 of the font
   size high and sits on the baseline.
 
 ## Do's and Don'ts
-- Do: one large Oki per section. The groups are the five small ones in the opening and the ones that stand on the ground of
-  the roadmap, one per item.
+- Do: one large Oki per section. The groups are the band of the five, the rain, the small ones in the buttons of the opening and the
+  ones that stand on the ground of the roadmap, one per item.
 - Don't: a body in another color. Every Oki is white; only the costume carries the app's color.
 - Don't: the logo's "O" and the hexagon character side by side as if both were the logo.
 - Don't: gradients as brand.
 - Don't copy the DESIGN.md of a real brand: it is a third party's identity.
 
 ## Motion
-The Okis blink and breathe, each at its own pace. Everything else moves only as an answer to the person, except
-the Tracker's example search (spec 002, AC-12). Scrolling is an answer too: a section arrives with the finger or the wheel
+The Okis blink and breathe, each at its own pace. Three places move by themselves, only in Anime (spec 010): the opening, which goes to
+the next app every 7 seconds, the band of the five Okis and the rain. Never two of them on the same screen. Everything else moves only as an answer to
+the person, except the Tracker's example search (spec 002, AC-12). Scrolling is an answer too: a section arrives with the finger or the wheel
 and stops when it stops (`src/app/scroll-motion.css`). What arrives that way never fades a text, comes from the left or from
 below, and never makes the page wider. On a phone it comes from closer, so that no word starts cut by the edge. Any motion that lasts more than 5 seconds needs a visible pause
 control (WCAG 2.2.2), and pausing leaves the eyes open. Three modes: **Anime** (everything), **Simple** (only
@@ -174,7 +189,8 @@ choice, on this page, turns motion on. Interface transitions: 150 to 250 ms, onl
 
 Motion is quick and has weight: a demo falls and lands in 400 ms, with a word and dust; a pressed button squashes; a card
 lifts under the mouse; a bar goes a little past its place and comes back. A reaction is over in 0.9 s (an unlock, 1.2 s),
-at 24 drawings a second. Under a shape that moves, the place it left still answers to the mouse.
+at 24 drawings a second. It is drawn with round shapes only (a cloud, rings, drops, bubbles, round tails), in one layer and in flat colors:
+no spikes, stars or triangles. Under a shape that moves, the place it left still answers to the mouse.
 
 ## Voice and tone
 Short, warm and concrete, with no hype and no promise of a date. In Portuguese the brand is masculine ("o
@@ -232,3 +248,11 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
   their cards, and what comes after them has none.
 - What answers to the mouse needs an answer for the finger too (2026-12-23, spec 009): on a touch screen the eyes of the Okis
   follow the page.
+- Pointed shapes in two layers made the answer to a click look heavy (2026-12-23, spec 010): round shapes, one layer.
+- Two bands of words moving on the same screen are too much (2026-12-23, spec 010): one band per screen.
+- A line that shows the time goes around the whole shape it marks (2026-12-23, spec 010): on one side only, with a border on all
+  four, it seemed to stop before the end.
+- Two Okis on the same screen never breathe or blink in step (2026-12-23, spec 010): the second one gets a pace of its own.
+- Good ideas do not have to compete (2026-12-24, spec 010): three openings, each in a place of its own on the page, made it
+  more alive than any one of them alone. One idea per screen, several per page.
+- The shadow of an Oki is on the ground, behind it (2026-12-24, spec 010).

@@ -1,9 +1,13 @@
+"use client";
+
 import { HEXAGON_PATH } from "./character-shapes";
 import { OKI_COSTUMES, type CostumeName } from "./oki-costumes";
 
 type OkiProps = Readonly<{ costume: CostumeName; className: string }>;
 
 // Every Oki has the same white body; data-app gives the costume its color and the Oki its own pace.
+// Client code, though it holds no state: from the server each of the thirty Okis of the page would go twice in the HTML, and
+// that would not fit in the security policy (docs/system/site.md).
 export function Oki({ costume, className }: OkiProps) {
   const { behind, face, eyes, front } = OKI_COSTUMES[costume];
 

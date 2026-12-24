@@ -1,10 +1,10 @@
 # Site (addresses, languages, look, headers)
 Last updated: 2026-12-23 · Specs that changed this area: specs/001-under-construction, specs/002-landing,
-specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow
+specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow, specs/010-landing-opening
 
 ## What it does
 okin.club shows two pages, the landing and the roadmap, in English and in Portuguese. The landing has what Okin is, five apps that can be tried for a
-moment, the principles, "At your own pace", ideas, roadmap, news, where to follow Okin, and the social links. All pages are
+moment, the five Okis together, the principles, "At your own pace", ideas, roadmap, news, where to follow Okin, and the social links. All pages are
 prerendered at build time. The site collects nothing: no form that sends, cookie, storage, analytics or environment
 variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, `effects.md`.
 
@@ -34,6 +34,19 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - The page's texts live in `src/app/[lang]/dictionaries/` (the 404's in `src/app/not-found.tsx`), the social addresses
   in `src/app/[lang]/links.ts`. `SUPPORT_LINKS`, in the same file, is empty: the footer shows Ko-fi when it gets the
   address (P-047).
+- **The opening** (`opening.tsx`, `opening.css`): one app at a time. Five radio buttons are the one source of which; the CSS reads them, so
+  choosing works without JavaScript. The line around the chosen button is a CSS animation of 7 seconds, and `opening-turns.tsx` presses the
+  next button when it ends: no other clock. It only starts with the script there to hear the end. It waits with the mouse over the text or the
+  links, with the focus in the opening, under an open demo, and with less than 35% of the opening on the screen. Whoever chooses an app keeps
+  it: the turns stop (`data-held`). The first Tab after the header reaches a button that stops them too, for who reads with a screen reader. The `h1` is the whole sentence, for a screen reader; the one with the part that changes is a drawing.
+  - All the apps are in the page, one over the other, as tall as the tallest: nothing below moves. A browser without `:has()` shows Skills.
+  - The pale word comes in from opacity 0 on purpose: without it, each new word counts as the largest thing of the page, and the LCP
+    goes from about 1 to 6 seconds on a slow phone.
+  - It also waits for the fonts (`data-letters-ready`): when they come late, its width changes and the page jumps (CLS 0.54 instead of 0.005).
+- **The Okis together** (`okis-together.tsx`, `together.css`), after the apps: the Okis, one band of words and "Call the Okis".
+- **The rain** (`rain.tsx`), at the end: a row of still Okis in the HTML. In Anime, near the end of the page, `rain-scene.tsx` comes by
+  `import()` and takes its place: `falling-bodies.ts` is the movement, in plain numbers with unit tests, and `rain-motion.ts` ties it to the
+  page. It stops out of the screen. A finger only makes them hop, so the page still scrolls.
 - **"At your own pace"** (right after the principles) has two radio buttons, Relaxed and Challenge, read by the CSS: no
   JavaScript. The picture beside them shows the same bad day in both: an umbrella and life at 100, or a bolt and life at 80. The two
   texts share one place, so the page never moves on a choice; the hidden one is hidden from a screen reader too, and so is the picture.
@@ -41,6 +54,14 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - **"Ask for this one on X"**, under each idea, is a plain link to X with the post already written (`x-post-link.ts`): the name of the idea,
   `@okinclub` and `@eaeniko`. Nothing is sent or counted by the site; a vote with a count is P-071.
 - **"Follow along"** has the X of Okin and the Discord. There is no button that does nothing: the waitlist comes back with its form.
+- **The footer** has the author (`AUTHOR_ON_X`), the social links and the copyright. The year is the one of the visitor's clock
+  (`current-year.tsx`), and the one of the last build without JavaScript. It says what ADR 0001 decided: name, logo, texts and drawings
+  are reserved, the code is open.
+- **The two corners:** the effects button on the left and the link back to the top on the right. The link
+  waits below the first screen and sticks to the corner (`position: sticky`), so nothing has to hide it. `#top` is an element before the header:
+  the focus goes there too.
+- **The sides** (`side-objects.tsx`, `app-drawings.tsx`): two drawings per app, from 90rem up. The section around them has to be `relative`.
+- The flags of the languages are drawings (`flag.tsx`), because Windows shows an emoji flag as two letters.
 - A new main sentence needs new covers: they are screenshots with the site's fonts and Okis.
 - **No code runs on a visit.** Inside `src/app/[lang]/` a Next.js image file (`opengraph-image.png`) would
   answer under any first segment and run on each request: images go in `public/` or in `src/app/`.
@@ -53,8 +74,10 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
   the first pass gives the hashes (`.site-build.json`, out of git), the second sends them in the policy, and the build
   fails if the two differ, if the policy that ships is not exactly those hashes, or if a page has an inline script that is
   not one of Next.js's known shapes (`scripts/`). `next build` alone skips this: always `pnpm build`.
-- The policy has a size limit in the build (8,000 characters; 5,785 on 2026-12-23), because it grows with the page's text.
+- The policy has a size limit in the build (8,000 characters; 6,649 on 2026-12-23), because it grows with the page's text.
   The files under `/_next/static/` get a policy without hashes.
+- What a server component draws goes twice in the HTML: the drawing, and its data for React in inline scripts, each with a hash. With some
+  thirty Okis on the landing the policy got to 7,999 characters, so `oki.tsx` is client code (P-076 has the way to make room for good).
 - One list serves the whole site, because Next.js ignores letter case when it picks the headers of an address.
 
 ## Who can do what

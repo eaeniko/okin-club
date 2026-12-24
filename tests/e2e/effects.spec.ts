@@ -1,10 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import { demoLink } from "./app-links";
 import {
   chooseMode,
   effectsButton,
   expectModeOnButton,
   openEffects,
 } from "./effects-panel";
+import { waitFrames } from "./wait-frames";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -40,8 +42,7 @@ function readAnimationNames(page: Page) {
 
 function readBreathingRhythms(page: Page) {
   return page
-    .getByRole("main")
-    .locator('li a[href^="#"] .oki-breathe')
+    .locator(".opening-oki .oki-breathe")
     .evaluateAll((okis) =>
       okis.map((oki) => getComputedStyle(oki).animationDuration),
     );
@@ -209,13 +210,13 @@ test.describe("with JavaScript off", () => {
   });
 });
 
-const OPENING_OKIS = 'main li a[href^="#"] svg[data-app]';
+const TOGETHER_OKIS = ".together svg[data-app]";
 const JUMP_GAP_MS = 80;
-const LOOKING_EYES = ".oki-eyes[transform]";
+const LOOKING_EYES = `${TOGETHER_OKIS} .oki-eyes[transform]`;
 
 // Each jump still to come or going on, by the order of its Oki, with the moment it starts.
 function readJumps(page: Page) {
-  return page.locator(OPENING_OKIS).evaluateAll((okis) =>
+  return page.locator(TOGETHER_OKIS).evaluateAll((okis) =>
     okis.flatMap((oki, order) =>
       oki.getAnimations().map((jump) => ({
         order,
@@ -228,7 +229,7 @@ function readJumps(page: Page) {
 // Slow enough for the test to look at the jumps before they end.
 async function callSlowly(page: Page, callOkis: string) {
   await page.getByRole("button", { name: callOkis }).click();
-  await page.locator(OPENING_OKIS).evaluateAll((okis) => {
+  await page.locator(TOGETHER_OKIS).evaluateAll((okis) => {
     for (const jump of okis.flatMap((oki) => oki.getAnimations()))
       jump.playbackRate = 0.1;
   });
@@ -302,7 +303,7 @@ for (const { mode, left } of [
       await expect(page.getByRole("radio", { name: mode })).toBeChecked();
       expect(await readAnimationNames(page)).toEqual(left);
       await page.mouse.move(400, 400);
-      await waitTwoFrames(page);
+      await waitFrames(page, 2);
       await expect(page.locator(LOOKING_EYES)).toHaveCount(0);
 
       await chooseMode(page, "Anime");
@@ -311,18 +312,9 @@ for (const { mode, left } of [
   );
 }
 
-function waitTwoFrames(page: Page) {
-  return page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      }),
-  );
-}
-
 function readLooks(page: Page) {
   return page
-    .locator(`${OPENING_OKIS} .oki-eyes`)
+    .locator(`${TOGETHER_OKIS} .oki-eyes`)
     .evaluateAll((eyes) =>
       eyes.map((eye) => new DOMMatrix(getComputedStyle(eye).transform).e),
     );
@@ -332,7 +324,9 @@ test("Okis answer: in Anime the eyes follow the mouse, and look ahead when it le
   page,
 }) => {
   await page.goto("/");
-  const middleOki = await page.locator(OPENING_OKIS).nth(2).boundingBox();
+  await expect(page.locator("html")).toHaveAttribute("data-effects-ready", "");
+  await page.locator(".together").scrollIntoViewIfNeeded();
+  const middleOki = await page.locator(TOGETHER_OKIS).nth(2).boundingBox();
   if (!middleOki) throw new Error("No Oki");
   await expect(page.locator(LOOKING_EYES)).toHaveCount(0);
 
@@ -383,8 +377,11 @@ test("Okis answer: the eyes move at most once per frame, and ignore a finger", a
       return changes;
     }, pointerType);
 
+  // The page is there before our script wakes it up: until then, nothing answers.
+  await expect(async () => {
+    expect(await readChanges("mouse")).toBe(1);
+  }).toPass();
   expect(await readChanges("touch")).toBe(0);
-  expect(await readChanges("mouse")).toBe(1);
 });
 
 test.describe("with JavaScript off", () => {
@@ -443,7 +440,7 @@ test("spec 003, AC-1: in Anime a demo falls onto the screen, in half a second at
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Try LIT", exact: true }).click();
+  await demoLink(page, "LIT").click();
   const [fall] = await readFall(page);
   expect(fall?.name).toBe("demo-fall");
   expect(fall?.duration).toBeLessThanOrEqual(500);
@@ -469,7 +466,7 @@ for (const mode of ["Simple", "Paused"])
     await expect(button).toHaveCSS("transform", "none");
     await page.mouse.up();
     await page.keyboard.press("Escape");
-    await page.getByRole("link", { name: "Try LIT", exact: true }).click();
+    await demoLink(page, "LIT").click();
     expect(await readFall(page)).toEqual([]);
   });
 

@@ -9,12 +9,16 @@ import { getRoadmapItems } from "@/features/roadmap/server/roadmap";
 import { pagePath } from "@/lib/locales";
 import { AppSection } from "./_components/app-section";
 import { AppStrip } from "./_components/app-strip";
+import { BackToTop } from "./_components/back-to-top";
 import { FloatingEffects } from "./_components/floating-effects";
 import { FollowAlong } from "./_components/follow-along";
 import { Ideas } from "./_components/ideas";
 import { Opening } from "./_components/opening";
+import { OkisTogether } from "./_components/okis-together";
 import { OwnPace } from "./_components/own-pace";
 import { Principles } from "./_components/principles";
+import { Rain } from "./_components/rain";
+import { RainRow } from "./_components/rain-row";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
 import { getDictionary, hasLocale } from "./dictionaries";
@@ -62,10 +66,11 @@ export default async function LandingPage({ params }: LandingPageProps) {
               />
             ))}
           </div>
-          <AppStrip words={texts.appStrip} />
+          <OkisTogether texts={texts} />
           <Principles texts={texts.principles} />
           <OwnPace texts={texts.ownPace} />
           <Ideas texts={texts.ideas} />
+          <AppStrip words={texts.appStrip} />
           <RoadmapPreview
             items={getRoadmapItems(lang, "doing")}
             productNames={productNames}
@@ -78,10 +83,14 @@ export default async function LandingPage({ params }: LandingPageProps) {
             items={getLatestNews(lang)}
           />
           <FollowAlong texts={texts.followAlong} />
+          <Rain againText={texts.rainAgain}>
+            <RainRow />
+          </Rain>
         </main>
       </div>
       <SiteFooter texts={texts.footer} supportLinks={SUPPORT_LINKS} />
       <FloatingEffects texts={texts.effects} />
+      <BackToTop label={texts.backToTop} />
       <DemoStage
         locale={lang}
         appNames={productNames}

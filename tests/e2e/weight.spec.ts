@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import { expect, test, type Page, type Response } from "@playwright/test";
+import { demoLink } from "./app-links";
 
 // How our own JavaScript is weighed (AC-27). The browser says which scripts it downloaded, so nothing
 // depends on the names the build gives to its files. The framework's scripts are the ones the build
@@ -73,7 +74,7 @@ for (const [app, ownText] of Object.entries(DEMO_CODE)) {
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const responses = collectScripts(page);
-    await page.getByRole("link", { name: `Try ${app}`, exact: true }).click();
+    await demoLink(page, app).click();
     await expect(
       page.getByRole("dialog").getByRole("heading", { level: 3 }).first(),
     ).toBeVisible();
