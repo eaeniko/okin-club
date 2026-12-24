@@ -78,6 +78,7 @@ function placeThing({ button, seed }: ShapeScene, index: number, age: number) {
 export function drawThings(ctx: Canvas, scene: ShapeScene, time: number) {
   // A picture that did not arrive has no size, and a canvas refuses to draw it.
   const things = scene.things.filter(({ naturalWidth }) => naturalWidth > 0);
+  if (things.length === 0) return;
   for (let index = 0; index < THINGS.count; index += 1) {
     const thing = things[index % things.length];
     const age = time - THINGS.gapS * (index % THINGS.groups);

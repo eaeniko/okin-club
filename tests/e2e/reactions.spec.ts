@@ -6,7 +6,12 @@ import {
   type ReactionKind,
 } from "../../src/lib/effects/reaction-kinds";
 import { chooseMode } from "./effects-panel";
-import { readCanvasSize, waitForLanding, waitForReaction } from "./open-demo";
+import {
+  readCanvasSize,
+  waitForLanding,
+  waitForPictures,
+  waitForReaction,
+} from "./open-demo";
 import { GONE_BY_MS, recordReaction } from "./protected-area";
 
 // Runs in the three engines (playwright.config.ts).
@@ -236,11 +241,10 @@ for (const app of APP_IDS)
     await page.goto(`/#try-${app}`);
     await expect(page.locator("canvas")).toHaveCount(1);
     await waitForLanding(page);
-    await page.waitForLoadState("networkidle");
 
-    expect(asked).toEqual(
-      DRAWING_ORDERS.map((order) => drawingFile(app, order)),
-    );
+    await expect
+      .poll(() => asked)
+      .toEqual(DRAWING_ORDERS.map((order) => drawingFile(app, order)));
   });
 
 for (const mode of ["Simple", "Paused"])
@@ -322,7 +326,9 @@ test(
         },
       });
     });
+    const pictures = waitForPictures(page, "lit");
     const control = await openDemo(page, LEVEL_UP);
+    await pictures;
 
     await waitForReaction(page, () => control.click());
 

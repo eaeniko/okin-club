@@ -1,5 +1,11 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { readCanvasSize, waitForLanding, waitForReaction } from "./open-demo";
+import type { AppId } from "../../src/lib/app-ids";
+import {
+  readCanvasSize,
+  waitForLanding,
+  waitForPictures,
+  waitForReaction,
+} from "./open-demo";
 import { recordReaction } from "./protected-area";
 
 // Runs in the three engines (playwright.config.ts): the smallest screen is enough for that.
@@ -19,7 +25,7 @@ const LONG_TASK =
 
 type RealControl = Readonly<{
   name: string;
-  app: string;
+  app: AppId;
   find: (page: Page) => Locator;
   // The control that reacts, when it is around the one that is pressed.
   controlSelector?: string;
@@ -164,7 +170,10 @@ for (const { viewport, details } of SCREENS)
         `spec 011, AC-7: ${name} leans, no drawing covers it and nothing gets wider`,
         details,
         async ({ page }) => {
+          // A big reaction draws them too, and they must not cover the control either.
+          const pictures = waitForPictures(page, control.app);
           const { pressed } = await openControl(page, control);
+          await pictures;
           await pointAtCenter(page, pressed);
 
           const { drawings, frames } = await recordReaction(pressed, {
