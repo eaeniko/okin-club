@@ -1,0 +1,138 @@
+/* The five Okis together, behind one band of moving words (spec 010). Simple and Paused turn the motion off (motion.css).
+   Each Oki stands on the line of the band: the further to the right, the lower. */
+.stage {
+  --band-tilt: 3deg;
+  --band-slope: 0.0524;
+
+  height: clamp(21rem, 42cqw, 35rem);
+
+  @media (width < 47.5rem) {
+    height: calc(4rem + 68cqw);
+  }
+}
+
+.stage-band {
+  inset-inline: -4cqw;
+  bottom: clamp(1.5rem, 4cqw, 3.25rem);
+  rotate: var(--band-tilt);
+  font-size: clamp(1.625rem, 4.4cqw, 4rem);
+}
+
+.stage-run {
+  animation: stage-run 44s linear infinite;
+}
+
+.stage-oki {
+  --stage-size: min(20cqw, 17rem);
+  --stage-up: 0rem;
+
+  left: calc(50% + var(--stage-x) * 1cqw - var(--stage-size) / 2);
+  bottom: calc(
+    clamp(3.5rem, 9.4cqw, 8rem) + var(--stage-up) - var(--stage-x) *
+      var(--band-slope) * 1cqw
+  );
+  width: var(--stage-size);
+
+  &:nth-child(1) {
+    --stage-x: -34;
+  }
+
+  &:nth-child(2) {
+    --stage-x: -17.5;
+  }
+
+  &:nth-child(3) {
+    --stage-x: 0;
+    --stage-size: min(24cqw, 21rem);
+  }
+
+  &:nth-child(4) {
+    --stage-x: 17.5;
+  }
+
+  &:nth-child(5) {
+    --stage-x: 34;
+  }
+
+  /* The second and the fourth stand behind. */
+  &:nth-child(even) {
+    --stage-size: min(17cqw, 14.5rem);
+    --stage-up: 1cqw;
+
+    z-index: -1;
+  }
+
+  /* On a phone five in a row would be tiny: three in front, two on their shoulders. */
+  @media (width < 47.5rem) {
+    --stage-size: 35cqw;
+
+    &:nth-child(3) {
+      --stage-size: 40cqw;
+    }
+
+    &:nth-child(even) {
+      --stage-size: 31cqw;
+      --stage-up: 27cqw;
+    }
+  }
+}
+
+.stage {
+  isolation: isolate;
+}
+
+/* One after the other, all the time: a wave that goes across the group. */
+.stage-hop {
+  transform-origin: 50% 100%;
+  animation: stage-hop 6s infinite;
+
+  .stage-oki:nth-child(2) > & {
+    animation-delay: 420ms;
+  }
+
+  .stage-oki:nth-child(3) > & {
+    animation-delay: 840ms;
+  }
+
+  .stage-oki:nth-child(4) > & {
+    animation-delay: 1260ms;
+  }
+
+  .stage-oki:nth-child(5) > & {
+    animation-delay: 1680ms;
+  }
+}
+
+@keyframes stage-run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes stage-hop {
+  0%,
+  62%,
+  100% {
+    transform: none;
+  }
+
+  66% {
+    transform: scale(1.1, 0.84);
+  }
+
+  74% {
+    transform: translateY(-24%) scale(0.95, 1.07) rotate(5deg);
+  }
+
+  83% {
+    transform: scale(1.13, 0.82);
+  }
+
+  89% {
+    transform: scale(0.97, 1.03);
+  }
+
+  94% {
+    transform: none;
+  }
+}

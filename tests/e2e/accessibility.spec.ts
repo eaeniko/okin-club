@@ -62,15 +62,18 @@ const TAB_STOPS: Record<string, string[]> = {
     "KINCLUB",
     "Roadmap",
     "Português",
-    ...APPS.map((app) => `#${app.toLowerCase()}`),
-    "Call the Okis",
+    "Try Skills",
+    "#skills",
+    "Skills",
     ...APPS.flatMap((app) => [`Try ${app}`, `Open the ${app} demo`]),
+    "Call the Okis",
     "Relaxed",
     "Try the LIT demo",
     ...IDEAS.map((idea) => `Ask for this one on X: ${idea}`),
     "See the whole roadmap",
     "Follow @okinclub on X",
     "Join the Discord",
+    "Make it rain again",
     ...FOOTER,
     "Effects: Anime",
     "#top",
@@ -79,18 +82,21 @@ const TAB_STOPS: Record<string, string[]> = {
     "KINCLUB",
     "Roadmap",
     "English",
-    ...APPS.map((app) => `#${app.toLowerCase()}`),
-    "Chamar os Okis",
+    "Testar o Skills",
+    "#skills",
+    "Skills",
     ...APPS.flatMap((app) => [
       `Testar o ${app}`,
       `Abrir a demonstração do ${app}`,
     ]),
+    "Chamar os Okis",
     "Tranquilo",
     "Testar a demonstração do LIT",
     ...IDEAS_IN_PORTUGUESE.map((idea) => `Pedir esta no X: ${idea}`),
     "Ver o roadmap completo",
     "Seguir @okinclub no X",
     "Entrar no Discord",
+    "Chover de novo",
     ...FOOTER_IN_PORTUGUESE,
     "Efeitos: Anime",
     "#top",
@@ -157,8 +163,12 @@ function readCutTexts(elements: Locator) {
         (element) =>
           element instanceof HTMLElement &&
           !element.closest("noscript") &&
-          !element.matches(".sr-only, legend, input, :has(> .scroll-strip)") &&
-          element.clientWidth > 0 &&
+          !element.matches(
+            ".sr-only, legend, input, :has(> .scroll-strip), .opening-color, .stage, .stage-band",
+          ) &&
+          element.textContent !== "" &&
+          // One pixel wide: a text only for a screen reader.
+          element.clientWidth > 1 &&
           element.scrollWidth > element.clientWidth + 1,
       )
       .map((element) => `${element.tagName}: ${element.textContent}`),

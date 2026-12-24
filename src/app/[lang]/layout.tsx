@@ -6,6 +6,8 @@ import { LANGUAGE_TAGS, LOCALES } from "@/lib/locales";
 import "../globals.css";
 import "../motion.css";
 import "../scroll-motion.css";
+import "../opening.css";
+import "../stage.css";
 import { hasLocale } from "./dictionaries";
 
 // Written out instead of Next's global LayoutProps: that one is generated, and lint runs before it

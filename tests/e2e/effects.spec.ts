@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { demoLink } from "./app-links";
 import {
   chooseMode,
   effectsButton,
@@ -40,8 +41,7 @@ function readAnimationNames(page: Page) {
 
 function readBreathingRhythms(page: Page) {
   return page
-    .getByRole("main")
-    .locator('li a[href^="#"] .oki-breathe')
+    .locator(".opening-oki .oki-breathe")
     .evaluateAll((okis) =>
       okis.map((oki) => getComputedStyle(oki).animationDuration),
     );
@@ -209,13 +209,13 @@ test.describe("with JavaScript off", () => {
   });
 });
 
-const OPENING_OKIS = 'main li a[href^="#"] svg[data-app]';
+const STAGE_OKIS = ".stage svg[data-app]";
 const JUMP_GAP_MS = 80;
-const LOOKING_EYES = ".oki-eyes[transform]";
+const LOOKING_EYES = `${STAGE_OKIS} .oki-eyes[transform]`;
 
 // Each jump still to come or going on, by the order of its Oki, with the moment it starts.
 function readJumps(page: Page) {
-  return page.locator(OPENING_OKIS).evaluateAll((okis) =>
+  return page.locator(STAGE_OKIS).evaluateAll((okis) =>
     okis.flatMap((oki, order) =>
       oki.getAnimations().map((jump) => ({
         order,
@@ -228,7 +228,7 @@ function readJumps(page: Page) {
 // Slow enough for the test to look at the jumps before they end.
 async function callSlowly(page: Page, callOkis: string) {
   await page.getByRole("button", { name: callOkis }).click();
-  await page.locator(OPENING_OKIS).evaluateAll((okis) => {
+  await page.locator(STAGE_OKIS).evaluateAll((okis) => {
     for (const jump of okis.flatMap((oki) => oki.getAnimations()))
       jump.playbackRate = 0.1;
   });
@@ -322,7 +322,7 @@ function waitTwoFrames(page: Page) {
 
 function readLooks(page: Page) {
   return page
-    .locator(`${OPENING_OKIS} .oki-eyes`)
+    .locator(`${STAGE_OKIS} .oki-eyes`)
     .evaluateAll((eyes) =>
       eyes.map((eye) => new DOMMatrix(getComputedStyle(eye).transform).e),
     );
@@ -332,7 +332,8 @@ test("Okis answer: in Anime the eyes follow the mouse, and look ahead when it le
   page,
 }) => {
   await page.goto("/");
-  const middleOki = await page.locator(OPENING_OKIS).nth(2).boundingBox();
+  await page.locator(".stage").scrollIntoViewIfNeeded();
+  const middleOki = await page.locator(STAGE_OKIS).nth(2).boundingBox();
   if (!middleOki) throw new Error("No Oki");
   await expect(page.locator(LOOKING_EYES)).toHaveCount(0);
 
@@ -446,7 +447,7 @@ test("spec 003, AC-1: in Anime a demo falls onto the screen, in half a second at
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Try LIT", exact: true }).click();
+  await demoLink(page, "LIT").click();
   const [fall] = await readFall(page);
   expect(fall?.name).toBe("demo-fall");
   expect(fall?.duration).toBeLessThanOrEqual(500);
@@ -472,7 +473,7 @@ for (const mode of ["Simple", "Paused"])
     await expect(button).toHaveCSS("transform", "none");
     await page.mouse.up();
     await page.keyboard.press("Escape");
-    await page.getByRole("link", { name: "Try LIT", exact: true }).click();
+    await demoLink(page, "LIT").click();
     expect(await readFall(page)).toEqual([]);
   });
 

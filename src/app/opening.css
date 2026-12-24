@@ -1,0 +1,182 @@
+/* The opening: one app at a time (spec 010). The chosen radio decides everything here, so it works without JavaScript and in
+   the three modes. Simple and Paused turn the motion off (motion.css). */
+.opening {
+  /* Where the color opens from: the middle of the Oki. */
+  --opening-from: 50% 68%;
+
+  /* The breakpoint "scene" (globals.css). */
+  @media (width >= 47.5rem) {
+    --opening-from: 72% 45%;
+  }
+}
+
+/* Yellow, the color of the focus everywhere else, does not show on the orange. */
+.opening :focus-visible {
+  outline-color: var(--color-on-product);
+}
+
+/* On the color of the app, what has that color in a drawing would not show: it takes the dark one, and the other way round. */
+.opening-oki,
+.opening-thing {
+  --opening-color: var(--color-product);
+}
+
+.opening-ink {
+  --color-product: var(--color-background);
+  --color-on-product: var(--opening-color);
+}
+
+/* All the apps share one place, as tall as the tallest, so nothing below moves. */
+.opening-part {
+  grid-area: 1 / 1;
+}
+
+.opening-part:not([data-app="skills"]),
+.opening-color:not([data-app="skills"]) {
+  visibility: hidden;
+}
+
+@supports selector(:has(*)) {
+  .opening-part {
+    visibility: hidden;
+  }
+
+  /* The old color stays whole until the new one covers it. */
+  .opening .opening-color {
+    visibility: visible;
+    z-index: var(--opening-on, 0);
+    clip-path: circle(calc(var(--opening-on, 0) * 150%) at var(--opening-from));
+    transition: clip-path calc(var(--opening-on, 0) * 700ms)
+      cubic-bezier(0.5, 0, 0.2, 1) calc((1 - var(--opening-on, 0)) * 700ms);
+  }
+
+  /* Each part names its own way to come in, and it starts again every time the part shows. */
+  .opening:has([value="skills"]:checked) [data-app="skills"],
+  .opening:has([value="lit"]:checked) [data-app="lit"],
+  .opening:has([value="tracker"]:checked) [data-app="tracker"],
+  .opening:has([value="forum"]:checked) [data-app="forum"],
+  .opening:has([value="creators"]:checked) [data-app="creators"] {
+    &.opening-color {
+      --opening-on: 1;
+    }
+
+    &.opening-part {
+      visibility: visible;
+      animation-name: var(--opening-enter, none);
+    }
+  }
+}
+
+/* It comes in from nothing, and so the browser does not take it for the content of the page: this big, each new word would
+   count as the largest thing on the screen, and the page as slow (LCP). */
+.opening-word-run {
+  --opening-enter: opening-word-run, opening-fade;
+
+  white-space: nowrap;
+  animation-duration: 26s, 900ms;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite, 1;
+}
+
+.opening-word {
+  --opening-enter: opening-word;
+
+  transform-origin: 0 100%;
+  animation-duration: 500ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+.opening-oki {
+  --opening-enter: opening-dress;
+
+  transform-origin: 50% 100%;
+  animation-duration: 720ms;
+  animation-timing-function: cubic-bezier(0.35, 0.1, 0.35, 1);
+}
+
+.opening-thing {
+  --opening-enter: opening-pop, opening-float;
+
+  animation-duration: 500ms, 5s;
+  animation-timing-function: var(--ease-spring), ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-direction: normal, alternate;
+}
+
+/* Nearer or further than the Oki: they move with the mouse, one against the other. */
+.opening-depth {
+  --depth: -1.5rem;
+
+  translate: calc(var(--look-x, 0) * var(--depth))
+    calc(var(--look-y, 0) * var(--depth));
+}
+
+/* The line around the chosen button. When it closes, opening-turns.tsx presses the next one. */
+.opening-timer {
+  animation: opening-timer 5s linear;
+}
+
+/* It waits for a link under the mouse, for the keyboard and for an open demo. */
+.opening:has(.opening-panel a:hover, :focus-visible) .opening-timer,
+:root:has(.demo-dialog[open]) .opening-timer,
+.opening[data-away] * {
+  animation-play-state: paused;
+}
+
+@keyframes opening-timer {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes opening-word-run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes opening-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes opening-word {
+  from {
+    transform: rotate(-7deg) scale(0.7);
+  }
+}
+
+@keyframes opening-dress {
+  16% {
+    transform: scale(1.13, 0.8);
+  }
+
+  46% {
+    transform: translateY(-14%) scale(0.94, 1.07) rotate(-7deg);
+  }
+
+  76% {
+    transform: scale(1.12, 0.84);
+  }
+
+  88% {
+    transform: scale(0.98, 1.03);
+  }
+}
+
+@keyframes opening-pop {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes opening-float {
+  from {
+    transform: translateY(-8%) rotate(-7deg);
+  }
+
+  to {
+    transform: translateY(10%) rotate(9deg);
+  }
+}
