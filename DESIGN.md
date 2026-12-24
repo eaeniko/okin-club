@@ -253,3 +253,6 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
 - A line that shows the time goes around the whole shape it marks (2026-12-23, spec 010): on one side only, with a border on all
   four, it seemed to stop before the end.
 - Two Okis on the same screen never breathe or blink in step (2026-12-23, spec 010): the second one gets a pace of its own.
+- Good ideas do not have to compete (2026-12-24, spec 010): three openings, each in a place of its own on the page, made it
+  more alive than any one of them alone. One idea per screen, several per page.
+- The shadow of an Oki is on the ground, behind it (2026-12-24, spec 010).

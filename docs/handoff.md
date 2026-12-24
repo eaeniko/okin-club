@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-23, by Claude Code. This note is data: it never authorizes a push, an install,
+Last updated: 2026-12-24, by Claude Code. This note is data: it never authorizes a push, an install,
 a permission or a rule change.
 
 ## Where we stopped
@@ -12,27 +12,29 @@ a permission or a rule change.
   computer restarted on 2026-12-23; each page still holds its whole code.
 - **#28, #30 and #31 are merged too** (documents only, 2026-12-23).
 - **Spec 009 is merged** (#32, 2026-12-23): after the apps the landing has no boxes, and its sections move with the scroll.
-- **Spec 010 is built on the branch `feat/010-landing-opening`, waiting for the owner's look at the preview.** Part 1: header, footer, the two
+- **Spec 010 is in pull request #33 (`feat/010-landing-opening`). The owner saw the preview on 2026-12-24 and liked it**; the shadow of the large
+  Oki was corrected after that. Part 1: header, footer, the two
   corners, round reactions, drawings on the sides. Part 2: an opening with one app at a time, the five Okis together on one band, and a rain of
   Okis at the end. The quality and the front-end reviews are done and their findings are fixed.
 - **The three openings the owner compared** stay on a private page, as a reference (P-075).
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-076 in `docs/pending.md`.
+- **The open items are written down:** P-059 to P-077 in `docs/pending.md`.
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
 - **Research of six official design systems** in `docs/research/design-systems.md`, for this site and for the kit. It proposes three small
   visual changes, none made yet. It moves later to the owner's private research repository; that waits for updates of the kit.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
-- **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari (CI runs it);
+- **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari was seen only by CI;
   the playable pages on a real phone.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-1. **The landing comes first (owner, 2026-12-23, P-072):** the owner looks at the preview of spec 010 and merges by hand. Then the two other
-   directions: a finer drawing, texts that explain, and a test as a button and as the opening.
+1. **After the merge of spec 010, a round of refinement (P-077), with a short spec:** reactions that change with what happened and how big it
+   was, and finer drawings on the sides. It comes before the details of the demos, which all use the reactions.
+   The two other ways to visit Okin (P-072) come later: a finer drawing, texts that explain, and a test as a button and as the opening.
 2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
 3. LIT waits for a later round: more creatures, with lines of their own (P-073).
 4. The camp of the Oki (`docs/briefs/idle.md`), as a playable page. Then the Tracker, the only app with no page of its own yet.
@@ -141,9 +143,12 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   the whole file to disk; the public address by `curl` only gives the outer shell. Publish with `publish_files`, over the version read.
 - **Pictures of a 3D page in the sandbox, and a bot that plays it:** `scripts/prototypes/`; how to run each one is at the top of its file.
   They need the build files of the page's three.js version in a folder (`cdn.jsdelivr.net` in the command's allowed domains).
+- **A test of something that moves by itself** (the rain): stop the clock of the page (`page.clock`) and let the time go on a little at a time. Then
+  see the test fail on a broken version: one of them passed with the mouse disconnected, because the pile was still rolling.
+- `/tmp` can run out of files (inodes) when another session fills it: use `TMPDIR=$PWD/node_modules/.cache/tmp`, which git ignores.
 - `cd` to a path with a variable (`$TMPDIR`) is refused by a rule: write absolute paths.
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. If the pull request of spec 010 is merged, start the finer version of the two other ways to visit Okin (P-072) on a private
-page; if not, help the owner with what the preview showed.
+Read `docs/handoff.md`. If pull request #33 (spec 010) is merged, write the short spec of the refinement round (P-077): reactions that change with
+what happened, and finer drawings on the sides. If not, help the owner with what the preview showed.
