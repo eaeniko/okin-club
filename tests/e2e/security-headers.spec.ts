@@ -1,4 +1,5 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
+import { PAGE_ADDRESSES } from "../../scripts/built-pages.mjs";
 import { inlineScriptHashes } from "../../scripts/inline-script-hashes.mjs";
 
 const EXPECTED_HEADERS = {
@@ -11,7 +12,6 @@ const EXPECTED_HEADERS = {
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
 };
 
-const PAGES = ["/", "/pt", "/roadmap", "/pt/roadmap"];
 const NOT_FOUND = "/xx";
 
 // Next.js ignores letter case when it picks the headers of an address: /PT is a 404 with those of /pt.
@@ -60,14 +60,14 @@ for (const { address, status } of ADDRESSES) {
   });
 }
 
-for (const address of PAGES) {
+for (const address of PAGE_ADDRESSES) {
   test(`spec 013, AC-1: ${address} allows its own scripts and none that only another page has`, async ({
     request,
   }) => {
     const { written, allowed } = await readScripts(request, address);
     const notFound = await readScripts(request, NOT_FOUND);
     const others = await Promise.all(
-      PAGES.filter((other) => other !== address).map((other) =>
+      PAGE_ADDRESSES.filter((other) => other !== address).map((other) =>
         readScripts(request, other),
       ),
     );
@@ -89,7 +89,7 @@ test("spec 013, AC-2: any other address allows the scripts of the 404 and none t
 }) => {
   const { policy, written, allowed } = await readScripts(request, NOT_FOUND);
   const pages = await Promise.all(
-    PAGES.map((address) => readScripts(request, address)),
+    PAGE_ADDRESSES.map((address) => readScripts(request, address)),
   );
   const onlyInPages = pages
     .flatMap((page) => page.written)
@@ -140,7 +140,13 @@ test("AC-25: the browser blocks an image from another origin", async ({
   expect((await failedRequest).failure()?.errorText).toBe("csp");
 });
 
-for (const address of [...PAGES, NOT_FOUND, "/PT", "/PT/Roadmap", "/ROADMAP"]) {
+for (const address of [
+  ...PAGE_ADDRESSES,
+  NOT_FOUND,
+  "/PT",
+  "/PT/Roadmap",
+  "/ROADMAP",
+]) {
   test(`AC-23: ${address} runs its own scripts and refuses an added one`, async ({
     page,
   }) => {

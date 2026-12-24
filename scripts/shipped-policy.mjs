@@ -9,8 +9,9 @@ const PLAIN_PATH = /^\/[\w/-]*$/;
 const POLICY_HEADER = "content-security-policy";
 
 /**
- * Next.js ignores letter case here. next.config.ts writes only "<folder>/:path*" and exact addresses: any
- * other form stops the build, because guessing which addresses it covers could approve the wrong policy.
+ * Next.js ignores letter case here. next.config.ts writes only "<folder>/:path*" and exact addresses. Any
+ * other form throws, because guessing which addresses it covers could approve the wrong policy. In the
+ * build, findUncheckedRules stops it before this.
  * @param {string} source
  * @param {string} address
  */

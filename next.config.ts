@@ -21,10 +21,7 @@ const siteBuildSchema = z.strictObject({
     byPage: z.record(z.enum(PAGE_ADDRESSES), hashListSchema),
   }),
 });
-const NO_SCRIPT_HASHES = {
-  anyAddress: [],
-  byPage: Object.fromEntries(PAGE_ADDRESSES.map((address) => [address, []])),
-};
+const NO_SCRIPT_HASHES = { anyAddress: [], byPage: {} };
 
 // Written by scripts/build-site.mjs. Without it no inline script is allowed: closed, never open.
 const siteBuild = existsSync(SITE_BUILD_FILE)

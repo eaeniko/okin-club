@@ -56,7 +56,9 @@ function checkShippedPolicies(published) {
   const { headers } = JSON.parse(readFileSync(".next/routes-manifest.json", "utf8"));
   const uncheckedRules = findUncheckedRules(headers, CHECKED_SOURCES);
   if (uncheckedRules.length > 0)
-    throw new Error(`No check covers the header rule of ${uncheckedRules.join(", ")}.`);
+    throw new Error(
+      `No check covers the header rule of ${uncheckedRules.join(", ")}. Check what it sends in scripts/build-site.mjs before adding it to CHECKED_SOURCES.`,
+    );
 
   checkShippedPolicy(headers, STATIC_FILE_ADDRESS, []);
   return listAddresses(published).map(([address, pageHashes]) =>

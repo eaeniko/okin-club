@@ -4,7 +4,7 @@ const PAGE_FILES = ".next/server/**/*.html";
 // `next build` writes the pages in server/app, or in server/route-cache when the host sets
 // NEXT_ADAPTER_PATH, as Vercel does (specs/002-landing/research.md).
 const PAGE_FOLDER = /^\.next\/server\/(?:app|route-cache\/APP_PAGE\/[^/]+\/\$)(?=\/)/;
-const ERROR_PAGE_FOLDER = /^\.next\/server\/pages(?=\/)/;
+const PAGES_FOLDER = /^\.next\/server\/pages(?=\/)/;
 const SITE_PAGES = [
   { route: "/en", address: "/", language: "en" },
   { route: "/pt", address: "/pt", language: "pt-BR" },
@@ -15,7 +15,7 @@ const SITE_PAGES = [
 const REQUIRED_PAGES = [...SITE_PAGES, { route: "/_not-found", language: undefined }];
 // An error can answer at any address, so these pages have none of their own.
 const APP_ERROR_ROUTES = ["/_not-found", "/_global-error"];
-const PAGES_ERROR_ROUTES = ["/404", "/500"];
+const PAGES_FOLDER_ERROR_ROUTES = ["/404", "/500"];
 
 /** The public address of each page of the site. */
 export const PAGE_ADDRESSES = SITE_PAGES.map(({ address }) => address);
@@ -43,11 +43,11 @@ function checkEveryPageIsStatic() {
  * @returns {string | null}
  */
 function findAddress(name) {
-  const isErrorFile = ERROR_PAGE_FOLDER.test(name);
-  const route = name.replace(isErrorFile ? ERROR_PAGE_FOLDER : PAGE_FOLDER, "").replace(/\.html$/, "");
-  if ((isErrorFile ? PAGES_ERROR_ROUTES : APP_ERROR_ROUTES).includes(route)) return null;
+  const isInPagesFolder = PAGES_FOLDER.test(name);
+  const route = name.replace(isInPagesFolder ? PAGES_FOLDER : PAGE_FOLDER, "").replace(/\.html$/, "");
+  if ((isInPagesFolder ? PAGES_FOLDER_ERROR_ROUTES : APP_ERROR_ROUTES).includes(route)) return null;
 
-  const sitePage = isErrorFile ? undefined : SITE_PAGES.find((page) => page.route === route);
+  const sitePage = isInPagesFolder ? undefined : SITE_PAGES.find((page) => page.route === route);
   if (!sitePage) throw new Error(`${route} has no address in scripts/built-pages.mjs.`);
   return sitePage.address;
 }

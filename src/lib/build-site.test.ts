@@ -40,6 +40,8 @@ type FakeBuild = Readonly<{
   lost?: string[];
   // Pages rendered on each visit: Next.js writes no file for them.
   dynamicPages?: string[];
+  // Names in the `pages` folder, where Next.js writes only its two old error pages.
+  pagesFolder?: string[];
   // Sources of header rules that next.config.ts does not have today.
   extraRules?: string[];
 }>;
@@ -54,6 +56,7 @@ function buildSite({
   pages = PAGES,
   lost = [],
   dynamicPages = [],
+  pagesFolder = ["404", "500"],
   extraRules = [],
 }: FakeBuild = {}) {
   const staticRoutes = Object.keys(pages).map((route) => [
@@ -78,7 +81,7 @@ function buildSite({
      for (const [route, html] of Object.entries(pages))
        if (!${JSON.stringify(lost)}.includes(route))
          writeFileSync(folder + route + ".html", html + script(route));
-     for (const file of [folder + "/_global-error", ".next/server/pages/404", ".next/server/pages/500"])
+     for (const file of [folder + "/_global-error", ...${JSON.stringify(pagesFolder)}.map((name) => ".next/server/pages/" + name)])
        writeFileSync(file + ".html", "<html>" + script(file));
      const routes = ${JSON.stringify(Object.fromEntries(staticRoutes))};
      routes["/robots.txt"] = { srcRoute: "/robots.txt", dataRoute: null };
@@ -235,6 +238,13 @@ describe("build-site.mjs", () => {
     expect(stderr).toContain(
       "/en/about has no address in scripts/built-pages.mjs.",
     );
+  });
+
+  it("spec 013, AC-5: the build stops on a page in the folder of the old error pages", () => {
+    const { status, stderr } = buildSite({ pagesFolder: ["404", "500", "pt"] });
+
+    expect(status).toBe(1);
+    expect(stderr).toContain("/pt has no address in scripts/built-pages.mjs.");
   });
 
   it.each(["/[lang]/about", "/"])(

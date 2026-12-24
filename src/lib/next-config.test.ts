@@ -11,11 +11,15 @@ const HASHES_BY_PAGE = {
   "/pt/roadmap": [hashOf("e")],
 };
 const SCRIPT_HASHES = { anyAddress: [HASH], byPage: HASHES_BY_PAGE };
-const { readFileSync } = vi.hoisted(() => ({ readFileSync: vi.fn() }));
-vi.mock("node:fs", () => ({ existsSync: () => true, readFileSync }));
+const { existsSync, readFileSync } = vi.hoisted(() => ({
+  existsSync: vi.fn(),
+  readFileSync: vi.fn(),
+}));
+vi.mock("node:fs", () => ({ existsSync, readFileSync }));
 
 // next.config.ts reads the file of the build when it is imported.
-async function loadConfig(scriptHashes: unknown) {
+async function loadConfig(scriptHashes?: unknown) {
+  existsSync.mockReturnValue(scriptHashes !== undefined);
   readFileSync.mockReturnValue(
     JSON.stringify({ buildId: "build", scriptHashes }),
   );
@@ -23,8 +27,8 @@ async function loadConfig(scriptHashes: unknown) {
   return nextConfig(PHASE_PRODUCTION_BUILD);
 }
 
-async function loadHeaderRules() {
-  const config = await loadConfig(SCRIPT_HASHES);
+async function loadHeaderRules(scriptHashes?: unknown) {
+  const config = await loadConfig(scriptHashes);
   return (await config.headers?.()) ?? [];
 }
 
@@ -34,7 +38,7 @@ afterEach(() => {
 
 describe("next.config.ts", () => {
   it("AC-23: the pages get the hashes, and the files of the build a policy without them", async () => {
-    const rules = await loadHeaderRules();
+    const rules = await loadHeaderRules(SCRIPT_HASHES);
 
     const pagePolicy = readShippedPolicy(rules, "/pt");
     const filePolicy = readShippedPolicy(rules, "/_next/static/a.js");
@@ -45,7 +49,7 @@ describe("next.config.ts", () => {
   });
 
   it("spec 013, AC-1: the general rule comes first, then one for each page, then the files of the build", async () => {
-    const rules = await loadHeaderRules();
+    const rules = await loadHeaderRules(SCRIPT_HASHES);
 
     expect(rules.map(({ source }) => source)).toEqual([
       "/:path*",
@@ -60,11 +64,20 @@ describe("next.config.ts", () => {
   it.each([...Object.entries(HASHES_BY_PAGE), ["/xx", [HASH]] as const])(
     "spec 013, AC-1, AC-2: the policy of %s has its own hashes and no other",
     async (address, hashes) => {
-      const rules = await loadHeaderRules();
+      const rules = await loadHeaderRules(SCRIPT_HASHES);
 
       expect(readShippedPolicy(rules, address)).toContain(
         `script-src 'self' ${hashes.join(" ")};`,
       );
+    },
+  );
+
+  it.each(["/", "/pt", "/xx"])(
+    "spec 013, AC-4: without the file of the build, %s allows no inline script",
+    async (address) => {
+      const rules = await loadHeaderRules();
+
+      expect(readShippedPolicy(rules, address)).toContain("script-src 'self';");
     },
   );
 
