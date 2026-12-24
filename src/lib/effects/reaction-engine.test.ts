@@ -19,6 +19,8 @@ const FRAME_MS = 16;
 const SCREEN = { width: 1280, height: 860 };
 const BUTTON = { x: 600, y: 400, width: 100, height: 48 };
 const GAIN = "+20 XP";
+// How the canvas takes paint away.
+const ERASING = "destination-out";
 // The colors of the stand-in are the names of their variables.
 const PAPER = "--color-foreground";
 const PRODUCT = "--color-product";
@@ -199,7 +201,7 @@ describe("createReactionEngine", () => {
     const lastText = paints.findLastIndex(({ call }) => call === "fillText");
     const erased = paints.findLastIndex(
       ({ call, globalCompositeOperation }) =>
-        call === "fill" && globalCompositeOperation === "destination-out",
+        call === "fill" && globalCompositeOperation === ERASING,
     );
 
     expect(paints[lastText]?.text).toBe(GAIN);
@@ -226,6 +228,21 @@ describe("createReactionEngine", () => {
 
     const top = Math.min(...(erased?.points.map((point) => point.y) ?? []));
     expect(top).toBeCloseTo(box.y);
+  });
+
+  // In Safari the control goes on moving while the code of the same frame runs.
+  it("spec 011, AC-7: a control that moves while the shapes are drawn is erased where it is at the end", () => {
+    const { engine, paints } = createEngine();
+    engine.play(createTarget().element, COMPLETE);
+    vi.mocked(drawShapes).mockImplementationOnce(() => {
+      matrix = MOVED;
+    });
+
+    drawNextFrame?.(START_MS + MIDDLE_MS);
+
+    const erased = paints.at(-1);
+    expect(erased?.globalCompositeOperation).toBe(ERASING);
+    expect(erased?.x).toBeCloseTo(BUTTON.x + BUTTON.width / 2 + MOVED.e);
   });
 
   it("spec 011, AC-7: with the keyboard, the ring around the control is erased too, and with the mouse nothing changes", () => {
@@ -292,7 +309,7 @@ describe("createReactionEngine", () => {
     expect(drawShapes).not.toHaveBeenCalled();
     const [erased, ...others] = paints.slice(drawn);
     expect(others).toEqual([]);
-    expect(erased?.globalCompositeOperation).toBe("destination-out");
+    expect(erased?.globalCompositeOperation).toBe(ERASING);
     expect(erased?.x).toBeCloseTo(BUTTON.x + BUTTON.width / 2 + MOVED.e);
   });
 

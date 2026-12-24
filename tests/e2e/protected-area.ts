@@ -5,6 +5,8 @@ export const GONE_BY_MS = 5000;
 
 type Drawing = Readonly<{
   ageMs: number;
+  color: string;
+  background: string;
   // Painted pixels on the whole screen, and the points of the protected area that have paint.
   all: number;
   onControl: number;
@@ -65,7 +67,8 @@ export async function recordReaction(
         return new Uint32Array(data.buffer);
       };
 
-      const countOnControl = (pixels: Uint32Array) => {
+      // Read it before the pixels, which take a while: in WebKit the control goes on moving in the middle of a frame.
+      const readControl = () => {
         const styles = getComputedStyle(control);
         const width = Number.parseFloat(styles.width) + 2 * ring;
         const height = Number.parseFloat(styles.height) + 2 * ring;
@@ -78,6 +81,24 @@ export async function recordReaction(
         const box = control.getBoundingClientRect();
         const centerX = box.x + box.width / 2;
         const centerY = box.y + box.height / 2;
+        const { color, backgroundColor: background } = styles;
+        return {
+          width,
+          height,
+          radius,
+          matrix,
+          centerX,
+          centerY,
+          color,
+          background,
+        };
+      };
+
+      const countOnControl = (
+        place: ReturnType<typeof readControl>,
+        pixels: Uint32Array,
+      ) => {
+        const { width, height, radius, matrix, centerX, centerY } = place;
         const ratio = canvas.width / canvas.clientWidth;
         const isInside = (across: number, down: number) => {
           const cornerX = Math.abs(across) - (width / 2 - radius);
@@ -114,15 +135,28 @@ export async function recordReaction(
         { capture: true, once: true },
       );
 
+      // The browser gives every frame one time, which stays the same until the next one.
+      const readFrameTime = () => Number(document.timeline.currentTime);
+      let drawn:
+        | { frameTime: number; place: ReturnType<typeof readControl> }
+        | undefined;
       const lookAtDrawing = () => {
         if (canvas.width === 0) return;
+        const place = readControl();
+        drawn = { frameTime: readFrameTime(), place };
         const ageMs = performance.now() - start;
         const pixels = readPixels();
         const all = pixels.reduce(
           (count, pixel) => (pixel === 0 ? count : count + 1),
           0,
         );
-        drawings.push({ ageMs, all, onControl: countOnControl(pixels) });
+        drawings.push({
+          ageMs,
+          all,
+          onControl: countOnControl(place, pixels),
+          color: place.color,
+          background: place.background,
+        });
       };
       // Each drawing starts by giving the canvas its size, and is whole when the code that draws it ends.
       Object.defineProperty(canvas, "width", {
@@ -135,13 +169,16 @@ export async function recordReaction(
       });
 
       const lookAtFrame = () => {
-        const styles = getComputedStyle(control);
+        // Looking at a drawing takes more than 10 ms, and nobody who visits the site waits for it: in the frame of a drawing, the
+        // control counts where it was before that look.
+        const place =
+          drawn?.frameTime === readFrameTime() ? drawn.place : readControl();
         frames.push({
           ageMs: performance.now() - start,
-          onControl: canvas.width > 0 ? countOnControl(readPixels()) : 0,
-          color: styles.color,
-          background: styles.backgroundColor,
-          isLeaning: new DOMMatrix(styles.transform).c !== 0,
+          onControl: canvas.width > 0 ? countOnControl(place, readPixels()) : 0,
+          color: place.color,
+          background: place.background,
+          isLeaning: place.matrix.c !== 0,
           overflow: Math.max(
             ...scrollers.map((part) => part.scrollWidth - part.clientWidth),
           ),

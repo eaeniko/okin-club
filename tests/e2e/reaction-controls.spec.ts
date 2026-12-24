@@ -315,14 +315,14 @@ for (const control of FLASHING)
           )
           .toBe(hasMouse);
 
-        const { frames } = await recordReaction(pressed);
+        const { drawings, frames } = await recordReaction(pressed);
 
+        // The flash lasts 90 ms: on a slow machine only the first drawing may see it.
+        const looks = [...drawings, ...frames];
         expect(
-          frames.filter(({ color, background }) => color === background),
+          looks.filter(({ color, background }) => color === background),
         ).toEqual([]);
-        expect(frames.some(({ background }) => background === paper)).toBe(
-          true,
-        );
+        expect(looks.some(({ background }) => background === paper)).toBe(true);
         if (!hasMouse) expect(frames.at(-1)?.background).not.toBe(paper);
       },
     );

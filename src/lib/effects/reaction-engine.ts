@@ -171,8 +171,12 @@ function paint(
   for (const { shot, scene, time } of scenes)
     drawShapes(ctx, shot.kind, scene, time);
   for (const { shot, time } of scenes) drawLabel(ctx, shot, screen, time);
-  // Last: a word that arrives from close to the eye passes over the controls.
-  for (const shot of shots) eraseButton(ctx, shot, shot.matrix);
+  // Last: a word that arrives from close to the eye passes over the controls. Each one is looked at again: in Safari it goes on
+  // moving while this code draws.
+  for (const shot of shots) {
+    followControl(shot);
+    eraseButton(ctx, shot, shot.matrix);
+  }
 }
 
 function createShot(
