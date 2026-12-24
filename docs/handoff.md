@@ -11,30 +11,28 @@ a permission or a rule change.
   them before any screen is written here. The links are private: never in this repository. Their separate source files were lost when the
   computer restarted on 2026-12-23; each page still holds its whole code.
 - **#28, #30 and #31 are merged too** (documents only, 2026-12-23).
-- **Spec 009 is built on the branch `feat/009-landing-flow`, waiting for the owner's look at the preview.** After the apps, the landing has no
-  boxes; its sections move with the scroll, with CSS only; the ideas open a post on X. The branch also carries the tools of
-  `scripts/prototypes/` and two pending rows, from `docs/landing-round-4` (that branch needs no pull request of its own).
+- **Spec 009 is merged** (#32, 2026-12-23): after the apps the landing has no boxes, and its sections move with the scroll.
+- **Spec 010 is built on the branch `feat/010-landing-opening`, waiting for the owner's look at the preview.** Part 1: header, footer, the two
+  corners, round reactions, drawings on the sides. Part 2: an opening with one app at a time, the five Okis together on one band, and a rain of
+  Okis at the end. The quality and the front-end reviews are done and their findings are fixed.
+- **The three openings the owner compared** stay on a private page, as a reference (P-075).
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
-  world of Okin (an island in 3D). The owner saw both on 2026-12-23: spec 009 first; the two others later, as other ways to visit Okin, after
-  a round that makes them finer and gives them more text (P-072).
-- **Spec 010, part 1, is built on the branch `feat/010-landing-opening`** (on top of `feat/009-landing-flow`): the line and the flag in the
-  header, the link and the copyright in the footer, back to the top, the effects button on the left, round reactions, drawings on the sides.
-  **Part 2, the opening, waits for the owner to pick** one of three options on a private page (stage, costume change, rain of Okis). The
-  reviews of spec 010 come after part 2.
-- **The open items are written down:** P-059 to P-074 in `docs/pending.md`.
+  world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
+  text (P-072).
+- **The open items are written down:** P-059 to P-076 in `docs/pending.md`.
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
 - **Research of six official design systems** in `docs/research/design-systems.md`, for this site and for the kit. It proposes three small
   visual changes, none made yet. It moves later to the owner's private research repository; that waits for updates of the kit.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
-- **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 009 in Safari (CI runs it);
-  the two playable pages on a real phone.
+- **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari (CI runs it);
+  the playable pages on a real phone.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-1. **The landing comes first (owner, 2026-12-23, P-072):** the X account is confirmed (P-074); the owner looks at the preview of spec 009 (#32) and
-   merges by hand. Then the two other directions: a finer drawing, texts that explain, and a test as a button and as the opening (P-072).
+1. **The landing comes first (owner, 2026-12-23, P-072):** the owner looks at the preview of spec 010 and merges by hand. Then the two other
+   directions: a finer drawing, texts that explain, and a test as a button and as the opening.
 2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
 3. LIT waits for a later round: more creatures, with lines of their own (P-073).
 4. The camp of the Oki (`docs/briefs/idle.md`), as a playable page. Then the Tracker, the only app with no page of its own yet.
@@ -51,7 +49,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder.
 
 ```
-cd ~/projects/okin-global/okin-club && git push -u origin feat/009-landing-flow
+cd ~/projects/okin-global/okin-club && git push -u origin feat/010-landing-opening
 ```
 
 ## How the owner wants PR commands
@@ -68,7 +66,7 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 ```
 
 ## Open decisions
-- P-033 and P-034 are done and ready to leave `docs/pending.md`, only with the owner's ok. P-037: `Cross-Origin-Opener-Policy` is live;
+- P-033, P-034 and P-058 are done and ready to leave `docs/pending.md`, only with the owner's ok (P-058 after CI passes). P-037: `Cross-Origin-Opener-Policy` is live;
   the owner decides whether to leave the other two headers out.
 - P-055: photos of the theme or official covers. P-049: what is left of the review of spec 002. The Ko-fi address (P-047).
 - P-051 (privacy notice), P-052 (Discord server's rules), P-053 (turn off Vercel Web Analytics).
@@ -147,4 +145,5 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md` and go on with spec 010, part 2, on the branch `feat/010-landing-opening`: the opening the owner picked, with tests first, then the reviews.
+Read `docs/handoff.md`. If the pull request of spec 010 is merged, start the finer version of the two other ways to visit Okin (P-072) on a private
+page; if not, help the owner with what the preview showed.

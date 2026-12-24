@@ -35,13 +35,15 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
   in `src/app/[lang]/links.ts`. `SUPPORT_LINKS`, in the same file, is empty: the footer shows Ko-fi when it gets the
   address (P-047).
 - **The opening** (`opening.tsx`, `opening.css`): one app at a time. Five radio buttons are the one source of which; the CSS reads them, so
-  choosing works without JavaScript. The line around the chosen button is a CSS animation of 5 seconds, and `opening-turns.tsx` presses the
-  next button when it ends: no other clock. It waits for a link of the opening under the mouse, for the keyboard inside the opening, for an
-  open demo, and out of the screen. The `h1` is the whole sentence, for a screen reader; the one with the part that changes is a drawing.
+  choosing works without JavaScript. The line around the chosen button is a CSS animation of 7 seconds, and `opening-turns.tsx` presses the
+  next button when it ends: no other clock. It only starts with the script there to hear the end. It waits with the mouse over the text or the
+  links, with the focus in the opening, under an open demo, and with less than 35% of the opening on the screen. Whoever chooses an app keeps
+  it: the turns stop (`data-held`). The first Tab after the header reaches a button that stops them too, for who reads with a screen reader. The `h1` is the whole sentence, for a screen reader; the one with the part that changes is a drawing.
   - All the apps are in the page, one over the other, as tall as the tallest: nothing below moves. A browser without `:has()` shows Skills.
   - The pale word comes in from opacity 0 on purpose: without it, each new word counts as the largest thing of the page, and the LCP
     goes from about 1 to 6 seconds on a slow phone.
-- **The stage** (`stage.tsx`, `stage.css`), after the apps: the Okis, one band of words and "Call the Okis".
+  - It also waits for the fonts (`data-letters-ready`): when they come late, its width changes and the page jumps (CLS 0.54 instead of 0.005).
+- **The Okis together** (`okis-together.tsx`, `together.css`), after the apps: the Okis, one band of words and "Call the Okis".
 - **The rain** (`rain.tsx`), at the end: a row of still Okis in the HTML. In Anime, near the end of the page, `rain-scene.tsx` comes by
   `import()` and takes its place: `falling-bodies.ts` is the movement, in plain numbers with unit tests, and `rain-motion.ts` ties it to the
   page. It stops out of the screen. A finger only makes them hop, so the page still scrolls.
@@ -55,9 +57,10 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - **The footer** has the author (`AUTHOR_ON_X`), the social links and the copyright. The year is the one of the visitor's clock
   (`current-year.tsx`), and the one of the last build without JavaScript. It says what ADR 0001 decided: name, logo, texts and drawings
   are reserved, the code is open.
-- **The two corners:** the effects button on the left and the link back to the top (`#top`) on the right, hidden on the first screen by
-  `scroll-motion.css`. A browser without scroll animations always shows it.
-- **The sides** (`side-objects.tsx`, `side-drawings.tsx`): two drawings per app, from 90rem up. The section around them has to be `relative`.
+- **The two corners:** the effects button on the left and the link back to the top on the right. The link
+  waits below the first screen and sticks to the corner (`position: sticky`), so nothing has to hide it. `#top` is an element before the header:
+  the focus goes there too.
+- **The sides** (`side-objects.tsx`, `app-drawings.tsx`): two drawings per app, from 90rem up. The section around them has to be `relative`.
 - The flags of the languages are drawings (`flag.tsx`), because Windows shows an emoji flag as two letters.
 - A new main sentence needs new covers: they are screenshots with the site's fonts and Okis.
 - **No code runs on a visit.** Inside `src/app/[lang]/` a Next.js image file (`opengraph-image.png`) would
