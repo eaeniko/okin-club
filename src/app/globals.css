@@ -15,10 +15,14 @@
   --color-brand-outline: #6a6494;
   --color-brand-lens-red: #ff4f5e;
   --color-brand-lens-cyan: #22d3ee;
+  --color-drawing-shade: #cdc7e6;
+  --color-drawing-ink: #14121f;
 
   /* Each app sets its own below; outside an app there is no product color. */
   --color-product: var(--color-foreground);
   --color-product-text: var(--color-foreground);
+  --color-product-light: var(--color-foreground);
+  --color-product-deep: var(--color-foreground);
   --color-on-product: #0a0910;
 
   --text-display: clamp(1.6875rem, 3.5vw, 2.75rem);
@@ -214,6 +218,17 @@
       in srgb,
       var(--color-product) 60%,
       var(--color-foreground)
+    );
+    /* The light and the shadow of a drawing. */
+    --color-product-light: color-mix(
+      in srgb,
+      var(--color-product) 58%,
+      var(--color-foreground)
+    );
+    --color-product-deep: color-mix(
+      in srgb,
+      var(--color-product) 64%,
+      var(--color-background)
     );
   }
 

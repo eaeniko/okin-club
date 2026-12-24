@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import { Oki } from "@/components/ui/oki";
 import { APP_IDS } from "@/lib/app-ids";
-import { AppDrawing, DRAWING_ORDERS } from "./app-drawings";
+import { DRAWING_ORDERS } from "@/lib/drawing-files";
+import { AppDrawing } from "./app-drawing";
 import { startRain } from "./rain-motion";
 
 const BODY =
@@ -48,7 +49,7 @@ export function RainScene() {
             app={app}
             order={order}
             data-app={app}
-            className={`${BODY} size-13 overflow-visible scene:size-24`}
+            className={`${BODY} size-13 scene:size-24`}
           />
         )),
       )}
