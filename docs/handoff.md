@@ -33,17 +33,21 @@ a permission or a rule change.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-1. **Spec 011:** the owner's push, the pull request and the look at the preview on a phone.
-   Before any new text or section on the landing: P-076, the security policy is almost at its limit. Proposed to the owner and not decided: after this, stop
-   refining the landing and do the vote (item 6). The two other ways to visit Okin (P-072) come later: a finer drawing, texts that explain, and a test as a
-   button and as the opening.
+1. **Spec 011:** pull request #35, the look at the preview on a phone, the merge. Then delete the plan workspace (`.superpowers/sdd/plan`).
+   **Then the vote, decided by the owner on 2026-12-24, in two parts.** Part one, the anonymous vote: a form outside the site, with no email, several
+   platforms and a box to suggest another; its totals are copied to the site once a week, when the owner asks. Part two, later: the notice by
+   email (the waitlist), where the person picks the apps and alpha, beta or news.
+   In this order: P-076 in its own pull request (the security policy is almost at its limit), then spec 012 on `feat/012-study-vote`: the vote and the
+   short privacy notice (P-051). The owner creates the form in an account of Okin; the AI brings the questions ready to paste.
+   **The demos can start too, in a session of their own, never two writing at once:** LIT first (spec 004, tasks 5 to 9: its rules are done
+   and the owner liked the look). The minigames (spec 007) are a draft: the owner approves it first. Forum and Creators (specs 005 and 006,
+   approved) wait for the owner's look at their playable pages. The two other ways to visit Okin (P-072) come later.
 2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
 3. LIT waits for a later round: more creatures, with lines of their own (P-073).
 4. The camp of the Oki (`docs/briefs/idle.md`), as a playable page. Then the Tracker, the only app with no page of its own yet.
 5. After each look is approved: part 2 of spec 004 (tasks 5 to 9), then 005 and 006, one pull request each. Specs 007 and 008 are drafts and
    need the owner's approval before any code.
-6. The vote on the landing (P-071; the owner asked for it twice, so it may come right after the landing round): its own "large" spec
-   (`docs/briefs/skills.md`), with the privacy notice (P-051) before it goes live. Then the waitlist.
+6. The waitlist, part two of the vote (item 1), with F2.8 and F3.5 first.
 7. P-021 (empty `minimumReleaseAgeExclude`, possible since 2026-12-23), in its own pull request, and Dependabot's #26.
 8. Before the public launch: the Discord rules (P-052), Web Analytics off (P-053), the monitor (F2.7), the status page (P-038), F2.9.
 9. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR (P-044), the product ideas P-042
@@ -157,4 +161,5 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. If the pull request of spec 011 is merged, start P-076, then ask the owner whether the vote (P-071) comes next.
+Read `docs/handoff.md`. The pull request of spec 011 is merged: do P-076 in its own pull request, then write spec 012, the anonymous vote (P-071), on
+`feat/012-study-vote`. For the demos, in another session: spec 004, from task 5.
