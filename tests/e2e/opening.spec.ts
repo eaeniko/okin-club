@@ -118,6 +118,39 @@ for (const expected of PAGES)
       ).toBeVisible();
     });
 
+for (const app of APPS)
+  test(`spec 010, AC-10: the shadow is on the ground, behind the Oki of ${app}`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await stopTheTurns(page);
+    await pick(page, app).check();
+    const oki = page.locator(".opening-oki:visible svg");
+    await expect(oki).toHaveAttribute("data-app", app.toLowerCase());
+    // While it jumps, the Oki has a layer of its own and hides the defect.
+    await expect
+      .poll(() =>
+        page
+          .locator(".opening-oki:visible")
+          .evaluate((element) => element.getAnimations().length),
+      )
+      .toBe(0);
+
+    const layers = await page.locator(".opening-shadow").evaluate((shadow) => {
+      const { left, top, width, height } = shadow.getBoundingClientRect();
+      // The tip of the body, where the two are one over the other. From the front to the back.
+      return document
+        .elementsFromPoint(left + width / 2, top + height / 4)
+        .flatMap((element) => {
+          if (element === shadow) return ["shadow"];
+          return element.closest(".opening-oki") ? ["oki"] : [];
+        });
+    });
+
+    expect(layers[0]).toBe("oki");
+    expect(layers.at(-1)).toBe("shadow");
+  });
+
 for (const { address, sentence, states, forgiving } of PAGES)
   test(`spec 010, AC-10: on ${address} each app has its state and its sentence`, async ({
     page,

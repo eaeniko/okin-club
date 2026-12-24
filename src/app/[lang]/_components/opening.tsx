@@ -114,9 +114,9 @@ function DressedOki({ products }: Pick<OpeningProps, "products">) {
   return (
     <div
       aria-hidden="true"
-      className="relative grid w-[clamp(6.5rem,100svh-32.75rem,min(54cqw,31svh))] justify-self-center scene:w-[min(32cqw,56svh,35rem)]"
+      className="relative isolate grid w-[clamp(6.5rem,100svh-32.75rem,min(54cqw,31svh))] justify-self-center scene:w-[min(32cqw,56svh,35rem)]"
     >
-      <div className="absolute inset-x-[14%] -bottom-[1%] h-[7%] rounded-[50%] bg-on-product/25" />
+      <div className="opening-shadow absolute -z-1 inset-x-[14%] -bottom-[1%] h-[7%] rounded-[50%] bg-on-product/25" />
       {products.map(({ id }) => (
         <div key={id} data-app={id} className="opening-part opening-oki">
           <Oki costume={id} className="opening-ink w-full" />
