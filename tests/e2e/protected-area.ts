@@ -29,6 +29,8 @@ export type Recording = Readonly<{
 type RecordOptions = Readonly<{
   // The control that reacts, when it is around the one that is pressed.
   controlSelector?: string;
+  // How much around the control is protected too: the ring of the keyboard focus.
+  ringPx?: number;
   act?: () => Promise<void>;
 }>;
 
@@ -37,10 +39,10 @@ type RecordOptions = Readonly<{
 // that leans is larger than the control.
 export async function recordReaction(
   pressed: Locator,
-  { controlSelector = "*", act }: RecordOptions = {},
+  { controlSelector = "*", ringPx = 0, act }: RecordOptions = {},
 ): Promise<Recording> {
   const recorder = await pressed.evaluateHandle(
-    (element, { goneByMs, selector }) => {
+    (element, { goneByMs, selector, ring }) => {
       const GRID_PX = 2;
       // The edge itself is smooth: a pixel there is half of each.
       const EDGE_PX = 1.5;
@@ -65,10 +67,10 @@ export async function recordReaction(
 
       const countOnControl = (pixels: Uint32Array) => {
         const styles = getComputedStyle(control);
-        const width = Number.parseFloat(styles.width);
-        const height = Number.parseFloat(styles.height);
+        const width = Number.parseFloat(styles.width) + 2 * ring;
+        const height = Number.parseFloat(styles.height) + 2 * ring;
         const radius = Math.min(
-          Number.parseFloat(styles.borderTopLeftRadius),
+          Number.parseFloat(styles.borderTopLeftRadius) + ring,
           width / 2,
           height / 2,
         );
@@ -146,14 +148,15 @@ export async function recordReaction(
         });
       };
       const record = async () => {
+        while (start === 0) await new Promise(requestAnimationFrame);
+        // The code that draws asked for its first frame in the click. Asked for after it, ours comes after it in every frame, and
+        // sees the control where it was erased.
+        await new Promise((resolve) => {
+          setTimeout(resolve);
+        });
         let ageMs = 0;
         do {
           await new Promise(requestAnimationFrame);
-          // The code that draws may run after this one in the same frame.
-          await new Promise((resolve) => {
-            setTimeout(resolve);
-          });
-          if (start === 0) continue;
           ageMs = performance.now() - start;
           lookAtFrame();
         } while (
@@ -166,7 +169,7 @@ export async function recordReaction(
       };
       return { recording: record() };
     },
-    { goneByMs: GONE_BY_MS, selector: controlSelector },
+    { goneByMs: GONE_BY_MS, selector: controlSelector, ring: ringPx },
   );
   if (act) await act();
   else

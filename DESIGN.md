@@ -202,7 +202,8 @@ The Okis blink and breathe, each at its own pace. Three places move by themselve
 the next app every 7 seconds, the band of the five Okis and the rain. Never two of them on the same screen. Everything else moves only as an answer to
 the person, except the Tracker's example search (spec 002, AC-12). Scrolling is an answer too: a section arrives with the finger or the wheel
 and stops when it stops (`src/app/scroll-motion.css`). What arrives that way never fades a text, comes from the left or from
-below, and never makes the page wider. On a phone it comes from closer, so that no word starts cut by the edge. Any motion that lasts more than 5 seconds needs a visible pause
+below (the two things on the window of an app are the exception: they fall from above), and never makes the page wider.
+On a phone it comes from closer, so that no word starts cut by the edge. Any motion that lasts more than 5 seconds needs a visible pause
 control (WCAG 2.2.2), and pausing leaves the eyes open. Three modes: **Anime** (everything), **Simple** (only
 the blink) and **Paused** (nothing). With `prefers-reduced-motion` the page starts Paused; only the person's own
 choice, on this page, turns motion on. Interface transitions: 150 to 250 ms, only in Anime.
@@ -226,9 +227,10 @@ A reaction is painted with a brush, at 24 drawings a second, and its size says h
   not. Nothing fades: a shape leaves by getting smaller or thinner.
 - **The control takes part:** it leans with the stroke and grows (in an undo it shrinks, in "next step" it also runs to the right), and a spring
   brings it back in 0.62 s. It gets at most 21px wider on each side, and an edge leans about 10px at most.
-- **The white flash of the hit** is only in `complete` (0.09 s) and `unlock` (0.15 s). A control with no background of its own does not turn
-  white: the first drawings of its stroke do.
-- **The text of the control stays clear** the whole time: nothing is ever drawn over it, not even the word.
+- **The white flash of the hit** is only in `complete` (0.09 s) and `unlock` (0.15 s). A control with no background of its own,
+  or one that is white already (a button with the mouse on it), does not turn white: the first drawings of its stroke do.
+- **The text of the control stays clear** the whole time: nothing is ever drawn over it, not even the word,
+  nor over the ring of the keyboard focus.
 
 ## Voice and tone
 Short, warm and concrete, with no hype and no promise of a date. In Portuguese the brand is masculine ("o

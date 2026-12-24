@@ -212,20 +212,26 @@ export function drawShapes(
   });
 }
 
+type ErasedButton = Pick<ShapeScene, "button" | "cornerRadius"> &
+  // How far the ring of the focus goes out of the button.
+  Readonly<{ ringPx: number }>;
+
 // The canvas is over the page: with the shape of the button erased, the drawing looks like it comes from behind. The matrix
 // is the movement the button has at that moment.
 export function eraseButton(
   ctx: Canvas,
-  scene: Pick<ShapeScene, "button" | "cornerRadius">,
+  erased: ErasedButton,
   matrix: DOMMatrix,
 ) {
-  const { button, cornerRadius } = scene;
-  const { width, height } = button;
-  atButton(ctx, scene, () => {
+  const { button, cornerRadius, ringPx } = erased;
+  const width = button.width + 2 * ringPx;
+  const height = button.height + 2 * ringPx;
+  const radius = cornerRadius + ringPx;
+  atButton(ctx, erased, () => {
     ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
-    ctx.roundRect(-width / 2, -height / 2, width, height, cornerRadius);
+    ctx.roundRect(-width / 2, -height / 2, width, height, radius);
     ctx.fill();
   });
 }

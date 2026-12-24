@@ -22,6 +22,7 @@ const GAIN = "+20 XP";
 // The colors of the stand-in are the names of their variables.
 const PAPER = "--color-foreground";
 const PRODUCT = "--color-product";
+const PAPER_BACKGROUND = "rgb(244, 241, 255)";
 const REST = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 // Run to the right, leaning and larger: around the center, like the browser does it.
 const MOVED = { a: 1.2, b: 0, c: -0.3, d: 1.1, e: 12, f: 0 };
@@ -50,6 +51,8 @@ beforeEach(() => {
     height: `${String(BUTTON.height)}px`,
     transform: "",
     backgroundColor,
+    // The text of the page has the color of the paper.
+    color: PAPER_BACKGROUND,
     getPropertyValue: (name: string) => name,
   }));
   vi.stubGlobal(
@@ -93,7 +96,7 @@ function readBox() {
   };
 }
 
-function createTarget() {
+function createTarget({ hasFocusRing = false } = {}) {
   const cancels: ReturnType<typeof vi.fn>[] = [];
   const animate = vi.fn<
     (frames: Keyframe[], durationMs: number) => { cancel: () => void }
@@ -105,6 +108,8 @@ function createTarget() {
   const target = {
     getClientRects: () => (noBoxWidth === null ? [readBox()] : []),
     getBoundingClientRect: readBox,
+    matches: (selector: string) =>
+      hasFocusRing && selector.includes(":focus-visible"),
     animate,
   };
   return { element: target as unknown as Element, animate, cancels };
@@ -223,6 +228,36 @@ describe("createReactionEngine", () => {
     expect(top).toBeCloseTo(box.y);
   });
 
+  it("spec 011, AC-7: with the keyboard, the ring around the control is erased too, and with the mouse nothing changes", () => {
+    const measureErased = (hasFocusRing: boolean) => {
+      const { engine, paints } = createEngine();
+      engine.play(createTarget({ hasFocusRing }).element, COMPLETE);
+      drawNextFrame?.(START_MS + MIDDLE_MS);
+      const points = paints.at(-1)?.points ?? [];
+      const across = points.map((point) => point.x);
+      const down = points.map((point) => point.y);
+      return {
+        left: Math.min(...across),
+        right: Math.max(...across),
+        top: Math.min(...down),
+        bottom: Math.max(...down),
+      };
+    };
+    const { x, y, width, height } = BUTTON;
+
+    const pressed = measureErased(false);
+    expect(pressed.left).toBeCloseTo(x);
+    expect(pressed.right).toBeCloseTo(x + width);
+    expect(pressed.top).toBeCloseTo(y);
+    expect(pressed.bottom).toBeCloseTo(y + height);
+    // The ring of globals.css: a gap of 3 px and a line of 3 px.
+    const focused = measureErased(true);
+    expect(focused.left).toBeCloseTo(x - 6);
+    expect(focused.right).toBeCloseTo(x + width + 6);
+    expect(focused.top).toBeCloseTo(y - 6);
+    expect(focused.bottom).toBeCloseTo(y + height + 6);
+  });
+
   it.each([
     { reason: "left the page", width: "" },
     { reason: "is hidden", width: "auto" },
@@ -332,7 +367,8 @@ describe("createReactionEngine", () => {
     expect(readTones(0)?.base).toBe(PRODUCT);
   });
 
-  it.each(["rgba(0, 0, 0, 0)", "color(srgb 1 1 1 / 0)"])(
+  // The last one is a product button with the mouse on it: white already.
+  it.each(["rgba(0, 0, 0, 0)", "color(srgb 1 1 1 / 0)", PAPER_BACKGROUND])(
     "spec 011, AC-4: with the background %s, the stroke is white instead, and only while the flash lasts",
     (color) => {
       backgroundColor = color;

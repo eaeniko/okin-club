@@ -373,7 +373,7 @@ it("spec 011, AC-7: the control is erased with the lean, the size and the run it
   const center = findCenter(SCENE);
   const matrix = { a: 1.2, b: 0, c: -0.3, d: 1.1, e: 12, f: 0 };
 
-  eraseButton(ctx, SCENE, matrix as DOMMatrix);
+  eraseButton(ctx, { ...SCENE, ringPx: 0 }, matrix as DOMMatrix);
 
   const [erased, ...others] = paints;
   const points = erased?.points ?? [];
@@ -388,4 +388,23 @@ it("spec 011, AC-7: the control is erased with the lean, the size and the run it
   expect((Math.min(...topLine) + Math.max(...topLine)) / 2).toBeCloseTo(
     center.x + topShift,
   );
+});
+
+it("spec 011, AC-7: the ring around the control is erased with rounder corners, so what is erased has its shape", () => {
+  const { ctx } = createCanvasStandIn();
+  const roundRect = vi.spyOn(ctx, "roundRect");
+  const { width, height } = SCENE.button;
+  const still = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 } as DOMMatrix;
+
+  eraseButton(ctx, { ...SCENE, ringPx: 6 }, still);
+
+  expect(roundRect.mock.calls).toEqual([
+    [
+      -width / 2 - 6,
+      -height / 2 - 6,
+      width + 12,
+      height + 12,
+      SCENE.cornerRadius + 6,
+    ],
+  ]);
 });

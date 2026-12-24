@@ -113,9 +113,21 @@ export function readControlPlace(control: Element): ControlPlace {
 // The browser writes a color you can see through as "rgba(1, 2, 3, 0)" or "color(srgb 1 1 1 / 0)".
 const NO_COLOR = /^rgba\(.*, 0\)$|\/ 0\)$/;
 
-// Without one, the control cannot turn white. Read it before the control moves: the flash is a background too.
-export function hasOwnBackground(control: Element) {
-  return !NO_COLOR.test(getComputedStyle(control).backgroundColor);
+// Not without a background of its own, and not when it is white already: a product button with the mouse on it has the color
+// of the text of the page. Read it before the control moves: the flash is a background too.
+export function canTurnWhite(control: Element) {
+  const { backgroundColor } = getComputedStyle(control);
+  const paper = getComputedStyle(document.body).color;
+  return !NO_COLOR.test(backgroundColor) && backgroundColor !== paper;
+}
+
+// The ring of ":focus-visible" (globals.css): a gap of 3 px and a line of 3 px.
+const FOCUS_RING_PX = 6;
+const WITH_FOCUS_RING = ":focus-visible, :has(:focus-visible)";
+
+// How far around the control the ring of the keyboard goes, on it or on the element inside it that was pressed.
+export function measureFocusRing(control: Element) {
+  return control.matches(WITH_FOCUS_RING) ? FOCUS_RING_PX : 0;
 }
 
 const FLASH: Keyframe = {
@@ -132,7 +144,7 @@ export function moveControl(control: Element, kind: ReactionKind): () => void {
   const frames = controlFrames(kind, { width, height, right });
   if (frames.length === 0) return () => undefined;
 
-  const canFlash = FLASH_MS[kind] > 0 && hasOwnBackground(control);
+  const canFlash = FLASH_MS[kind] > 0 && canTurnWhite(control);
   const animations = [control.animate(frames, SPRING.lengthS * SECOND_MS)];
   if (canFlash)
     animations.push(control.animate([FLASH, FLASH], FLASH_MS[kind]));

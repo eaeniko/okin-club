@@ -1,6 +1,7 @@
 import {
+  canTurnWhite,
   FLASH_MS,
-  hasOwnBackground,
+  measureFocusRing,
   moveControl,
   readControlPlace,
 } from "./control-motion";
@@ -32,10 +33,10 @@ type Shot = DrawnReaction &
     cornerRadius: number;
     style: LabelStyle;
     tones: ReactionTones;
-    // Only of a control that cannot turn white itself: the first drawings of its stroke are white instead.
+    // Only of a control that cannot turn white itself, or that is white already: the first drawings of its stroke are white instead.
     flashTones: ReactionTones | null;
     stopMotion: () => void;
-  }> & { button: Rect; matrix: DOMMatrix; isWhite: boolean };
+  }> & { button: Rect; matrix: DOMMatrix; ringPx: number; isWhite: boolean };
 
 const SECOND_MS = 1000;
 // The first drawing already shows something: the answer to a click is felt at once.
@@ -126,6 +127,7 @@ function followControl(shot: Shot): boolean {
   const { rest, matrix } = readControlPlace(shot.target);
   shot.button = rest;
   shot.matrix = matrix;
+  shot.ringPx = measureFocusRing(shot.target);
   return (
     PLACE_PARTS.some((part) => rest[part] !== button[part]) ||
     MATRIX_PARTS.some((part) => matrix[part] !== lastMatrix[part])
@@ -170,7 +172,7 @@ function paint(
     drawShapes(ctx, shot.kind, scene, time);
   for (const { shot, time } of scenes) drawLabel(ctx, shot, screen, time);
   // Last: a word that arrives from close to the eye passes over the controls.
-  for (const { shot, scene } of scenes) eraseButton(ctx, scene, shot.matrix);
+  for (const shot of shots) eraseButton(ctx, shot, shot.matrix);
 }
 
 function createShot(
@@ -190,11 +192,12 @@ function createShot(
     target,
     button,
     matrix,
+    ringPx: measureFocusRing(target),
     seed,
     bornMs: performance.now(),
     style,
     tones,
-    flashTones: hasOwnBackground(target)
+    flashTones: canTurnWhite(target)
       ? null
       : { ...tones, base: paper, light: paper },
     isWhite: false,

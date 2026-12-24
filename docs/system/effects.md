@@ -53,12 +53,15 @@ to a screen reader. If the browser is so busy that the demo is already on the gr
 
 - **The control moves** by animations of the browser (`element.animate`), not by styles, which belong to React and the security policy. It
   leans, grows and comes back in 0.62 s; in `next` it also runs to the right, at most 22 px and never more than half of the free space there. A
-  second click on it cancels the first reaction and its movement.
+  second click on it cancels the first reaction and its movement. While that spring runs, a new press shows no squash until it is let go; the
+  click works.
 - **The white flash** is a background and a text color for 90 ms in `complete` and 150 ms in `unlock`. The other kinds have none. A control with no
-  background of its own does not get it (a task, the votes): the first drawings of its stroke are white instead.
+  background of its own (a task, the votes), or that is white already (a product button with the mouse on it), does not get it: the first
+  drawings of its stroke are white instead.
 - **The text stays clear.** The canvas is over the page, so the shape the control has at that moment is erased from each drawing, last of all:
   the word may pass over the control as it lands, and does not cover it. The control moves with every frame of the screen, and so between two
-  drawings the paint it reaches is erased too. In LIT the protected area includes the task's name, in the Forum the vote count.
+  drawings the paint it reaches is erased too. With the keyboard, the ring of the
+  focus is erased with it (6 px around the control). In LIT the protected area includes the task's name, in the Forum the vote count.
 - **The things that fly** in `unlock` are the two drawings of the app, as files (`public/drawings/`, `site.md`). They are asked for when a demo is open in
   Anime, and never in the other modes. A reaction does not wait for them: one that did not arrive is left out, and the rest is drawn.
 - The canvas has no size, and so no memory, while nothing reacts. With three reactions in the same second, the next one shows only its
@@ -67,4 +70,5 @@ to a screen reader. If the browser is so busy that the demo is already on the gr
 
 ## Tests
 `src/lib/effects/*.test.ts`, `reaction-layer.test.tsx`, `tests/e2e/effects.spec.ts`, `reactions.spec.ts`,
-`reaction-controls.spec.ts`, `action-button.spec.ts`, `scroll-motion.spec.ts`, `opening.spec.ts`, `okis-together.spec.ts`; `falling-bodies.test.ts`.
+`reaction-controls.spec.ts`, `action-button.spec.ts`, `scroll-motion.spec.ts`, `opening.spec.ts`, `okis-together.spec.ts`,
+`rain-start.spec.ts`, `window-objects.spec.ts`; `falling-bodies.test.ts`, `rain-motion.test.tsx`.

@@ -23,6 +23,9 @@ const LOOK_EVERY_MS = 100;
 const LONG_TASK =
   "Call the school about the documents and buy the new uniforms";
 
+// A gap of 3 px and a line of 3 px (globals.css).
+const FOCUS_RING_PX = 6;
+
 type RealControl = Readonly<{
   name: string;
   app: AppId;
@@ -58,6 +61,12 @@ const VOTE_FOR: RealControl = {
   app: "forum",
   find: findButton("Upvote @ana's reply"),
   controlSelector: VOTES,
+};
+const NEXT_STAGE: RealControl = {
+  name: "Next stage",
+  app: "creators",
+  find: findButton("Next stage How I edit"),
+  hasNewText: true,
 };
 const CONTROLS: readonly RealControl[] = [
   { name: "Add", app: "lit", find: findAdd, prepare: writeTask("Read") },
@@ -108,12 +117,7 @@ const CONTROLS: readonly RealControl[] = [
     name: "a vote taken back",
     prepare: (page) => waitForReaction(page, () => VOTE_FOR.find(page).click()),
   },
-  {
-    name: "Next stage",
-    app: "creators",
-    find: findButton("Next stage How I edit"),
-    hasNewText: true,
-  },
+  NEXT_STAGE,
   {
     name: "Next stage, when it publishes",
     app: "creators",
@@ -250,6 +254,36 @@ for (const { viewport, details } of SCREENS)
       });
   });
 
+const WITH_THE_KEYBOARD: readonly (RealControl & { key: string })[] = [
+  { ...NEXT_STAGE, key: "Enter" },
+  // The ring is around the box, inside the control that reacts.
+  { ...SHORT_TASK, key: "Space" },
+];
+
+for (const control of WITH_THE_KEYBOARD)
+  test(
+    `spec 011, AC-7: with the keyboard on ${control.name}, no drawing covers it nor the ring of the focus`,
+    EVERY_BROWSER,
+    async ({ page }) => {
+      const { controlSelector, key } = control;
+      const { pressed } = await openControl(page, control);
+      await pressed.focus();
+      expect(
+        await pressed.evaluate((element) => element.matches(":focus-visible")),
+      ).toBe(true);
+
+      const { drawings, frames } = await recordReaction(pressed, {
+        controlSelector,
+        ringPx: FOCUS_RING_PX,
+        act: () => page.keyboard.press(key),
+      });
+
+      expect(drawings.length).toBeGreaterThan(3);
+      expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
+      expect(frames.filter(({ onControl }) => onControl > 0)).toEqual([]);
+    },
+  );
+
 const FLASHING: readonly RealControl[] = [
   {
     name: "complete",
@@ -261,30 +295,34 @@ const FLASHING: readonly RealControl[] = [
 
 for (const control of FLASHING)
   for (const hasMouse of [true, false])
-    test(`spec 011, AC-4: the text of ${control.name} never has the color of its background, ${hasMouse ? "with" : "without"} the mouse over it`, async ({
-      page,
-    }) => {
-      const { pressed } = await openControl(page, control);
-      if (hasMouse) await pressed.hover();
-      else await page.mouse.move(1, 1);
-      const paper = await page.evaluate(
-        () => getComputedStyle(document.body).color,
-      );
-      await expect
-        .poll(() =>
-          pressed.evaluate(
-            (button) =>
-              getComputedStyle(button).backgroundColor ===
-              getComputedStyle(document.body).color,
-          ),
-        )
-        .toBe(hasMouse);
+    test(
+      `spec 011, AC-4: the text of ${control.name} never has the color of its background, ${hasMouse ? "with" : "without"} the mouse over it`,
+      control.name === "complete" && !hasMouse ? EVERY_BROWSER : {},
+      async ({ page }) => {
+        const { pressed } = await openControl(page, control);
+        if (hasMouse) await pressed.hover();
+        else await page.mouse.move(1, 1);
+        const paper = await page.evaluate(
+          () => getComputedStyle(document.body).color,
+        );
+        await expect
+          .poll(() =>
+            pressed.evaluate(
+              (button) =>
+                getComputedStyle(button).backgroundColor ===
+                getComputedStyle(document.body).color,
+            ),
+          )
+          .toBe(hasMouse);
 
-      const { frames } = await recordReaction(pressed);
+        const { frames } = await recordReaction(pressed);
 
-      expect(
-        frames.filter(({ color, background }) => color === background),
-      ).toEqual([]);
-      expect(frames.some(({ background }) => background === paper)).toBe(true);
-      if (!hasMouse) expect(frames.at(-1)?.background).not.toBe(paper);
-    });
+        expect(
+          frames.filter(({ color, background }) => color === background),
+        ).toEqual([]);
+        expect(frames.some(({ background }) => background === paper)).toBe(
+          true,
+        );
+        if (!hasMouse) expect(frames.at(-1)?.background).not.toBe(paper);
+      },
+    );
