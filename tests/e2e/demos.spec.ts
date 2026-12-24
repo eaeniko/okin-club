@@ -96,11 +96,15 @@ for (const { address, notice, close, tryLit, showcase } of PAGES) {
 
         const dialog = page.getByRole("dialog", { name: "LIT" });
         await expect(dialog).toBeInViewport({ ratio: 1 });
-        const { width, height } = await dialog.evaluate((element) => {
-          const box = element.getBoundingClientRect();
-          return { width: box.width, height: box.height };
-        });
-        expect({ width, height }).toEqual(page.viewportSize());
+        // While it falls it is a little smaller (motion.css, "demo-fall").
+        await expect
+          .poll(() =>
+            dialog.evaluate((element) => {
+              const { width, height } = element.getBoundingClientRect();
+              return { width, height };
+            }),
+          )
+          .toEqual(page.viewportSize());
         await expect(dialog.getByText(notice)).toBeVisible();
         await expect(page).toHaveURL(/#try-lit$/);
         const closing = dialog.getByRole("button", { name: close });

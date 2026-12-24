@@ -14,6 +14,12 @@ function findFall(dialog: Element) {
     );
 }
 
+// By the clock, and not by currentTime: that one stands still while the browser is busy, and the word would come after the
+// demo is already on the ground.
+function msSinceStart({ startTime }: Animation) {
+  return startTime === null ? 0 : performance.now() - Number(startTime);
+}
+
 // The word and the dust of the moment the demo hits the ground. It says nothing to a screen reader: the
 // dialog already told its name. When the code of the demo arrives after the impact, nothing is drawn.
 export function DemoLanding() {
@@ -25,12 +31,15 @@ export function DemoLanding() {
     const title = dialog?.querySelector("h2");
     const fall = dialog && findFall(dialog);
     if (!title || !fall) return;
+    const durationMs = Number(fall.effect?.getComputedTiming().duration);
     const wait = msUntilImpact({
-      durationMs: Number(fall.effect?.getComputedTiming().duration),
-      elapsedMs: Number(fall.currentTime ?? 0),
+      durationMs,
+      elapsedMs: msSinceStart(fall),
     });
     if (wait === null) return;
     const impact = setTimeout(() => {
+      // A busy browser may only tell now when the fall started.
+      if (msSinceStart(fall) >= durationMs) return;
       react(title, { kind: "land", message: "" });
     }, wait);
     return () => {
