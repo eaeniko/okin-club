@@ -32,7 +32,7 @@ const DROP = {
 };
 
 // A drop of paint: round in front, with a tail that gets thin.
-export function drawDrop(ctx: Canvas, drop: Drop) {
+function drawDrop(ctx: Canvas, drop: Drop) {
   const { x, y, radius, angle, tail, color, light, ink } = drop;
   if (radius < DROP.smallestRadius) return;
   const across = Math.cos(angle);
