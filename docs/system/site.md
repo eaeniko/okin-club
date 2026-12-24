@@ -1,7 +1,7 @@
 # Site (addresses, languages, look, headers)
 Last updated: 2026-12-24 · Specs that changed this area: specs/001-under-construction, specs/002-landing,
 specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow, specs/010-landing-opening,
-specs/011-landing-refinement
+specs/011-landing-refinement, specs/013-policy-per-page
 
 ## What it does
 okin.club shows two pages, the landing and the roadmap, in English and in Portuguese. The landing has what Okin is, five apps that can be tried for a
@@ -90,11 +90,15 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
   the first pass gives the hashes (`.site-build.json`, out of git), the second sends them in the policy, and the build
   fails if the two differ, if the policy that ships is not exactly those hashes, or if a page has an inline script that is
   not one of Next.js's known shapes (`scripts/`). `next build` alone skips this: always `pnpm build`.
-- The policy has a size limit in the build (8,000 characters; 7,621 on 2026-12-24), because it grows with the page's text.
-  The files under `/_next/static/` get a policy without hashes.
+- **Each address has a list of its own** (spec 013): a page allows its scripts and those of the error pages, and any other address only those of the
+  error pages. They are on every list because an error can answer anywhere, and because Next.js ignores letter case when it picks the headers: `/PT` is a
+  404 with the headers of `/pt`. The files under `/_next/static/` get a policy without hashes.
+- A new page needs its address in two places: `src/lib/locales.ts` and `scripts/built-pages.mjs`. The build stops if one of them misses it.
+- The policy of an address has a size limit in the build (8,000 characters), because it grows with the text of the page, and the build prints the size of
+  each: 3,625 for the landing in each language, 1,465 for the roadmap and 763 for any other address on 2026-12-24.
 - What a server component draws goes twice in the HTML: the drawing, and its data for React in inline scripts, each with a hash. With some
-  thirty Okis on the landing the policy got to 7,999 characters, so `oki.tsx` is client code (P-076 has the way to make room for good).
-- One list serves the whole site, because Next.js ignores letter case when it picks the headers of an address.
+  thirty Okis on the landing the policy came close to the limit, so `oki.tsx` is client code.
+- An address with letters written as codes (`/%70t` for `/pt`) shows the page without its scripts: the rule of the page does not match it. No link points there.
 
 ## Who can do what
 | Action | Anonymous | Logged-in user | Admin |
