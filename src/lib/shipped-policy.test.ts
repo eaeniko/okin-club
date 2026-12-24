@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findPolicyProblems,
+  findUncheckedRules,
   MAX_POLICY_LENGTH,
   readShippedPolicy,
 } from "../../scripts/shipped-policy.mjs";
@@ -72,6 +73,32 @@ describe("readShippedPolicy with an address rule it does not know", () => {
     const files = headerRule("/files/:path*", "files");
 
     expect(readShippedPolicy([files], "/filesystem")).toBeUndefined();
+  });
+});
+
+describe("findUncheckedRules", () => {
+  const checkedSources = ["/:path*", "/pt"];
+  const checkedRules = checkedSources.map((source) =>
+    headerRule(source, "any"),
+  );
+  const condition = [{ type: "header", key: "x-any" }];
+
+  it("spec 013, AC-4: finds nothing when every rule is checked", () => {
+    expect(findUncheckedRules(checkedRules, checkedSources)).toEqual([]);
+  });
+
+  it.each([
+    ["an address", headerRule("/about", "any")],
+    ["a folder", headerRule("/drawings/:path*", "any")],
+    ["a rule with has", { ...headerRule("/pt", "any"), has: condition }],
+    [
+      "a rule with missing",
+      { ...headerRule("/pt", "any"), missing: condition },
+    ],
+  ])("spec 013, AC-4: names %s that no check covers", (_, rule) => {
+    expect(findUncheckedRules([...checkedRules, rule], checkedSources)).toEqual(
+      [rule.source],
+    );
   });
 });
 

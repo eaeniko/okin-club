@@ -38,6 +38,19 @@ export function readShippedPolicy(headerRules, address) {
 }
 
 /**
+ * The source of each header rule that no check of the build covers. A rule with a condition (has or
+ * missing) is one of them: readShippedPolicy takes it as if it always matched.
+ * @param {{ source: string, has?: unknown, missing?: unknown }[]} headerRules
+ * @param {string[]} checkedSources
+ * @returns {string[]}
+ */
+export function findUncheckedRules(headerRules, checkedSources) {
+  return headerRules
+    .filter(({ source, has, missing }) => !checkedSources.includes(source) || has || missing)
+    .map(({ source }) => source);
+}
+
+/**
  * What stops the policy from allowing the scripts of the final pages, and nothing else.
  * @param {string | undefined} policy
  * @param {string[]} pageHashes

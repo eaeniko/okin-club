@@ -33,6 +33,8 @@ type FakeBuild = Readonly<{
   pages?: Record<string, string>;
   // Prerendered pages with no file on the disk.
   lost?: string[];
+  // Sources of header rules that next.config.ts does not have today.
+  extraRules?: string[];
 }>;
 
 let site = "";
@@ -44,6 +46,7 @@ function buildSite({
   scriptSources = "[\"'self'\", ...scriptHashes]",
   pages = PAGES,
   lost = [],
+  extraRules = [],
 }: FakeBuild = {}) {
   writeFileSync(
     path.join(site, NEXT_COMMAND),
@@ -63,7 +66,9 @@ function buildSite({
      const routes = Object.fromEntries(Object.keys(pages).map((route) => [route, { dataRoute: route + ".rsc" }]));
      routes["/robots.txt"] = { dataRoute: null };
      writeFileSync(".next/prerender-manifest.json", JSON.stringify({ routes }));
-     const headers = [["/:path*", lists.anyAddress], ...Object.entries(lists.byPage)].map(([source, scriptHashes]) => ({
+     const rules = [["/:path*", lists.anyAddress], ...Object.entries(lists.byPage), ["/_next/static/:path*", []]];
+     for (const source of ${JSON.stringify(extraRules)}) rules.push([source, []]);
+     const headers = rules.map(([source, scriptHashes]) => ({
        source,
        headers: [{ key: "Content-Security-Policy", value: "script-src " + ${scriptSources}.join(" ") }],
      }));
@@ -178,6 +183,28 @@ describe("build-site.mjs", () => {
     expect(status).toBe(1);
     expect(stderr).toContain("The policy of /pt is wrong");
     expect(stderr).toContain("too long");
+  });
+
+  it("spec 013, AC-4: the build stops on header rules that no check covers", () => {
+    const { status, stderr } = buildSite({
+      extraRules: ["/drawings/:path*", "/about"],
+    });
+
+    expect(status).toBe(1);
+    expect(stderr).toContain(
+      "No check covers the header rule of /drawings/:path*, /about.",
+    );
+  });
+
+  it("spec 013, AC-4: the build stops when the files of the build ship a list of hashes", () => {
+    const { status, stderr } = buildSite({
+      scriptSources:
+        '["\'self\'", ...(source.startsWith("/_next/") ? lists.anyAddress : scriptHashes)]',
+    });
+
+    expect(status).toBe(1);
+    expect(stderr).toContain("The policy of /_next/static/");
+    expect(stderr).toContain("not expected: 'sha256-");
   });
 
   it("spec 013, AC-5: the build stops on a page nobody gave an address", () => {

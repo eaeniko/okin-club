@@ -8,11 +8,19 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { PAGE_ADDRESSES, readBuiltPages } from "./built-pages.mjs";
 import { compareScriptHashes, scriptHashesByAddress } from "./inline-script-hashes.mjs";
-import { findPolicyProblems, MAX_POLICY_LENGTH, readShippedPolicy } from "./shipped-policy.mjs";
+import {
+  findPolicyProblems,
+  findUncheckedRules,
+  MAX_POLICY_LENGTH,
+  readShippedPolicy,
+} from "./shipped-policy.mjs";
 
 const BUILD_FILE = ".site-build.json";
 // Stands for every address that is not a page.
 const OTHER_ADDRESS = "/no-such-page";
+// Stands for every file of the build: none of them runs an inline script.
+const STATIC_FILE_ADDRESS = "/_next/static/any-file.js";
+const CHECKED_SOURCES = ["/:path*", ...PAGE_ADDRESSES, "/_next/static/:path*"];
 const nextCommand = createRequire(import.meta.url).resolve("next/dist/bin/next");
 const buildId = randomUUID();
 
@@ -37,15 +45,23 @@ function checkSameScripts(allowed, published) {
   }
 }
 
+function checkShippedPolicy(headerRules, address, expectedHashes) {
+  const policy = readShippedPolicy(headerRules, address);
+  const problems = findPolicyProblems(policy, expectedHashes);
+  if (problems.length > 0) throw new Error(`The policy of ${address} is wrong:\n${problems.join("\n")}`);
+  return { address, scripts: expectedHashes.length, characters: policy.length };
+}
+
 function checkShippedPolicies(published) {
   const { headers } = JSON.parse(readFileSync(".next/routes-manifest.json", "utf8"));
-  return listAddresses(published).map(([address, pageHashes]) => {
-    const policy = readShippedPolicy(headers, address);
-    const problems = findPolicyProblems(policy, pageHashes);
-    if (problems.length > 0)
-      throw new Error(`The policy of ${address} is wrong:\n${problems.join("\n")}`);
-    return { address, scripts: pageHashes.length, characters: policy.length };
-  });
+  const uncheckedRules = findUncheckedRules(headers, CHECKED_SOURCES);
+  if (uncheckedRules.length > 0)
+    throw new Error(`No check covers the header rule of ${uncheckedRules.join(", ")}.`);
+
+  checkShippedPolicy(headers, STATIC_FILE_ADDRESS, []);
+  return listAddresses(published).map(([address, pageHashes]) =>
+    checkShippedPolicy(headers, address, pageHashes),
+  );
 }
 
 try {
