@@ -115,23 +115,30 @@ function isFlashing({ kind, bornMs, flashTones }: Shot, nowMs: number) {
   return flashTones !== null && nowMs - bornMs < FLASH_MS[kind];
 }
 
+const PLACE_PARTS = ["x", "y", "width", "height"] as const;
+const MATRIX_PARTS = ["a", "b", "c", "d", "e", "f"] as const;
+
 // A button that left the page, or that is hidden, has no box: it keeps its last place and its last movement.
-function followControl(shot: Shot) {
-  if (shot.target.getClientRects().length === 0) return;
+// Says if the control is somewhere else, or has another shape, since the last time.
+function followControl(shot: Shot): boolean {
+  if (shot.target.getClientRects().length === 0) return false;
+  const { button, matrix: lastMatrix } = shot;
   const { rest, matrix } = readControlPlace(shot.target);
   shot.button = rest;
   shot.matrix = matrix;
+  return (
+    PLACE_PARTS.some((part) => rest[part] !== button[part]) ||
+    MATRIX_PARTS.some((part) => matrix[part] !== lastMatrix[part])
+  );
 }
 
 // The control moves with every frame of the screen, and the drawing does not: between two drawings, only the paint that the
-// control reached is taken away.
+// control reached is taken away. A control at rest is left alone: each erase also thins the smooth edge around it.
 function clearControls(canvas: HTMLCanvasElement, shots: readonly Shot[]) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  for (const shot of shots) {
-    followControl(shot);
-    eraseButton(ctx, shot, shot.matrix);
-  }
+  for (const shot of shots)
+    if (followControl(shot)) eraseButton(ctx, shot, shot.matrix);
 }
 
 function paint(

@@ -29,6 +29,8 @@ const MOVED = { a: 1.2, b: 0, c: -0.3, d: 1.1, e: 12, f: 0 };
 let drawNextFrame: FrameRequestCallback | undefined;
 let matrix = REST;
 let pageWidth = SCREEN.width;
+// How far down the page took the button, when it scrolls.
+let buttonDrop = 0;
 // The computed width of a control that takes no room on the page; null while it takes some.
 let noBoxWidth: string | null = null;
 let backgroundColor = "rgb(139, 92, 246)";
@@ -37,6 +39,7 @@ beforeEach(() => {
   drawNextFrame = undefined;
   matrix = REST;
   pageWidth = SCREEN.width;
+  buttonDrop = 0;
   noBoxWidth = null;
   backgroundColor = "rgb(139, 92, 246)";
   vi.spyOn(performance, "now").mockReturnValue(START_MS);
@@ -84,7 +87,7 @@ function readBox() {
   const height = BUTTON.height * matrix.d;
   return {
     x: BUTTON.x + BUTTON.width / 2 + matrix.e - width / 2,
-    y: BUTTON.y + BUTTON.height / 2 + matrix.f - height / 2,
+    y: BUTTON.y + buttonDrop + BUTTON.height / 2 + matrix.f - height / 2,
     width,
     height,
   };
@@ -100,9 +103,6 @@ function createTarget() {
     return { cancel };
   });
   const target = {
-    get isConnected() {
-      return noBoxWidth !== "";
-    },
     getClientRects: () => (noBoxWidth === null ? [readBox()] : []),
     getBoundingClientRect: readBox,
     animate,
@@ -248,6 +248,24 @@ describe("createReactionEngine", () => {
     expect(others).toEqual([]);
     expect(erased?.globalCompositeOperation).toBe("destination-out");
     expect(erased?.x).toBeCloseTo(BUTTON.x + BUTTON.width / 2 + MOVED.e);
+  });
+
+  it("spec 011, AC-7: between two drawings, a control that did not move is not erased again", () => {
+    const { engine, paints } = createEngine();
+    matrix = MOVED;
+    engine.play(createTarget().element, COMPLETE);
+    drawNextFrame?.(START_MS + MIDDLE_MS);
+    const drawn = paints.length;
+
+    // A new object each time, as in the browser.
+    matrix = { ...MOVED };
+    drawNextFrame?.(START_MS + MIDDLE_MS + FRAME_MS);
+    expect(paints).toHaveLength(drawn);
+
+    buttonDrop = 3;
+    drawNextFrame?.(START_MS + MIDDLE_MS + 2 * FRAME_MS);
+    drawNextFrame?.(START_MS + MIDDLE_MS + 2 * FRAME_MS + 1);
+    expect(paints).toHaveLength(drawn + 1);
   });
 
   it("spec 011, AC-7: near the right edge, the next step runs half of the free space, for 0.62 s", () => {

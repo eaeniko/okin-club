@@ -28,6 +28,8 @@ type RealControl = Readonly<{
   hasNewText?: boolean;
   // A screen where the longest of its texts takes the control to a line of its own.
   breaksLineAt?: number;
+  // What is written on it after three clicks: the proof that all of them reached it.
+  textAfterClicks?: string;
 }>;
 
 const TASK = "label > span";
@@ -87,6 +89,7 @@ const CONTROLS: readonly RealControl[] = [
     find: findButton("change the attribute of Run 3 km"),
     hasNewText: true,
     breaksLineAt: 320,
+    textAfterClicks: "Intelligence",
   },
   VOTE_FOR,
   {
@@ -199,6 +202,8 @@ for (const { viewport, details } of SCREENS)
               { timeout: SETTLED_MS, intervals: [LOOK_EVERY_MS] },
             )
             .toBe("none");
+          if (control.textAfterClicks !== undefined)
+            await expect(pressed).toContainText(control.textAfterClicks);
           const after = await readShape(element, controlSelector);
           expect(after.box.height).toBe(before.box.height);
           if (control.breaksLineAt !== viewport.width)
