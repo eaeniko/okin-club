@@ -67,21 +67,21 @@ No code of the site. **The owner looks before Task 2 starts.**
   beside them, `draw-label.test.ts` (new), `tests/e2e/reactions.spec.ts`.
 - **Produces:** `SOUND_WORDS: Record<Locale, Record<ReactionKind, string | null>>` (`save` is `null`); `DrawnReaction.word: string | null`;
   `wordScale(moment: Moment): number` in `draw-label.ts`.
-- [ ] Failing tests:
+- [x] Failing tests:
   - `REACTION_LIVES_MS` is `{ complete: 1000, unlock: 1450, save: 650, next: 900, undo: 900, land: 900 }` (replaces the rule of spec 003 in `reaction-rate.test.ts`).
   - `reaction-layer.test.tsx`: `save` plays with `word: null` in both languages; the other words do not change.
   - `forum-demo.test.tsx`: a vote against is `save`; a vote taken back is `undo`; from "for" straight to "against" is `save`.
   - `wordScale`: 1.9 at 0 s, 0.92 at 0.13 s, 1 ± 0.02 in the middle of the life, 0 at the end; muted (`undo`), it never goes over 1.1.
   - Nothing fades: a canvas that writes down `globalAlpha` sees only 1 in `drawWord` and `drawGain`.
   - `reaction-layout.test.ts`: a word of 330 x 90 on a screen of 320 x 568 ends inside the screen, above or below the control.
-- [ ] Run `pnpm test`, watch them fail.
-- [ ] Code:
+- [x] Run `pnpm test`, watch them fail.
+- [x] Code:
   - Word sizes: complete 43, unlock 67, next 36, undo 30, land 44 px. The whole word arrives at once (no letter by letter): the landing of the page (`paint` in the prototype).
   - Without a word, the gain takes the place of the word, with the call `StillGain` already makes to `placeReaction`.
   - The gain comes and goes by its size. In the still modes it stays at least 0.8 s, as today: `SHORTEST_STILL_GAIN_MS = 800`.
   - The engine erases the controls **after** the words too: a word that arrives from close to the eye passes over them.
-- [ ] `reactions.spec.ts`: Forum's downvote is now `save`; add a Forum case for `undo` (the same button, pressed before). Two cases have the same app: put the kind in the test names.
-- [ ] `pnpm test`, `pnpm build`, `pnpm test:e2e reactions --project=chromium` pass. Commit `feat(effects): each reaction has its own time, and a small one has no word`.
+- [x] `reactions.spec.ts`: Forum's downvote is now `save`; add a Forum case for `undo` (the same button, pressed before). Two cases have the same app: put the kind in the test names.
+- [x] `pnpm test`, `pnpm build`, `pnpm test:e2e reactions --project=chromium` pass. Commit `feat(effects): each reaction has its own time, and a small one has no word`.
 
 ### Task 3: brush, smoke and drops (AC-1, AC-2, AC-5)
 - **Files:** `reaction-tones.ts`, `draw-smoke.ts`, `draw-brush.ts`, `draw-drops.ts`, `draw-shapes.ts`, `shape-primitives.ts`, `reaction-timing.ts`, `reaction-engine.ts`, `src/app/globals.css`;
