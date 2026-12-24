@@ -48,7 +48,7 @@ Tests: `src/lib/build-site.test.ts`, `src/lib/inline-script-hashes.test.ts`, `sr
   `pagePath`), so a missing page and an unknown one are both refused. With no file: every address with an empty list.
 
 **Steps**
-- [ ] Tests first, and watch each one fail for the right reason:
+- [x] Tests first, and watch each one fail for the right reason:
   - `shipped-policy.test.ts`: `/about` leaves the list of unknown forms, and `/about(.*)` and `/files/*` join it. New: with the rules `/:path*`, `/`, `/pt`, the address `/`
     gets the one of `/`, `/pt` and `/PT` the one of `/pt`, and `/pt/xx` and `/ptx` the general one.
   - `inline-script-hashes.test.ts`: two pages and an error page, with one script in common → each page has its own and the error page's, never the other's; `anyAddress` has only the
@@ -58,25 +58,25 @@ Tests: `src/lib/build-site.test.ts`, `src/lib/inline-script-hashes.test.ts`, `sr
   - `build-site.test.ts`: the fake build writes a different script in each page, and one header rule per list. The tests of today still hold. New: the build stops and names
     `/` when its rule has the list of `/pt`; it stops and names `/en/about` when that page is built (AC-5); it stops with `too long` and the address
     when a page has more scripts than fit; a build that passes prints one line per address, with the number of scripts and of characters (AC-7).
-- [ ] The code. `build-site.mjs` compares the two passes address by address and checks the policy that ships for each page address and for `/no-such-page` (any other
+- [x] The code. `build-site.mjs` compares the two passes address by address and checks the policy that ships for each page address and for `/no-such-page` (any other
   address). At the end, one line for each, in this form: `Content Security Policy of /pt: 64 inline scripts, 3625 of 8000 characters.`; for `/no-such-page` it says `any other address`.
-- [ ] The comment on `MAX_POLICY_LENGTH` loses the old number: it says that the ceiling is for one address and that the build prints the size of each.
-- [ ] `sh scripts/run-scripts.sh lint format:check typecheck test` passes. Delete `.site-build.json` first if its old form stops `next typegen`.
-- [ ] Commit: `fix: give each page a security policy of its own`
+- [x] The comment on `MAX_POLICY_LENGTH` loses the old number: it says that the ceiling is for one address and that the build prints the size of each.
+- [x] `sh scripts/run-scripts.sh lint format:check typecheck test` passes. Delete `.site-build.json` first if its old form stops `next typegen`.
+- [x] Commit: `fix: give each page a security policy of its own`
 
 ### Task 2: the browser and the server agree (AC-1, AC-2, AC-3, AC-6)
 **Files:** `tests/e2e/security-headers.spec.ts` only.
-- [ ] `spec 013, AC-1:` for each of the four pages: the policy has every hash of the scripts in the HTML it answered (use `inlineScriptHashes`), and none that is only in another page.
-- [ ] `spec 013, AC-2:` `/xx`, `/pt/xx` and `/robots.txt` have the same policy, with every hash of the 404 and none that is only in one of the four pages.
-- [ ] AC-6: the test of the headers also counts the policies of the answer: exactly one. Add `/robots.txt`, `/PT` (404) and `/ROADMAP` (200) to its list.
-- [ ] AC-3: the test "runs its own scripts and refuses an added one" also runs on `/roadmap`, `/pt/roadmap`, `/PT/Roadmap` and `/ROADMAP`.
-- [ ] Build with `pnpm build`, run the whole file in Chromium. Then prove that the tests bite: with the rule of `/pt` out of `next.config.ts` and a new build, AC-1 and AC-3 of `/pt` fail.
+- [x] `spec 013, AC-1:` for each of the four pages: the policy has every hash of the scripts in the HTML it answered (use `inlineScriptHashes`), and none that is only in another page.
+- [x] `spec 013, AC-2:` `/xx`, `/pt/xx` and `/robots.txt` have the same policy, with every hash of the 404 and none that is only in one of the four pages.
+- [x] AC-6: the test of the headers also counts the policies of the answer: exactly one. Add `/robots.txt`, `/PT` (404) and `/ROADMAP` (200) to its list.
+- [x] AC-3: the test "runs its own scripts and refuses an added one" also runs on `/roadmap`, `/pt/roadmap`, `/PT/Roadmap` and `/ROADMAP`.
+- [x] Build with `pnpm build`, run the whole file in Chromium. Then prove that the tests bite: with the rule of `/pt` out of `next.config.ts` and a new build, AC-1 and AC-3 of `/pt` fail.
   Put the rule back and build again.
-- [ ] Commit: `test: check the policy of each address in the browser`
+- [x] Commit: `test: check the policy of each address in the browser`
 
 ### Task 3: documents and closing (done by the session)
-- [ ] `docs/system/site.md` ("Response headers and the build in two passes"), the row of `docs/system/threats.md`; the row P-076 leaves `docs/pending.md`.
-- [ ] Reviewers: `security-reviewer`, then `quality-reviewer`. Each finding fixed or answered.
-- [ ] `pnpm build`, the whole `pnpm test:e2e` in Chromium, `node scripts/check-constitution.mjs`, `pnpm lint:dup`, and ESLint in a fresh copy.
-- [ ] `specs/README.md`: done. Journal, handoff, and the commands for the push and the pull request (`Back-end: does not touch`).
+- [x] `docs/system/site.md` ("Response headers and the build in two passes"), the row of `docs/system/threats.md`; the row P-076 leaves `docs/pending.md`.
+- [x] Reviewers: `security-reviewer`, then `quality-reviewer`. Each finding fixed or answered.
+- [x] `pnpm build`, the whole `pnpm test:e2e` in Chromium, `node scripts/check-constitution.mjs`, `pnpm lint:dup`, and ESLint in a fresh copy.
+- [x] `specs/README.md`: done. Journal, handoff, and the commands for the push and the pull request (`Back-end: does not touch`).
 - [ ] After the merge: the policy of each address on okin.club, compared with the scripts of its page.

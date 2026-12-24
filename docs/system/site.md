@@ -90,10 +90,13 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
   the first pass gives the hashes (`.site-build.json`, out of git), the second sends them in the policy, and the build
   fails if the two differ, if the policy that ships is not exactly those hashes, or if a page has an inline script that is
   not one of Next.js's known shapes (`scripts/`). `next build` alone skips this: always `pnpm build`.
+- **The build also stops** on a page rendered on each visit (it writes no file, so its scripts would be blocked in silence) and on a header rule that
+  `build-site.mjs` does not check, whatever it sends: a new rule gets its own check there first, and only then a place in `CHECKED_SOURCES`.
 - **Each address has a list of its own** (spec 013): a page allows its scripts and those of the error pages, and any other address only those of the
   error pages. They are on every list because an error can answer anywhere, and because Next.js ignores letter case when it picks the headers: `/PT` is a
   404 with the headers of `/pt`. The files under `/_next/static/` get a policy without hashes.
-- A new page needs its address in two places: `src/lib/locales.ts` and `scripts/built-pages.mjs`. The build stops if one of them misses it.
+- A new page needs its address in two places: `src/lib/locales.ts` and `scripts/built-pages.mjs`. The build stops if one of them misses it, and the
+  browser tests of the headers read the second.
 - The policy of an address has a size limit in the build (8,000 characters), because it grows with the text of the page, and the build prints the size of
   each: 3,625 for the landing in each language, 1,465 for the roadmap and 763 for any other address on 2026-12-24.
 - What a server component draws goes twice in the HTML: the drawing, and its data for React in inline scripts, each with a hash. With some

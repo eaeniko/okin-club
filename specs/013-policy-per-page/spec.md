@@ -1,7 +1,7 @@
 # Spec 013: a security policy for each page
 
 - **Size:** normal
-- **Status:** approved (2026-12-24)
+- **Status:** done (approved and finished on 2026-12-24)
 - **Date:** 2026-12-24
 - **System areas affected:** site (`docs/system/site.md`)
 - **Branch:** `fix/013-policy-per-page`
@@ -66,6 +66,7 @@ Same visitors, same addresses, no new surface and no new permission. What change
 - **A nonce: refused.** It makes every page run code on each visit, against ADR 0005 (static first).
 - **`experimental.sri`: refused.** It is still experimental, and a landing in production is no place to try it.
 - **An unknown page stops the build,** instead of joining the common list in silence: that list goes with every address.
+- **Two more stops, from the security review (2026-12-24):** a page rendered on each visit (AC-5), and a header rule that no check of the build covers (AC-4).
 
 ## Open questions
 None.
