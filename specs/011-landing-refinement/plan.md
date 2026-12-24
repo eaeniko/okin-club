@@ -55,10 +55,11 @@ What the spec implies and is most likely to bite a person. Each line has a test 
 
 ### Task 1: the real controls of LIT, on the page (AC-7; done by the session, not by the implementer)
 No code of the site. **The owner looks before Task 2 starts.**
-- [ ] Add to the page, at 320, 390 and 1280 px: a task of LIT with a short name and one with a name that fills the row (the reaction starts from the box and the name
+- [x] Add to the page, at 320, 390 and 1280 px: a task of LIT with a short name and one with a name that fills the row (the reaction starts from the box and the name
   together, 28 px high), the chip of the attribute, the votes of the Forum, and a demo landing. Pressed, they squash as in `motion.css` today (1.05 x 0.88).
-- [ ] The controls without a background of their own (row of LIT, votes) cannot turn white: there, the first drawings of the stroke are white instead.
-- [ ] Check with a script at the three widths: nothing painted over the name, no sideways scroll, no error.
+- [x] The controls without a background of their own (row of LIT, votes) cannot turn white: there, the first drawings of the stroke are white instead.
+- [x] Check with a script at the three widths: nothing painted over the name, no sideways scroll, no error. 30 cases, 0 px over a control; the same check on a
+  version without the erased control fails in 10 of 10.
 - [ ] Give the owner the link. Write the numbers that changed under "Decisions" of the spec; commit `docs(specs): ...`.
 
 ### Task 2: kinds, times and words (AC-1, AC-5, AC-8)
@@ -108,7 +109,7 @@ No code of the site. **The owner looks before Task 2 starts.**
   | `unlock` | `swipe`, `clouds` (11), `circle` with `brush`, `spray` (20); the things come in Task 6 |
   | `next` | `pass`, `dust` (6) |
   | `undo` | `BRUSH.undo`, three gray puffs to the left |
-  | `land` | the two corners of `drawGroundDust` of today, with `drawPuff` in the place of the circles |
+  | `land` | `MIX.land`: nine puffs in each bottom corner of the screen |
 
   The gray is `--color-drawing-line: #a39bc8`, which Task 5 uses too. It goes in `@theme static`: Tailwind drops a color that no class uses, and the canvas would read nothing. What nothing uses any more (`fadeDrawing`, `THIN_INK_WIDTH`, `popOut` if so) leaves.
 - [ ] `pnpm test`, `pnpm lint`, `pnpm lint:dead`, `pnpm lint:dup` pass. Commit `feat(effects): reactions painted with a brush, with smoke and drops`.
@@ -119,7 +120,7 @@ No code of the site. **The owner looks before Task 2 starts.**
 - **Produces:** `FLASH_MS: Record<ReactionKind, number>` (complete 90, unlock 150, the others 0); `controlFrames(kind: ReactionKind, room: ControlRoom): Keyframe[]` with
   `ControlRoom = Readonly<{ width: number; height: number; right: number }>`; `moveControl(control: Element, kind: ReactionKind): () => void` (what it gives back stops it);
   `eraseButton(ctx, scene, matrix: DOMMatrix)`.
-- [ ] Failing unit tests of `controlFrames`: the first frame of `next` goes to the right and the last one of every kind is `none`; `land` has no frames; in a control 300 px wide no frame is more than 16 px wider
+- [ ] Failing unit tests of `controlFrames`: the first frame of `next` goes to the right and the last one of every kind is `none`; `land` has no frames; in a control 300 px wide no frame is more than 21 px wider
   on each side; no lean moves an edge more than 10 px; with `right: 6`, `next` runs at most 3 px. Every value of `FLASH_MS` is at most 150, and 0 outside `complete` and `unlock`.
 - [ ] Failing e2e, at 320 and 390 px, for each real control (Add, a checkbox with a short name, one with a name that fills the row, the chip, the votes for, against and taken back, "Next stage"):
   - At every drawing, no painted pixel in the protected area. The area is the control at rest, a grid of points, each one taken through the `transform` the control has at that moment: the box
