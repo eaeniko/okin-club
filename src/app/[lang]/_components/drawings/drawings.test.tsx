@@ -10,6 +10,7 @@ import {
   type DrawingOrder,
 } from "@/lib/drawing-files";
 import { mixColors } from "@/lib/effects/reaction-tones";
+import { AppDrawing } from "../app-drawing";
 import { DrawingSheet } from "../drawing-sheet";
 
 const CSS = readFileSync(
@@ -20,6 +21,9 @@ const PUBLIC_FOLDER = "../../../../../public";
 const SIX_DIGITS = /^#[0-9a-f]{6}$/i;
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const FILE_SIZE = "200";
+const FRAME_ATTRIBUTES = ["viewBox", "stroke-linecap", "stroke-linejoin"];
+// Their light is the white of the pages and of the popcorn (spec 011, "Decisions").
+const WITHOUT_LIGHT_TONE = ["drawing-skills-0", "drawing-tracker-0"];
 // A file flies over other things, so its glass is solid.
 const GLASS = "fill-foreground/12";
 const GLASS_TOKEN = "border";
@@ -101,17 +105,21 @@ function findPart(sheet: Element, id: string) {
   return part.cloneNode(true) as Element;
 }
 
+// The <svg> of the page, with a size and with the shapes in the place of the <use>.
 function createFile(app: AppId, order: DrawingOrder) {
-  const { container } = render(<DrawingSheet />);
-  const symbol = findPart(container, drawingId(app, order));
+  const sheet = render(<DrawingSheet />).container;
+  const symbol = findPart(sheet, drawingId(app, order));
   const file = document.createElementNS(SVG_NAMESPACE, "svg");
   file.setAttribute("width", FILE_SIZE);
   file.setAttribute("height", FILE_SIZE);
-  file.setAttribute("viewBox", `0 0 ${FILE_SIZE} ${FILE_SIZE}`);
-  file.setAttribute("stroke-linecap", "round");
-  file.setAttribute("stroke-linejoin", "round");
+  const drawing = render(<AppDrawing app={app} order={order} />).container;
+  for (const name of FRAME_ATTRIBUTES)
+    file.setAttribute(
+      name,
+      drawing.querySelector("svg")?.getAttribute(name) ?? "",
+    );
   for (const [, clip = ""] of symbol.innerHTML.matchAll(/url\(#([\w-]+)\)/g))
-    file.append(findPart(container, clip));
+    file.append(findPart(sheet, clip));
   file.append(...symbol.children);
   const tokens = readTokens(app);
   for (const shape of file.querySelectorAll("[class]")) paint(shape, tokens);
@@ -143,12 +151,15 @@ describe("the ten drawings", () => {
       expect(colors.size).toBeGreaterThanOrEqual(3);
       expect(colors).toContain(readColor(tokens, "product"));
       expect(colors).toContain(readColor(tokens, "product-deep"));
+      expect(colors.has(readColor(tokens, "product-light"))).toBe(
+        !WITHOUT_LIGHT_TONE.includes(drawingId(app, order)),
+      );
     },
   );
 });
 
 describe("the sheet of the drawings", () => {
-  it("spec 011, AC-9: its numbers have one decimal at most", () => {
+  it("spec 011, AC-9: its coordinates have one decimal at most", () => {
     const { container } = render(<DrawingSheet />);
 
     expect(container.innerHTML).not.toMatch(/\d\.\d{2}/);

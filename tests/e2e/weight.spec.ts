@@ -12,6 +12,7 @@ import { demoLink } from "./app-links";
 const BYTES_PER_KB = 1000;
 const FIRST_LOAD_LIMIT = 15 * BYTES_PER_KB;
 const DEMO_LIMIT = 60 * BYTES_PER_KB;
+const PAGE_LIMIT = 45 * BYTES_PER_KB;
 const OUR_FIRST_CODE = "effectsReady";
 // A text only the code of that demo has.
 const DEMO_CODE: Record<string, string> = {
@@ -64,6 +65,20 @@ for (const address of ["/", "/pt", "/roadmap"]) {
     expect(frameworkCount).toBe((await readFrameworkFiles()).length);
     expect(code).toContain(OUR_FIRST_CODE);
     expect(bytes).toBeLessThanOrEqual(FIRST_LOAD_LIMIT);
+    test.info().annotations.push({ type: "bytes", description: String(bytes) });
+  });
+}
+
+for (const address of ["/", "/pt"]) {
+  test(`spec 011, AC-17: the compressed HTML of ${address} is at most 45 KB`, async ({
+    request,
+  }) => {
+    const response = await request.get(address);
+    expect(response.ok()).toBe(true);
+
+    const bytes = gzipSync(await response.body()).byteLength;
+
+    expect(bytes).toBeLessThanOrEqual(PAGE_LIMIT);
     test.info().annotations.push({ type: "bytes", description: String(bytes) });
   });
 }

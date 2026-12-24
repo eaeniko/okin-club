@@ -25,7 +25,7 @@ export function DrawingSheet() {
         DRAWING_ORDERS.map((order) => {
           const Drawing = DRAWINGS[app][order];
           return (
-            // A little of the popcorn and of the film goes past the square.
+            // The film of the reel goes a little past the square.
             <symbol
               key={drawingId(app, order)}
               id={drawingId(app, order)}

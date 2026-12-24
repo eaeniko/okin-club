@@ -11,6 +11,10 @@ const RAIN_DRAWINGS = ".rain-body use";
 // From here up the drawings on the sides show.
 const WIDE_SCREEN = { width: 1440, height: 900 };
 
+// #1d1928 and #8d85b3 (opening.css), as the browser writes them.
+const OPENING_PRODUCT = "rgb(29, 25, 40)";
+const OPENING_LINE = "rgb(141, 133, 179)";
+
 // The box of what a <use> paints: without its drawing it is empty.
 const readPaintedSizes = (drawings: Locator) =>
   drawings.evaluateAll((all) =>
@@ -19,13 +23,53 @@ const readPaintedSizes = (drawings: Locator) =>
       return Math.min(width, height);
     }),
   );
+const readDrawings = (drawings: Locator) =>
+  drawings.evaluateAll((all) =>
+    all.map((drawing) => ({
+      address: String(drawing.getAttribute("href")),
+      app: drawing.closest<HTMLElement>("[data-app]")?.dataset.app,
+    })),
+  );
 
-async function expectPainted(drawings: Locator, count: number) {
-  await expect(drawings).toHaveCount(count);
+// The ten, each one painted and in the color of its own app.
+async function expectTheTen(drawings: Locator) {
+  await expect(drawings).toHaveCount(TEN_IDS.length);
+  const shown = await readDrawings(drawings);
+  expect(new Set(shown.map(({ address }) => address))).toEqual(
+    new Set(TEN_IDS.map((id) => `#${id}`)),
+  );
+  for (const { address, app } of shown)
+    expect(address).toContain(`#drawing-${String(app)}-`);
   await expect
     .poll(async () => Math.min(...(await readPaintedSizes(drawings))))
     .toBeGreaterThan(0);
 }
+
+// The tones as the browser paints them, mixes worked out, and the two colors the opening makes them from.
+const readTones = (page: Page, place: string) =>
+  page.locator(place).evaluateAll((drawings) => {
+    const resolve = (element: Element | null, token: string) => {
+      if (!(element instanceof HTMLElement || element instanceof SVGElement))
+        throw new Error(`Nothing to read ${token} from`);
+      element.style.fill = `var(--color-${token})`;
+      const { fill } = getComputedStyle(element);
+      element.style.fill = "";
+      return fill;
+    };
+    return drawings.map((drawing) => {
+      const around = drawing.closest("[data-app]:not(svg)");
+      return {
+        address: String(drawing.getAttribute("href")),
+        product: resolve(drawing, "product"),
+        light: resolve(drawing, "product-light"),
+        deep: resolve(drawing, "product-deep"),
+        ink: resolve(drawing, "drawing-ink"),
+        line: resolve(drawing, "drawing-line"),
+        appColor: resolve(around, "product"),
+        background: resolve(around, "background"),
+      };
+    });
+  });
 
 const findBrokenReferences = (page: Page) =>
   page.evaluate((symbols) => {
@@ -54,33 +98,37 @@ for (const address of ["/", "/pt"])
           .locator(SYMBOLS)
           .evaluateAll((symbols) => symbols.map(({ id }) => id)),
       ).toEqual(TEN_IDS);
-      await expectPainted(page.locator(OPENING_DRAWINGS), TEN_IDS.length);
-      await expectPainted(page.locator(SIDE_DRAWINGS), TEN_IDS.length);
+      await expectTheTen(page.locator(OPENING_DRAWINGS));
+      await expectTheTen(page.locator(SIDE_DRAWINGS));
 
       await page.evaluate(() => {
         window.scrollTo(0, document.body.scrollHeight);
       });
-      await expectPainted(page.locator(RAIN_DRAWINGS), TEN_IDS.length);
+      await expectTheTen(page.locator(RAIN_DRAWINGS));
       expect(await findBrokenReferences(page)).toEqual([]);
       expect(await findRepeatedIds(page)).toEqual([]);
     },
   );
 
-test("spec 011, AC-9: on the color of the app a drawing takes the dark tones", async ({
+test("spec 011, AC-9: on the color of the app a drawing takes tones that show there", async ({
   page,
 }) => {
   await page.setViewportSize(WIDE_SCREEN);
   await page.goto("/");
-  const readTone = (drawings: string) =>
-    page
-      .locator(drawings)
-      .first()
-      .evaluate((drawing) =>
-        getComputedStyle(drawing).getPropertyValue("--color-product"),
-      );
+  const onTheSides = await readTones(page, SIDE_DRAWINGS);
+  const inTheOpening = await readTones(page, OPENING_DRAWINGS);
 
-  expect(await readTone(SIDE_DRAWINGS)).toBe("#ff9a3d");
-  expect(await readTone(OPENING_DRAWINGS)).toBe("#1d1928");
+  expect(inTheOpening).toHaveLength(TEN_IDS.length);
+  for (const tones of inTheOpening) {
+    const side = onTheSides.find(({ address }) => address === tones.address);
+    expect(side?.product).toBe(tones.appColor);
+    expect(tones.product).toBe(OPENING_PRODUCT);
+    expect(tones.line).toBe(OPENING_LINE);
+    expect(tones.ink).toBe(tones.appColor);
+    expect(tones.deep).toBe(tones.background);
+    expect(tones.light).not.toBe(side?.light);
+    expect(tones.light).not.toBe(tones.appColor);
+  }
 });
 
 test("spec 011, AC-12: the drawings are hidden from a screen reader and take no room", async ({
