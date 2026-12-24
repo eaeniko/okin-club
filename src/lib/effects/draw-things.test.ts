@@ -14,11 +14,11 @@ const UNLOCK_TIMES_S = Array.from(
   (_, step) => step * FRAME_S,
 );
 
-function createPicture(naturalWidth: number) {
-  return { naturalWidth } as HTMLImageElement;
+function createPicture(width: number) {
+  return { width } as HTMLCanvasElement;
 }
-const POTION = createPicture(200);
-const SHIELD = createPicture(200);
+const POTION = createPicture(131);
+const SHIELD = createPicture(131);
 const NOT_THERE = createPicture(0);
 
 const SCENE: ShapeScene = {
@@ -49,7 +49,7 @@ afterEach(() => {
 function paint(
   kind: ReactionKind,
   time: number,
-  things: readonly HTMLImageElement[] = SCENE.things,
+  things: ShapeScene["things"] = SCENE.things,
 ) {
   const { ctx, paints } = createCanvasStandIn();
   drawShapes(ctx, kind, { ...SCENE, things }, time);
@@ -153,16 +153,55 @@ describe("the things in the air", () => {
   });
 });
 
-it("spec 011, AC-6: only the two files of the app are asked for", () => {
-  vi.stubGlobal(
-    "Image",
-    class {
-      src = "";
-    },
-  );
+describe("loadThings", () => {
+  // What the page does with the two pictures: asks for them, and copies the ones that arrive.
+  function loadStandIns() {
+    const requests: { src: string; arrive: () => void }[] = [];
+    const drawImage = vi.fn();
+    vi.stubGlobal(
+      "Image",
+      class {
+        src = "";
+        arrive = () => undefined;
+        constructor() {
+          requests.push(this);
+        }
+        addEventListener(type: string, listener: () => undefined) {
+          if (type === "load") this.arrive = listener;
+        }
+      },
+    );
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        width: 300,
+        height: 150,
+        getContext: () => ({ drawImage }),
+      }),
+    });
+    return { things: loadThings("forum"), requests, drawImage };
+  }
 
-  expect(loadThings("forum").map(({ src }) => src)).toEqual([
-    "/drawings/forum-0.svg",
-    "/drawings/forum-1.svg",
-  ]);
+  it("spec 011, AC-6: only the two files of the app are asked for", () => {
+    const { requests } = loadStandIns();
+
+    expect(requests.map(({ src }) => src)).toEqual([
+      "/drawings/forum-0.svg",
+      "/drawings/forum-1.svg",
+    ]);
+  });
+
+  it("spec 011, AC-6: a picture is copied once, when it arrives, and until then it has no size", () => {
+    const { things, requests, drawImage } = loadStandIns();
+    expect(things.map(({ width }) => width)).toEqual([0, 0]);
+    expect(drawImage).not.toHaveBeenCalled();
+
+    requests[1]?.arrive();
+
+    // The largest one in the air, 65.1 px, on a screen with two pixels for each.
+    expect(things.map(({ width, height }) => [width, height])).toEqual([
+      [0, 0],
+      [131, 131],
+    ]);
+    expect(drawImage.mock.calls).toEqual([[requests[1], 0, 0, 131, 131]]);
+  });
 });

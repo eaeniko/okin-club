@@ -34,7 +34,7 @@ export type ShapeScene = Readonly<{
   tones: ReactionTones;
   seed: number;
   // The pictures of the app's own things. One that did not arrive has no size.
-  things: readonly HTMLImageElement[];
+  things: readonly HTMLCanvasElement[];
 }>;
 
 export type Canvas = CanvasRenderingContext2D;

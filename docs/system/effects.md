@@ -64,6 +64,7 @@ to a screen reader. If the browser is so busy that the demo is already on the gr
   focus is erased with it (6 px around the control). In LIT the protected area includes the task's name, in the Forum the vote count.
 - **The things that fly** in `unlock` are the two drawings of the app, as files (`public/drawings/`, `site.md`). They are asked for when a demo is open in
   Anime, and never in the other modes. A reaction does not wait for them: one that did not arrive is left out, and the rest is drawn.
+  Each one is copied once to a small canvas when it arrives: drawing the SVG again nine times took 8 ms more per drawing, with the CPU 6 times slower.
 - The canvas has no size, and so no memory, while nothing reacts. With three reactions in the same second, the next one shows only its
   gain (WCAG 2.3.1), as Simple and Paused always do (`still-gain.tsx`).
 - A `role="status"` region says the result in every mode.

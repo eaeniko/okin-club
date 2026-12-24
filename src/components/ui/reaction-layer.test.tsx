@@ -78,6 +78,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("ReactionLayer", () => {
@@ -133,6 +134,16 @@ describe("ReactionLayer", () => {
   });
 
   it("spec 011, AC-6: the drawing gets the two things of its app, asked for once", () => {
+    const pictures: HTMLImageElement[] = [];
+    vi.stubGlobal(
+      "Image",
+      class extends window.Image {
+        constructor() {
+          super();
+          pictures.push(this);
+        }
+      },
+    );
     renderLayer("anime");
 
     clickAction();
@@ -140,12 +151,12 @@ describe("ReactionLayer", () => {
 
     expect(createEngine).toHaveBeenCalledOnce();
     expect(createEngine).toHaveBeenCalledWith(expect.any(HTMLCanvasElement), [
-      expect.objectContaining({
-        src: expect.stringMatching(/\/drawings\/lit-0\.svg$/) as string,
-      }),
-      expect.objectContaining({
-        src: expect.stringMatching(/\/drawings\/lit-1\.svg$/) as string,
-      }),
+      expect.any(HTMLCanvasElement),
+      expect.any(HTMLCanvasElement),
+    ]);
+    expect(pictures.map(({ src }) => new URL(src).pathname)).toEqual([
+      "/drawings/lit-0.svg",
+      "/drawings/lit-1.svg",
     ]);
   });
 

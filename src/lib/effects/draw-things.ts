@@ -3,15 +3,6 @@ import { DRAWING_ORDERS, drawingFile } from "@/lib/drawing-files";
 import { progress } from "./reaction-timing";
 import { noise, type Canvas, type ShapeScene } from "./shape-primitives";
 
-// Asks for the two drawings of the app. They arrive when they arrive: a reaction never waits for them.
-export function loadThings(app: AppId): readonly HTMLImageElement[] {
-  return DRAWING_ORDERS.map((order) => {
-    const picture = new Image();
-    picture.src = drawingFile(app, order);
-    return picture;
-  });
-}
-
 // Lengths in pixels, angles in radians.
 const THINGS = {
   count: 9,
@@ -43,6 +34,31 @@ const THINGS = {
   turnSpeed: 9,
 };
 const THING_NOISE = { size: 300, speed: 330 };
+
+// The largest one in the air, on a screen with two pixels for each one of the page (the engine draws no more than that).
+const COPY_DENSITY = 2;
+const COPY_PX = Math.ceil(
+  (THINGS.size + THINGS.sizeJitter) * THINGS.nearScale * COPY_DENSITY,
+);
+
+// Asks for the two drawings of the app. They arrive when they arrive: a reaction never waits for them. A drawing is made of
+// lines, and the browser draws them all again each time: nine times in one drawing of the reaction (10.7 ms with the CPU slowed 6 times, and
+// 2.3 ms with a copy in pixels, made once when the file arrives). Until then the copy has no size.
+export function loadThings(app: AppId): readonly HTMLCanvasElement[] {
+  return DRAWING_ORDERS.map((order) => {
+    const copy = document.createElement("canvas");
+    copy.width = 0;
+    copy.height = 0;
+    const picture = new Image();
+    picture.addEventListener("load", () => {
+      copy.width = COPY_PX;
+      copy.height = COPY_PX;
+      copy.getContext("2d")?.drawImage(picture, 0, 0, COPY_PX, COPY_PX);
+    });
+    picture.src = drawingFile(app, order);
+    return copy;
+  });
+}
 
 // Out small, larger as they come closer, and smaller again until they are gone.
 function scaleThing(age: number) {
@@ -77,8 +93,10 @@ function placeThing({ button, seed }: ShapeScene, index: number, age: number) {
 // The things of the app, thrown up with the drops.
 export function drawThings(ctx: Canvas, scene: ShapeScene, time: number) {
   // A picture that did not arrive has no size, and a canvas refuses to draw it.
-  const things = scene.things.filter(({ naturalWidth }) => naturalWidth > 0);
+  const things = scene.things.filter(({ width }) => width > 0);
   if (things.length === 0) return;
+  // A copy gets much smaller here: without this, its thin lines break into dots.
+  ctx.imageSmoothingQuality = "medium";
   for (let index = 0; index < THINGS.count; index += 1) {
     const thing = things[index % things.length];
     const age = time - THINGS.gapS * (index % THINGS.groups);

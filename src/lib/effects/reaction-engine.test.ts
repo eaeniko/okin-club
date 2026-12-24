@@ -115,7 +115,7 @@ function createTarget({ hasFocusRing = false } = {}) {
   return { element: target as unknown as Element, animate, cancels };
 }
 
-function createEngine(things: readonly HTMLImageElement[] = []) {
+function createEngine(things: readonly HTMLCanvasElement[] = []) {
   const { ctx, paints } = createCanvasStandIn();
   const canvas = {
     clientWidth: SCREEN.width,
@@ -179,7 +179,7 @@ describe("createReactionEngine", () => {
   });
 
   it("spec 011, AC-6: the shapes get the things of the app", () => {
-    const things = [{ naturalWidth: 0 } as HTMLImageElement];
+    const things = [{ width: 0 } as HTMLCanvasElement];
     const { engine } = createEngine(things);
     engine.play(createTarget().element, { kind: "unlock", word: "TA-DA!" });
     drawNextFrame?.(START_MS + MIDDLE_MS);
