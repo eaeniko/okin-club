@@ -54,6 +54,9 @@ From a separate terminal, in the project folder.
 cd ~/projects/okin-global/okin-club && git push -u origin feat/010-landing-opening
 ```
 
+If the branch was born before the last merge, GitHub refuses the merge ("not up to date with the base branch"), even with no conflict: after the push,
+`gh pr update-branch <branch> --repo eaeniko/okin-club`, and every check runs again.
+
 ## How the owner wants PR commands
 Ready to paste, **one single line that starts with `cd ~/projects/okin-global/okin-club &&`**, with the branch name (never a `<number>` placeholder): push,
 `gh pr create`, `sleep 20; gh pr checks <branch> --repo eaeniko/okin-club --watch;`, then the
@@ -68,7 +71,7 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 ```
 
 ## Open decisions
-- P-033, P-034 and P-058 are done and ready to leave `docs/pending.md`, only with the owner's ok (P-058 after CI passes). P-037: `Cross-Origin-Opener-Policy` is live;
+- P-037: `Cross-Origin-Opener-Policy` is live;
   the owner decides whether to leave the other two headers out.
 - P-055: photos of the theme or official covers. P-049: what is left of the review of spec 002. The Ko-fi address (P-047).
 - P-051 (privacy notice), P-052 (Discord server's rules), P-053 (turn off Vercel Web Analytics).
