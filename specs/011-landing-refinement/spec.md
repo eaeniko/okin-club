@@ -1,7 +1,7 @@
 # Spec 011: Reactions with a brush, finer drawings, and a rain that waits
 
 - **Size:** normal
-- **Status:** approved (owner, 2026-12-24)
+- **Status:** done (approved by the owner on 2026-12-24)
 - **Date:** 2026-12-24
 - **System areas affected:** effects, site
 - **Branch:** `feat/011-landing-refinement`

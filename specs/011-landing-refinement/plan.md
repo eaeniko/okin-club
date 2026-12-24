@@ -195,10 +195,10 @@ No code of the site. **The owner looks before Task 2 starts.**
 - [x] `weight.spec.ts`: the HTML of `/` and of `/pt`, compressed with gzip, is at most 45 KB. CLS from the top to the end of the page is under 0.1 (the observer of `opening.spec.ts`).
 - [x] Axe on the landing and on the five demos, both languages (`accessibility.spec.ts`), and 320 px and 200% zoom.
 - [x] `DESIGN.md`: Motion (sizes, times, brush, tones with a dark line), Colors (the tones inside a drawing), Layout (things on the window below 90rem), the table of tokens, two learned corrections, all as in "Decisions" of the spec. The correction of spec 010 "round shapes, one layer" says it was replaced.
-- [ ] `docs/system/effects.md` and `site.md`; `docs/architecture.md` (tree: `public/drawings/`); `specs/README.md`: done; `docs/pending.md`: P-077 leaves; journal; handoff.
-- [ ] Reviewers `quality-reviewer` and `front-ux-reviewer`, one at a time; their findings fixed or written down.
+- [x] `docs/system/effects.md` and `site.md`; `docs/architecture.md` (tree: `public/drawings/`); `specs/README.md`: done; `docs/pending.md`: P-077 leaves; journal; handoff.
+- [x] Reviewers `quality-reviewer` and `front-ux-reviewer`, one at a time; their findings fixed or written down.
 
 ## Final check (before opening the PR)
-- [ ] `sh scripts/run-scripts.sh lint format:check typecheck test`, `pnpm lint:dead`, `pnpm lint:dup`, `node scripts/check-constitution.mjs`, `pnpm build`, `pnpm test:e2e`: output shown.
-- [ ] Every AC, 1 to 17, has a test with its number.
+- [x] `sh scripts/run-scripts.sh lint format:check typecheck test`, `pnpm lint:dead`, `pnpm lint:dup`, `node scripts/check-constitution.mjs`, `pnpm build`, `pnpm test:e2e`: output shown.
+- [x] Every AC, 1 to 17, has a test with its number.
 - [ ] PR with `Spec: specs/011-landing-refinement` and `Back-end: does not touch`. The owner opens the preview on a phone before the merge: how smooth 24 drawings a second look, the row of LIT, the things on the window, the rain.
