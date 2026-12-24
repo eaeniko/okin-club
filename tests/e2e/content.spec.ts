@@ -64,6 +64,7 @@ const PAGES = [
     seeRoadmap: "See the whole roadmap",
     effectsButton: "Effects: Anime",
     news: { date: "December 21, 2026", title: "okin.club is live." },
+    holdApps: "Stop changing the app",
     callOkis: "Call the Okis",
     rainAgain: "Make it rain again",
     ideaLink: (idea: string) => `Ask for this one on X: ${idea}`,
@@ -137,6 +138,7 @@ const PAGES = [
     seeRoadmap: "Ver o roadmap completo",
     effectsButton: "Efeitos: Anime",
     news: { date: "21 de dezembro de 2026", title: "O okin.club está no ar." },
+    holdApps: "Parar a troca de apps",
     callOkis: "Chamar os Okis",
     rainAgain: "Chover de novo",
     ideaLink: (idea: string) => `Pedir esta no X: ${idea}`,
@@ -425,7 +427,12 @@ for (const expected of PAGES) {
       const buttons = page.getByRole("button");
 
       await expect(buttons).toHaveText(
-        [expected.callOkis, expected.rainAgain, expected.effectsButton],
+        [
+          expected.holdApps,
+          expected.callOkis,
+          expected.rainAgain,
+          expected.effectsButton,
+        ],
         { useInnerText: true },
       );
       const followAlong = page.getByRole("region", {

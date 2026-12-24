@@ -26,7 +26,7 @@ type OkiCrewProps = Readonly<{
   children: ReactNode;
 }>;
 
-// The Okis inside it, drawn by the server, answer to the visitor. Only in Anime (motion.css hides the
+// The Okis inside it answer to the visitor. Only in Anime (motion.css hides the
 // button in the other modes).
 export function OkiCrew({ callText, intro, children }: OkiCrewProps) {
   const crewRef = useRef<HTMLDivElement>(null);

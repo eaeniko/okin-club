@@ -76,6 +76,13 @@
   animation-duration: 26s, 900ms;
   animation-timing-function: linear;
   animation-iteration-count: infinite, 1;
+
+  /* Only after the letters of the brand came: this big, a word that changes its width makes the page jump (CLS). */
+  @media (scripting: enabled) {
+    .opening:not([data-letters-ready]) & {
+      display: none;
+    }
+  }
 }
 
 .opening-word {
@@ -113,13 +120,21 @@
 
 /* The line around the chosen button. When it closes, opening-turns.tsx presses the next one. */
 .opening-timer {
-  animation: opening-timer 5s linear;
+  animation-duration: 7s;
+  animation-timing-function: linear;
 }
 
-/* It waits for a link under the mouse, for the keyboard and for an open demo. */
-.opening:has(.opening-panel a:hover, :focus-visible) .opening-timer,
-:root:has(.demo-dialog[open]) .opening-timer,
-.opening[data-away] * {
+/* Only with the script there to hear the end of it, and until the person chooses an app: without a turn to come, the line
+   is whole. */
+:root[data-effects-ready] .opening:not([data-held]) .opening-timer {
+  animation-name: opening-timer;
+}
+
+/* It waits for who is reading or about to press a link, by mouse or by keyboard, and with most of it out of the screen. */
+.opening:has(.opening-panel:hover, .opening-panel :focus, :focus-visible)
+  .opening-timer,
+.opening[data-away] *,
+:root:has(.demo-dialog[open]) :is(.opening, .together) * {
   animation-play-state: paused;
 }
 

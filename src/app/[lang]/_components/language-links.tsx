@@ -28,7 +28,7 @@ export function LanguageLinks({
       hrefLang={LANGUAGE_TAGS[locale]}
       className={className}
     >
-      <Flag locale={locale} className="mr-2 h-3.5 max-[24rem]:hidden" />
+      <Flag locale={locale} className="mr-2 h-3.5 max-[22rem]:hidden" />
       {LANGUAGE_NAMES[locale]}
     </a>
   ));

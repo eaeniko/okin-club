@@ -24,7 +24,7 @@ export function FloatingEffects({
       <button
         type="button"
         popoverTarget={PANEL_ID}
-        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-brand-outline bg-secondary px-4 text-sm font-medium hover:border-foreground"
+        className="corner-button flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-brand-outline bg-secondary px-4 text-sm font-medium hover:border-foreground"
       >
         <svg
           aria-hidden="true"
@@ -33,7 +33,7 @@ export function FloatingEffects({
         >
           <path d="M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z" />
         </svg>
-        <span>
+        <span className="max-[19rem]:sr-only">
           {texts.label}:{" "}
           {EFFECTS_MODES.map((mode) => (
             <span key={mode} className={`shown-in-${mode}`}>

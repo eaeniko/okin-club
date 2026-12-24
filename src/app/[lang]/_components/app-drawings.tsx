@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { AppId } from "@/lib/app-ids";
 
 // Two things of each app, in the same language as the costumes of the Okis: flat, round, one color and its details.
 // Drawn in a square of 100.
-export const SIDE_DRAWINGS: Record<AppId, readonly [ReactNode, ReactNode]> = {
+const DRAWINGS: Record<AppId, readonly [ReactNode, ReactNode]> = {
   skills: [
     <g key="book">
       <path
@@ -165,3 +165,20 @@ export const SIDE_DRAWINGS: Record<AppId, readonly [ReactNode, ReactNode]> = {
     </g>,
   ],
 };
+
+export const DRAWING_ORDERS = [0, 1] as const;
+type AppDrawingProps = ComponentProps<"svg"> &
+  Readonly<{ app: AppId; order: (typeof DRAWING_ORDERS)[number] }>;
+
+export function AppDrawing({ app, order, ...props }: AppDrawingProps) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      {DRAWINGS[app][order]}
+    </svg>
+  );
+}

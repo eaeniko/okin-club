@@ -25,6 +25,11 @@ function readPit(pit: HTMLElement): Pit {
   return { width: pit.clientWidth, height: pit.clientHeight };
 }
 
+// Not the box on the screen, which grows when the body turns.
+function readRadius(element: Element) {
+  return parseFloat(getComputedStyle(element).width) / 2;
+}
+
 function makeDrops(pit: HTMLElement): Drop[] {
   return [...pit.querySelectorAll<HTMLElement | SVGElement>(".rain-body")].map(
     (element) => ({
@@ -36,7 +41,7 @@ function makeDrops(pit: HTMLElement): Drop[] {
         speedY: 0,
         angle: 0,
         spin: 0,
-        radius: element.getBoundingClientRect().width / 2,
+        radius: readRadius(element),
         standsUp: element.hasAttribute("data-stands-up"),
       },
     }),
@@ -62,6 +67,17 @@ function draw(drops: readonly Drop[]) {
   }
 }
 
+function readPlace(pit: HTMLElement, { clientX, clientY }: MouseEvent) {
+  const { left, top } = pit.getBoundingClientRect();
+  return { x: clientX - left, y: clientY - top };
+}
+
+function findBody(drops: readonly Drop[], { target }: Event) {
+  return drops.find(
+    ({ element }) => target instanceof Node && element.contains(target),
+  )?.body;
+}
+
 // What the mouse and the finger do to the pile. Gives back what is held, and what stops listening.
 function listen(pit: HTMLElement, drops: readonly Drop[]) {
   const bodies = drops.map(({ body }) => body);
@@ -73,22 +89,14 @@ function listen(pit: HTMLElement, drops: readonly Drop[]) {
   };
   let start = { x: 0, y: 0 };
 
-  const readPlace = ({ clientX, clientY }: PointerEvent | MouseEvent) => {
-    const { left, top } = pit.getBoundingClientRect();
-    return { x: clientX - left, y: clientY - top };
-  };
-  const findBody = ({ target }: Event) =>
-    drops.find(
-      ({ element }) => target instanceof Node && element.contains(target),
-    )?.body;
-
   pit.addEventListener(
     "pointerdown",
     (event) => {
-      start = readPlace(event);
+      start = readPlace(pit, event);
       hand.mouse = start;
       // A finger that goes down here may only want to scroll the page.
-      if (event.pointerType === "mouse") hand.held = findBody(event) ?? null;
+      if (event.pointerType === "mouse" && event.button === 0)
+        hand.held = findBody(drops, event) ?? null;
     },
     { signal },
   );
@@ -96,7 +104,9 @@ function listen(pit: HTMLElement, drops: readonly Drop[]) {
     "pointermove",
     (event) => {
       if (event.pointerType !== "mouse") return;
-      hand.mouse = readPlace(event);
+      hand.mouse = readPlace(pit, event);
+      // Let go where nobody told us: over a menu, or out of the window.
+      if (event.buttons === 0) hand.held = null;
       if (!hand.held) pushAway(bodies, hand.mouse);
     },
     { signal, passive: true },
@@ -111,10 +121,10 @@ function listen(pit: HTMLElement, drops: readonly Drop[]) {
   pit.addEventListener(
     "click",
     (event) => {
-      const end = readPlace(event);
+      const end = readPlace(pit, event);
       const isDrag =
         Math.hypot(end.x - start.x, end.y - start.y) > DRAG_START_PX;
-      const body = findBody(event);
+      const body = findBody(drops, event);
       if (body && !isDrag) hop(body, Math.random());
     },
     { signal },
@@ -139,7 +149,8 @@ export function startRain(pit: HTMLElement) {
   let nextHopMs = performance.now() + 2 * IDLE_HOP_MS;
 
   function move(nowMs: number) {
-    const seconds = Math.min(LONGEST_FRAME_S, (nowMs - lastMs) / SECOND_MS);
+    const passed = Math.max(0, nowMs - lastMs) / SECOND_MS;
+    const seconds = Math.min(LONGEST_FRAME_S, passed);
     lastMs = nowMs;
     if (hand.held) throwTo(hand.held, hand.mouse);
     for (let step = 0; step < STEPS_PER_FRAME; step += 1)
@@ -154,14 +165,15 @@ export function startRain(pit: HTMLElement) {
   }
 
   // Nobody sees it out of the screen: it stops there, and goes on from the same place.
-  const watcher = new IntersectionObserver(([entry]) => {
+  const watcher = new IntersectionObserver((entries) => {
     cancelAnimationFrame(frame);
-    if (!entry?.isIntersecting) return;
+    if (!entries.at(-1)?.isIntersecting) return;
     lastMs = performance.now();
     frame = requestAnimationFrame(move);
   });
   const ruler = new ResizeObserver(() => {
     size = readPit(pit);
+    for (const { element, body } of drops) body.radius = readRadius(element);
   });
 
   lift(drops, size);

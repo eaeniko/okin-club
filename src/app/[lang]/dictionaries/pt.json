@@ -14,7 +14,9 @@
       "creators": "seus vídeos"
     },
     "choose": "Escolha um app",
-    "goToApp": "Conhecer o {app}"
+    "learnMore": "Saiba mais",
+    "aboutApp": "sobre o {app}",
+    "hold": "Parar a troca de apps"
   },
   "together": {
     "title": "Um só ou todos juntos",

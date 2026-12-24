@@ -9,11 +9,15 @@ export function findOkis(area: HTMLElement) {
 export function followMouse(area: HTMLElement) {
   const page = document.documentElement;
   const okis = findOkis(area);
+  // Nearer or further than the Oki: from -1 to 1 across the window, for depth (opening.css).
+  const depths = area.querySelectorAll<HTMLElement>(".opening-depth");
   let frame = 0;
   let mouse = { x: 0, y: 0 };
 
   function look() {
     frame = 0;
+    const { top, bottom } = area.getBoundingClientRect();
+    if (bottom < 0 || top > window.innerHeight) return;
     // Everything is measured before anything is written, so the browser lays the page out once.
     const looks = okis.map((oki) => {
       const { x, y, width, height } = oki.getBoundingClientRect();
@@ -26,15 +30,12 @@ export function followMouse(area: HTMLElement) {
           "transform",
           `translate(${String(looks[order]?.x)} ${String(looks[order]?.y)})`,
         );
-    // From -1 to 1 across the window: what floats near an Oki reads it, for depth (opening.css).
-    area.style.setProperty(
-      "--look-x",
-      String((mouse.x / window.innerWidth) * 2 - 1),
-    );
-    area.style.setProperty(
-      "--look-y",
-      String((mouse.y / window.innerHeight) * 2 - 1),
-    );
+    const lookX = String((mouse.x / window.innerWidth) * 2 - 1);
+    const lookY = String((mouse.y / window.innerHeight) * 2 - 1);
+    for (const thing of depths) {
+      thing.style.setProperty("--look-x", lookX);
+      thing.style.setProperty("--look-y", lookY);
+    }
   }
 
   function follow({ pointerType, clientX, clientY }: PointerEvent) {
@@ -48,8 +49,10 @@ export function followMouse(area: HTMLElement) {
     frame = 0;
     for (const oki of okis)
       oki.querySelector(".oki-eyes")?.removeAttribute("transform");
-    area.style.removeProperty("--look-x");
-    area.style.removeProperty("--look-y");
+    for (const thing of depths) {
+      thing.style.removeProperty("--look-x");
+      thing.style.removeProperty("--look-y");
+    }
   }
 
   window.addEventListener("pointermove", follow, { passive: true });

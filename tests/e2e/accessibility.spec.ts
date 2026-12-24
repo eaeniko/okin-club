@@ -62,6 +62,7 @@ const TAB_STOPS: Record<string, string[]> = {
     "KINCLUB",
     "Roadmap",
     "Português",
+    "Stop changing the app",
     "Try Skills",
     "#skills",
     "Skills",
@@ -82,6 +83,7 @@ const TAB_STOPS: Record<string, string[]> = {
     "KINCLUB",
     "Roadmap",
     "English",
+    "Parar a troca de apps",
     "Testar o Skills",
     "#skills",
     "Skills",
@@ -164,7 +166,7 @@ function readCutTexts(elements: Locator) {
           element instanceof HTMLElement &&
           !element.closest("noscript") &&
           !element.matches(
-            ".sr-only, legend, input, :has(> .scroll-strip), .opening-color, .stage, .stage-band",
+            ".sr-only, legend, input, :has(> .scroll-strip), .opening-color, .together, .together-band",
           ) &&
           element.textContent !== "" &&
           // One pixel wide: a text only for a screen reader.
@@ -270,7 +272,9 @@ for (const address of ADDRESSES) {
     await openEffects(page);
 
     expect(
-      await readLowTargets(page.locator("button, label, a:not(p a)")),
+      await readLowTargets(
+        page.locator("button:not(.sr-only), label, a:not(p a)"),
+      ),
     ).toEqual([]);
   });
 }

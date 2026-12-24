@@ -6,6 +6,7 @@ import {
   expectModeOnButton,
   openEffects,
 } from "./effects-panel";
+import { waitFrames } from "./wait-frames";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -209,13 +210,13 @@ test.describe("with JavaScript off", () => {
   });
 });
 
-const STAGE_OKIS = ".stage svg[data-app]";
+const TOGETHER_OKIS = ".together svg[data-app]";
 const JUMP_GAP_MS = 80;
-const LOOKING_EYES = `${STAGE_OKIS} .oki-eyes[transform]`;
+const LOOKING_EYES = `${TOGETHER_OKIS} .oki-eyes[transform]`;
 
 // Each jump still to come or going on, by the order of its Oki, with the moment it starts.
 function readJumps(page: Page) {
-  return page.locator(STAGE_OKIS).evaluateAll((okis) =>
+  return page.locator(TOGETHER_OKIS).evaluateAll((okis) =>
     okis.flatMap((oki, order) =>
       oki.getAnimations().map((jump) => ({
         order,
@@ -228,7 +229,7 @@ function readJumps(page: Page) {
 // Slow enough for the test to look at the jumps before they end.
 async function callSlowly(page: Page, callOkis: string) {
   await page.getByRole("button", { name: callOkis }).click();
-  await page.locator(STAGE_OKIS).evaluateAll((okis) => {
+  await page.locator(TOGETHER_OKIS).evaluateAll((okis) => {
     for (const jump of okis.flatMap((oki) => oki.getAnimations()))
       jump.playbackRate = 0.1;
   });
@@ -302,7 +303,7 @@ for (const { mode, left } of [
       await expect(page.getByRole("radio", { name: mode })).toBeChecked();
       expect(await readAnimationNames(page)).toEqual(left);
       await page.mouse.move(400, 400);
-      await waitTwoFrames(page);
+      await waitFrames(page, 2);
       await expect(page.locator(LOOKING_EYES)).toHaveCount(0);
 
       await chooseMode(page, "Anime");
@@ -311,18 +312,9 @@ for (const { mode, left } of [
   );
 }
 
-function waitTwoFrames(page: Page) {
-  return page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      }),
-  );
-}
-
 function readLooks(page: Page) {
   return page
-    .locator(`${STAGE_OKIS} .oki-eyes`)
+    .locator(`${TOGETHER_OKIS} .oki-eyes`)
     .evaluateAll((eyes) =>
       eyes.map((eye) => new DOMMatrix(getComputedStyle(eye).transform).e),
     );
@@ -332,8 +324,9 @@ test("Okis answer: in Anime the eyes follow the mouse, and look ahead when it le
   page,
 }) => {
   await page.goto("/");
-  await page.locator(".stage").scrollIntoViewIfNeeded();
-  const middleOki = await page.locator(STAGE_OKIS).nth(2).boundingBox();
+  await expect(page.locator("html")).toHaveAttribute("data-effects-ready", "");
+  await page.locator(".together").scrollIntoViewIfNeeded();
+  const middleOki = await page.locator(TOGETHER_OKIS).nth(2).boundingBox();
   if (!middleOki) throw new Error("No Oki");
   await expect(page.locator(LOOKING_EYES)).toHaveCount(0);
 

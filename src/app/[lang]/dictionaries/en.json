@@ -14,7 +14,9 @@
       "creators": "your videos"
     },
     "choose": "Choose an app",
-    "goToApp": "Get to know {app}"
+    "learnMore": "Learn more",
+    "aboutApp": "about {app}",
+    "hold": "Stop changing the app"
   },
   "together": {
     "title": "Just one, or all of them together",

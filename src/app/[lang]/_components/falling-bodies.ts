@@ -7,7 +7,8 @@ export type Body = {
   speedY: number;
   angle: number;
   spin: number;
-  readonly radius: number;
+  // Changes only with the width of the screen.
+  radius: number;
   // An Oki on its side gets up by itself.
   readonly standsUp: boolean;
 };

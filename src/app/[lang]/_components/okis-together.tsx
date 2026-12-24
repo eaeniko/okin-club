@@ -9,7 +9,7 @@ const TITLE_ID = "together-title";
 const BAND_REPEATS = [1, 2, 3, 4];
 
 // The five apps of the page above, now together on one band of moving words.
-export function Stage({ texts }: Readonly<{ texts: Dictionary }>) {
+export function OkisTogether({ texts }: Readonly<{ texts: Dictionary }>) {
   const { title, text, callOkis } = texts.together;
 
   return (
@@ -25,16 +25,16 @@ export function Stage({ texts }: Readonly<{ texts: Dictionary }>) {
           </>
         }
       >
-        <div aria-hidden="true" className="stage relative overflow-clip">
+        <div aria-hidden="true" className="together relative overflow-clip">
           {APP_IDS.map((app) => (
-            <div key={app} className="stage-oki absolute">
-              <div className="stage-hop">
+            <div key={app} className="together-oki absolute">
+              <div className="together-hop">
                 <Oki costume={app} className="w-full" />
               </div>
             </div>
           ))}
-          <div className="stage-band absolute overflow-clip font-brand leading-none font-extrabold">
-            <p className="stage-run flex w-max whitespace-nowrap">
+          <div className="together-band absolute overflow-clip font-brand leading-none font-extrabold">
+            <p className="together-run flex w-max whitespace-nowrap">
               {BAND_REPEATS.map((repeat) =>
                 APP_IDS.map((app) => (
                   <span

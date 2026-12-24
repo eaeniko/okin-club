@@ -14,13 +14,13 @@ import { FloatingEffects } from "./_components/floating-effects";
 import { FollowAlong } from "./_components/follow-along";
 import { Ideas } from "./_components/ideas";
 import { Opening } from "./_components/opening";
+import { OkisTogether } from "./_components/okis-together";
 import { OwnPace } from "./_components/own-pace";
 import { Principles } from "./_components/principles";
 import { Rain } from "./_components/rain";
 import { RainRow } from "./_components/rain-row";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
-import { Stage } from "./_components/stage";
 import { getDictionary, hasLocale } from "./dictionaries";
 import { SUPPORT_LINKS } from "./links";
 import { pageMetadata } from "./page-metadata";
@@ -66,7 +66,7 @@ export default async function LandingPage({ params }: LandingPageProps) {
               />
             ))}
           </div>
-          <Stage texts={texts} />
+          <OkisTogether texts={texts} />
           <Principles texts={texts.principles} />
           <OwnPace texts={texts.ownPace} />
           <Ideas texts={texts.ideas} />

@@ -7,7 +7,7 @@ import "../globals.css";
 import "../motion.css";
 import "../scroll-motion.css";
 import "../opening.css";
-import "../stage.css";
+import "../together.css";
 import { hasLocale } from "./dictionaries";
 
 // Written out instead of Next's global LayoutProps: that one is generated, and lint runs before it
@@ -51,7 +51,7 @@ export default async function RootLayout({
       lang={LANGUAGE_TAGS[lang]}
       className={`${unbounded.variable} ${fredoka.variable} font-sans antialiased`}
     >
-      <body>{children}</body>
+      <body className="relative">{children}</body>
     </html>
   );
 }

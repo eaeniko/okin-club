@@ -23,20 +23,24 @@ export function Rain({ againText, children }: RainProps) {
   const [mode] = useEffectsMode();
   const isAnime = mode === "anime";
 
+  function load() {
+    import("./rain-scene").then(
+      (file) => {
+        setScene(() => file.RainScene);
+      },
+      () => {
+        // Without a connection the row of Okis stays: the button tries again.
+      },
+    );
+  }
+
   useEffect(() => {
     if (!isAnime || !placeRef.current) return;
     const watcher = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
+      (entries) => {
+        if (!entries.at(-1)?.isIntersecting) return;
         watcher.disconnect();
-        import("./rain-scene").then(
-          (file) => {
-            setScene(() => file.RainScene);
-          },
-          () => {
-            // Without a connection the row of Okis stays: it is only a decoration.
-          },
-        );
+        load();
       },
       { rootMargin: LOAD_AT },
     );
@@ -58,6 +62,7 @@ export function Rain({ againText, children }: RainProps) {
           type="button"
           onClick={() => {
             setPours(pours + 1);
+            if (!Scene) load();
           }}
           className="anime-only pointer-events-auto min-h-12 cursor-pointer rounded-full bg-secondary px-6 font-semibold transition-colors hover:bg-foreground hover:text-background"
         >

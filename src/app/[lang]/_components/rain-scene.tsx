@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Oki } from "@/components/ui/oki";
 import { APP_IDS } from "@/lib/app-ids";
+import { AppDrawing, DRAWING_ORDERS } from "./app-drawings";
 import { startRain } from "./rain-motion";
-import { SIDE_DRAWINGS } from "./side-drawings";
 
 const BODY =
   "rain-body absolute top-0 left-0 rounded-full will-change-transform";
@@ -16,13 +16,17 @@ const DOTS = [
 export function RainScene() {
   const pitRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => (pitRef.current ? startRain(pitRef.current) : undefined), []);
+  // Before the first picture: everything starts above the pit.
+  useLayoutEffect(
+    () => (pitRef.current ? startRain(pitRef.current) : undefined),
+    [],
+  );
 
   return (
     <div
       ref={pitRef}
       aria-hidden="true"
-      className="absolute inset-0 touch-pan-y overflow-clip select-none"
+      className="absolute inset-0 touch-manipulation overflow-clip select-none"
     >
       {APP_IDS.map((app) => (
         <div
@@ -38,17 +42,14 @@ export function RainScene() {
         </div>
       ))}
       {APP_IDS.map((app) =>
-        SIDE_DRAWINGS[app].map((drawing, order) => (
-          <svg
+        DRAWING_ORDERS.map((order) => (
+          <AppDrawing
             key={`${app}-${String(order)}`}
+            app={app}
+            order={order}
             data-app={app}
-            viewBox="0 0 100 100"
-            strokeLinecap="round"
-            strokeLinejoin="round"
             className={`${BODY} size-13 overflow-visible scene:size-24`}
-          >
-            {drawing}
-          </svg>
+          />
         )),
       )}
       {APP_IDS.map((app) =>
@@ -61,7 +62,7 @@ export function RainScene() {
         )),
       )}
       {/* What falls comes out of the dark, not out of a line. */}
-      <div className="absolute inset-x-0 top-0 h-20 bg-linear-to-b from-background to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-background to-transparent" />
     </div>
   );
 }

@@ -12,7 +12,7 @@ export function OpeningPicks({ products, legend }: OpeningPicksProps) {
         {products.map(({ id, name }, order) => (
           <label
             key={id}
-            className="group relative flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-[1.25rem] bg-background px-1 text-foreground transition-colors hover:bg-secondary has-checked:bg-secondary scene:min-h-16 lg:justify-start lg:px-3"
+            className="relative flex min-h-14 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[1.25rem] bg-background px-0.5 py-1.5 text-foreground transition-colors hover:bg-secondary has-checked:bg-secondary forced-colors:border scene:min-h-16 scene:flex-row scene:gap-2.5 lg:justify-start lg:px-3"
           >
             <input
               type="radio"
@@ -25,9 +25,9 @@ export function OpeningPicks({ products, legend }: OpeningPicksProps) {
             />
             <Oki
               costume={id}
-              className="pointer-events-none relative w-10 flex-none"
+              className="pointer-events-none relative w-9 flex-none scene:w-10"
             />
-            <span className="pointer-events-none relative rounded-full font-semibold peer-checked:forced-selected max-scene:sr-only">
+            <span className="pointer-events-none relative rounded-full text-xs font-semibold peer-checked:forced-selected scene:text-base">
               {name}
             </span>
             <svg
@@ -39,7 +39,7 @@ export function OpeningPicks({ products, legend }: OpeningPicksProps) {
                 width="100%"
                 height="100%"
                 rx="18.5"
-                className="stroke-brand-outline"
+                className="stroke-foreground/45"
               />
               <rect
                 width="100%"

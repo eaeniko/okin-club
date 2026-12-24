@@ -1,10 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import { demoLink } from "./app-links";
-import { chooseMode } from "./effects-panel";
+import { chooseMode, effectsButton } from "./effects-panel";
+import { waitFrames } from "./wait-frames";
 
 // Runs in the three engines (playwright.config.ts).
+const OPEN_SKILLS = "Try Skills";
+const SCRIPT_IS_READY = "data-effects-ready";
+const TIMER_LINE = ".opening-timer";
+const CHOSEN_LINE = `.opening-pick:checked ~ svg ${TIMER_LINE}`;
+const IS_PRESSED = "aria-pressed";
 const EVERY_BROWSER = { tag: "@every-browser" };
-const TURN_MS = 5000;
+const TURN_MS = 7000;
 const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
 const PAGES = [
   {
@@ -21,7 +27,7 @@ const PAGES = [
     states: ["In development", "Planned"],
     forgiving: "Your real life becomes an RPG, and the game forgives.",
     tryApp: (app: string) => `Try ${app}`,
-    goToApp: (app: string) => `Get to know ${app}`,
+    goToApp: (app: string) => `Learn more about ${app}`,
   },
   {
     address: "/pt",
@@ -37,7 +43,7 @@ const PAGES = [
     states: ["Em desenvolvimento", "Planejado"],
     forgiving: "Sua vida real vira um RPG, e o jogo perdoa.",
     tryApp: (app: string) => `Testar o ${app}`,
-    goToApp: (app: string) => `Conhecer o ${app}`,
+    goToApp: (app: string) => `Saiba mais sobre o ${app}`,
   },
 ];
 const [ENGLISH] = PAGES;
@@ -48,7 +54,7 @@ const pick = (page: Page, app: string) =>
   opening(page).getByRole("radio", { name: app });
 // The clock of the opening: the line around the chosen button.
 const readTimer = (page: Page) =>
-  page.locator(".opening-timer").evaluateAll((lines) =>
+  page.locator(TIMER_LINE).evaluateAll((lines) =>
     lines.flatMap((line) =>
       line.getAnimations().map((animation) => ({
         app: line.closest("label")?.textContent,
@@ -57,14 +63,22 @@ const readTimer = (page: Page) =>
       })),
     ),
   );
-// Almost at the end of the turn: a test does not wait five seconds.
+// Almost at the end of the turn: a test does not wait for a whole one.
 const jumpToTheEnd = (page: Page) =>
-  page.locator(".opening-timer").evaluateAll((lines) => {
+  page.locator(TIMER_LINE).evaluateAll((lines) => {
     for (const animation of lines.flatMap((line) => line.getAnimations()))
-      animation.currentTime = 4900;
+      animation.currentTime = 6900;
   });
+// For what is not about time: no other app comes while the test looks.
+async function stopTheTurns(page: Page) {
+  await waitForScript(page);
+  await page.locator(TIMER_LINE).evaluateAll((lines) => {
+    for (const animation of lines.flatMap((line) => line.getAnimations()))
+      animation.pause();
+  });
+}
 const waitForScript = (page: Page) =>
-  expect(page.locator("html")).toHaveAttribute("data-effects-ready", "");
+  expect(page.locator("html")).toHaveAttribute(SCRIPT_IS_READY, "");
 
 for (const expected of PAGES)
   for (const [index, app] of APPS.entries())
@@ -72,6 +86,7 @@ for (const expected of PAGES)
       page,
     }) => {
       await page.goto(expected.address);
+      await stopTheTurns(page);
       const region = opening(page, expected.sentence);
       const group = region.getByRole("group", { name: expected.choose });
       await expect(group.getByRole("radio")).toHaveCount(APPS.length);
@@ -108,6 +123,7 @@ for (const { address, sentence, states, forgiving } of PAGES)
     page,
   }) => {
     await page.goto(address);
+    await stopTheTurns(page);
     const region = opening(page, sentence);
     const panel = region.locator(".opening-panel:visible");
     await expect(panel).toContainText(states[0] ?? "missing");
@@ -118,29 +134,39 @@ for (const { address, sentence, states, forgiving } of PAGES)
     await expect(panel).toContainText(forgiving);
   });
 
-for (const screen of [
-  { width: 1366, height: 650 },
-  { width: 1920, height: 950 },
-  { width: 390, height: 780 },
-])
-  test(`spec 010, AC-10: the opening fits the first screen at ${String(screen.width)} px, buttons included`, async ({
-    page,
-  }) => {
-    await page.setViewportSize(screen);
-    await page.goto("/");
+for (const address of ["/", "/pt"])
+  for (const screen of [
+    { width: 1366, height: 650 },
+    { width: 1920, height: 950 },
+    { width: 390, height: 780 },
+    // The first screens of an iPhone and of a small Android, with the bars of the browser there.
+    { width: 390, height: 664 },
+    { width: 375, height: 640 },
+  ])
+    test(`spec 010, AC-10: ${address} fits its opening in the first screen of ${String(screen.width)}x${String(screen.height)}, buttons included`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(screen);
+      await page.goto(address);
 
-    for (const app of APPS)
-      await expect(
-        opening(page).locator("label", { hasText: app }),
-      ).toBeInViewport({ ratio: 1 });
-    const bottom = await opening(page).evaluate(
-      (element) => element.getBoundingClientRect().bottom,
-    );
-    expect(bottom).toBeGreaterThan(screen.height * 0.9);
-  });
+      const corner = await effectsButton(page).boundingBox();
+      for (const app of APPS) {
+        const button = page.locator(".opening label", { hasText: app });
+        await expect(button).toBeInViewport({ ratio: 1 });
+        const box = await button.boundingBox();
+        // Under the button at the corner, a finger would open the effects.
+        expect((box?.y ?? Number.NaN) + (box?.height ?? 0)).toBeLessThanOrEqual(
+          corner?.y ?? Number.NaN,
+        );
+      }
+      const bottom = await page
+        .locator(".opening")
+        .evaluate((element) => element.getBoundingClientRect().bottom);
+      expect(bottom).toBeGreaterThan(screen.height * 0.9);
+    });
 
 test(
-  "spec 010, AC-11: in Anime the line goes around the chosen button in five seconds, and then it is the next app",
+  "spec 010, AC-11: in Anime the line goes around the chosen button in seven seconds, and then it is the next app",
   EVERY_BROWSER,
   async ({ page }) => {
     await page.goto("/");
@@ -160,16 +186,69 @@ test(
   },
 );
 
+// One after the other, as on a slow connection: together, the browser does not count the jump.
+async function holdLetters(page: Page) {
+  const waiting: Route[] = [];
+  await page.route("**/*.woff2*", (route) => {
+    waiting.push(route);
+  });
+  const readLoaded = () =>
+    page.evaluate(
+      () =>
+        [...document.fonts].filter(({ status }) => status === "loaded").length,
+    );
+  return async function release() {
+    expect(waiting).toHaveLength(2);
+    for (const [order, route] of waiting.entries()) {
+      await route.continue();
+      await expect.poll(readLoaded).toBeGreaterThan(order);
+      await waitFrames(page, 5);
+    }
+  };
+}
+
+for (const screen of [
+  { width: 1366, height: 650 },
+  { width: 390, height: 664 },
+])
+  test(`spec 010, AC-10: at ${String(screen.width)} px nothing jumps when the letters of the brand come late`, async ({
+    page,
+  }) => {
+    const releaseLetters = await holdLetters(page);
+    await page.addInitScript(() => {
+      new PerformanceObserver((list) => {
+        const { dataset } = document.documentElement;
+        for (const entry of list.getEntries())
+          if ("value" in entry)
+            dataset.shift = String(
+              Number(dataset.shift ?? 0) + Number(entry.value),
+            );
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.setViewportSize(screen);
+    await page.goto("/", { waitUntil: "commit" });
+    await waitForScript(page);
+    // The letters of the system stay on the screen until all that comes in on opening the page is there.
+    await expect
+      .poll(() => page.evaluate(() => performance.now()))
+      .toBeGreaterThan(1500);
+
+    await releaseLetters();
+
+    await expect(page.locator(".opening-word-run").first()).toBeVisible();
+    const shift = await page.locator("html").getAttribute("data-shift");
+    expect(shift).not.toBeNull();
+    // The target of the project (docs/architecture.md, Performance).
+    expect(Number(shift)).toBeLessThan(0.1);
+  });
+
 test("spec 010, AC-11: the line follows the whole edge of the button", async ({
   page,
 }) => {
   await page.goto("/");
-  const { line, button } = await page.evaluate(() => {
-    const timer = document.querySelector(
-      ".opening-pick:checked ~ svg .opening-timer",
-    );
-    const label = timer?.closest("label");
-    if (!timer || !label) throw new Error("No line around the chosen button");
+  const { line, button } = await page.locator(CHOSEN_LINE).evaluate((timer) => {
+    const label = timer.closest("label");
+    if (!label) throw new Error("No line around the chosen button");
     const read = (element: Element) => {
       const { left, top, right, bottom } = element.getBoundingClientRect();
       return [left, top, right, bottom];
@@ -181,13 +260,96 @@ test("spec 010, AC-11: the line follows the whole edge of the button", async ({
     expect(Math.abs(place - (button[side] ?? Number.NaN))).toBeLessThan(3);
 });
 
+test("spec 010, AC-11: the time only starts with the script that hears the end of it", async ({
+  page,
+}) => {
+  let release = () => {};
+  const isReleased = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.js*", async (route) => {
+    await isReleased;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(pick(page, "Skills")).toBeChecked();
+  expect(await readTimer(page)).toEqual([]);
+
+  release();
+
+  await waitForScript(page);
+  expect(await readTimer(page)).toMatchObject([
+    { app: "Skills", state: "running" },
+  ]);
+});
+
+for (const app of ["Skills", "LIT"])
+  test(`spec 010, AC-11: whoever chooses ${app} keeps it`, async ({ page }) => {
+    await page.goto("/");
+    await waitForScript(page);
+
+    // By the real mouse, also on the one that is already chosen.
+    await pick(page, app).click();
+
+    await expect.poll(() => readTimer(page)).toEqual([]);
+    await expect(pick(page, app)).toBeChecked();
+    await expect(page.locator(CHOSEN_LINE)).toHaveCSS(
+      "stroke-dashoffset",
+      /^0(?:px)?$/,
+    );
+  });
+
+test("spec 010, AC-11: the first Tab after the header stops the turns, and starts them again", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await waitForScript(page);
+  const hold = opening(page).getByRole("button", {
+    name: "Stop changing the app",
+  });
+  await page.getByRole("link", { name: "Português", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(hold).toBeFocused();
+  await expect(hold).toBeInViewport({ ratio: 1 });
+  await expect(hold).toHaveAttribute(IS_PRESSED, "false");
+
+  await page.keyboard.press("Enter");
+  await expect(hold).toHaveAttribute(IS_PRESSED, "true");
+  expect(await readTimer(page)).toEqual([]);
+
+  await page.keyboard.press("Enter");
+  await expect(hold).toHaveAttribute(IS_PRESSED, "false");
+  expect(await readTimer(page)).toHaveLength(1);
+});
+
+test("spec 010, AC-11: closing a demo with the mouse leaves its link there, with the focus", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await waitForScript(page);
+  const link = opening(page).getByRole("link", { name: OPEN_SKILLS });
+  await link.click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Close/ })
+    .click();
+  await expect(link).toBeFocused();
+  await page.mouse.move(5, 300);
+
+  await expect
+    .poll(async () => (await readTimer(page))[0]?.state)
+    .toBe("paused");
+  await expect(link).toBeVisible();
+  await expect(link).toBeFocused();
+});
+
 test("spec 010, AC-11: it waits for a link under the mouse, for the keyboard, under a demo and out of the screen", async ({
   page,
 }) => {
   await page.goto("/");
   await waitForScript(page);
   const readState = async () => (await readTimer(page))[0]?.state;
-  const link = opening(page).getByRole("link", { name: "Try Skills" });
+  const link = opening(page).getByRole("link", { name: OPEN_SKILLS });
   await expect.poll(readState).toBe("running");
 
   await link.hover();
@@ -224,9 +386,10 @@ for (const mode of ["Simple", "Paused"])
       await chooseMode(page, mode);
 
       expect(await readTimer(page)).toEqual([]);
-      await expect(
-        page.locator(".opening-pick:checked ~ svg .opening-timer"),
-      ).toHaveCSS("stroke-dashoffset", /^0(?:px)?$/);
+      await expect(page.locator(CHOSEN_LINE)).toHaveCSS(
+        "stroke-dashoffset",
+        /^0(?:px)?$/,
+      );
 
       await pick(page, "Forum").check();
       await expect(
@@ -246,10 +409,10 @@ test.describe("with JavaScript off", () => {
     await pick(page, "Creators").check();
 
     await expect(
-      opening(page).getByRole("link", { name: "Get to know Creators" }),
+      opening(page).getByRole("link", { name: "Learn more about Creators" }),
     ).toBeVisible();
     await expect(
-      opening(page).getByRole("link", { name: "Get to know Skills" }),
+      opening(page).getByRole("link", { name: "Learn more about Skills" }),
     ).toBeHidden();
   });
 });
@@ -259,15 +422,28 @@ for (const { address, sentence, parts } of PAGES)
     page,
   }) => {
     await page.goto(address);
+    await stopTheTurns(page);
     const region = opening(page, sentence);
 
-    await expect(region.getByRole("heading")).toHaveText([sentence]);
-    const spoken = await region.ariaSnapshot();
-    expect(spoken.split(sentence).length - 1).toBeLessThanOrEqual(2);
-    const lines = spoken.split("\n");
-    for (const part of parts)
-      expect(lines.filter((line) => line.endsWith(part))).toEqual([]);
-    await expect(region.getByRole("link")).toHaveCount(2);
+    for (const app of ["Skills", "Forum"]) {
+      await region.getByRole("radio", { name: app }).check();
+      await expect(region.getByRole("heading")).toHaveText([sentence]);
+      const spoken = await region.ariaSnapshot();
+      // The name of the region and the title.
+      expect(spoken.split(sentence)).toHaveLength(3);
+      // The drawn sentence is cut in pieces: any of them here would be read a second time.
+      const drawn = parts[APPS.indexOf(app)] ?? "missing";
+      const title = (
+        await region.locator("[data-nosnippet]").innerText()
+      ).replaceAll(/\s+/g, " ");
+      expect(title).toContain(drawn);
+      const others = spoken.replaceAll(sentence, "");
+      expect(others).not.toContain(title.split(drawn)[0]?.trim());
+      expect(
+        spoken.split("\n").filter((line) => line.endsWith(`: ${drawn}`)),
+      ).toEqual([]);
+      await expect(region.getByRole("link")).toHaveCount(2);
+    }
     await expect(
       page.locator(".opening [aria-live], .opening [role=status]"),
     ).toHaveCount(0);
@@ -277,7 +453,7 @@ test("spec 010, AC-10: the link of the opening opens the demo and gets the focus
   page,
 }) => {
   await page.goto("/");
-  const link = opening(page).getByRole("link", { name: "Try Skills" });
+  const link = opening(page).getByRole("link", { name: OPEN_SKILLS });
   await link.click();
   await expect(page.getByRole("dialog", { name: "Skills" })).toBeVisible();
 

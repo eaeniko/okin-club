@@ -5,6 +5,11 @@ const PAGES = [
   { address: "/", backToTop: "Back to the top", other: "Português" },
   { address: "/pt", backToTop: "Voltar ao topo", other: "English" },
 ];
+const MODES = [
+  { en: "Anime", pt: "Anime" },
+  { en: "Simple", pt: "Simples" },
+  { en: "Paused", pt: "Pausado" },
+];
 const SIDE_DRAWING = ".side-object";
 const COPYRIGHT = {
   "/": "Okin. Name, logo, texts and drawings: all rights reserved.",
@@ -35,15 +40,29 @@ for (const { address, backToTop, other } of PAGES) {
       await expect
         .poll(() => page.evaluate(() => Math.round(window.scrollY)))
         .toBe(0);
+      // The keyboard goes back too, and not only the page. Safari only stops at links if the person asks it to.
+      if (test.info().project.name === "webkit") return;
+      await page.keyboard.press("Tab");
+      await expect(
+        page.getByRole("banner").getByRole("link").first(),
+      ).toBeFocused();
     },
   );
 
-  test(`spec 010, AC-5: ${address} has no way back while it is at the top`, async ({
-    page,
-  }) => {
-    await page.goto(address);
-    await expect(page.getByRole("link", { name: backToTop })).toHaveCount(0);
-  });
+  for (const mode of MODES)
+    test(`spec 010, AC-5: in ${mode.en}, ${address} has a way back only after the first screen`, async ({
+      page,
+    }) => {
+      await page.goto(address);
+      await chooseMode(page, address === "/" ? mode.en : mode.pt);
+      const link = page.getByRole("link", { name: backToTop });
+      await expect(link).not.toBeInViewport();
+
+      await page.evaluate(() => {
+        window.scrollTo(0, 2 * window.innerHeight);
+      });
+      await expect(link).toBeInViewport({ ratio: 1 });
+    });
 
   test(`spec 010, AC-1: ${address} has the flag beside the name of the language, after a line`, async ({
     page,
@@ -134,6 +153,60 @@ test("spec 010, AC-7: a smaller screen has no drawings on the sides", async ({
   await page.goto("/");
   for (const drawing of await page.locator(SIDE_DRAWING).all())
     await expect(drawing).toBeHidden();
+});
+
+test("spec 010, AC-7: in Anime the drawings on the sides move with the scroll, and only the eye gets them", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const drawing = page.locator(SIDE_DRAWING).first();
+  await expect(drawing.locator("..")).toHaveAttribute("aria-hidden", "true");
+  await drawing.scrollIntoViewIfNeeded();
+  const readPlace = () =>
+    drawing.evaluate((shape) => getComputedStyle(shape).translate);
+  const before = await readPlace();
+
+  await page.mouse.wheel(0, 250);
+
+  await expect.poll(readPlace).not.toBe(before);
+});
+
+for (const width of [360, 375, 390])
+  test(`spec 010, AC-1: at ${String(width)} px the flag fits beside the name`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 700 });
+    for (const { address, other } of PAGES) {
+      await page.goto(address);
+      const language = page.getByRole("link", { name: other, exact: true });
+      await expect(language.locator("svg")).toBeVisible();
+      const header = await page.getByRole("banner").boundingBox();
+      expect(header?.height).toBeLessThan(70);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+    }
+  });
+
+test("at 195 px, a phone zoomed in, the two corner buttons do not touch", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 195, height: 420 });
+  await page.goto("/");
+  await page.evaluate(() => {
+    window.scrollTo(0, 3 * window.innerHeight);
+  });
+  const link = page.getByRole("link", { name: "Back to the top" });
+  await expect(link).toBeInViewport({ ratio: 1 });
+  const [right, left] = await Promise.all([
+    link.boundingBox(),
+    effectsButton(page).boundingBox(),
+  ]);
+
+  expect((left?.x ?? Number.NaN) + (left?.width ?? 0)).toBeLessThan(
+    right?.x ?? Number.NaN,
+  );
 });
 
 for (const mode of ["Simple", "Paused"]) {

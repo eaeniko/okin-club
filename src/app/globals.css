@@ -71,29 +71,6 @@
   padding-inline: clamp(0.75rem, 4vw, 3rem);
 }
 
-/* Five cards with no gap at the end: one column, then three and two, then all in a row. */
-@utility card-row-of-five {
-  @variant scene {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-
-    > * {
-      grid-column: span 2;
-    }
-
-    > :nth-child(n + 4) {
-      grid-column: span 3;
-    }
-  }
-
-  @variant lg {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-
-    > :nth-child(n) {
-      grid-column: auto;
-    }
-  }
-}
-
 /* The soft light behind the card or the section of an app. */
 @utility product-light {
   background-image: radial-gradient(
@@ -239,5 +216,10 @@
   :focus-visible {
     outline: 3px solid var(--color-ring);
     outline-offset: 3px;
+  }
+
+  /* These two float over the colors of the opening, where yellow alone does not show: a dark line on both sides of it. */
+  .corner-button:focus-visible {
+    box-shadow: 0 0 0 9px var(--color-background);
   }
 }
