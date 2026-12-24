@@ -2,15 +2,17 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readCanvasSize, waitForLanding, waitForReaction } from "./open-demo";
 import { recordReaction } from "./protected-area";
 
-// Runs in the three engines (playwright.config.ts).
+// Runs in the three engines (playwright.config.ts): the smallest screen is enough for that.
 const EVERY_BROWSER = { tag: "@every-browser" };
 const SCREENS = [
-  { width: 320, height: 640 },
-  { width: 390, height: 844 },
+  { viewport: { width: 320, height: 640 }, details: EVERY_BROWSER },
+  { viewport: { width: 390, height: 844 }, details: {} },
 ];
 // Each press and each pause between two takes half of the 80 ms from one click to the next.
 const QUICK_CLICKS = { clickCount: 3, delay: 40 };
 const SETTLED_MS = 1500;
+// The waits of Playwright get longer, and the last look would be long before the end.
+const LOOK_EVERY_MS = 100;
 // 60 letters, the most a task can have.
 const LONG_TASK =
   "Call the school about the documents and buy the new uniforms";
@@ -24,6 +26,8 @@ type RealControl = Readonly<{
   prepare?: (page: Page) => Promise<void>;
   // The reaction also changes what is written on it, and so its width.
   hasNewText?: boolean;
+  // A screen where the longest of its texts takes the control to a line of its own.
+  breaksLineAt?: number;
 }>;
 
 const TASK = "label > span";
@@ -61,10 +65,28 @@ const CONTROLS: readonly RealControl[] = [
     },
   },
   {
+    name: "a task that gives a level",
+    app: "lit",
+    find: (page) =>
+      page.getByRole("checkbox", { name: "Pay the electricity bill" }),
+    controlSelector: TASK,
+    prepare: (page) =>
+      waitForReaction(page, () => SHORT_TASK.find(page).click()),
+  },
+  {
     name: "the chip of a task",
     app: "lit",
     find: findButton("change the attribute of Go to the gym"),
     hasNewText: true,
+    breaksLineAt: 320,
+  },
+  {
+    // The one above leaves for the next line at the first click: only here do the three clicks reach it at 320 px.
+    name: "the chip that stays under the mouse",
+    app: "lit",
+    find: findButton("change the attribute of Run 3 km"),
+    hasNewText: true,
+    breaksLineAt: 320,
   },
   VOTE_FOR,
   {
@@ -128,16 +150,16 @@ async function pointAtCenter(page: Page, pressed: Locator) {
   await page.mouse.move(x, y);
 }
 
-for (const screen of SCREENS)
-  test.describe(`at ${String(screen.width)} px`, () => {
-    test.use({ viewport: screen });
+for (const { viewport, details } of SCREENS)
+  test.describe(`at ${String(viewport.width)} px`, () => {
+    test.use({ viewport });
 
     for (const control of CONTROLS) {
       const { name, controlSelector, hasNewText = false } = control;
 
       test(
         `spec 011, AC-7: ${name} leans, no drawing covers it and nothing gets wider`,
-        EVERY_BROWSER,
+        details,
         async ({ page }) => {
           const { pressed } = await openControl(page, control);
           await pointAtCenter(page, pressed);
@@ -155,6 +177,7 @@ for (const screen of SCREENS)
             300,
           );
           expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
+          expect(frames.filter(({ onControl }) => onControl > 0)).toEqual([]);
           expect(frames.some(({ isLeaning }) => isLeaning)).toBe(true);
           expect(Math.max(...frames.map(({ overflow }) => overflow))).toBe(0);
         },
@@ -162,7 +185,7 @@ for (const screen of SCREENS)
 
       test(
         `spec 011, AC-3: three quick clicks leave ${name} straight and in its place`,
-        EVERY_BROWSER,
+        details,
         async ({ page }) => {
           const { pressed, element } = await openControl(page, control);
           const before = await readShape(element, controlSelector);
@@ -173,12 +196,14 @@ for (const screen of SCREENS)
           await expect
             .poll(
               async () => (await readShape(element, controlSelector)).transform,
-              { timeout: SETTLED_MS },
+              { timeout: SETTLED_MS, intervals: [LOOK_EVERY_MS] },
             )
             .toBe("none");
           const after = await readShape(element, controlSelector);
-          if (hasNewText) expect(after.box.height).toBe(before.box.height);
-          else expect(after.box).toEqual(before.box);
+          expect(after.box.height).toBe(before.box.height);
+          if (control.breaksLineAt !== viewport.width)
+            expect(after.box.y).toBe(before.box.y);
+          if (!hasNewText) expect(after.box).toEqual(before.box);
         },
       );
     }
@@ -189,6 +214,8 @@ for (const screen of SCREENS)
       }) => {
         const { pressed, element } = await openControl(page, control);
         const before = await readShape(element, control.controlSelector);
+        const status = page.getByRole("status");
+        const saidBefore = await status.textContent();
         await pointAtCenter(page, pressed);
 
         await page.mouse.down();
@@ -204,6 +231,8 @@ for (const screen of SCREENS)
           .poll(() => readShape(element, control.controlSelector))
           .toEqual(before);
         expect(await readCanvasSize(page)).toEqual([0, 0]);
+        // A small drawing may already be gone: what was said is not.
+        expect(await status.textContent()).toBe(saidBefore);
       });
   });
 

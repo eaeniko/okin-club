@@ -14,6 +14,8 @@ vi.mock("./draw-shapes", async (importOriginal) => ({
 
 const START_MS = 5000;
 const MIDDLE_MS = 325;
+// One frame of a screen: sooner than the next drawing.
+const FRAME_MS = 16;
 const SCREEN = { width: 1280, height: 860 };
 const BUTTON = { x: 600, y: 400, width: 100, height: 48 };
 const GAIN = "+20 XP";
@@ -26,17 +28,22 @@ const MOVED = { a: 1.2, b: 0, c: -0.3, d: 1.1, e: 12, f: 0 };
 
 let drawNextFrame: FrameRequestCallback | undefined;
 let matrix = REST;
+let pageWidth = SCREEN.width;
+// The computed width of a control that takes no room on the page; null while it takes some.
+let noBoxWidth: string | null = null;
 let backgroundColor = "rgb(139, 92, 246)";
 
 beforeEach(() => {
   drawNextFrame = undefined;
   matrix = REST;
+  pageWidth = SCREEN.width;
+  noBoxWidth = null;
   backgroundColor = "rgb(139, 92, 246)";
   vi.spyOn(performance, "now").mockReturnValue(START_MS);
   vi.stubGlobal("window", { devicePixelRatio: 1 });
   vi.stubGlobal("getComputedStyle", () => ({
     borderTopLeftRadius: "24px",
-    width: `${String(BUTTON.width)}px`,
+    width: noBoxWidth ?? `${String(BUTTON.width)}px`,
     height: `${String(BUTTON.height)}px`,
     transform: "",
     backgroundColor,
@@ -48,7 +55,13 @@ beforeEach(() => {
       return matrix;
     }),
   );
-  vi.stubGlobal("document", { documentElement: { clientWidth: 1280 } });
+  vi.stubGlobal("document", {
+    documentElement: {
+      get clientWidth() {
+        return pageWidth;
+      },
+    },
+  });
   vi.stubGlobal("cancelAnimationFrame", vi.fn());
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
     drawNextFrame = callback;
@@ -87,11 +100,14 @@ function createTarget() {
     return { cancel };
   });
   const target = {
-    isConnected: true,
+    get isConnected() {
+      return noBoxWidth !== "";
+    },
+    getClientRects: () => (noBoxWidth === null ? [readBox()] : []),
     getBoundingClientRect: readBox,
     animate,
   };
-  return { target, element: target as unknown as Element, animate, cancels };
+  return { element: target as unknown as Element, animate, cancels };
 }
 
 function createEngine() {
@@ -196,19 +212,54 @@ describe("createReactionEngine", () => {
     expect(top).toBeCloseTo(box.y);
   });
 
-  it("spec 011, AC-7: a control that left the page keeps its last place and its last shape", () => {
+  it.each([
+    { reason: "left the page", width: "" },
+    { reason: "is hidden", width: "auto" },
+  ])(
+    "spec 011, AC-7: a control that $reason keeps its last place and its last shape",
+    ({ width }) => {
+      const { engine, paints } = createEngine();
+      matrix = MOVED;
+      engine.play(createTarget().element, COMPLETE);
+      drawNextFrame?.(START_MS + MIDDLE_MS);
+      const before = paints.at(-1);
+
+      noBoxWidth = width;
+      matrix = REST;
+      drawNextFrame?.(START_MS + 2 * MIDDLE_MS);
+
+      expect(before?.points.length).toBeGreaterThan(0);
+      expect(paints.at(-1)).toEqual(before);
+    },
+  );
+
+  it("spec 011, AC-7: between two drawings, only the control is erased again, where it is now", () => {
     const { engine, paints } = createEngine();
-    const { target, element } = createTarget();
-    matrix = MOVED;
-    engine.play(element, COMPLETE);
+    engine.play(createTarget().element, COMPLETE);
     drawNextFrame?.(START_MS + MIDDLE_MS);
-    const before = paints.at(-1);
+    const drawn = paints.length;
+    vi.mocked(drawShapes).mockClear();
 
-    target.isConnected = false;
-    matrix = REST;
-    drawNextFrame?.(START_MS + 2 * MIDDLE_MS);
+    matrix = MOVED;
+    drawNextFrame?.(START_MS + MIDDLE_MS + FRAME_MS);
 
-    expect(paints.at(-1)).toEqual(before);
+    expect(drawShapes).not.toHaveBeenCalled();
+    const [erased, ...others] = paints.slice(drawn);
+    expect(others).toEqual([]);
+    expect(erased?.globalCompositeOperation).toBe("destination-out");
+    expect(erased?.x).toBeCloseTo(BUTTON.x + BUTTON.width / 2 + MOVED.e);
+  });
+
+  it("spec 011, AC-7: near the right edge, the next step runs half of the free space, for 0.62 s", () => {
+    pageWidth = BUTTON.x + BUTTON.width + 6;
+    const { engine } = createEngine();
+    const { element, animate } = createTarget();
+
+    engine.play(element, { kind: "next", word: "WHOOSH!" });
+
+    const [frames, durationMs] = animate.mock.calls[0] ?? [];
+    expect(frames?.[0]?.transform).toMatch(/^translateX\(3\.000px\)/);
+    expect(durationMs).toBe(620);
   });
 
   it("spec 011, AC-3: a new reaction of the control stops the movement before it", () => {

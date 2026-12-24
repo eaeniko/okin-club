@@ -28,7 +28,7 @@ const HITS: Record<Exclude<ReactionKind, "land">, Hit> = {
   undo: { leanDeg: 9, growth: -0.1 },
   next: { leanDeg: -22, growth: 0.05, runPx: 22 },
 };
-// So a wide control, or one of many lines, stays on a phone.
+// So a wide control, or one of many lines, stays on a phone. The lean is measured before the growth, which adds to it.
 const LIMITS = { growthPx: 21, leanPx: 10 };
 const SPRING = {
   steps: 36,

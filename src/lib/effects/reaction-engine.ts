@@ -115,6 +115,25 @@ function isFlashing({ kind, bornMs, flashTones }: Shot, nowMs: number) {
   return flashTones !== null && nowMs - bornMs < FLASH_MS[kind];
 }
 
+// A button that left the page, or that is hidden, has no box: it keeps its last place and its last movement.
+function followControl(shot: Shot) {
+  if (shot.target.getClientRects().length === 0) return;
+  const { rest, matrix } = readControlPlace(shot.target);
+  shot.button = rest;
+  shot.matrix = matrix;
+}
+
+// The control moves with every frame of the screen, and the drawing does not: between two drawings, only the paint that the
+// control reached is taken away.
+function clearControls(canvas: HTMLCanvasElement, shots: readonly Shot[]) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  for (const shot of shots) {
+    followControl(shot);
+    eraseButton(ctx, shot, shot.matrix);
+  }
+}
+
 function paint(
   canvas: HTMLCanvasElement,
   shots: readonly Shot[],
@@ -124,12 +143,7 @@ function paint(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const scenes = shots.map((shot) => {
-    // A button that left the page keeps its last place and its last movement.
-    if (shot.target.isConnected) {
-      const { rest, matrix } = readControlPlace(shot.target);
-      shot.button = rest;
-      shot.matrix = matrix;
-    }
+    followControl(shot);
     shot.isWhite = isFlashing(shot, nowMs);
     const { button, cornerRadius, isWhite, flashTones } = shot;
     const tones = isWhite && flashTones ? flashTones : shot.tones;
@@ -215,6 +229,7 @@ export function createReactionEngine(
     if (shots.some((shot) => shot.isWhite && !isFlashing(shot, nowMs)))
       clock.reset();
     if (clock.isDue(nowMs)) paint(canvas, shots, nowMs);
+    else clearControls(canvas, shots);
     frame = requestAnimationFrame(drawFrame);
   }
 

@@ -186,7 +186,11 @@ const SHAPES: Record<
   land: drawGroundDust,
 };
 
-function atButton(ctx: Canvas, { button }: ShapeScene, draw: () => void) {
+function atButton(
+  ctx: Canvas,
+  { button }: Pick<ShapeScene, "button">,
+  draw: () => void,
+) {
   ctx.save();
   ctx.translate(button.x + button.width / 2, button.y + button.height / 2);
   ctx.lineJoin = "round";
@@ -208,7 +212,11 @@ export function drawShapes(
 
 // The canvas is over the page: with the shape of the button erased, the drawing looks like it comes from behind. The matrix
 // is the movement the button has at that moment.
-export function eraseButton(ctx: Canvas, scene: ShapeScene, matrix: DOMMatrix) {
+export function eraseButton(
+  ctx: Canvas,
+  scene: Pick<ShapeScene, "button" | "cornerRadius">,
+  matrix: DOMMatrix,
+) {
   const { button, cornerRadius } = scene;
   const { width, height } = button;
   atButton(ctx, scene, () => {

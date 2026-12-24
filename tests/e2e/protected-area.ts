@@ -10,6 +10,9 @@ type Drawing = Readonly<{
   onControl: number;
 }>;
 type Frame = Readonly<{
+  ageMs: number;
+  // As in a drawing: between two of them the control goes on moving.
+  onControl: number;
   color: string;
   background: string;
   isLeaning: boolean;
@@ -29,7 +32,7 @@ type RecordOptions = Readonly<{
   act?: () => Promise<void>;
 }>;
 
-// Looks at every drawing of a reaction, from the click until the canvas is empty again. The protected area is the
+// Looks at every drawing of a reaction, and at every frame of the screen, from the click until the canvas is empty again. The protected area is the
 // control at rest, a grid of points, each one taken to where the control has it at that moment: the box of a control
 // that leans is larger than the control.
 export async function recordReaction(
@@ -132,6 +135,8 @@ export async function recordReaction(
       const lookAtFrame = () => {
         const styles = getComputedStyle(control);
         frames.push({
+          ageMs: performance.now() - start,
+          onControl: canvas.width > 0 ? countOnControl(readPixels()) : 0,
           color: styles.color,
           background: styles.backgroundColor,
           isLeaning: new DOMMatrix(styles.transform).c !== 0,
@@ -144,6 +149,10 @@ export async function recordReaction(
         let ageMs = 0;
         do {
           await new Promise(requestAnimationFrame);
+          // The code that draws may run after this one in the same frame.
+          await new Promise((resolve) => {
+            setTimeout(resolve);
+          });
           if (start === 0) continue;
           ageMs = performance.now() - start;
           lookAtFrame();

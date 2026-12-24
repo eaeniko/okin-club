@@ -4,8 +4,6 @@ import { REACTION_LIVES_MS, type ReactionKind } from "./reaction-kinds";
 
 const KINDS = Object.keys(REACTION_LIVES_MS) as ReactionKind[];
 const MOVING_KINDS = KINDS.filter((kind) => kind !== "land");
-const FLASHING_KINDS: ReactionKind[] = ["complete", "unlock"];
-const LONGEST_FLASH_MS = 150;
 const BUTTON = { width: 100, height: 48, right: 600 };
 // As the owner approved them, in degrees.
 const FIRST_LEANS = [
@@ -98,12 +96,13 @@ describe("controlFrames", () => {
   });
 });
 
-describe("FLASH_MS", () => {
-  test.each(KINDS)(
-    "spec 011, AC-4: only the two larger reactions flash, for a moment: %s",
-    (kind) => {
-      expect(FLASH_MS[kind]).toBeLessThanOrEqual(LONGEST_FLASH_MS);
-      expect(FLASH_MS[kind] > 0).toBe(FLASHING_KINDS.includes(kind));
-    },
-  );
+it("spec 011, AC-4: only the two larger reactions flash, and for 0.15 s at most", () => {
+  expect(FLASH_MS).toEqual({
+    complete: 90,
+    unlock: 150,
+    save: 0,
+    next: 0,
+    undo: 0,
+    land: 0,
+  });
 });
