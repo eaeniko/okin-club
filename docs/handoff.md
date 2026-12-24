@@ -13,14 +13,14 @@ a permission or a rule change.
 - **#28, #30 and #31 are merged too** (documents only, 2026-12-23).
 - **Spec 009 is merged** (#32, 2026-12-23): after the apps the landing has no boxes, and its sections move with the scroll.
 - **Spec 010 is merged and live** (#33, 2026-12-24): an opening with one app at a time, the five Okis together, a rain at the end.
-- **Spec 011 and its plan are approved (2026-12-24). Tasks 1 (approved by the owner) to 7 are done** (`specs/011-landing-refinement/`, branch `feat/011-landing-refinement`, not pushed):
+- **Spec 011 and its plan are approved (2026-12-24). Tasks 1 (approved by the owner) to 8 are done** (`specs/011-landing-refinement/`, branch `feat/011-landing-refinement`, not pushed):
   reactions with a brush and smoke, ten drawings with volume that also show on a phone, and a rain that waits for the end of the scroll. The owner
   picked all three on a private page that holds the whole code of the prototype, the discarded styles included. No code of the site yet.
 - **The three openings the owner compared** stay on a private page, as a reference (P-075).
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-078 in `docs/pending.md`.
+- **The open items are written down:** P-059 to P-081 in `docs/pending.md`.
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).

@@ -177,24 +177,24 @@ No code of the site. **The owner looks before Task 2 starts.**
 ### Task 8: the rain waits (AC-13 to AC-16)
 - **Files:** `floor-watch.ts` (new), `rain-motion.ts`, `rain-scene.tsx`, `rain-row.tsx`, `rain.tsx`, `tests/e2e/okis-together.spec.ts`, `tests/e2e/rain-start.spec.ts` (new).
 - **Produces:** `watchFloor(floor: Element, onStill: () => void): () => void` (floor on the screen and 250 ms without a scroll; once); `startRain(pit: HTMLElement): Readonly<{ pour: () => void; stop: () => void }>`.
-- [ ] Decisions the code follows:
+- [x] Decisions the code follows:
   - The five Okis are written once, in `RainRow`, with `.rain-body[data-stands-up]`, and stay in the page the whole time. Their places are CSS: center at `50% + (place - 2) * min(19.5%, 1.5 * size)`, and a size of at most 16.5% of the width, so that the five fit side by side from 320 px up, with `place` from a class (`[--place:3]`),
     as the policy refuses `style`. `RainScene` has only what falls. The movement of an Oki is a shift from its CSS place, and `stop` takes it away.
   - Nothing moves before the first `pour`. `pour` puts the things above the pit again and makes the Okis hop from where they are, one after the other (260 ms, then 90 ms apart).
   - "Make it rain again" calls `pour` at once; before the code is here, it loads it and then pours, without waiting.
-- [ ] Failing e2e:
+- [x] Failing e2e:
   - With 60% of the place of the rain on the screen for 1.5 s: every thing is still above the pit, no Oki has a `transform`. At the end of the page: they fall.
   - A scroll every 100 ms for 1 s with the floor on the screen: nothing yet; 250 ms after the last one, it starts.
   - The five elements kept before the start are the five after it, and in its first 100 ms none is more than 20 px from its place (AC-14).
   - The button with the floor out of the screen starts it. The button pressed again: more than ten things above the pile, and the same five Okis.
   - At 844 x 390 it starts. From 390 x 780 to 780 x 390, waiting and in the middle of the rain, all the Okis are inside the pit.
   - With the file of the rain refused, five Okis stand; with it back, the button makes it rain. In Simple, in Paused and without JavaScript, five Okis stand.
-- [ ] Code; correct `okis-together.spec.ts` where it took "five falling Okis" for "the code is here". Pass in the three engines. Commit `feat(landing): the rain waits for the end of the scroll`.
+- [x] Code; correct `okis-together.spec.ts` where it took "five falling Okis" for "the code is here". Pass in the three engines. Commit `feat(landing): the rain waits for the end of the scroll`.
 
 ### Task 9: weight, documents and review (AC-8, AC-17)
-- [ ] `weight.spec.ts`: the HTML of `/` and of `/pt`, compressed with gzip, is at most 45 KB. CLS from the top to the end of the page is under 0.1 (the observer of `opening.spec.ts`).
-- [ ] Axe on the landing and on the five demos, both languages (`accessibility.spec.ts`), and 320 px and 200% zoom.
-- [ ] `DESIGN.md`: Motion (sizes, times, brush, tones with a dark line), Colors (the tones inside a drawing), Layout (things on the window below 90rem), the table of tokens, two learned corrections, all as in "Decisions" of the spec. The correction of spec 010 "round shapes, one layer" says it was replaced.
+- [x] `weight.spec.ts`: the HTML of `/` and of `/pt`, compressed with gzip, is at most 45 KB. CLS from the top to the end of the page is under 0.1 (the observer of `opening.spec.ts`).
+- [x] Axe on the landing and on the five demos, both languages (`accessibility.spec.ts`), and 320 px and 200% zoom.
+- [x] `DESIGN.md`: Motion (sizes, times, brush, tones with a dark line), Colors (the tones inside a drawing), Layout (things on the window below 90rem), the table of tokens, two learned corrections, all as in "Decisions" of the spec. The correction of spec 010 "round shapes, one layer" says it was replaced.
 - [ ] `docs/system/effects.md` and `site.md`; `docs/architecture.md` (tree: `public/drawings/`); `specs/README.md`: done; `docs/pending.md`: P-077 leaves; journal; handoff.
 - [ ] Reviewers `quality-reviewer` and `front-ux-reviewer`, one at a time; their findings fixed or written down.
 
