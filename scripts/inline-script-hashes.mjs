@@ -62,6 +62,23 @@ export function inlineScriptHashes(pages) {
 }
 
 /**
+ * The hashes each address needs. The scripts of the error pages (a null address) are in every list,
+ * because an error can answer at any address.
+ * @param {{ name: string, html: string, address: string | null }[]} pages
+ * @param {string[]} addresses
+ * @returns {{ anyAddress: string[], byPage: Record<string, string[]> }}
+ */
+export function scriptHashesByAddress(pages, addresses) {
+  const hashesFor = (/** @type {string | null} */ wanted) =>
+    inlineScriptHashes(pages.filter(({ address }) => address === null || address === wanted));
+
+  return {
+    anyAddress: hashesFor(null),
+    byPage: Object.fromEntries(addresses.map((address) => [address, hashesFor(address)])),
+  };
+}
+
+/**
  * What is different between the scripts the policy allows and the scripts of the final pages.
  * @param {string[]} allowedHashes
  * @param {string[]} publishedHashes

@@ -18,12 +18,16 @@ const PAGES = {
   "/pt/roadmap": '<html lang="pt-BR">',
   "/_not-found": "<html>",
 };
+// 17 characters of "script-src 'self'", and 54 for each hash and the space before it.
+const [SCRIPT_SRC_LENGTH, HASH_LENGTH] = [17, 54];
+// Every page also lists the scripts of the four error pages.
+const [ERROR_SCRIPTS, PAGE_SCRIPTS] = [4, 5];
 // Where `next build` writes a page: by itself, and when the host sets NEXT_ADAPTER_PATH (Vercel).
 const LAYOUTS = { plain: "app", adapter: "route-cache/APP_PAGE/0a1b/$" };
 
 type FakeBuild = Readonly<{
   layout?: keyof typeof LAYOUTS;
-  // Code of the fake: what the page data and the policy are.
+  // Code of the fake: the page data of a `route`, and the policy of a `source` from its `scriptHashes`.
   pageData?: string;
   scriptSources?: string;
   pages?: Record<string, string>;
@@ -44,19 +48,25 @@ function buildSite({
   writeFileSync(
     path.join(site, NEXT_COMMAND),
     `const { mkdirSync, readFileSync, writeFileSync } = require("node:fs");
-     const { scriptHashes } = JSON.parse(readFileSync(".site-build.json", "utf8"));
+     const lists = JSON.parse(readFileSync(".site-build.json", "utf8")).scriptHashes;
      const folder = ".next/server/${LAYOUTS[layout]}";
      for (const language of ["en", "pt"]) mkdirSync(folder + "/" + language, { recursive: true });
+     mkdirSync(".next/server/pages", { recursive: true });
      const pages = ${JSON.stringify(pages)};
-     const script = "<script>self.__next_f.push(" + JSON.stringify([1, String(${pageData})]) + ")</script>";
+     const script = (route) =>
+       "<script>self.__next_f.push(" + JSON.stringify([1, route + String(${pageData})]) + ")</script>";
      for (const [route, html] of Object.entries(pages))
        if (!${JSON.stringify(lost)}.includes(route))
-         writeFileSync(folder + route + ".html", html + script);
+         writeFileSync(folder + route + ".html", html + script(route));
+     for (const file of [folder + "/_global-error", ".next/server/pages/404", ".next/server/pages/500"])
+       writeFileSync(file + ".html", "<html>" + script(file));
      const routes = Object.fromEntries(Object.keys(pages).map((route) => [route, { dataRoute: route + ".rsc" }]));
      routes["/robots.txt"] = { dataRoute: null };
      writeFileSync(".next/prerender-manifest.json", JSON.stringify({ routes }));
-     const value = "script-src " + ${scriptSources}.join(" ");
-     const headers = [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value }] }];
+     const headers = [["/:path*", lists.anyAddress], ...Object.entries(lists.byPage)].map(([source, scriptHashes]) => ({
+       source,
+       headers: [{ key: "Content-Security-Policy", value: "script-src " + ${scriptSources}.join(" ") }],
+     }));
      writeFileSync(".next/routes-manifest.json", JSON.stringify({ headers }));`,
   );
   return spawnSync(process.execPath, ["scripts/build-site.mjs"], {
@@ -84,7 +94,9 @@ describe("build-site.mjs", () => {
 
       expect(stderr).toBe("");
       expect(status).toBe(0);
-      expect(stdout).toContain("1 inline scripts allowed by hash");
+      expect(stdout).toContain(
+        `Content Security Policy of /pt: ${String(PAGE_SCRIPTS)} inline scripts`,
+      );
     },
   );
 
@@ -130,6 +142,68 @@ describe("build-site.mjs", () => {
       expect(withoutFile.stderr).toContain(`No file found for ${route}`);
     },
   );
+
+  it("spec 013, AC-4: the build names the address whose scripts change between the two passes", () => {
+    const { status, stderr } = buildSite({
+      pageData: 'route === "/pt" ? process.hrtime.bigint() : "text"',
+    });
+
+    expect(status).toBe(1);
+    expect(stderr).toContain("The inline scripts changed");
+    expect(stderr).toContain("/pt: {");
+  });
+
+  it("spec 013, AC-4: the build stops when the home page ships the list of the Portuguese one", () => {
+    const { status, stderr } = buildSite({
+      scriptSources:
+        '["\'self\'", ...(source === "/" ? lists.byPage["/pt"] : scriptHashes)]',
+    });
+
+    expect(status).toBe(1);
+    expect(stderr).toContain("The policy of / is wrong");
+    expect(stderr).toContain("missing: 'sha256-");
+    expect(stderr).toContain("not expected: 'sha256-");
+  });
+
+  it("spec 013, AC-4: the build stops when the policy of an address is too long", () => {
+    const manyScripts = Array.from(
+      { length: 200 },
+      (_, index) =>
+        `<script>self.__next_f.push([1,"${String(index)}"])</script>`,
+    );
+    const { status, stderr } = buildSite({
+      pages: { ...PAGES, "/pt": PAGES["/pt"] + manyScripts.join("") },
+    });
+
+    expect(status).toBe(1);
+    expect(stderr).toContain("The policy of /pt is wrong");
+    expect(stderr).toContain("too long");
+  });
+
+  it("spec 013, AC-5: the build stops on a page nobody gave an address", () => {
+    const { status, stderr } = buildSite({
+      pages: { ...PAGES, "/en/about": PAGES["/en"] },
+    });
+
+    expect(status).toBe(1);
+    expect(stderr).toContain(
+      "/en/about has no address in scripts/built-pages.mjs.",
+    );
+  });
+
+  it("spec 013, AC-7: the build prints how many scripts and characters each address has", () => {
+    const { stdout } = buildSite();
+
+    const lineOf = (address: string, scripts: number) =>
+      `Content Security Policy of ${address}: ${String(scripts)} inline scripts, ${String(SCRIPT_SRC_LENGTH + scripts * HASH_LENGTH)} of 8000 characters.`;
+    expect(stdout.trim().split("\n")).toEqual([
+      lineOf("/", PAGE_SCRIPTS),
+      lineOf("/pt", PAGE_SCRIPTS),
+      lineOf("/roadmap", PAGE_SCRIPTS),
+      lineOf("/pt/roadmap", PAGE_SCRIPTS),
+      lineOf("any other address", ERROR_SCRIPTS),
+    ]);
+  });
 
   it("AC-23: the build stops when a page is in the wrong language", () => {
     const { status, stderr } = buildSite({

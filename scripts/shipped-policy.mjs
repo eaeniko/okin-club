@@ -1,19 +1,22 @@
 import { compareScriptHashes } from "./inline-script-hashes.mjs";
 
-// About 4,300 characters in December 2026. Next.js cuts the data of a page into scripts of about 4 KB, so
-// the list grows with the text, and it goes with every page. Many servers and proxies refuse a header over
-// 8 KB: past the ceiling, shorten the list instead of raising the number.
+// For the policy of one address; the build prints the size of each. Next.js cuts the data of a page into
+// scripts of about 4 KB, so the list grows with the text of the page. Many servers and proxies refuse a
+// header over 8 KB: past the ceiling, shorten the list instead of raising the number.
 export const MAX_POLICY_LENGTH = 8000;
 const ANY_PATH = "/:path*";
+const PLAIN_PATH = /^\/[\w/-]*$/;
 const POLICY_HEADER = "content-security-policy";
 
 /**
- * Next.js ignores letter case here. next.config.ts writes only "<folder>/:path*": any other form stops the
- * build, because guessing which addresses it covers could approve the wrong policy.
+ * Next.js ignores letter case here. next.config.ts writes only "<folder>/:path*" and exact addresses: any
+ * other form stops the build, because guessing which addresses it covers could approve the wrong policy.
  * @param {string} source
  * @param {string} address
  */
 function coversAddress(source, address) {
+  if (PLAIN_PATH.test(source)) return address.toLowerCase() === source.toLowerCase();
+
   const folder = source.slice(0, -ANY_PATH.length).toLowerCase();
   if (!source.endsWith(ANY_PATH) || folder.includes(":"))
     throw new Error(`Header rule with an address this check does not know: ${source}`);

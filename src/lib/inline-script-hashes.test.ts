@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   compareScriptHashes,
   inlineScriptHashes,
+  scriptHashesByAddress,
 } from "../../scripts/inline-script-hashes.mjs";
 
 const PAGE_NAME = "server/app/en.html";
@@ -87,6 +88,38 @@ describe("inlineScriptHashes", () => {
     expect(() => inlineScriptHashes([page(inline(code))])).toThrow(
       new Error(`Unknown inline script in ${PAGE_NAME}: ${code.slice(0, 80)}`),
     );
+  });
+});
+
+describe("scriptHashesByAddress", () => {
+  const [homeData, roadmapData, errorData] = ["home", "roadmap", "error"].map(
+    (text) => inline(`self.__next_f.push([1,"${text}"])`),
+  ) as [string, string, string];
+  const pages = [
+    { ...page(inline(QUEUE_START), homeData), address: "/" },
+    { ...page(inline(QUEUE_START), roadmapData), address: "/roadmap" },
+    { ...page(inline(QUEUE_START), errorData), address: null },
+  ];
+  const lists = scriptHashesByAddress(pages, ["/", "/roadmap", "/pt"]);
+
+  it("spec 013, AC-1: a page has its own scripts and the error page's, once and in order, never another page's", () => {
+    expect(lists.byPage["/"]).toEqual(
+      inlineScriptHashes([page(inline(QUEUE_START), homeData, errorData)]),
+    );
+    expect(lists.byPage["/roadmap"]).toEqual(
+      inlineScriptHashes([page(inline(QUEUE_START), roadmapData, errorData)]),
+    );
+  });
+
+  it("spec 013, AC-2: any other address has only the error page's scripts", () => {
+    expect(lists.anyAddress).toEqual(
+      inlineScriptHashes([page(inline(QUEUE_START), errorData)]),
+    );
+  });
+
+  it("spec 013, AC-1: an address with no page is listed with only the error page's scripts", () => {
+    expect(Object.keys(lists.byPage)).toEqual(["/", "/roadmap", "/pt"]);
+    expect(lists.byPage["/pt"]).toEqual(lists.anyAddress);
   });
 });
 
