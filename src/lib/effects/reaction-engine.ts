@@ -28,7 +28,7 @@ type Shot = DrawnReaction &
 
 const SECOND_MS = 1000;
 // The first drawing already shows something: the answer to a click is felt at once.
-const HEAD_START_S = 0.06;
+const HEAD_START_S = 0.04;
 // More pixels than this cost time on a phone and nobody sees them.
 const MAX_PIXEL_RATIO = 2;
 
