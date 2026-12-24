@@ -11,6 +11,9 @@ const SCRIPTS = [
   "shipped-policy.mjs",
 ];
 const NEXT_COMMAND = "node_modules/next/dist/bin/next";
+// What the fake "next build" writes. It reads this file because Semgrep, in the CI, takes a value
+// pasted into code that has a script tag for an injection.
+const FAKE_DATA = "fake-build.json";
 const PAGES = {
   "/en": '<html lang="en">',
   "/pt": '<html lang="pt-BR">',
@@ -59,37 +62,44 @@ function buildSite({
   pagesFolder = ["404", "500"],
   extraRules = [],
 }: FakeBuild = {}) {
-  const staticRoutes = Object.keys(pages).map((route) => [
-    route,
-    { srcRoute: sourceRoute(route), dataRoute: `${route}.rsc` },
-  ]);
   const appRoutes = [...Object.keys(PAGES).map(sourceRoute), ...dynamicPages];
-  const appPaths = appRoutes.map((route) => [
-    `${route === "/" ? "" : route}/page`,
-    route,
-  ]);
+  const fakeData = {
+    pages,
+    lost,
+    pagesFolder,
+    extraRules,
+    routes: Object.fromEntries(
+      Object.keys(pages).map((route) => [
+        route,
+        { srcRoute: sourceRoute(route), dataRoute: `${route}.rsc` },
+      ]),
+    ),
+    appPaths: Object.fromEntries(
+      appRoutes.map((route) => [`${route === "/" ? "" : route}/page`, route]),
+    ),
+  };
+  writeFileSync(path.join(site, FAKE_DATA), JSON.stringify(fakeData));
   writeFileSync(
     path.join(site, NEXT_COMMAND),
     `const { mkdirSync, readFileSync, writeFileSync } = require("node:fs");
+     const { pages, lost, pagesFolder, extraRules, routes, appPaths } = JSON.parse(readFileSync("${FAKE_DATA}", "utf8"));
      const lists = JSON.parse(readFileSync(".site-build.json", "utf8")).scriptHashes;
      const folder = ".next/server/${LAYOUTS[layout]}";
      for (const language of ["en", "pt"]) mkdirSync(folder + "/" + language, { recursive: true });
      mkdirSync(".next/server/pages", { recursive: true });
-     const pages = ${JSON.stringify(pages)};
      const script = (route) =>
        "<script>self.__next_f.push(" + JSON.stringify([1, route + String(${pageData})]) + ")</script>";
      for (const [route, html] of Object.entries(pages))
-       if (!${JSON.stringify(lost)}.includes(route))
+       if (!lost.includes(route))
          writeFileSync(folder + route + ".html", html + script(route));
-     for (const file of [folder + "/_global-error", ...${JSON.stringify(pagesFolder)}.map((name) => ".next/server/pages/" + name)])
+     for (const file of [folder + "/_global-error", ...pagesFolder.map((name) => ".next/server/pages/" + name)])
        writeFileSync(file + ".html", "<html>" + script(file));
-     const routes = ${JSON.stringify(Object.fromEntries(staticRoutes))};
      routes["/robots.txt"] = { srcRoute: "/robots.txt", dataRoute: null };
-     const appPaths = { ...${JSON.stringify(Object.fromEntries(appPaths))}, "/api/route": "/api" };
+     appPaths["/api/route"] = "/api";
      writeFileSync(".next/app-path-routes-manifest.json", JSON.stringify(appPaths));
      writeFileSync(".next/prerender-manifest.json", JSON.stringify({ routes }));
      const rules = [["/:path*", lists.anyAddress], ...Object.entries(lists.byPage), ["/_next/static/:path*", []]];
-     for (const source of ${JSON.stringify(extraRules)}) rules.push([source, []]);
+     for (const source of extraRules) rules.push([source, []]);
      const headers = rules.map(([source, scriptHashes]) => ({
        source,
        headers: [{ key: "Content-Security-Policy", value: "script-src " + ${scriptSources}.join(" ") }],
