@@ -11,7 +11,7 @@ const LANDINGS = [
 const WINDOW = ".scroll-window";
 const THINGS = ".window-object";
 const SCREEN_HEIGHT = 900;
-const NARROW_WIDTHS = [195, 320, 360, 390, 768, 1024, 1280, 1439];
+const NARROW_WIDTHS = [195, 320, 360, 383, 384, 390, 768, 1024, 1280, 1439];
 const WIDE_WIDTH = 1440;
 const PHONE = { width: 390, height: SCREEN_HEIGHT };
 // From here up there is room for the second thing.
@@ -23,6 +23,8 @@ const DEEPEST_ON_WINDOW_PX = 6;
 const LARGEST_AIR_PX = 2;
 const ROUNDING_PX = 0.05;
 const SCROLL_STEP = 90;
+// The second thing is smaller, so it enters the screen later: that alone is a scroll of about 28 px.
+const SECOND_LANDS_AFTER_PX = 60;
 
 // The things of every app at rest, each app with its window at the top of the screen, where every motion is over.
 const readThings = (page: Page) =>
@@ -51,6 +53,17 @@ const readThings = (page: Page) =>
         one.left < other.right &&
         one.bottom > other.top &&
         one.top < other.bottom;
+
+      const joinBoxes = (one: DOMRect, other: DOMRect) => {
+        const left = Math.min(one.left, other.left);
+        const top = Math.min(one.top, other.top);
+        return new DOMRect(
+          left,
+          top,
+          Math.max(one.right, other.right) - left,
+          Math.max(one.bottom, other.bottom) - top,
+        );
+      };
 
       const readLines = (root: Element) => {
         const lines: { name: string; box: DOMRect }[] = [];
@@ -109,6 +122,7 @@ const readThings = (page: Page) =>
             const box = thing.getBoundingClientRect();
             const drawing = thing.querySelector("use");
             const painted = drawing?.getBoundingClientRect() ?? box;
+            const whole = joinBoxes(box, painted);
             return {
               drawing: drawing?.getAttribute("href"),
               height: box.height,
@@ -116,13 +130,13 @@ const readThings = (page: Page) =>
               onWindow: box.bottom - edge.top,
               paintedOnWindow: painted.bottom - edge.top,
               touched: obstacles
-                .filter((obstacle) => doBoxesTouch(box, obstacle.box))
+                .filter((obstacle) => doBoxesTouch(whole, obstacle.box))
                 .map(({ name }) => name),
               isInSection:
-                box.left >= own.left &&
-                box.right <= own.right &&
-                box.top >= own.top &&
-                box.bottom <= own.bottom,
+                whole.left >= own.left &&
+                whole.right <= own.right &&
+                whole.top >= own.top &&
+                whole.bottom <= own.bottom,
             };
           }),
         };
@@ -151,6 +165,32 @@ const readPlaces = async (page: Page) =>
     ]),
   );
 
+function expectOnTheWindows(
+  { apps, extraWidth }: Awaited<ReturnType<typeof readThings>>,
+  width: number,
+) {
+  expect(apps.map(({ app }) => app)).toEqual(APPS);
+  expect(extraWidth, `the page at ${String(width)} px`).toBe(0);
+  for (const { app, things, tryLines, hits } of apps) {
+    const place = `${app} at ${String(width)} px`;
+    const shown = [`#drawing-${app}-0`, `#drawing-${app}-1`];
+    expect(
+      things.map(({ drawing }) => drawing),
+      place,
+    ).toEqual(width < TWO_THINGS_FROM ? shown.slice(0, 1) : shown);
+    if (width >= ONE_LINE_FROM) expect(tryLines, place).toBe(1);
+    expect(hits, place).toBe(0);
+    for (const thing of things) {
+      expect(thing.touched, place).toEqual([]);
+      expect(thing.isInSection, place).toBe(true);
+      expect(thing.onWindow, place).toBeLessThanOrEqual(
+        DEEPEST_ON_WINDOW_PX + ROUNDING_PX,
+      );
+      expect(thing.paintedOnWindow, place).toBeGreaterThan(-LARGEST_AIR_PX);
+    }
+  }
+}
+
 for (const { address } of LANDINGS) {
   test(
     `spec 011, AC-10: on ${address} the things stand on the window and cover nothing`,
@@ -159,30 +199,7 @@ for (const { address } of LANDINGS) {
       await page.goto(address);
       for (const width of NARROW_WIDTHS) {
         await page.setViewportSize({ width, height: SCREEN_HEIGHT });
-        const { apps, extraWidth } = await readThings(page);
-
-        expect(apps.map(({ app }) => app)).toEqual(APPS);
-        expect(extraWidth, `the page at ${String(width)} px`).toBe(0);
-        for (const { app, things, tryLines, hits } of apps) {
-          const place = `${app} at ${String(width)} px`;
-          const shown = [`#drawing-${app}-0`, `#drawing-${app}-1`];
-          expect(
-            things.map(({ drawing }) => drawing),
-            place,
-          ).toEqual(width < TWO_THINGS_FROM ? shown.slice(0, 1) : shown);
-          if (width >= ONE_LINE_FROM) expect(tryLines, place).toBe(1);
-          expect(hits, place).toBe(0);
-          for (const thing of things) {
-            expect(thing.touched, place).toEqual([]);
-            expect(thing.isInSection, place).toBe(true);
-            expect(thing.onWindow, place).toBeLessThanOrEqual(
-              DEEPEST_ON_WINDOW_PX + ROUNDING_PX,
-            );
-            expect(thing.paintedOnWindow, place).toBeGreaterThan(
-              -LARGEST_AIR_PX,
-            );
-          }
-        }
+        expectOnTheWindows(await readThings(page), width);
       }
     },
   );
@@ -199,8 +216,40 @@ for (const { address } of LANDINGS) {
     await expect(page.locator(".side-object:visible")).toHaveCount(
       2 * APPS.length,
     );
+    // The margin is the room of the things: without them it would be an empty strip.
+    for (const windowLink of await page.locator(WINDOW).all())
+      await expect(windowLink).toHaveCSS("margin-top", "0px");
   });
 }
+
+for (const width of [320, 390])
+  test(`spec 011, AC-10: at ${String(width)} px the things cover no address beside the button`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: SCREEN_HEIGHT });
+    await page.goto("/pt");
+    // Before it, React would take out what it did not write.
+    await expect(page.locator(":root")).toHaveAttribute("data-effects-ready");
+    // No app has an address yet: this is the link of app-section.tsx, in its place.
+    await page
+      .locator(`section:has(${WINDOW}) .press`)
+      .evaluateAll((buttons) => {
+        for (const button of buttons) {
+          const link = document.createElement("a");
+          const app = String(button.closest("section")?.id);
+          link.href = `https://${app}.okin.club`;
+          link.textContent = `${app}.okin.club`;
+          link.className =
+            "inline-flex min-h-11 items-center font-medium underline underline-offset-4";
+          button.after(link);
+        }
+      });
+
+    expectOnTheWindows(await readThings(page), width);
+    await expect(page.locator(`section:has(${WINDOW}) .press + a`)).toHaveCount(
+      APPS.length,
+    );
+  });
 
 test("spec 011, AC-10: where the button fits beside the things, no strip is left empty", async ({
   page,
@@ -214,21 +263,32 @@ test("spec 011, AC-10: where the button fits beside the things, no strip is left
     expect(belowTry, app).toBeLessThan(things[0]?.height ?? 0);
 });
 
-test("spec 011, AC-11: in Anime a thing comes from above, never fades and lands with a squash", async ({
+test("spec 011, AC-11: in Anime the things come from above, one after the other, never fade and land with a squash", async ({
   page,
 }) => {
   await page.setViewportSize(PHONE);
   await page.goto("/");
 
-  const steps = await page
+  const falls = await page
     .locator(`#forum ${THINGS}`)
-    .first()
-    .evaluate(async (thing) => {
-      // Its place without the motion: the box around it, which has no height, is at the top of the window.
+    .evaluateAll(async (things) => {
+      // Their place without the motion: the box around them, which has no height, is at the top of the window.
       const pageTop =
-        Number(thing.closest("a")?.offsetTop) +
-        Number(thing.closest("section")?.offsetTop);
-      const found = [];
+        Number(things[0]?.closest("a")?.offsetTop) +
+        Number(things[0]?.closest("section")?.offsetTop);
+      const readStep = (thing: Element) => {
+        const { translate, scale, opacity } = getComputedStyle(thing);
+        const [, down = "0"] = translate.split(" ");
+        const [across = "1", up = across] = scale.split(" ");
+        return {
+          scrolled: window.scrollY,
+          down: Number.parseFloat(down),
+          across: Number.parseFloat(across),
+          up: Number.parseFloat(up),
+          opacity,
+        };
+      };
+      const found = things.map((): ReturnType<typeof readStep>[] => []);
       const STEP_PX = 10;
       for (
         let top = pageTop - window.innerHeight * 1.2;
@@ -238,24 +298,27 @@ test("spec 011, AC-11: in Anime a thing comes from above, never fades and lands 
         window.scrollTo(0, top);
         await new Promise(requestAnimationFrame);
         await new Promise(requestAnimationFrame);
-        const { translate, scale, opacity } = getComputedStyle(thing);
-        const [, down = "0"] = translate.split(" ");
-        const [across = "1", up = across] = scale.split(" ");
-        found.push({
-          down: Number.parseFloat(down),
-          across: Number.parseFloat(across),
-          up: Number.parseFloat(up),
-          opacity,
-        });
+        for (const [order, thing] of things.entries())
+          found[order]?.push(readStep(thing));
       }
       return found;
     });
 
-  expect(steps[0]?.down).toBeLessThan(-80);
-  expect(new Set(steps.map(({ opacity }) => opacity))).toEqual(new Set(["1"]));
-  const squashed = steps.filter(({ across, up }) => across > 1.05 && up < 0.9);
-  expect(squashed.length).toBeGreaterThan(0);
-  for (const { down } of squashed) expect(Math.abs(down)).toBeLessThan(1);
+  expect(falls).toHaveLength(2);
+  const landings = falls.map((steps) => {
+    expect(steps[0]?.down).toBeLessThan(-80);
+    expect(new Set(steps.map(({ opacity }) => opacity))).toEqual(
+      new Set(["1"]),
+    );
+    const squashed = steps.filter(
+      ({ across, up }) => across > 1.05 && up < 0.9,
+    );
+    expect(squashed.length).toBeGreaterThan(0);
+    for (const { down } of squashed) expect(Math.abs(down)).toBeLessThan(1);
+    return steps.find(({ down }) => Math.abs(down) < 1)?.scrolled;
+  });
+  const [first = Number.NaN, second = Number.NaN] = landings;
+  expect(second - first).toBeGreaterThan(SECOND_LANDS_AFTER_PX);
 });
 
 for (const { address } of LANDINGS)
@@ -303,21 +366,20 @@ for (const mode of ["Simple", "Paused"])
     expect(await readPlaces(page)).toEqual(inAnime);
   });
 
-test.describe("with reduced motion", () => {
-  test.use({ contextOptions: { reducedMotion: "reduce" } });
+test("spec 011, AC-11: with reduced motion the things only stand there, in the same place", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  await page.goto("/");
+  const inAnime = await readPlaces(page);
 
-  test("spec 011, AC-11: with reduced motion the things only stand there", async ({
-    page,
-  }) => {
-    await page.setViewportSize(PHONE);
-    await page.goto("/");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
 
-    const things = page.locator(THINGS);
-    await expect(things).toHaveCount(2 * APPS.length);
-    for (const thing of await things.all())
-      await expect(thing).toHaveCSS("animation-name", "none");
-    expect(await readPlaces(page)).toHaveLength(2 * APPS.length);
-  });
+  for (const thing of await page.locator(THINGS).all())
+    await expect(thing).toHaveCSS("animation-name", "none");
+  expect(inAnime).toHaveLength(2 * APPS.length);
+  expect(await readPlaces(page)).toEqual(inAnime);
 });
 
 for (const { address, linkText } of LANDINGS)
