@@ -64,23 +64,25 @@ function drawLabel(
   time: number,
 ) {
   const { kind, word, gain, button, style } = shot;
-  const gainSize = gain === undefined ? null : measureGain(ctx, gain, style);
+  const label =
+    gain === undefined ? null : { gain, size: measureGain(ctx, gain, style) };
   const moment = {
     ...style,
     time,
     life: REACTION_LIVES_MS[kind] / SECOND_MS,
     isMuted: kind === "undo",
   };
-  if (kind === "save" || word === null) {
-    if (gain === undefined || gainSize === null) return;
+  if (word === null) {
+    if (label === null) return;
     // Without a word, the gain takes its place.
     const { word: place } = placeReaction({
       button,
       screen,
-      word: gainSize,
+      word: label.size,
       gain: null,
     });
-    drawGain(ctx, gain, { ...gainSize, x: place.x, y: place.y }, moment);
+    const { x, y } = place;
+    drawGain(ctx, label.gain, { ...label.size, x, y }, moment);
     return;
   }
   const shape = measureWord(ctx, kind, word, style);
@@ -88,12 +90,11 @@ function drawLabel(
     button,
     screen,
     word: shape.box,
-    gain: gainSize,
+    gain: label?.size ?? null,
   });
   const wordPlace = { ...placed.word, scale: placed.wordScale };
   drawWord(ctx, shape, wordPlace, moment);
-  if (gain !== undefined && placed.gain)
-    drawGain(ctx, gain, placed.gain, moment);
+  if (label && placed.gain) drawGain(ctx, label.gain, placed.gain, moment);
 }
 
 // Follows the size of the window; giving the canvas a size also cleans it.

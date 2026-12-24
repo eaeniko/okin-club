@@ -166,7 +166,7 @@ function findRing(fills: readonly Fill[]) {
   );
 }
 
-// Of the paint of the app or white, and with nothing else of those colors in the list given.
+// A drop has the color of the app or is white. The stroke and the smoke may have them too: leave those out of the list.
 function findDrops(fills: readonly Fill[]) {
   return fills.filter(({ color }) => [TONES.base, TONES.paper].includes(color));
 }
@@ -303,12 +303,12 @@ describe("spec 011, AC-1: the parts of each reaction", () => {
 
   it("spec 011, AC-1: undo takes back a stroke that was all around the control", () => {
     const [whole] = readFills("undo", FIRST_DRAWING_S);
-    const [left] = readFills("undo", 0.25);
+    const [remaining] = readFills("undo", 0.25);
 
     expect(whole).toMatchObject({ color: TONES.grayShade, corners: 4 });
-    expect(left?.color).toBe(TONES.grayShade);
-    expect(left?.corners).toBeLessThan(4);
-    expect(left?.right).toBeLessThan(button.x + button.width / 2);
+    expect(remaining?.color).toBe(TONES.grayShade);
+    expect(remaining?.corners).toBeLessThan(4);
+    expect(remaining?.right).toBeLessThan(button.x + button.width / 2);
   });
 
   it("spec 011, AC-1: undo leaves four drops that run down and three puffs", () => {

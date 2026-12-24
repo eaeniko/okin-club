@@ -206,6 +206,7 @@ for (const demo of DEMOS) {
       REACTION_LIVES_MS[demo.kind] - LEAVE_MS,
     );
     const early = paints.filter(({ ageMs }) => ageMs < fullUntilMs);
+    expect(early.length).toBeGreaterThan(0);
     expect(Math.min(...early.map(({ all }) => all))).toBeGreaterThan(500);
     expect(lifeMs).toBeLessThan(GONE_BY_MS);
   });

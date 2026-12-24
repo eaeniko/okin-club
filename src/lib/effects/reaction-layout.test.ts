@@ -24,6 +24,7 @@ const GAINS = [
 const PLACES = [0, 0.5, 1];
 // Below this the word would be too small to read.
 const SMALLEST_SCALE = 0.4;
+const READABLE_SCALE = 0.8;
 
 function doTouch(first: Rect, second: Rect) {
   return (
@@ -90,13 +91,14 @@ describe("placeReaction", () => {
         height: BUTTON_HEIGHT,
       };
 
-      const { word } = placeReaction({
+      const { word, wordScale } = placeReaction({
         button,
         screen,
         word: { width: 330, height: 90 },
         gain: null,
       });
 
+      expect(wordScale).toBeGreaterThanOrEqual(READABLE_SCALE);
       expect(word.x).toBeGreaterThanOrEqual(0);
       expect(word.y).toBeGreaterThanOrEqual(0);
       expect(word.x + word.width).toBeLessThanOrEqual(screen.width);

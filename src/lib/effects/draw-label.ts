@@ -9,9 +9,9 @@ export type LabelStyle = Readonly<{
   textFont: string;
 }>;
 
-// Something small has no word (spec 011, AC-1).
-type WordKind = Exclude<ReactionKind, "save">;
-const WORD_SIZES_PX: Record<WordKind, number> = {
+const WORD_SIZES_PX: Record<ReactionKind, number> = {
+  // Something small has no word (spec 011, AC-1).
+  save: 0,
   complete: 43,
   unlock: 67,
   next: 36,
@@ -58,7 +58,7 @@ type WordShape = Readonly<{
 
 export function measureWord(
   ctx: Canvas,
-  kind: WordKind,
+  kind: ReactionKind,
   word: string,
   { brandFont }: LabelStyle,
 ): WordShape {
