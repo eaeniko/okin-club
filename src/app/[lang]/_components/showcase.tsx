@@ -6,6 +6,7 @@ import { SkillsShowcase } from "@/features/demos/skills/skills-showcase";
 import { TrackerShowcase } from "@/features/demos/tracker/tracker-showcase";
 import type { AppId } from "@/lib/app-ids";
 import type { Locale } from "@/lib/locales";
+import { WindowObjects } from "./window-objects";
 
 const PICTURES: Record<AppId, ComponentType<Readonly<{ locale: Locale }>>> = {
   skills: SkillsShowcase,
@@ -23,13 +24,14 @@ type ShowcaseProps = Readonly<{
 }>;
 
 // A still picture of the app, drawn in HTML, inside one link: a screen reader hears only the link.
+// The margin above it is the room of the things on its edge.
 export function Showcase({ app, appName, linkText, locale }: ShowcaseProps) {
   const Picture = PICTURES[app];
 
   return (
     <a
       href={`#try-${app}`}
-      className="group/showcase scroll-window lift block min-w-0 flex-1 rounded-3xl border border-border bg-background transition-colors hover:border-product"
+      className="group/showcase scroll-window lift relative block min-w-0 flex-1 rounded-3xl border border-border bg-background transition-colors hover:border-product lg:mt-16 min-[90rem]:mt-0"
     >
       <div aria-hidden="true">
         <div className="flex items-center gap-1.5 border-b border-border px-4 py-3">
@@ -47,6 +49,7 @@ export function Showcase({ app, appName, linkText, locale }: ShowcaseProps) {
           {linkText}
         </span>
       </span>
+      <WindowObjects app={app} />
     </a>
   );
 }

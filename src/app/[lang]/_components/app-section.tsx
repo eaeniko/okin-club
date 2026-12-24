@@ -53,6 +53,9 @@ export function AppSection({ product, locale, texts }: AppSectionProps) {
               {new URL(href).host}
             </a>
           )}
+          {/* The room of the things on the window, minus the space between this row and it. Where it does not fit beside
+              the button, it goes to a line of its own and takes the window down. */}
+          <span className="h-15 w-23 min-[24rem]:w-34 lg:hidden" />
         </div>
       </div>
       <Showcase
