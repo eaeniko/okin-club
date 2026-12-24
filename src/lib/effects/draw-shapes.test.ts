@@ -25,6 +25,7 @@ const SCENE: ShapeScene = {
   screen: { width: 800, height: 600 },
   tones: TONES,
   seed: 7,
+  things: [],
 };
 const PHONE = { width: 390, height: 844 };
 const CONTROLS: { control: string; scene: ShapeScene }[] = [

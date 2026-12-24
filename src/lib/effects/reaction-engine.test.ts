@@ -110,14 +110,14 @@ function createTarget() {
   return { element: target as unknown as Element, animate, cancels };
 }
 
-function createEngine() {
+function createEngine(things: readonly HTMLImageElement[] = []) {
   const { ctx, paints } = createCanvasStandIn();
   const canvas = {
     clientWidth: SCREEN.width,
     clientHeight: SCREEN.height,
     getContext: () => ctx,
   } as unknown as HTMLCanvasElement;
-  return { engine: createReactionEngine(canvas), ctx, paints };
+  return { engine: createReactionEngine(canvas, things), ctx, paints };
 }
 
 // Plays a reaction of the button and gives what is painted in the middle of its life.
@@ -171,6 +171,17 @@ describe("createReactionEngine", () => {
       gray: "--color-drawing-line",
       grayShade: "--color-brand-outline",
     });
+  });
+
+  it("spec 011, AC-6: the shapes get the things of the app", () => {
+    const things = [{ naturalWidth: 0 } as HTMLImageElement];
+    const { engine } = createEngine(things);
+    engine.play(createTarget().element, { kind: "unlock", word: "TA-DA!" });
+    drawNextFrame?.(START_MS + MIDDLE_MS);
+
+    const [, , scene] = vi.mocked(drawShapes).mock.lastCall ?? [];
+
+    expect(scene?.things).toBe(things);
   });
 
   it("spec 011, AC-7: the control is erased after the word and the gain, so neither covers it", () => {

@@ -22,6 +22,7 @@ type Paint = Pick<DrawingState, "globalAlpha" | "globalCompositeOperation"> &
     call: string;
     color: string;
     text?: string;
+    picture?: CanvasImageSource;
     // What the edge of the shape reaches, on the screen. None inside a clip: that only paints over another shape.
     points: readonly Point[];
   }>;
@@ -41,6 +42,7 @@ type RoundRect = [
   height: number,
   radius: number,
 ];
+type PicturePlace = [left: number, top: number, width: number, height: number];
 type Transform = [
   rightX: number,
   rightY: number,
@@ -229,6 +231,18 @@ class CanvasStandIn {
 
   strokeText(text: string) {
     this.record("strokeText", this.strokeStyle, { text });
+  }
+
+  drawImage(
+    picture: CanvasImageSource,
+    ...[left, top, width, height]: PicturePlace
+  ) {
+    const path = new PathStandIn();
+    path.moveTo(left, top);
+    path.lineTo(left + width, top);
+    path.lineTo(left + width, top + height);
+    path.lineTo(left, top + height);
+    this.record("drawImage", "", { picture, points: this.readPoints(path) });
   }
 
   private move(next: Partial<Matrix>) {

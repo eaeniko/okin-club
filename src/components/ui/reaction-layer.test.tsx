@@ -20,11 +20,14 @@ const EFFECTS_TEXTS = {
   simple: "Simple",
   paused: "Paused",
 };
-const { play, stop } = vi.hoisted(() => ({ play: vi.fn(), stop: vi.fn() }));
+const { play, stop, createEngine } = vi.hoisted(() => {
+  const engine = { play: vi.fn(), stop: vi.fn() };
+  return { ...engine, createEngine: vi.fn(() => engine) };
+});
 
 // jsdom has no canvas: the drawing itself is tested in the browser (tests/e2e/reactions.spec.ts).
 vi.mock("@/lib/effects/reaction-engine", () => ({
-  createReactionEngine: () => ({ play, stop }),
+  createReactionEngine: createEngine,
 }));
 
 function ActionButton({ kind }: Readonly<{ kind: ReactionKind }>) {
@@ -55,7 +58,7 @@ function renderLayer(
   render(
     <>
       <EffectsControl texts={EFFECTS_TEXTS} />
-      <ReactionLayer locale={locale}>
+      <ReactionLayer app="lit" locale={locale}>
         <ActionButton kind={kind} />
       </ReactionLayer>
     </>,
@@ -127,6 +130,23 @@ describe("ReactionLayer", () => {
       { kind: "complete", word: "POW!", gain: "+20 XP" },
     );
     expect(screen.queryByText("+20 XP")).toBeNull();
+  });
+
+  it("spec 011, AC-6: the drawing gets the two things of its app, asked for once", () => {
+    renderLayer("anime");
+
+    clickAction();
+    clickAction();
+
+    expect(createEngine).toHaveBeenCalledOnce();
+    expect(createEngine).toHaveBeenCalledWith(expect.any(HTMLCanvasElement), [
+      expect.objectContaining({
+        src: expect.stringMatching(/\/drawings\/lit-0\.svg$/) as string,
+      }),
+      expect.objectContaining({
+        src: expect.stringMatching(/\/drawings\/lit-1\.svg$/) as string,
+      }),
+    ]);
   });
 
   it.each<{ kind: ReactionKind; en: string; pt: string }>([
@@ -214,7 +234,7 @@ describe("ReactionLayer", () => {
       );
     }
     render(
-      <ReactionLayer locale="en">
+      <ReactionLayer app="lit" locale="en">
         <ActionButton kind="complete" />
         <Landing />
       </ReactionLayer>,

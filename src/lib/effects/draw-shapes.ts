@@ -10,6 +10,7 @@ import {
 import { drawRunningDrops, drawSpray } from "./draw-drops";
 import { drawGroundDust, drawStartDust } from "./draw-dust";
 import { drawClouds, drawSavePuff, drawUndoPuffs } from "./draw-smoke";
+import { drawThings } from "./draw-things";
 import type { ReactionKind } from "./reaction-kinds";
 import { easeOut, progress } from "./reaction-timing";
 import type { Canvas, ShapeScene } from "./shape-primitives";
@@ -115,6 +116,7 @@ function drawUnlock(ctx: Canvas, scene: ShapeScene, time: number) {
     light: scene.tones.base,
   });
   drawBurst(ctx, scene, time, UNLOCK);
+  drawThings(ctx, scene, time);
 }
 
 const NEXT = {

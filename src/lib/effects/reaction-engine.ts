@@ -145,6 +145,7 @@ function paint(
   canvas: HTMLCanvasElement,
   shots: readonly Shot[],
   nowMs: number,
+  things: ShapeScene["things"],
 ) {
   const screen = resetCanvas(canvas);
   const ctx = canvas.getContext("2d");
@@ -160,6 +161,7 @@ function paint(
       tones,
       screen,
       seed: shot.seed,
+      things,
     };
     const time = HEAD_START_S + Math.max(0, nowMs - shot.bornMs) / SECOND_MS;
     return { shot, scene, time };
@@ -210,6 +212,7 @@ export type ReactionEngine = Readonly<{
 
 export function createReactionEngine(
   canvas: HTMLCanvasElement,
+  things: ShapeScene["things"],
 ): ReactionEngine {
   let shots: Shot[] = [];
   let frame = 0;
@@ -235,7 +238,7 @@ export function createReactionEngine(
     // The white does not wait for the next drawing to leave: it would last longer than a flash may.
     if (shots.some((shot) => shot.isWhite && !isFlashing(shot, nowMs)))
       clock.reset();
-    if (clock.isDue(nowMs)) paint(canvas, shots, nowMs);
+    if (clock.isDue(nowMs)) paint(canvas, shots, nowMs, things);
     else clearControls(canvas, shots);
     frame = requestAnimationFrame(drawFrame);
   }

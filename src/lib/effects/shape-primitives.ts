@@ -33,6 +33,8 @@ export type ShapeScene = Readonly<{
   screen: Size;
   tones: ReactionTones;
   seed: number;
+  // The pictures of the app's own things. One that did not arrive has no size.
+  things: readonly HTMLImageElement[];
 }>;
 
 export type Canvas = CanvasRenderingContext2D;
