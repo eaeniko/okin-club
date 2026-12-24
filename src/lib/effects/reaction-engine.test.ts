@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCanvasStandIn } from "./canvas-stand-in";
 import { measureGain } from "./draw-label";
+import { drawShapes } from "./draw-shapes";
 import { createReactionEngine } from "./reaction-engine";
 import { placeReaction } from "./reaction-layout";
 
@@ -77,6 +78,19 @@ describe("createReactionEngine", () => {
     expect(texts.map(({ text }) => text)).toEqual([GAIN]);
     expect(texts[0]?.x).toBeCloseTo(place.x + place.width / 2);
     expect(texts[0]?.y).toBeCloseTo(place.y + place.height / 2);
+  });
+
+  it("spec 011, AC-1: the shapes get the tones of the control's own colors", () => {
+    paintReaction({ kind: "undo", word: "POOF!" });
+
+    const [, , scene] = vi.mocked(drawShapes).mock.lastCall ?? [];
+
+    expect(scene?.tones).toMatchObject({
+      ink: "--color-background",
+      base: "--color-product",
+      gray: "--color-drawing-line",
+      grayShade: "--color-brand-outline",
+    });
   });
 
   it("spec 011, AC-7: the control is erased after the word and the gain, so neither covers it", () => {

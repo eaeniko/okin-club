@@ -9,7 +9,8 @@ import { createDrawingClock } from "./drawing-clock";
 import { drawShapes, eraseButton } from "./draw-shapes";
 import { REACTION_LIVES_MS, type ReactionKind } from "./reaction-kinds";
 import { placeReaction, type Rect, type Size } from "./reaction-layout";
-import type { ShapeScene } from "./shape-primitives";
+import { createTones } from "./reaction-tones";
+import type { ReactionTones, ShapeScene } from "./shape-primitives";
 
 type DrawnReaction = Readonly<{
   kind: ReactionKind;
@@ -24,6 +25,7 @@ type Shot = DrawnReaction &
     seed: number;
     cornerRadius: number;
     style: LabelStyle;
+    tones: ReactionTones;
   }> & { button: Rect };
 
 const SECOND_MS = 1000;
@@ -43,6 +45,7 @@ function readStyle(target: Element): LabelStyle {
       product: read("--color-product"),
       gain: read("--color-ring"),
       outline: read("--color-brand-outline"),
+      drawingLine: read("--color-drawing-line"),
     },
     brandFont: read("--font-unbounded"),
     textFont: read("--font-fredoka"),
@@ -114,12 +117,11 @@ function paint(
   const scenes = shots.map((shot) => {
     // A button that left the page keeps its last place.
     if (shot.target.isConnected) shot.button = readRect(shot.target);
-    const { button, cornerRadius, style } = shot;
-    const { colors } = style;
+    const { button, cornerRadius, tones } = shot;
     const scene: ShapeScene = {
       button,
       cornerRadius,
-      colors,
+      tones,
       screen,
       seed: shot.seed,
     };
@@ -142,13 +144,15 @@ function createShot(
   const radius = Number.parseFloat(
     getComputedStyle(target).borderTopLeftRadius,
   );
+  const style = readStyle(target);
   return {
     ...reaction,
     target,
     button,
     seed,
     bornMs: performance.now(),
-    style: readStyle(target),
+    style,
+    tones: createTones(style.colors),
     cornerRadius: Math.min(radius, button.width / 2, button.height / 2),
   };
 }

@@ -31,8 +31,12 @@
   --breakpoint-scene: 47.5rem;
 }
 
-/* Static: motion.css and scroll-motion.css read it too, and Tailwind would drop a value that no class uses. */
+/* Static: motion.css, scroll-motion.css and the canvas of the reactions read these, and Tailwind would drop a value that
+   no class uses. */
 @theme static {
+  /* The gray of what is taken back (src/lib/effects/reaction-tones.ts). */
+  --color-drawing-line: #a39bc8;
+
   /* A spring: past the target once, by 6%, and back to it. */
   --ease-spring: linear(
     0,

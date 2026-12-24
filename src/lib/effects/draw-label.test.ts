@@ -19,6 +19,7 @@ const STYLE: LabelStyle = {
     product: "product",
     gain: "gain",
     outline: "outline",
+    drawingLine: "drawing-line",
   },
   brandFont: "brand",
   textFont: "text",
@@ -34,13 +35,13 @@ function readWordScales(moment: Moment) {
   const { ctx, paints } = createCanvasStandIn();
   const shape = measureWord(ctx, "complete", "POW!", STYLE);
   drawWord(ctx, shape, { ...PLACE, scale: 1 }, { ...STYLE, ...moment });
-  return paints.map(({ scale }) => scale);
+  return paints.flatMap(({ scaleX, scaleY }) => [scaleX, scaleY]);
 }
 
 function readGainScales(moment: Moment) {
   const { ctx, paints } = createCanvasStandIn();
   drawGain(ctx, "+20 XP", PLACE, { ...STYLE, ...moment });
-  return paints.map(({ scale }) => scale);
+  return paints.flatMap(({ scaleX, scaleY }) => [scaleX, scaleY]);
 }
 
 describe("wordScale", () => {

@@ -7,6 +7,23 @@ export type ReactionColors = Readonly<{
   product: string;
   gain: string;
   outline: string;
+  drawingLine: string;
+}>;
+
+// The colors of the paint: each shape has a light tone, a dark one and a line of ink.
+export type ReactionTones = Readonly<{
+  ink: string;
+  base: string;
+  light: string;
+  deep: string;
+  stroke: string;
+  paper: string;
+  smoke: string;
+  smokeShade: string;
+  smokeFold: string;
+  gray: string;
+  grayShade: string;
+  grayFold: string;
 }>;
 
 // Every shape is drawn around the center of the button, in CSS pixels. Times in seconds.
@@ -14,7 +31,7 @@ export type ShapeScene = Readonly<{
   button: Rect;
   cornerRadius: number;
   screen: Size;
-  colors: ReactionColors;
+  tones: ReactionTones;
   seed: number;
 }>;
 
@@ -22,7 +39,8 @@ export type Canvas = CanvasRenderingContext2D;
 export type Point = Readonly<{ x: number; y: number }>;
 
 export const FULL_TURN = Math.PI * 2;
-export const THIN_INK_WIDTH = 6;
+// How far the line of ink goes out of a shape.
+export const INK_WIDTH = 2.4;
 
 // Always the same for the same reaction, so a shape does not jump from one drawing to the next.
 const NOISE = { seed: 12.9898, index: 78.233, stretch: 43758.5453 };
@@ -32,36 +50,23 @@ export function noise(seed: number, index: number) {
   return value - Math.floor(value);
 }
 
-// A point at a distance from the edge of the button, so a shape keeps its size around a wide one.
-export function pointAround(
-  { button }: ShapeScene,
-  angle: number,
-  distance: number,
-): Point {
-  return {
-    x: Math.cos(angle) * (button.width / 2 + distance),
-    y: Math.sin(angle) * (button.height / 2 + distance),
-  };
-}
-
 export function fillCircle(ctx: Canvas, { x, y }: Point, radius: number) {
   ctx.beginPath();
   ctx.arc(x, y, Math.max(0, radius), 0, FULL_TURN);
   ctx.fill();
 }
 
-// Fades what is drawn so far as one picture: faded one by one, the shapes would show through each other.
-export function fadeDrawing(ctx: Canvas, { screen }: ShapeScene, fade: number) {
-  if (fade <= 0) return;
-  ctx.save();
-  ctx.globalCompositeOperation = "destination-out";
-  ctx.globalAlpha = fade;
-  // From the button, wherever it is, this reaches every corner of the screen.
-  ctx.fillRect(
-    -screen.width,
-    -screen.height,
-    2 * screen.width,
-    2 * screen.height,
-  );
-  ctx.restore();
+type Inked = Readonly<{ color: string; ink: string; line?: number }>;
+
+// The ink goes first, under the paint: half of it shows, around the shape.
+export function fillInked(
+  ctx: Canvas,
+  path: Path2D,
+  { color, ink, line = INK_WIDTH }: Inked,
+) {
+  ctx.lineWidth = line * 2;
+  ctx.strokeStyle = ink;
+  ctx.stroke(path);
+  ctx.fillStyle = color;
+  ctx.fill(path);
 }
