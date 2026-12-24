@@ -178,7 +178,7 @@ No code of the site. **The owner looks before Task 2 starts.**
 - **Files:** `floor-watch.ts` (new), `rain-motion.ts`, `rain-scene.tsx`, `rain-row.tsx`, `rain.tsx`, `tests/e2e/okis-together.spec.ts`, `tests/e2e/rain-start.spec.ts` (new).
 - **Produces:** `watchFloor(floor: Element, onStill: () => void): () => void` (floor on the screen and 250 ms without a scroll; once); `startRain(pit: HTMLElement): Readonly<{ pour: () => void; stop: () => void }>`.
 - [ ] Decisions the code follows:
-  - The five Okis are written once, in `RainRow`, with `.rain-body[data-stands-up]`, and stay in the page the whole time. Their places are CSS: center at `50% + (place - 2) * min(20%, 1.5 * size)`, with `place` from a class (`[--place:3]`),
+  - The five Okis are written once, in `RainRow`, with `.rain-body[data-stands-up]`, and stay in the page the whole time. Their places are CSS: center at `50% + (place - 2) * min(19.5%, 1.5 * size)`, and a size of at most 17% of the width, so that the five fit side by side from 320 px up, with `place` from a class (`[--place:3]`),
     as the policy refuses `style`. `RainScene` has only what falls. The movement of an Oki is a shift from its CSS place, and `stop` takes it away.
   - Nothing moves before the first `pour`. `pour` puts the things above the pit again and makes the Okis hop from where they are, one after the other (260 ms, then 90 ms apart).
   - "Make it rain again" calls `pour` at once; before the code is here, it loads it and then pours, without waiting.
