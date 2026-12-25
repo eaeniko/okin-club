@@ -138,6 +138,40 @@ test(
   },
 );
 
+// The text of the button takes two lines before the rest in the first one, and after it in the second.
+const NARROW_PHONES = [
+  { address: "/#try-lit", width: 360, tab: "Hero" },
+  { address: "/pt#try-lit", width: 320, tab: "Herói" },
+];
+const REST_BUTTON = /rest day|folga/i;
+
+for (const { address, width, tab } of NARROW_PHONES)
+  test(`spec 004, AC-10: on ${address} at ${String(width)} px, a rest keeps the height of its card, so nothing under it moves`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(address);
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    await dialog.getByRole("tab", { name: tab }).click();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const button = dialog.getByRole("button", { name: REST_BUTTON });
+    // The height in the layout: the button leans for a moment, and that moves nothing else.
+    const readCardHeight = () =>
+      button.evaluate((element) => {
+        const card = element.closest("section");
+        if (!card) throw new Error("No card");
+        return card.offsetHeight;
+      });
+    const before = await readCardHeight();
+
+    await button.click();
+
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(await readCardHeight()).toBe(before);
+  });
+
 test("AC-10, AC-21: Tracker, with the keyboard: one word finds the book, the game and the series, and saving fills the shelf", async ({
   page,
 }) => {

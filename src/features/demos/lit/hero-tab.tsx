@@ -99,8 +99,8 @@ export function HeroTab({ locale, state, onAct }: LitTabProps) {
             {readOkiLine({ locale, state })}
           </p>
           {isRestOffered ? (
-            // The room of a button of two lines, which the first text needs on a narrow phone.
-            <div className="min-h-12">
+            // The room of a button of two lines and its border: on a narrow phone, only one of its two texts needs both lines.
+            <div className="min-h-12.5">
               <ActionButton
                 label={
                   today === "rest"

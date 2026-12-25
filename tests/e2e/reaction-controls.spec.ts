@@ -35,8 +35,9 @@ type RealControl = Readonly<{
   prepare?: (page: Page) => Promise<void>;
   // The reaction also changes what is written on it, and so its width.
   hasNewText?: boolean;
-  // A screen where the first of its texts takes two lines and the next one takes one: only the height changes.
-  hasTwoLinesAt?: number;
+  // One of its texts may take two lines and the other one: where that happens depends on how wide the machine draws the letters.
+  // What is around it stays in place all the same (demo-loops.spec.ts).
+  mayTakeTwoLines?: boolean;
 }>;
 
 const TASK = "label > span";
@@ -111,7 +112,7 @@ const CONTROLS: readonly RealControl[] = [
     find: findButton(/rest day/i),
     prepare: openTab("Hero"),
     hasNewText: true,
-    hasTwoLinesAt: 320,
+    mayTakeTwoLines: true,
   },
   {
     name: "the mode that goes down",
@@ -230,7 +231,7 @@ for (const { viewport, details } of SCREENS)
             )
             .toBe("none");
           const after = await readShape(element, controlSelector);
-          if (control.hasTwoLinesAt !== viewport.width)
+          if (!control.mayTakeTwoLines)
             expect(after.box.height).toBe(before.box.height);
           expect(after.box.y).toBe(before.box.y);
           if (!hasNewText) expect(after.box).toEqual(before.box);
