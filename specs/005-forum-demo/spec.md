@@ -122,6 +122,14 @@ reaches only the person's own tab: a huge paste is cut by `maxLength` and AC-12.
 - **Rules (AI):** kindness first; mark spoilers; no spam; no personal info, yours or anyone's (`texts.md`).
 - **The internal screens do not change the address (AI).** Same as the other demos; nothing typed is worth keeping.
 
+## Changes after approval
+Both follow `docs/briefs/forum.md`, which has the owner's words of 2026-12-22 and what was learned from the prototype (2026-12-25, in
+automatic mode; `decisions.md`, D-01 and D-02).
+- **AC-1, AC-3, AC-18:** the feed opens on "Most voted", not on "Newest". The picture on the landing follows it. AC-10 still checks the new
+  topic first in "Newest".
+- **"Errors and edge cases", Esc:** on a post or in a form, Esc goes back to the feed and keeps what was written; on the feed it closes the demo. The
+  browser's Back still closes the whole demo, and a closed demo keeps nothing (AC-19).
+
 ## Open questions
 None. Asked on 2026-12-22 and not answered, so the AI's recommendation stands until the preview: the phone's Back closes
 the whole demo, like the other demos. The sample texts join P-049, item 9.
