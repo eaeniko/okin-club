@@ -49,12 +49,11 @@ const findAdd = (page: Page) =>
 const writeTask = (text: string) => (page: Page) =>
   page.getByRole("textbox").fill(text);
 
-// Until the content of the tab stands still.
-const openTab = (name: string) => async (page: Page) => {
-  await page.getByRole("tab", { name }).click();
-  await page.getByRole("tabpanel", { name }).evaluate((panel) =>
+// Until what just came in stands still.
+const waitForEntrance = (part: Locator) =>
+  part.evaluate((element) =>
     Promise.all(
-      panel
+      element
         .getAnimations({ subtree: true })
         .filter(
           (animation) =>
@@ -64,6 +63,10 @@ const openTab = (name: string) => async (page: Page) => {
         .map(({ finished }) => finished),
     ),
   );
+
+const openTab = (name: string) => async (page: Page) => {
+  await page.getByRole("tab", { name }).click();
+  await waitForEntrance(page.getByRole("tabpanel", { name }));
 };
 
 const SHORT_TASK: RealControl = {
@@ -145,6 +148,8 @@ async function openControl(page: Page, control: RealControl) {
   await page.goto(`/#try-${control.app}`);
   await expect(control.find(page).or(findAdd(page)).first()).toBeVisible();
   await waitForLanding(page);
+  // On a slow machine the first content is still coming in, and its place would be read too soon.
+  await waitForEntrance(page.getByRole("dialog"));
   await control.prepare?.(page);
   const pressed = control.find(page);
   await pressed.scrollIntoViewIfNeeded();
