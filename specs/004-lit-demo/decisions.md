@@ -26,3 +26,26 @@ option already taken. The owner reviews them when possible; every one can still 
 - **Taken:** (b): losing half a sentence for looking at another tab is the kind of thing people do not forgive.
 - **To change:** move the draft back into `task-form.tsx`. Minutes.
 - **Where:** `src/features/demos/lit/lit-demo.tsx`, `task-form.tsx`
+
+## D-04: on a computer, Today has two columns
+- **Would have asked:** the quest and the assistant came in. Below the list, or beside it?
+- **Options:** (a) one column on every screen; (b) the form and the list on the left, the quest and the assistant on the right.
+- **Taken:** (b) from 1024 px up; a phone has one column, with the tasks first. The list stays the main thing, and little needs scrolling
+  on a computer.
+- **To change:** the `lg:grid-cols` class of `today-tab.tsx`. Minutes.
+- **Where:** `src/features/demos/lit/today-tab.tsx`
+
+## D-05: how the group of attributes closes
+- **Would have asked:** the button that names the attribute opens a group with the four. What closes it, and how many can be open?
+- **Options:** (a) it stays open until the button is clicked again; (b) choosing closes it, Esc too, and only one row is open at a time.
+- **Taken:** (b), and the focus goes back to the button. Esc with the group open closes only the group, not the demo. The second click of a
+  double click on an attribute is ignored: the list moves up when the group closes, and it would tick the task that took the place.
+- **To change:** `attribute-picker.tsx` and `task-list.tsx`. Under an hour.
+- **Where:** `src/features/demos/lit/attribute-picker.tsx`, `task-list.tsx`
+
+## D-06: adding both tasks of the assistant shows "+2"
+- **Would have asked:** adding gives no XP. What does the reaction show?
+- **Options:** (a) nothing; (b) "+2", the number of tasks.
+- **Taken:** (b), with the message naming what happened. The button then says that they are on the list, and cannot add them twice.
+- **To change:** the `gain` of `addBoth`. Minutes.
+- **Where:** `src/features/demos/lit/today-tab.tsx`

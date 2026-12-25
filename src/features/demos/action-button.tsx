@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 type ActionButtonProps = Readonly<{
   label: string;
   // Told only to a screen reader, after the label: which of the equal buttons this one is.
-  subject: string;
+  subject?: string;
   // There is nothing more to do: the button stays, so the focus is not lost.
   isOver?: boolean;
   onAct: (button: HTMLButtonElement) => void;
@@ -11,7 +11,7 @@ type ActionButtonProps = Readonly<{
 
 export function ActionButton({
   label,
-  subject,
+  subject = "",
   isOver = false,
   onAct,
 }: ActionButtonProps) {
@@ -41,8 +41,13 @@ export function ActionButton({
         className={shown.changes === 0 ? "inline-block" : "label-enter"}
       >
         {label}
-      </span>{" "}
-      <span className="sr-only">{subject}</span>
+      </span>
+      {subject !== "" && (
+        <>
+          {" "}
+          <span className="sr-only">{subject}</span>
+        </>
+      )}
     </button>
   );
 }

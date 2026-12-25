@@ -63,7 +63,7 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 
 ### Task 6: Today (AC-6, AC-7, AC-8)
 - **Files:** `today-tab.tsx`, `attribute-picker.tsx`, `weekly-quest.tsx`, `planned-assistant.tsx`, each with its test.
-- [ ] Commit: `feat(demos): LIT today, with the quest and the planned assistant`
+- [x] Commit: `feat(demos): LIT today, with the quest and the planned assistant`
 
 ### Task 7: Hero and Achievements (AC-9, AC-10, AC-11)
 - **Files:** `hero-tab.tsx`, `hero-week.tsx`, `achievements-tab.tsx`, each with its test.

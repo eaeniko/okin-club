@@ -274,13 +274,20 @@ describe("LitDemo", () => {
     });
   });
 
-  it("AC-10, AC-15: one tap changes the attribute, and the XP of a completed task goes along", () => {
+  it("spec 004, AC-6, AC-15: another attribute for a task, and the XP of a completed task goes along", () => {
     render(<LitDemo locale="en" />);
     const chip = screen.getByRole("button", {
       name: "Intelligence change the attribute of Read ten pages",
     });
 
     fireEvent.click(chip);
+    fireEvent.click(
+      within(
+        screen.getByRole("group", {
+          name: "Not this one? Pick the right one:",
+        }),
+      ).getByRole("button", { name: "Vigor" }),
+    );
 
     expect(chip.textContent).toContain("Vigor");
     expect(headerText()).toContain("60 / 100 XP");
@@ -291,6 +298,34 @@ describe("LitDemo", () => {
     });
     expect(readAttributeXp("Intelligence")).toBe("40 XP");
     expect(readAttributeXp("Vigor")).toBe("60 XP");
+  });
+});
+
+describe("the planned assistant", () => {
+  it("spec 004, AC-8, AC-15: both tasks enter the list once, in the attribute the same guess gives", () => {
+    render(<LitDemo locale="en" />);
+    const button = screen.getByRole("button", { name: "Add both" });
+
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(taskTexts().slice(0, 3)).toEqual([
+      "Buy fruit",
+      STUDY,
+      "Read ten pages",
+    ]);
+    expect(taskTexts()).toHaveLength(6);
+    expect(
+      screen.getByRole("button", {
+        name: "Vigor change the attribute of Buy fruit",
+      }),
+    ).toBeDefined();
+    expect(react).toHaveBeenCalledExactlyOnceWith(button, {
+      kind: "save",
+      gain: "+2",
+      message:
+        "Two tasks added: Buy fruit (Vigor) and Study English (Intelligence).",
+    });
   });
 });
 
@@ -334,9 +369,20 @@ describe("the screens of LIT", () => {
     write(WATER);
     fireEvent.click(screen.getByRole("radio", { name: "Focus" }));
 
+    fireEvent.click(
+      screen.getByRole("button", { name: /change the attribute of Run/ }),
+    );
+
     goTo("Hero");
     expect(screen.queryByRole("checkbox")).toBeNull();
     goTo("Today");
+
+    // What was only open is closed.
+    expect(
+      screen
+        .getByRole("button", { name: /change the attribute of Run/ })
+        .getAttribute("aria-expanded"),
+    ).toBe("false");
 
     expect(
       screen.getByRole<HTMLInputElement>("checkbox", { name: GYM }).checked,

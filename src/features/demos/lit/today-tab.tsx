@@ -1,8 +1,10 @@
 import type { Reaction } from "@/lib/effects/reaction-kinds";
-import { ATTRIBUTES, type Attribute } from "./guess-attribute";
+import { guessAttribute, type Attribute } from "./guess-attribute";
 import { readEnergy } from "./lit-progress";
 import {
+  addAssistantTasks,
   addTask,
+  hasAssistantTasks,
   readScore,
   setAttribute,
   TASK_XP,
@@ -11,17 +13,16 @@ import {
 } from "./lit-state";
 import type { LitTabProps } from "./lit-tab-props";
 import { LIT_TEXTS } from "./lit-texts";
+import { PlannedAssistant } from "./planned-assistant";
 import { TaskForm, type TaskDraft } from "./task-form";
-import { TaskRow } from "./task-row";
+import { TaskList } from "./task-list";
+import { TODAY_TEXTS } from "./today-texts";
+import { WeeklyQuest } from "./weekly-quest";
 
 const GAINED = `+${String(TASK_XP)} XP`;
 const GIVEN_BACK = `−${String(TASK_XP)} XP`;
 
-// Until the four are offered in a group, one tap picks the following one.
-function followingAttribute(attribute: Attribute): Attribute {
-  const position = ATTRIBUTES.indexOf(attribute) + 1;
-  return ATTRIBUTES[position % ATTRIBUTES.length] ?? attribute;
-}
+const BOTH_ADDED = "+2";
 
 type TodayTabProps = LitTabProps &
   Readonly<{ draft: TaskDraft; onDraft: (draft: TaskDraft) => void }>;
@@ -79,8 +80,11 @@ export function TodayTab({
     });
   }
 
-  function correctAttribute(task: LitTask, chip: HTMLButtonElement) {
-    const chosen = followingAttribute(task.attribute);
+  function chooseAttribute(
+    task: LitTask,
+    chosen: Attribute,
+    chip: HTMLButtonElement,
+  ) {
     const attribute = texts.attributes[chosen];
     changeTasks(chip, setAttribute(tasks, task.id, chosen), {
       kind: "next",
@@ -89,27 +93,41 @@ export function TodayTab({
     });
   }
 
+  function addBoth(
+    [first, second]: readonly [string, string],
+    button: HTMLButtonElement,
+  ) {
+    const nameWithAttribute = (task: string) =>
+      `${task} (${texts.attributes[guessAttribute(task)]})`;
+    changeTasks(button, addAssistantTasks(tasks, [first, second]), {
+      kind: "save",
+      gain: BOTH_ADDED,
+      message: TODAY_TEXTS[locale].assistant.result(
+        nameWithAttribute(first),
+        nameWithAttribute(second),
+      ),
+    });
+  }
+
   return (
-    <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-      <TaskForm locale={locale} draft={draft} onDraft={onDraft} onAdd={add} />
-      <section className="flex min-w-0 flex-col gap-3">
-        <h3 className="text-xl font-semibold">{texts.tasksTitle}</h3>
-        <ul className="flex flex-col gap-2">
-          {tasks.map((task) => (
-            <TaskRow
-              key={task.id}
-              locale={locale}
-              task={task}
-              onToggle={(row) => {
-                toggle(task, row);
-              }}
-              onChangeAttribute={(chip) => {
-                correctAttribute(task, chip);
-              }}
-            />
-          ))}
-        </ul>
-      </section>
+    <div className="grid items-start gap-8 lg:grid-cols-[3fr_2fr] lg:gap-12">
+      <div className="flex min-w-0 flex-col gap-8">
+        <TaskForm locale={locale} draft={draft} onDraft={onDraft} onAdd={add} />
+        <TaskList
+          locale={locale}
+          tasks={tasks}
+          onToggle={toggle}
+          onSetAttribute={chooseAttribute}
+        />
+      </div>
+      <div className="flex min-w-0 flex-col gap-4">
+        <WeeklyQuest locale={locale} tasks={tasks} />
+        <PlannedAssistant
+          locale={locale}
+          isAdded={hasAssistantTasks(tasks)}
+          onAdd={addBoth}
+        />
+      </div>
     </div>
   );
 }

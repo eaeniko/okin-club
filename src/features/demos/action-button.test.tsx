@@ -65,6 +65,12 @@ describe("ActionButton", () => {
     ).toBeDefined();
   });
 
+  it("the only one of its kind needs no subject", () => {
+    render(<ActionButton label="Add both" onAct={ignore} />);
+
+    expect(screen.getByRole("button").textContent).toBe("Add both");
+  });
+
   it("acts on a click, and not when it is over", () => {
     const onAct = vi.fn();
     const view = render(
