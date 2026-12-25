@@ -35,20 +35,35 @@ type RealControl = Readonly<{
   prepare?: (page: Page) => Promise<void>;
   // The reaction also changes what is written on it, and so its width.
   hasNewText?: boolean;
-  // A screen where the longest of its texts takes the control to a line of its own.
-  breaksLineAt?: number;
-  // What is written on it after three clicks: the proof that all of them reached it.
-  textAfterClicks?: string;
+  // A screen where the first of its texts takes two lines and the next one takes one: only the height changes.
+  hasTwoLinesAt?: number;
 }>;
 
 const TASK = "label > span";
 const VOTES = "div";
-const findButton = (name: string) => (page: Page) =>
+const findButton = (name: string | RegExp) => (page: Page) =>
   page.getByRole("button", { name });
 const findAdd = (page: Page) =>
   page.getByRole("button", { name: "Add", exact: true });
 const writeTask = (text: string) => (page: Page) =>
   page.getByRole("textbox").fill(text);
+
+// Until the content of the tab stands still.
+const openTab = (name: string) => async (page: Page) => {
+  await page.getByRole("tab", { name }).click();
+  await page.getByRole("tabpanel", { name }).evaluate((panel) =>
+    Promise.all(
+      panel
+        .getAnimations({ subtree: true })
+        .filter(
+          (animation) =>
+            animation instanceof CSSAnimation &&
+            animation.animationName === "enter",
+        )
+        .map(({ finished }) => finished),
+    ),
+  );
+};
 
 const SHORT_TASK: RealControl = {
   name: "a task with a short name",
@@ -91,20 +106,19 @@ const CONTROLS: readonly RealControl[] = [
       waitForReaction(page, () => SHORT_TASK.find(page).click()),
   },
   {
-    name: "the chip of a task",
+    name: "a rest day",
     app: "lit",
-    find: findButton("change the attribute of Go to the gym"),
+    find: findButton(/rest day/i),
+    prepare: openTab("Hero"),
     hasNewText: true,
-    breaksLineAt: 320,
+    hasTwoLinesAt: 320,
   },
   {
-    // The one above leaves for the next line at the first click: only here do the three clicks reach it at 320 px.
-    name: "the chip that stays under the mouse",
+    name: "the mode that goes down",
     app: "lit",
-    find: findButton("change the attribute of Run 3 km"),
+    find: findButton(/Relaxed$/),
+    prepare: openTab("Mode"),
     hasNewText: true,
-    breaksLineAt: 320,
-    textAfterClicks: "Intelligence",
   },
   VOTE_FOR,
   {
@@ -215,16 +229,42 @@ for (const { viewport, details } of SCREENS)
               { timeout: SETTLED_MS, intervals: [LOOK_EVERY_MS] },
             )
             .toBe("none");
-          if (control.textAfterClicks !== undefined)
-            await expect(pressed).toContainText(control.textAfterClicks);
           const after = await readShape(element, controlSelector);
-          expect(after.box.height).toBe(before.box.height);
-          if (control.breaksLineAt !== viewport.width)
-            expect(after.box.y).toBe(before.box.y);
+          if (control.hasTwoLinesAt !== viewport.width)
+            expect(after.box.height).toBe(before.box.height);
+          expect(after.box.y).toBe(before.box.y);
           if (!hasNewText) expect(after.box).toEqual(before.box);
         },
       );
     }
+
+    test(
+      "spec 004, AC-6, AC-15: the attribute chosen for a task reacts on its button, no drawing covers it and nothing gets wider",
+      details,
+      async ({ page }) => {
+        const pictures = waitForPictures(page, "lit");
+        await page.goto("/#try-lit");
+        const chip = page.getByRole("button", {
+          name: "change the attribute of Go to the gym",
+        });
+        await chip.click();
+        await waitForLanding(page);
+        await pictures;
+        const option = page
+          .getByRole("group", { name: "Not this one? Pick the right one:" })
+          .getByRole("button", { name: "Intelligence" });
+
+        const { drawings, frames } = await recordReaction(chip, {
+          act: () => option.click(),
+        });
+
+        await expect(chip).toContainText("Intelligence");
+        expect(drawings.length).toBeGreaterThan(3);
+        expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
+        expect(frames.filter(({ onControl }) => onControl > 0)).toEqual([]);
+        expect(Math.max(...frames.map(({ overflow }) => overflow))).toBe(0);
+      },
+    );
 
     for (const control of CONTROLS)
       test(`spec 011, AC-3: ${control.name}, pressed and let go outside, goes back with no reaction`, async ({

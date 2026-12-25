@@ -128,6 +128,27 @@ const LEVEL_UPS = [
   },
 ];
 
+// A task of 60 letters with no space, the most that one can have, and what opens in LIT.
+const LONGEST_TASK = "a".repeat(60);
+const LIT_OPENED = [
+  {
+    address: "/",
+    task: LONGEST_TASK,
+    chip: `change the attribute of ${LONGEST_TASK}`,
+    today: "Not this one? Pick the right one:",
+    mode: "Mode",
+    badDay: "What if today goes wrong?",
+  },
+  {
+    address: "/pt",
+    task: LONGEST_TASK,
+    chip: `trocar o atributo de ${LONGEST_TASK}`,
+    today: "Não é esse? Escolha o certo:",
+    mode: "Modo",
+    badDay: "E se hoje der tudo errado?",
+  },
+];
+
 function readFocusedName(focused: Locator) {
   return focused.evaluate((element) => {
     const href = element.getAttribute("href") ?? "";
@@ -229,6 +250,39 @@ async function checkEachScreen(dialog: Locator, check: () => Promise<void>) {
     await dialog.getByRole("button", { name, exact: true }).click();
     await check();
   }
+  const tabs = dialog.getByRole("tab", { selected: false });
+  for (const name of await tabs.allTextContents()) {
+    await dialog.getByRole("tab", { name, exact: true }).click();
+    await check();
+  }
+}
+
+async function checkAxe(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .analyze();
+
+  expect(violations).toEqual([]);
+}
+
+async function checkFit(dialog: Locator, width: number) {
+  const rightmost = await dialog.locator("*").evaluateAll((elements) =>
+    Math.max(
+      ...elements
+        // What is only said has no line to break.
+        .filter((element) => !element.closest("[role=status]"))
+        .map((element) => element.getBoundingClientRect().right),
+    ),
+  );
+  expect(rightmost).toBeLessThanOrEqual(width);
+  expect(await readCutTexts(dialog.locator("*"))).toEqual([]);
+  expect(
+    await readLowTargets(
+      dialog.locator(
+        "button:visible, label:has(input):visible, input[type=text]:visible",
+      ),
+    ),
+  ).toEqual([]);
 }
 
 for (const address of ADDRESSES) {
@@ -396,13 +450,7 @@ test.describe("with a demo open", () => {
       }) => {
         const dialog = await openDemo(page, address, app);
 
-        await checkEachScreen(dialog, async () => {
-          const { violations } = await new AxeBuilder({ page })
-            .withTags(WCAG_TAGS)
-            .analyze();
-
-          expect(violations).toEqual([]);
-        });
+        await checkEachScreen(dialog, () => checkAxe(page));
       });
 
       test(`AC-21: ${app} fits a narrow phone on ${address}, with nothing cut and every button 44 px high`, async ({
@@ -413,30 +461,34 @@ test.describe("with a demo open", () => {
           const dialog = await openDemo(page, address, app);
           await page.evaluate(() => document.fonts.ready);
 
-          await checkEachScreen(dialog, async () => {
-            const rightmost = await dialog
-              .locator("*")
-              .evaluateAll((elements) =>
-                Math.max(
-                  ...elements.map(
-                    (element) => element.getBoundingClientRect().right,
-                  ),
-                ),
-              );
-            expect(rightmost).toBeLessThanOrEqual(width);
-            expect(await readCutTexts(dialog.locator("*"))).toEqual([]);
-            expect(
-              await readLowTargets(
-                dialog.locator(
-                  "button:visible, label:has(input):visible, input[type=text]:visible",
-                ),
-              ),
-            ).toEqual([]);
-          });
+          await checkEachScreen(dialog, () => checkFit(dialog, width));
           await page.goto("about:blank");
         }
       });
     }
+
+  for (const { address, task, chip, today, mode, badDay } of LIT_OPENED)
+    test(`spec 004, AC-3, AC-6, AC-12: LIT on ${address} with all it can open: axe, and it fits a narrow phone`, async ({
+      page,
+    }) => {
+      for (const width of DEMO_WIDTHS) {
+        await page.setViewportSize({ width, height: SCREEN_HEIGHT });
+        const dialog = await openDemo(page, address, "LIT");
+        await page.evaluate(() => document.fonts.ready);
+        await dialog.getByRole("textbox").fill(task);
+        await dialog.getByRole("textbox").press("Enter");
+        await dialog.getByRole("button", { name: chip }).click();
+        await expect(dialog.getByRole("group", { name: today })).toBeVisible();
+        await checkFit(dialog, width);
+        await checkAxe(page);
+
+        await dialog.getByRole("tab", { name: mode }).click();
+        await dialog.getByRole("button", { name: badDay }).click();
+        await checkFit(dialog, width);
+        await checkAxe(page);
+        await page.goto("about:blank");
+      }
+    });
 
   test("AC-21: with the colors of the system, the chosen effect and attribute still stand out", async ({
     page,
@@ -468,6 +520,29 @@ test.describe("with a demo open", () => {
       expect(await readBackground(chosen)).toBe(chosenColor);
       expect(await readBackground(other)).not.toBe(chosenColor);
     }
+  });
+
+  test("spec 004, AC-3: with the colors of the system, the chosen tab and the pressed button still stand out", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const dialog = await openDemo(page, "/", "LIT");
+    const readBackground = (control: Locator) =>
+      control.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const mode = dialog.getByRole("tab", { name: "Mode" });
+
+    await mode.click();
+    expect(await readBackground(mode)).not.toBe(
+      await readBackground(dialog.getByRole("tab", { name: "Hero" })),
+    );
+
+    const badDay = dialog.getByRole("button", {
+      name: "What if today goes wrong?",
+    });
+    const before = await readBackground(badDay);
+    await badDay.click();
+    await page.mouse.move(1, 1);
+    expect(await readBackground(badDay)).not.toBe(before);
   });
 
   test("AC-21: with the colors of the system, the chosen screen still stands out", async ({
@@ -526,7 +601,7 @@ test.describe("with a demo open", () => {
         // A group of radio buttons is one stop.
         const expected = await dialog
           .locator(
-            "button:visible, a:visible, input:not([type=radio]):visible, input:checked[type=radio]",
+            "button:not([tabindex='-1']):visible, [role=tabpanel]:visible, a:visible, input:not([type=radio]):visible, input:checked[type=radio]",
           )
           .count();
         expect(reached.size).toBe(expected);
