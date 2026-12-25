@@ -32,6 +32,7 @@ option already taken. Only the plan exists so far: every change costs a line of 
 - **Where:** `plan.md`
 
 ## Only the owner
+- The six questions about the look, at the top of `plan.md`.
 - The look of the Forum, on its playable page, before task 3.
 - Confirming D-01 and D-02, which change approved criteria.
 - The push, the pull request and the merge.

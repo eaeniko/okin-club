@@ -137,7 +137,7 @@ option already taken. The owner reviews them when possible; every one can still 
 - The push of the branch, the pull request and the merge.
 - Reading the decisions above, D-15 first: it changes approved criteria. And the texts, in both languages.
 - The motion rule (D-17) and the number of life (P-087).
-- Two rows left `docs/pending.md` as resolved. P-065: D-14. P-079: the button of the attribute no longer changes its text at a tap, it opens
+- Closing two rows of `docs/pending.md` that are resolved and still there, marked. P-065: D-14. P-079: the button of the attribute no longer changes its text at a tap, it opens
   the group, so a second quick tap finds it in the same place (`attribute-picker.test.tsx`).
 
 ## Not verified

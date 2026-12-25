@@ -2,7 +2,7 @@
 
 - **Spec:** `specs/005-forum-demo/spec.md` (approved on 2026-12-22; "Changes after approval", 2026-12-25)
 - **Branch:** `feat/005-forum-demo`, over `feat/004-lit-demo-part-2`
-- **Before task 3:** the owner's look at the playable page of the Forum (`docs/handoff.md`). Tasks 1 and 2 are rules with no screen and
+- **Before task 3:** the answers to the questions below and the owner's look at the playable page of the Forum (`docs/handoff.md`). Tasks 1 and 2 are rules with no screen and
   do not wait for it.
 - **Files that will change:** `src/features/demos/forum/`, `tests/e2e/`, `docs/system/`. Nothing new in `src/lib/` or `src/components/`.
 - **Reused:** `ChoiceButtons`, `ActionButton`, `ProgressBar`, `RollingNumber`, `useReaction`, `vote-arrow.tsx`, the helpers `checkFit` and
@@ -10,6 +10,22 @@
 
 Every task: the test first, seen failing for the right reason, then the least code that passes, then one commit. Files up to 300
 lines, a function in `.tsx` up to 100. Staged by name.
+
+## Questions for the owner: the look
+Nothing below is decided. No screen is written before the answers. (R) is the recommendation.
+
+1. **How is a post drawn in the feed?** (a) A card for each one, with the votes on the left. (R) (b) One line for each, like a mailing list: more posts
+   on a phone, but it looks like any old forum. *Why (a):* the title, the tag and "Waiting for a reply" need room to be read by a teenager on a phone.
+2. **How does the mission appear?** (a) A hive: each reply that helped lights a cell, 46 of 50 already lit. (R) (b) A bar, as in the other demos.
+   *Why (a):* it is what the brief describes, and it says "this belongs to everyone" without a text. The number stays beside it.
+3. **How do the points appear?** (a) A small purse with 5 coins, and one leaves on a down vote. (R) (b) "Your points: 5", only text. *Why (a):* the
+   cost is seen before it is read. The number stays for a screen reader.
+4. **How much of the "lit square at night" enters?** (a) A drawn strip on top of the feed, with the Oki and its speech bubble, and plain cards below.
+   (R) (b) The square as the background of the whole demo. (c) None. *Why (a):* it gives the place a face and never sits behind text.
+5. **Where is a new topic written?** (a) A full page on a phone; on a computer, the sheet in the middle with the live card beside it. (R) (b) A full
+   page with one column everywhere, and no live card. *Why (a):* it is the version made after the side panel felt broken..
+6. **On a computer, where is the community?** (a) A column on the right of the feed. (R) (b) On top, closed, as on a phone. *Why (a):* AC-6 already says it,
+   and the hive is seen without a click.
 
 ## Files
 

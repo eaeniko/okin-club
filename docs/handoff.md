@@ -8,7 +8,7 @@ a permission or a rule change.
 - **Spec 004, part 1, is merged** (#29, 2026-12-23): "At your own pace" on the landing, the new label that slides in, the shared tab bar
   and rolling number, and the rules of LIT with no screen yet. The branch also brought specs 005 to 008 and `docs/briefs/`, one file per app.
 - **Spec 004, part 2, is done (2026-12-25)** on the branch `feat/004-lit-demo-part-2`, made in automatic mode: the four tabs of LIT, its header, the picture
-  on the landing. It resolved P-065 and P-079 and left P-085 to P-087. **For the owner to review:** `specs/004-lit-demo/decisions.md`, D-15 first, because
+  on the landing. P-065 and P-079 are resolved, for the owner to close; P-085 to P-092 are new. **For the owner to review:** `specs/004-lit-demo/decisions.md`, D-15 first, because
   it changes approved criteria. Specs 005 and 006 have a `plan.md` and a `decisions.md`, each on its own branch over this one, and no screen.
 - **Look first (owner):** LIT, Forum, Creators and the roadmap exist as playable private pages outside this repository. The owner judges
   them before any screen is written here. The links are private: never in this repository. Their separate source files were lost when the
@@ -24,7 +24,7 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-087 in `docs/pending.md`.
+- **The open items are written down:** P-059 to P-092 in `docs/pending.md`.
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
@@ -34,6 +34,30 @@ a permission or a rule change.
 - **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari was seen only by CI;
   the playable pages on a real phone.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
+
+## Review of the demos, on the computer (2026-12-25)
+**Ready:** the LIT demo, whole, on `feat/004-lit-demo-part-2`. 997 unit tests and 539 browser tests pass, in Chromium only (P-089).
+**Missing:** the owner's review, the pull request and the merge of LIT; the answers about the look of Forum and Creators, which have a plan and
+no screen.
+
+**To see it**, in the project folder:
+
+```
+git fetch origin && git switch feat/004-lit-demo-part-2 && pnpm install --frozen-lockfile && pnpm dev
+```
+
+Then open `http://localhost:3000/pt#try-lit` (English: `http://localhost:3000/#try-lit`). Worth trying: finish every task and look at Hero; use the rest day;
+change an attribute; go down to Relaxed on Mode; the three effects, on the top bar; a phone width.
+
+**To decide, the important ones first:**
+1. A finished day counts for the streak, which changes approved criteria: `specs/004-lit-demo/decisions.md`, D-15.
+2. The look of the Forum, and its two changed criteria: `specs/005-forum-demo/plan.md`, "Questions for the owner", and `decisions.md`, D-01 and D-02 (on
+   `feat/005-forum-demo`).
+3. The look of Creators, and its three changed criteria: `specs/006-creators-demo/plan.md`, "Questions for the owner", and `decisions.md`, D-01 to D-03
+   (on `feat/006-creators-demo`).
+4. An achievement takes over the reaction, the words of the buttons, "20 life": D-07 and D-16 of spec 004, and P-087.
+5. The motion rule for `DESIGN.md`: D-17 of spec 004.
+6. The rest of `specs/004-lit-demo/decisions.md`: layout and small behavior, each a few minutes to change.
 
 ## Next step
 1. **Spec 013:** the push and the pull request (below), one demo opened on the preview in each language, the merge. Then P-084: ask okin.club for each address and
