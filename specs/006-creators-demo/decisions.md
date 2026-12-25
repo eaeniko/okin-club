@@ -38,6 +38,7 @@ option already taken. Only the plan exists so far: every change costs a line of 
 - **Where:** `plan.md`, task 3
 
 ## Only the owner
+- The seven questions about the look, at the top of `plan.md`.
 - The look of Creators, on its playable page, before task 4.
 - Confirming D-01 to D-03, which change approved criteria.
 - The words in Portuguese for the formats, before they are on a screen; a row in the glossary only if the owner wants one.

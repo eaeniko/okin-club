@@ -2,13 +2,31 @@
 
 - **Spec:** `specs/006-creators-demo/spec.md` (approved on 2026-12-22; "Changes after approval", 2026-12-25)
 - **Branch:** `feat/006-creators-demo`, over `feat/005-forum-demo`
-- **Before task 4:** the owner's look at the playable page of Creators (`docs/handoff.md`), and the words of both languages in a `texts.md`, which
+- **Before task 4:** the answers to the questions below, the owner's look at the playable page of Creators (`docs/handoff.md`), and the words of both languages in a `texts.md`, which
   this spec does not have yet. Tasks 1 to 3 are rules with no screen.
 - **Files that will change:** `src/features/demos/creators/`, `tests/e2e/`, `docs/system/`.
 - **Reused:** `DemoTabs`, `ActionButton`, `ProgressBar`, `RollingNumber`, `useReaction`, `video-board.tsx`, `stage-steps.tsx`.
 
 Every task: the test first, seen failing for the right reason, then the least code that passes, then one commit. Files up to 300
 lines, a function in `.tsx` up to 100. Staged by name.
+
+## Questions for the owner: the look
+Nothing below is decided. No screen is written before the answers. (R) is the recommendation.
+
+1. **A room or a dashboard?** (a) Live is the studio, a drawn desk with the stream screen on it; Panel, Production and the page are plain cards. (R)
+   (b) All four are parts of the room. (c) Cards everywhere. *Why (a):* the room is where the idea is, and numbers and lists read better on plain cards.
+2. **How does the crowd vote?** (a) A rope pulled between the videos, with the counts beside it. (R) (b) Three bars that grow. *Why (a):* it is the
+   moment people will remember. With three videos the rope needs a drawing test first; if it does not read well, (b).
+3. **How is a video approved?** (a) A rubber stamp falls on the tape: "Approved" or "Not this time". (R) (b) Two plain buttons and the usual reaction.
+   *Why (a):* it shows that the creator has the last word. They are still two buttons, for the keyboard and a screen reader.
+4. **How does the live start?** (a) A clapperboard that closes, and the lamp says "LIVE · demo". (R) (b) A button and the badge. *Why (a):* one
+   movement, once, and the badge stays as text.
+5. **How are the videos in the queue drawn?** (a) Tapes with a drawn label, one drawing each. (R) (b) Rectangles like the previews of a video site.
+   *Why (a):* it looks like no real platform, and the stamp has where to fall.
+6. **How is Production shown?** (a) The four stages as columns on a computer and as steps on each card on a phone, as today, with a small icon of the
+   format. (R) (b) One list for each format. *Why (a):* it reuses what exists, and the three pieces of one reaction show up together.
+7. **What is on the landing?** (a) The desk with the queue of three tapes, before the live. (R) (b) The stream screen already live. *Why (a):* it is the
+   state the demo starts with, as AC-16 asks.
 
 ## Files
 
