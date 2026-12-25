@@ -3,7 +3,7 @@ import { ProgressBar } from "../progress-bar";
 import { RollingNumber } from "../rolling-number";
 import { EnergyBolt, RestMoon, StreakFlame } from "./lit-icons";
 import { readStreak } from "./lit-mode";
-import { ENERGY_MAX, readEnergy } from "./lit-progress";
+import { ENERGY_MAX, readEnergy, readToday } from "./lit-progress";
 import { LEVEL_XP, readScore } from "./lit-state";
 import type { LitStateProps } from "./lit-tab-props";
 import { LIT_TEXTS } from "./lit-texts";
@@ -33,7 +33,7 @@ export function LitHeader({ locale, state }: LitStateProps) {
   const texts = LIT_TEXTS[locale];
   const { mode } = state.pace;
   const { level, xp } = readScore(state.tasks);
-  const { days, restsKept } = readStreak(state.pace);
+  const { days, restsKept } = readStreak(readToday(state));
 
   return (
     <section

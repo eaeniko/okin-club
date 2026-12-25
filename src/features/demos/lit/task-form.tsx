@@ -100,7 +100,7 @@ export function TaskForm({ locale, draft, onDraft, onAdd }: TaskFormProps) {
         <button
           ref={addRef}
           type="submit"
-          className="min-h-12 cursor-pointer rounded-full bg-product px-6 font-semibold text-on-product transition-colors hover:bg-foreground"
+          className="min-h-12 cursor-pointer rounded-full border border-transparent bg-product px-6 font-semibold text-on-product transition-colors hover:bg-foreground"
         >
           {texts.add}
         </button>

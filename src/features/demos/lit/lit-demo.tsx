@@ -30,12 +30,13 @@ function nameAchievements(
   earned: readonly Achievement[],
 ): Reaction {
   const { names, result } = ACHIEVEMENTS_TEXTS[locale];
-  const [first] = earned;
-  if (first === undefined) return reaction;
+  // The last of the list is the biggest: a new level.
+  const biggest = earned.at(-1);
+  if (biggest === undefined) return reaction;
   const results = earned.map((name) => result(names[name]));
   return {
     kind: "unlock",
-    gain: names[first],
+    gain: names[biggest],
     message: [reaction.message, ...results].join(" "),
   };
 }

@@ -1,4 +1,4 @@
-import { readStreak, type Pace } from "./lit-mode";
+import { readStreak, type DayState, type Pace } from "./lit-mode";
 import { readScore, type LitTask, type SampleTaskId } from "./lit-state";
 
 export const ENERGY_MAX = 5;
@@ -32,14 +32,20 @@ export function readEnergy(tasks: readonly LitTask[]) {
   return Math.min(ENERGY_MAX, tasks.filter(({ isDone }) => isDone).length);
 }
 
-export function readAchievements({
-  tasks,
-  pace,
-}: LitState): Readonly<Record<Achievement, boolean>> {
+// Counted, like everything else: a task undone, or a new one, opens the day again.
+export function readToday({ tasks, pace }: LitState): DayState {
+  if (pace.isRestToday) return "rest";
+  return tasks.every(({ isDone }) => isDone) ? "done" : "open";
+}
+
+export function readAchievements(
+  state: LitState,
+): Readonly<Record<Achievement, boolean>> {
+  const { tasks } = state;
   return {
     // The sample player rested earlier this week.
     firstRest: true,
-    sevenDays: readStreak(pace).days >= STREAK_GOAL_DAYS,
+    sevenDays: readStreak(readToday(state)).days >= STREAK_GOAL_DAYS,
     ownTask: tasks.some(({ origin }) => origin === "person"),
     selfKnowledge: tasks.some(
       ({ attribute, firstAttribute }) => attribute !== firstAttribute,

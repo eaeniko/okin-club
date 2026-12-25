@@ -7,7 +7,12 @@ import { HERO_TEXTS } from "./hero-texts";
 import { HeroWeek } from "./hero-week";
 import { EnergyBolt } from "./lit-icons";
 import { readStreak, takeRest } from "./lit-mode";
-import { ENERGY_MAX, readEnergy, type LitState } from "./lit-progress";
+import {
+  ENERGY_MAX,
+  readEnergy,
+  readToday,
+  type LitState,
+} from "./lit-progress";
 import { readScore, type LitTask } from "./lit-state";
 import type { LitTabProps } from "./lit-tab-props";
 import { LIT_TEXTS } from "./lit-texts";
@@ -71,19 +76,17 @@ function Attributes({ locale, tasks }: TasksProps) {
 export function HeroTab({ locale, state, onAct }: LitTabProps) {
   const texts = HERO_TEXTS[locale];
   const { tasks, pace } = state;
+  const today = readToday(state);
+  const isRestOffered = pace.mode === "challenge" && today !== "done";
 
   function rest(button: HTMLButtonElement) {
-    const next = takeRest(pace);
-    const { days, restsKept } = readStreak(next);
-    onAct(
-      button,
-      { ...state, pace: next },
-      {
-        kind: "save",
-        gain: `${String(days)} ${LIT_TEXTS[locale].days}`,
-        message: texts.restResult(days, restsKept),
-      },
-    );
+    const next = { ...state, pace: takeRest(pace) };
+    const { days, restsKept } = readStreak(readToday(next));
+    onAct(button, next, {
+      kind: "save",
+      gain: `${String(days)} ${LIT_TEXTS[locale].days}`,
+      message: texts.restResult(days, restsKept),
+    });
   }
 
   return (
@@ -91,23 +94,33 @@ export function HeroTab({ locale, state, onAct }: LitTabProps) {
       <div className="flex min-w-0 flex-col gap-4">
         <section className="flex flex-col items-center gap-4 rounded-3xl border border-border bg-card p-4 text-center product-light scene:p-5">
           <Oki costume="lit" className="mt-3 w-36 scene:w-44" />
-          <p className="text-lg font-semibold text-balance">
+          {/* The room of two lines: a shorter one does not move the button under the finger. */}
+          <p className="flex min-h-14 items-center text-lg font-semibold text-balance">
             {readOkiLine({ locale, state })}
           </p>
-          {pace.mode === "relaxed" ? (
-            <p className="text-muted-foreground">{texts.relaxedDay}</p>
+          {isRestOffered ? (
+            // The room of a button of two lines, which the first text needs on a narrow phone.
+            <div className="min-h-12">
+              <ActionButton
+                label={
+                  today === "rest"
+                    ? texts.restUsed(readStreak(today).days)
+                    : texts.useRest
+                }
+                isOver={today === "rest"}
+                onAct={rest}
+              />
+            </div>
           ) : (
-            <ActionButton
-              label={pace.isRestToday ? texts.restUsed : texts.useRest}
-              isOver={pace.isRestToday}
-              onAct={rest}
-            />
+            <p className="text-muted-foreground">
+              {pace.mode === "relaxed" ? texts.relaxedDay : texts.doneDay}
+            </p>
           )}
         </section>
         <EnergyCard locale={locale} tasks={tasks} />
       </div>
       <div className="flex min-w-0 flex-col gap-8">
-        <HeroWeek locale={locale} isRestToday={pace.isRestToday} />
+        <HeroWeek locale={locale} todayState={today} />
         <Attributes locale={locale} tasks={tasks} />
       </div>
     </div>

@@ -274,7 +274,7 @@ describe("LitDemo", () => {
       kind: "unlock",
       gain: "Level 5",
       message:
-        "Pay the electricity bill: done, +20 XP in Focus. You reached level 5! Energy: 4. Achievement earned: Level 5.",
+        "Pay the electricity bill: done, +20 XP in Focus. You reached level 5! Energy: 4. Achievement earned: 7 days in a row. Achievement earned: Level 5.",
     });
   });
 
@@ -351,7 +351,7 @@ describe("the achievements of an action", () => {
 
     expect(headerText()).toContain("7 days");
     expect(react).toHaveBeenCalledExactlyOnceWith(
-      screen.getByRole("button", { name: "Rest day used" }),
+      screen.getByRole("button", { name: "Rest day used: 7 days in a row" }),
       {
         kind: "unlock",
         gain: SEVEN_DAYS,
@@ -461,7 +461,7 @@ describe("the screens of LIT", () => {
     press("Switch now Relaxed");
     expect(headerText()).toContain("Relaxed");
     expect(headerText()).not.toContain("Rest days kept");
-    press("From the next season Challenge");
+    press("Switch next season Challenge");
     expect(headerText()).toContain("Relaxed");
 
     goTo("Hero");

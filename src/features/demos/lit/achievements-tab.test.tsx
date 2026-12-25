@@ -25,7 +25,11 @@ describe("AchievementsTab", () => {
 
     expect(readItems()).toEqual([
       ["First rest", "Earned"],
-      ["7 days in a row", "Not yet"],
+      [
+        "7 days in a row",
+        "Finish every task of today, or use a rest day",
+        "Not yet",
+      ],
       ["Your way", "Create a task", "Not yet"],
       ["I know myself", "Change an attribute", "Not yet"],
       ["Level 5", "Not yet"],

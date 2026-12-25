@@ -135,10 +135,24 @@ describe("HeroTab", () => {
       <HeroTab locale="en" state={{ tasks, pace: RESTED }} onAct={onAct} />,
     );
     expect(readWeek().at(-1)).toBe("Sunday, today: rest day");
-    const used = screen.getByRole("button", { name: "Rest day used" });
+    const used = screen.getByRole("button", {
+      name: "Rest day used: 7 days in a row",
+    });
     expect(used.getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(used);
     expect(onAct).toHaveBeenCalledOnce();
+  });
+
+  it("AC-10: with every task finished today counts, and there is no rest to use", () => {
+    renderHero({ tasks: noneLeft });
+
+    expect(readWeek().at(-1)).toBe("Sunday, today: done");
+    expect(
+      screen.getByText(
+        "Today counts for your streak, and your rest day is still kept.",
+      ),
+    ).toBeDefined();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("AC-10: in Relaxed one line takes the place of the rest button", () => {

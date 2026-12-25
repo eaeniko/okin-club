@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/locales";
-import type { DayState, WeekDay } from "./hero-week";
+import type { WeekDay } from "./hero-week";
+import type { DayState } from "./lit-mode";
 
 type HeroTexts = {
   // What the Oki says, by the tasks left today.
@@ -14,9 +15,11 @@ type HeroTexts = {
   states: Record<DayState, string>;
   pastRest: string;
   useRest: string;
-  restUsed: string;
+  restUsed: (days: number) => string;
   // Told to a screen reader, after the rest is used.
   restResult: (days: number, restsKept: number) => string;
+  // Where the rest button was.
+  doneDay: string;
   relaxedDay: string;
   energyTitle: string;
   energy: string;
@@ -43,9 +46,10 @@ export const HERO_TEXTS: Record<Locale, HeroTexts> = {
     states: { done: "done", rest: "rest day", open: "open" },
     pastRest: "On Wednesday you used a rest day and the streak went on.",
     useRest: "Today didn't work out: use a rest day",
-    restUsed: "Rest day used",
+    restUsed: (days) => `Rest day used: ${String(days)} days in a row`,
     restResult: (days, restsKept) =>
       `Rest day used. Streak: ${String(days)} days. Rest days kept: ${String(restsKept)}.`,
+    doneDay: "Today counts for your streak, and your rest day is still kept.",
     relaxedDay: "In Relaxed, a bad day changes nothing: no rest day needed.",
     energyTitle: "Energy",
     energy: "Tasks fill your energy. The minigame that spends it is planned.",
@@ -70,9 +74,10 @@ export const HERO_TEXTS: Record<Locale, HeroTexts> = {
     states: { done: "feito", rest: "folga", open: "em aberto" },
     pastRest: "Na quarta você usou uma folga e a sequência seguiu.",
     useRest: "Hoje não deu: usar folga",
-    restUsed: "Folga usada hoje",
+    restUsed: (days) => `Folga usada: ${String(days)} dias seguidos`,
     restResult: (days, restsKept) =>
       `Folga usada hoje. Sequência: ${String(days)} dias. Folgas guardadas: ${String(restsKept)}.`,
+    doneDay: "Hoje conta para a sua sequência, e a folga continua guardada.",
     relaxedDay:
       "No Tranquilo, um dia ruim não muda nada: não precisa de folga.",
     energyTitle: "Energia",

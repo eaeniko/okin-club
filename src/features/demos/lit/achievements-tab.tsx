@@ -47,7 +47,7 @@ export function AchievementsTab({ locale, state }: LitStateProps) {
           return (
             <li
               key={id}
-              className="flex items-center gap-4 rounded-3xl border border-border bg-card p-4"
+              className="flex items-center gap-4 rounded-3xl border border-border bg-card p-4 max-[19rem]:flex-col max-[19rem]:items-start"
             >
               <Badge isEarned={earned[id]} />
               <div className="min-w-0">

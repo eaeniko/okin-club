@@ -1,6 +1,7 @@
 import type { DemoProps } from "../demo-registry";
 import { HERO_TEXTS } from "./hero-texts";
 import { RestMoon } from "./lit-icons";
+import type { DayState } from "./lit-mode";
 
 // Written down, never read from the clock: the demo is the same on any date.
 const PAST_DAYS = [
@@ -14,7 +15,6 @@ const PAST_DAYS = [
 const TODAY = "sunday";
 
 export type WeekDay = (typeof PAST_DAYS)[number]["day"] | typeof TODAY;
-export type DayState = "done" | "rest" | "open";
 
 const MARKS: Record<DayState, string> = {
   done: "border-product bg-product",
@@ -34,7 +34,7 @@ function DayMark({ state }: Readonly<{ state: DayState }>) {
           strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-3/5 fill-none stroke-on-product"
+          className="size-3/5 fill-none stroke-on-product forced-colors:stroke-[CanvasText]"
         >
           <path d="M5.5 10.5L8.7 13.5L14.5 7" />
         </svg>
@@ -44,19 +44,22 @@ function DayMark({ state }: Readonly<{ state: DayState }>) {
   );
 }
 
-type HeroWeekProps = DemoProps & Readonly<{ isRestToday: boolean }>;
+type HeroWeekProps = DemoProps & Readonly<{ todayState: DayState }>;
 
-export function HeroWeek({ locale, isRestToday }: HeroWeekProps) {
+export function HeroWeek({ locale, todayState }: HeroWeekProps) {
   const texts = HERO_TEXTS[locale];
   const days: readonly Readonly<{ day: WeekDay; state: DayState }>[] = [
     ...PAST_DAYS,
-    { day: TODAY, state: isRestToday ? "rest" : "open" },
+    { day: TODAY, state: todayState },
   ];
 
   return (
     <section className="flex flex-col gap-3">
       <h3 className="text-xl font-semibold">{texts.weekTitle}</h3>
-      <ol aria-label={texts.weekTitle} className="grid grid-cols-7 gap-1.5">
+      <ol
+        aria-label={texts.weekTitle}
+        className="grid grid-cols-7 gap-1.5 max-[19rem]:grid-cols-4"
+      >
         {days.map(({ day, state }) => {
           const isToday = day === TODAY;
           const { short, full } = texts.days[day];

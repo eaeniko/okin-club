@@ -35,8 +35,8 @@ export const MODE_TEXTS: Record<Locale, ModeTexts> = {
     },
     current: "Your mode now",
     switchNow: "Switch now",
-    fromNextSeason: "From the next season",
-    marked: "Marked for the next season",
+    fromNextSeason: "Switch next season",
+    marked: "Marked for next season: undo",
     nextSeason: "Next season",
     switched: (mode) => `Your mode now: ${mode}.`,
     markedResult: (next, now) =>
@@ -61,8 +61,8 @@ export const MODE_TEXTS: Record<Locale, ModeTexts> = {
     },
     current: "Seu modo agora",
     switchNow: "Mudar agora",
-    fromNextSeason: "Na próxima temporada",
-    marked: "Marcado para a próxima temporada",
+    fromNextSeason: "Mudar na próxima temporada",
+    marked: "Marcado para a próxima: desfazer",
     nextSeason: "Próxima temporada",
     switched: (mode) => `Seu modo agora: ${mode}.`,
     markedResult: (next, now) =>

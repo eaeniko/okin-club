@@ -74,7 +74,7 @@ function DemoDialog({
             ref={closeRef}
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="min-h-11 cursor-pointer rounded-full bg-secondary px-5 font-semibold max-[19rem]:px-2 transition-colors hover:bg-foreground hover:text-background"
+            className="min-h-11 cursor-pointer rounded-full border border-transparent bg-secondary px-5 font-semibold max-[19rem]:px-2 transition-colors hover:bg-foreground hover:text-background"
           >
             {texts.close}
           </button>

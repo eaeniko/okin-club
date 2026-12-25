@@ -79,7 +79,7 @@ describe("ModeTab", () => {
       pace: RELAXED,
       buttons: [
         ["Your mode now Relaxed", "true"],
-        ["From the next season Challenge", "false"],
+        ["Switch next season Challenge", "false"],
       ],
     },
     {
@@ -87,7 +87,7 @@ describe("ModeTab", () => {
       pace: MARKED,
       buttons: [
         ["Your mode now Relaxed", "true"],
-        ["Marked for the next season Challenge", "false"],
+        ["Marked for next season: undo Challenge", "false"],
       ],
     },
   ])("AC-13: what the two buttons say $when", ({ pace, buttons }) => {
