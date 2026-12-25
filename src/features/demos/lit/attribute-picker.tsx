@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { DemoProps } from "../demo-registry";
 import { ATTRIBUTES, type Attribute } from "./guess-attribute";
 import type { LitTask } from "./lit-state";
@@ -31,12 +31,20 @@ export function AttributePicker({
     chipRef.current?.focus();
   }
 
-  function closeWithEscape(event: KeyboardEvent) {
-    if (event.key !== "Escape" || !isOpen) return;
-    // The browser would close the whole demo with the same key.
-    event.preventDefault();
-    close();
-  }
+  // Wherever the focus is: a click on the text of the group, or on a button in Safari, takes it to the panel.
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeWithEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // The browser would close the whole demo with the same key.
+      event.preventDefault();
+      close();
+    };
+    document.addEventListener("keydown", closeWithEscape);
+    return () => {
+      document.removeEventListener("keydown", closeWithEscape);
+    };
+  });
 
   function choose(attribute: Attribute) {
     close();
@@ -54,7 +62,6 @@ export function AttributePicker({
         onClick={() => {
           onOpen(!isOpen);
         }}
-        onKeyDown={closeWithEscape}
         className="relative ml-auto flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-product/60 px-3 text-sm font-semibold text-product-text transition-colors hover:border-foreground hover:text-foreground"
       >
         {texts.attributes[task.attribute]}{" "}
@@ -89,7 +96,6 @@ export function AttributePicker({
                 onClick={() => {
                   choose(attribute);
                 }}
-                onKeyDown={closeWithEscape}
                 className="relative min-h-11 cursor-pointer rounded-full border border-brand-outline px-3 text-sm font-semibold hover:border-foreground aria-pressed:border-product aria-pressed:bg-product aria-pressed:text-on-product aria-pressed:forced-selected"
               >
                 {texts.attributes[attribute]}

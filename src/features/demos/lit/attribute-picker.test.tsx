@@ -110,6 +110,25 @@ describe("AttributePicker", () => {
     },
   );
 
+  it("AC-6: Esc with the focus away from the group closes it too, and not the demo", () => {
+    renderList();
+    fireEvent.click(chip());
+
+    expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(false);
+
+    expect(group()).toBeNull();
+    expect(document.activeElement).toBe(chip());
+  });
+
+  it("AC-6: a double click on the button leaves the group open", () => {
+    renderList();
+
+    fireEvent.click(chip(), { detail: 1 });
+    fireEvent.click(chip(), { detail: 2 });
+
+    expect(expanded()).toBe("true");
+  });
+
   it("AC-6: with the group closed, Esc is the demo's", () => {
     renderList();
 
@@ -127,17 +146,20 @@ describe("AttributePicker", () => {
     expect(screen.getAllByRole("group", { name: GROUP })).toHaveLength(1);
   });
 
-  it("AC-6: the rest of a double click on an attribute does not reach the row that takes its place", () => {
-    renderList();
-    fireEvent.click(chip(RUN));
-    fireEvent.click(option("Focus"), { detail: 1 });
-    const below = screen.getByRole("checkbox", {
-      name: "Pay the electricity bill",
-    });
+  it.each(["Focus", "Vigor"])(
+    "AC-6: the rest of a double click on %s does not reach the row that takes its place",
+    (attribute) => {
+      renderList();
+      fireEvent.click(chip(RUN));
+      fireEvent.click(option(attribute), { detail: 1 });
+      const below = screen.getByRole("checkbox", {
+        name: "Pay the electricity bill",
+      });
 
-    fireEvent.click(below, { detail: 2 });
-    expect(onToggle).not.toHaveBeenCalled();
-    fireEvent.click(below, { detail: 1 });
-    expect(onToggle).toHaveBeenCalledOnce();
-  });
+      fireEvent.click(below, { detail: 2 });
+      expect(onToggle).not.toHaveBeenCalled();
+      fireEvent.click(below, { detail: 1 });
+      expect(onToggle).toHaveBeenCalledOnce();
+    },
+  );
 });
