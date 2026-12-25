@@ -76,14 +76,14 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 ### Task 9: showcase and browser tests (AC-3, AC-14, AC-15, "What must not break")
 - **Files:** `lit-showcase.tsx`; `tests/e2e/demo-loops.spec.ts`, `demos.spec.ts`, `accessibility.spec.ts`, `reactions.spec.ts`,
   `weight.spec.ts`: the axe, width, height and Tab checks run on every tab.
-- [ ] Never a fixed wait: wait for the end of the motion (P-058).
-- [ ] Commit: `test(e2e): every screen of the LIT demo`
+- [x] Never a fixed wait: wait for the end of the motion (P-058).
+- [x] Commit: `test(e2e): every screen of the LIT demo`
 
 ## Final check (before opening the PR)
-- [ ] The four checks, `pnpm lint:dead`, `pnpm lint:dup`, `node scripts/check-constitution.mjs`, `pnpm build`, `pnpm test:e2e`
-- [ ] Every acceptance criterion has a test (AC-1 to AC-21)
-- [ ] Reviewers: `quality-reviewer`, `front-ux-reviewer`
-- [ ] `docs/system/products.md`, `site.md`, `effects.md` updated; `specs/README.md`: "done"; `DESIGN.md`: the motion rule below,
+- [x] The four checks, `pnpm lint:dead`, `pnpm lint:dup`, `node scripts/check-constitution.mjs`, `pnpm build`, `pnpm test:e2e`
+- [x] Every acceptance criterion has a test (AC-1 to AC-21)
+- [x] Reviewers: quality and front end (2026-12-25, two separate agents); what they found is in `decisions.md`, D-15 and D-16, and P-085 to P-087
+- [x] `docs/system/products.md`, `site.md`, `effects.md` updated; `specs/README.md`: "done"; `DESIGN.md`: the motion rule below,
   proposed to the owner
 - [x] `docs/pending.md`: the rows below are P-059 to P-071, and P-045 and P-048 are updated (2026-12-23)
 

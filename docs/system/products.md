@@ -1,5 +1,5 @@
 # Products (the five apps and their demos)
-Last updated: 2026-12-23 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo (part 1)
+Last updated: 2026-12-25 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo
 
 ## What it does
 Shows the five Okin apps, in this order: Skills, LIT, Tracker, Forum, Creators. Each has a sentence, who it is for, its
@@ -12,6 +12,7 @@ state, a still showcase and a demo that opens over the whole screen.
 - The order and the names live in `src/lib/app-ids.ts`.
 - **Demos** (`src/features/demos/`): the address opens them (`#try-lit`). Opened by a click, closing goes back in the
   history; opened by a shared address, closing cleans the address and Back leaves the site.
+  Next.js writes the old address back while the page wakes up: `demo-address.ts` listens from the first instant and puts the demo back.
 - A demo's code is downloaded when it opens. Its rules are pure functions in `<app>-state.ts`. Nothing is saved: closing
   starts over. People and numbers are invented; real titles appear only by name.
 - While the code downloads the screen says so; after 15 seconds without it, an error with "Try again".
@@ -21,8 +22,14 @@ state, a still showcase and a demo that opens over the whole screen.
 - **Pictures:** each course and title has a CC0 photo of its theme, in `covers/`, listed in `ASSETS.md`; a unit test fails
   without the line. Plain `<img>`: `next/image` writes `style` attributes, which the site's policy blocks.
 - The showcase draws the same data the demo starts with.
-- **LIT, rules with no screen yet** (`lit-mode.ts`, `lit-progress.ts`): the two modes, rests and streak, energy, the quest of the week
-  and the achievements. The open demo still has one loop: write a task, finish it, see XP. `DemoTabs` also waits for its first screen.
+- **LIT** has a header (level, energy, streak, rests, mode) over four tabs (`DemoTabs`); the showcase draws the same header.
+  - **Today:** the tasks, each with a button that opens the four attributes; the quest of the week; the assistant, marked "Planned",
+    a ready example with no AI.
+  - **Hero:** the Oki's line, the week, the energy, the attributes, and the rest of today. The demo never reads the clock: today is Sunday.
+  - **Achievements:** five, counted from the state, so undoing the action takes one back.
+  - **Mode:** Relaxed and Challenge. Down applies at once; up is only marked for the next season.
+  - **A day counts for the streak** when every task is finished, or with a rest. Only the rest is spent. The rules are in
+    `lit-mode.ts`, `lit-progress.ts` and `lit-state.ts`.
 - The LIT guess is a list of word beginnings (`src/features/demos/lit/`), not AI, and is never called AI.
 
 ## Tests

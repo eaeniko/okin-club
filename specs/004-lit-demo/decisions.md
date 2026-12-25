@@ -94,3 +94,54 @@ option already taken. The owner reviews them when possible; every one can still 
 - **Taken:** the landing reads its dictionary and the demo reads `mode-texts.ts`, because the demo is downloaded apart and cannot import
   from a route. A test of the landing fails when the two say different things.
 - **Where:** `src/features/demos/lit/mode-texts.ts`, `src/app/[lang]/_components/own-pace.test.tsx`
+
+## D-13: the picture of LIT on the landing is the header of the demo
+- **Would have asked:** nothing new: AC-15 says so. The attribute bars that were in that picture leave it.
+- **Taken:** the same component, so the picture and the demo never say different things.
+- **To change:** `lit-showcase.tsx`. Minutes.
+- **Where:** `src/features/demos/lit/lit-showcase.tsx`
+
+## D-14: the demo asked for while the page wakes up (P-065) is fixed in another way
+- **Would have asked:** the row said "read the address once more". The cause is another: Next.js writes the old address back while it wakes the
+  page up, and the demo's name is already gone by then. Follow the row, or fix the cause that was found?
+- **Taken:** the address is heard from the first instant, and the demo is put back when Next.js erased it. A script that changed the address at 120
+  different moments lost it in 18 before; a browser test repeats that moment, from `/` and from `/#lit`, and failed without the fix. The sweep of the
+  120 moments was not finished after the fix.
+- **To change:** `demo-address.ts`. If a later Next.js stops writing the address back, the code that puts it back can leave.
+- **Where:** `src/features/demos/demo-address.ts`, `tests/e2e/demos.spec.ts`
+
+## D-15: finishing every task counts the day too
+- **Would have asked:** the review found that only the rest moved the streak: whoever finished everything got "All done!" and stayed at 6
+  days. Leave it as the approved criteria say, or make a finished day count?
+- **Options:** (a) as it was; (b) with every task finished today counts, the rest stays kept, and a line replaces the rest button.
+- **Taken:** (b): the demo was teaching that the way to win was to give up. A task undone, or a new one, opens the day again. When the same
+  task gives a level too, the screen shows the level and the message says both.
+- **To change:** `readToday` in `lit-progress.ts`, one line, plus the tests that cite AC-10.
+- **Where:** `src/features/demos/lit/lit-progress.ts`, `hero-tab.tsx`; "Changes after approval" in the spec
+
+## D-16: words changed after the review
+- **Would have asked:** three texts of `texts.md` confused a first reader. Change them?
+- **Taken:** the buttons of Mode are verbs and say that the mark can be undone ("Switch next season", "Marked for next season: undo"); the used
+  rest says the new streak on the button, because on a phone the header is off the screen; "7 days in a row" says how to earn it.
+- **To change:** `mode-texts.ts`, `hero-texts.ts`, `achievements-texts.ts`. Minutes, plus the tests' texts.
+- **Where:** those three files; `texts.md` has the new words
+
+## D-17: the motion rule is not in `DESIGN.md` yet
+- **Would have asked:** may this go under "Learned corrections"? "The object itself tells the result: a digit rolls, a button becomes its own
+  answer. One thing moves per action, and it settles like something with weight (2026-12-22)."
+- **Taken:** left as a proposal, because that section is for corrections the owner makes, and the plan says "proposed to the owner".
+- **To change:** paste the sentence. A minute.
+- **Where:** here and in `plan.md`
+
+## Only the owner
+- The push of the branch, the pull request and the merge.
+- Reading the decisions above, D-15 first: it changes approved criteria. And the texts, in both languages.
+- The motion rule (D-17) and the number of life (P-087).
+- Two rows left `docs/pending.md` as resolved. P-065: D-14. P-079: the button of the attribute no longer changes its text at a tap, it opens
+  the group, so a second quick tap finds it in the same place (`attribute-picker.test.tsx`).
+
+## Not verified
+- Firefox and WebKit: this machine has only Chromium. The tests marked `@every-browser` run in CI.
+- A real phone, a real iPhone above all, and a screen reader (P-036).
+- The preview on Vercel.
+- The playable pages of the owner: their links are private, so the screens follow the spec and `texts.md`, not those pages.
