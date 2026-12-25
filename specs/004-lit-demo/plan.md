@@ -59,31 +59,31 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 
 ### Task 5: header and tabs (AC-5, AC-14)
 - **Files:** `lit-header.tsx` (from `lit-score.tsx`), `lit-demo.tsx`, `lit-texts.ts` split per tab.
-- [ ] Commit: `feat(demos): LIT header and its four tabs`
+- [x] Commit: `feat(demos): LIT header and its four tabs`
 
 ### Task 6: Today (AC-6, AC-7, AC-8)
 - **Files:** `today-tab.tsx`, `attribute-picker.tsx`, `weekly-quest.tsx`, `planned-assistant.tsx`, each with its test.
-- [ ] Commit: `feat(demos): LIT today, with the quest and the planned assistant`
+- [x] Commit: `feat(demos): LIT today, with the quest and the planned assistant`
 
 ### Task 7: Hero and Achievements (AC-9, AC-10, AC-11)
 - **Files:** `hero-tab.tsx`, `hero-week.tsx`, `achievements-tab.tsx`, each with its test.
-- [ ] Commit: `feat(demos): LIT hero, the week and the achievements`
+- [x] Commit: `feat(demos): LIT hero, the week and the achievements`
 
 ### Task 8: Mode (AC-12, AC-13)
 - **Files:** `mode-tab.tsx` + test.
-- [ ] Commit: `feat(demos): LIT modes, relaxed and challenge`
+- [x] Commit: `feat(demos): LIT modes, relaxed and challenge`
 
 ### Task 9: showcase and browser tests (AC-3, AC-14, AC-15, "What must not break")
 - **Files:** `lit-showcase.tsx`; `tests/e2e/demo-loops.spec.ts`, `demos.spec.ts`, `accessibility.spec.ts`, `reactions.spec.ts`,
   `weight.spec.ts`: the axe, width, height and Tab checks run on every tab.
-- [ ] Never a fixed wait: wait for the end of the motion (P-058).
-- [ ] Commit: `test(e2e): every screen of the LIT demo`
+- [x] Never a fixed wait: wait for the end of the motion (P-058).
+- [x] Commit: `test(e2e): every screen of the LIT demo`
 
 ## Final check (before opening the PR)
-- [ ] The four checks, `pnpm lint:dead`, `pnpm lint:dup`, `node scripts/check-constitution.mjs`, `pnpm build`, `pnpm test:e2e`
-- [ ] Every acceptance criterion has a test (AC-1 to AC-21)
-- [ ] Reviewers: `quality-reviewer`, `front-ux-reviewer`
-- [ ] `docs/system/products.md`, `site.md`, `effects.md` updated; `specs/README.md`: "done"; `DESIGN.md`: the motion rule below,
+- [x] The four checks, `pnpm lint:dead`, `pnpm lint:dup`, `node scripts/check-constitution.mjs`, `pnpm build`, `pnpm test:e2e`
+- [x] Every acceptance criterion has a test (AC-1 to AC-21)
+- [x] Reviewers: quality and front end (2026-12-25, two separate agents); what they found is in `decisions.md`, D-15 and D-16, and P-085 to P-087
+- [x] `docs/system/products.md`, `site.md`, `effects.md` updated; `specs/README.md`: "done"; `DESIGN.md`: the motion rule below,
   proposed to the owner
 - [x] `docs/pending.md`: the rows below are P-059 to P-071, and P-045 and P-048 are updated (2026-12-23)
 

@@ -138,5 +138,10 @@ Security and data: not applicable, no trigger. No input leaves the page, no rout
 - **Split by panel (AI):** a file per tab, the header and the assistant; state rules in pure files; no file over 300
   lines, no function over 100 in `.tsx` (`docs/architecture.md`).
 
+## Changes after approval
+- **2026-12-25, AC-9 to AC-11 (AI, in automatic mode; decision D-15):** finishing every task of today also counts the day. The streak goes from 6 to
+  7, Sunday is "done", no rest is spent, "7 days in a row" is earned, and a line takes the place of the rest button. Before, only giving
+  up the day moved the streak.
+
 ## Open questions
 None. How much a missed day costs in Challenge belongs to the LIT design (P-045); the demo only states an example.

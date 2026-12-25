@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import englishTexts from "../dictionaries/en.json";
 import portugueseTexts from "../dictionaries/pt.json";
+import { MODE_TEXTS } from "@/features/demos/lit/mode-texts";
 import { OwnPace } from "./own-pace";
 
 const LANGUAGES = [
@@ -94,5 +95,20 @@ describe.each(LANGUAGES)(
         within(section).getByRole("link", { name: link }).getAttribute("href"),
       ).toBe("#try-lit");
     });
+  },
+);
+
+it.each([
+  { locale: "en", texts: englishTexts.ownPace },
+  { locale: "pt", texts: portugueseTexts.ownPace },
+] as const)(
+  "AC-12, AC-17: in $locale the section and the LIT demo say the same of the two modes",
+  ({ locale, texts }) => {
+    const { title, badDayQuestion, modes } = MODE_TEXTS[locale];
+
+    expect(title).toBe(texts.question);
+    expect(badDayQuestion).toBe(texts.badDayQuestion);
+    for (const mode of ["relaxed", "challenge"] as const)
+      expect(texts.modes[mode]).toMatchObject(modes[mode]);
   },
 );

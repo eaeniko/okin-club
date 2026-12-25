@@ -5,6 +5,7 @@ import {
   readAchievements,
   readEnergy,
   readQuestPages,
+  readToday,
 } from "./lit-progress";
 import {
   addAssistantTasks,
@@ -64,6 +65,29 @@ describe("energy", () => {
   });
 });
 
+describe("today", () => {
+  const finished = withTasks(toggleTask(toggleTask(TASKS, "train"), "bills"));
+
+  it("AC-10: every task finished ends the day; a task undone or a new one opens it again", () => {
+    expect(readToday(START)).toBe("open");
+    expect(readToday(finished)).toBe("done");
+    expect(readToday(withTasks(toggleTask(finished.tasks, "run")))).toBe(
+      "open",
+    );
+    expect(readToday(withTasks(addTask(finished.tasks, "Walk")))).toBe("open");
+  });
+
+  it("AC-10: a rest already used stays used", () => {
+    expect(readToday({ ...finished, pace: takeRest(START_PACE) })).toBe("rest");
+  });
+
+  it("AC-11: a finished day gives 7 days in a row in Relaxed too", () => {
+    const pace = chooseMode(START_PACE, "relaxed");
+
+    expect(readAchievements({ ...finished, pace }).sevenDays).toBe(true);
+  });
+});
+
 describe("achievements", () => {
   it("AC-11: only the first rest is earned at the start", () => {
     expect(readAchievements(START)).toEqual({
@@ -111,7 +135,10 @@ describe("achievements", () => {
     const undone = withTasks(toggleTask(levelUp.tasks, "bills"));
 
     expect(findNewAchievements(START, almost)).toEqual([]);
-    expect(findNewAchievements(almost, levelUp)).toEqual(["nextLevel"]);
+    expect(findNewAchievements(almost, levelUp)).toEqual([
+      "sevenDays",
+      "nextLevel",
+    ]);
     expect(findNewAchievements(levelUp, undone)).toEqual([]);
     expect(readAchievements(undone).nextLevel).toBe(false);
   });

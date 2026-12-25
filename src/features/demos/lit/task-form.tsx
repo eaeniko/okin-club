@@ -5,8 +5,18 @@ import { guessAttribute, type Attribute } from "./guess-attribute";
 import { TASK_MAX_LENGTH } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 
+// The task being written and the attribute the person chose for it, if any.
+export type TaskDraft = Readonly<{
+  text: string;
+  correction: Attribute | null;
+}>;
+export const EMPTY_DRAFT: TaskDraft = { text: "", correction: null };
+
 type TaskFormProps = DemoProps &
   Readonly<{
+    // Kept by the demo, so another tab does not lose it.
+    draft: TaskDraft;
+    onDraft: (draft: TaskDraft) => void;
     onAdd: (
       text: string,
       attribute: Attribute,
@@ -14,16 +24,15 @@ type TaskFormProps = DemoProps &
     ) => void;
   }>;
 
-export function TaskForm({ locale, onAdd }: TaskFormProps) {
+export function TaskForm({ locale, draft, onDraft, onAdd }: TaskFormProps) {
   const texts = LIT_TEXTS[locale];
   const fieldId = useId();
   const legendId = useId();
   const chosenId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
-  const [text, setText] = useState("");
-  const [correction, setCorrection] = useState<Attribute | null>(null);
   const [pickedExample, setPickedExample] = useState("");
+  const { text, correction } = draft;
   const isBlank = text.trim() === "";
   const attribute = correction ?? guessAttribute(text);
 
@@ -32,8 +41,7 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
 
   // Another task in the field: the correction was for the one before.
   function startTask(nextText: string) {
-    setText(nextText);
-    setCorrection(null);
+    onDraft({ text: nextText, correction: null });
   }
 
   return (
@@ -85,14 +93,14 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
           onChange={({ target }) => {
             setPickedExample("");
             if (target.value.trim() === "") startTask(target.value);
-            else setText(target.value);
+            else onDraft({ text: target.value, correction });
           }}
           className="min-h-12 w-0 min-w-32 flex-auto rounded-2xl border border-brand-outline bg-card px-4"
         />
         <button
           ref={addRef}
           type="submit"
-          className="min-h-12 cursor-pointer rounded-full bg-product px-6 font-semibold text-on-product transition-colors hover:bg-foreground"
+          className="min-h-12 cursor-pointer rounded-full border border-transparent bg-product px-6 font-semibold text-on-product transition-colors hover:bg-foreground"
         >
           {texts.add}
         </button>
@@ -108,7 +116,9 @@ export function TaskForm({ locale, onAdd }: TaskFormProps) {
           legend={texts.guess}
           names={texts.attributes}
           chosen={attribute}
-          onChoose={setCorrection}
+          onChoose={(chosen) => {
+            onDraft({ text, correction: chosen });
+          }}
         />
       )}
       <p aria-live="polite" className="sr-only">

@@ -31,7 +31,7 @@ const SCRIPTS = "**/_next/static/chunks/*.js";
 
 // A text only that demo has, in the language of the address the test opens.
 const DEMO_TEXTS: Record<string, string> = {
-  Skills: "Achievements",
+  Skills: "Two on the shelf",
   LIT: "Today's tasks",
   Tracker: "Your shelf",
   Forum: "3 replies",
@@ -225,6 +225,31 @@ for (const { id, name } of APPS) {
     await expect(page.locator("html[data-same-page]")).toBeAttached();
   });
 }
+
+// While it wakes up, Next.js writes into the history the address the page was opened with, over any newer one (P-065).
+for (const address of ["/", "/#lit"])
+  test(`AC-8: a demo asked for while ${address} wakes up opens, and closing it keeps the visitor here`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const replaceState = history.replaceState.bind(history);
+      let isFirst = true;
+      history.replaceState = (...args) => {
+        if (isFirst) window.location.hash = "#try-lit";
+        isFirst = false;
+        replaceState(...args);
+      };
+    });
+    await page.goto(address);
+
+    await expect(page.getByRole("dialog", { name: "LIT" })).toBeVisible();
+    await expect(page).toHaveURL(/#try-lit$/);
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
 
 test("AC-8: an unknown name opens only the page", async ({ page }) => {
   await page.goto("/#try-x", { waitUntil: "networkidle" });

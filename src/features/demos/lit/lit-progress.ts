@@ -1,17 +1,18 @@
-import { readStreak, type Pace } from "./lit-mode";
+import { readStreak, type DayState, type Pace } from "./lit-mode";
 import { readScore, type LitTask, type SampleTaskId } from "./lit-state";
 
-const ENERGY_MAX = 5;
+export const ENERGY_MAX = 5;
 // The level after the one the demo starts at.
-const GOAL_LEVEL = 5;
+export const GOAL_LEVEL = 5;
 
 const READING_TASK: SampleTaskId = "read";
 const READING_TASK_PAGES = 10;
+export const QUEST_PAGES = 100;
 // The reading task is already done when the demo opens, so the quest starts at 60.
 const EARLIER_PAGES = 50;
 const STREAK_GOAL_DAYS = 7;
 
-const ACHIEVEMENTS = [
+export const ACHIEVEMENTS = [
   "firstRest",
   "sevenDays",
   "ownTask",
@@ -31,14 +32,20 @@ export function readEnergy(tasks: readonly LitTask[]) {
   return Math.min(ENERGY_MAX, tasks.filter(({ isDone }) => isDone).length);
 }
 
-export function readAchievements({
-  tasks,
-  pace,
-}: LitState): Readonly<Record<Achievement, boolean>> {
+// Counted, like everything else: a task undone, or a new one, opens the day again.
+export function readToday({ tasks, pace }: LitState): DayState {
+  if (pace.isRestToday) return "rest";
+  return tasks.every(({ isDone }) => isDone) ? "done" : "open";
+}
+
+export function readAchievements(
+  state: LitState,
+): Readonly<Record<Achievement, boolean>> {
+  const { tasks } = state;
   return {
     // The sample player rested earlier this week.
     firstRest: true,
-    sevenDays: readStreak(pace).days >= STREAK_GOAL_DAYS,
+    sevenDays: readStreak(readToday(state)).days >= STREAK_GOAL_DAYS,
     ownTask: tasks.some(({ origin }) => origin === "person"),
     selfKnowledge: tasks.some(
       ({ attribute, firstAttribute }) => attribute !== firstAttribute,

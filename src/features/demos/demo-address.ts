@@ -26,7 +26,32 @@ function notifyListeners() {
   for (const notify of listeners) notify();
 }
 
-function readNewAddress() {
+// The newest address before this module listens to it for good, from the first instant its code is on the page.
+let earlyHash = "";
+
+function noteEarlyAddress(event?: HashChangeEvent) {
+  earlyHash = event ? new URL(event.newURL).hash : window.location.hash;
+}
+
+if (typeof window !== "undefined") {
+  noteEarlyAddress();
+  window.addEventListener("hashchange", noteEarlyAddress);
+}
+
+// While the page wakes up, Next.js writes into the history the address it was opened with, over any newer one: a demo asked
+// for in that moment would never open. The entry keeps its state, which is the one of Next.js.
+function restoreDemo(hash: string) {
+  if (demoFromHash(hash) === null || window.location.hash === hash) return;
+  const { pathname, search } = window.location;
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${pathname}${search}${hash}`,
+  );
+}
+
+function readNewAddress({ newURL }: HashChangeEvent) {
+  restoreDemo(new URL(newURL).hash);
   isOpenedByClick = clickedLink !== null;
   openerLink = clickedLink ?? openerLink;
   clickedLink = null;
@@ -41,6 +66,10 @@ export function subscribeToDemo(listener: () => void) {
   listeners.add(listener);
   document.addEventListener("click", rememberClick);
   window.addEventListener("hashchange", readNewAddress);
+  window.removeEventListener("hashchange", noteEarlyAddress);
+  // React reads the address right after this.
+  restoreDemo(earlyHash);
+  earlyHash = "";
   return () => {
     listeners.delete(listener);
     document.removeEventListener("click", rememberClick);

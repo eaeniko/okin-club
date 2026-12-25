@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 type ActionButtonProps = Readonly<{
   label: string;
   // Told only to a screen reader, after the label: which of the equal buttons this one is.
-  subject: string;
+  subject?: string;
   // There is nothing more to do: the button stays, so the focus is not lost.
   isOver?: boolean;
   onAct: (button: HTMLButtonElement) => void;
@@ -11,7 +11,7 @@ type ActionButtonProps = Readonly<{
 
 export function ActionButton({
   label,
-  subject,
+  subject = "",
   isOver = false,
   onAct,
 }: ActionButtonProps) {
@@ -21,6 +21,7 @@ export function ActionButton({
   if (label !== shown.label) setShown({ label, changes: shown.changes + 1 });
 
   return (
+    // The border is seen only with forced colors, which take the background away.
     <button
       type="button"
       aria-disabled={isOver}
@@ -30,9 +31,9 @@ export function ActionButton({
         pressedRef.current = subject;
         if (!isOver) onAct(currentTarget);
       }}
-      className={`relative min-h-11 rounded-full px-5 font-semibold transition-colors ${
+      className={`relative min-h-11 rounded-full border border-transparent px-5 font-semibold transition-colors ${
         isOver
-          ? "cursor-default bg-secondary text-muted-foreground"
+          ? "cursor-default bg-secondary text-muted-foreground forced-colors:text-[GrayText]"
           : "cursor-pointer bg-product text-on-product hover:bg-foreground"
       }`}
     >
@@ -41,8 +42,13 @@ export function ActionButton({
         className={shown.changes === 0 ? "inline-block" : "label-enter"}
       >
         {label}
-      </span>{" "}
-      <span className="sr-only">{subject}</span>
+      </span>
+      {subject !== "" && (
+        <>
+          {" "}
+          <span className="sr-only">{subject}</span>
+        </>
+      )}
     </button>
   );
 }

@@ -1,5 +1,5 @@
 # Effects (the Okis and the reactions)
-Last updated: 2026-12-24 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo,
+Last updated: 2026-12-25 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo,
 specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement
 
 ## The three modes
@@ -14,7 +14,7 @@ specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement
 | The bad day of "At your own pace" | the umbrella opens, the bolt falls, the life goes down | changes at once | changes at once |
 | Demo opening | falls, lands with a word and dust | just there | just there |
 | Buttons, cards, bars | squash, lift, overshoot | still | still |
-| A new label of a button (Skills, Tracker, Creators) | slides in, 220 ms | changes at once | changes at once |
+| A new label of a button (Skills, Tracker, Creators, LIT) | slides in, 220 ms | changes at once | changes at once |
 | Reaction | the drawing, the control that moves, the word and the gain | the gain, without movement | the gain, without movement |
 
 - It starts Paused with "reduce motion" on in the system, Simple when saving data or on a very slow connection (where the
@@ -31,7 +31,7 @@ specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement
 - **The eyes** follow the mouse through `follow-mouse.ts` (the opening and the Okis together), which also gives `--look-x` and `--look-y`, from -1 to 1: the
   things around the large Oki move with them.
 - `--ease-spring` (`globals.css`) is the one spring of the answers: past the target once, by 6%, and back. `RollingNumber`
-  (`src/features/demos/`, 400 ms) uses it too and is on no page yet.
+  (`src/features/demos/`, 400 ms) uses it too, in the header of LIT.
 
 ## Reactions
 Six kinds: `save`, `complete`, `unlock`, `next`, `undo`, and `land`, when a demo hits the ground (`demo-landing.tsx`), which says nothing
@@ -68,6 +68,7 @@ to a screen reader. If the browser is so busy that the demo is already on the gr
   Each one is copied once to a small canvas when it arrives: drawing the SVG again nine times took 8 ms more per drawing, with the CPU 6 times slower.
 - The canvas has no size, and so no memory, while nothing reacts. With three reactions in the same second, the next one shows only its
   gain (WCAG 2.3.1), as Simple and Paused always do (`still-gain.tsx`).
+- In LIT, an action that earns an achievement reacts with `unlock` and the name of the achievement, whatever its own kind (`lit-demo.tsx`).
 - A `role="status"` region says the result in every mode.
 
 ## Tests

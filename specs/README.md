@@ -10,7 +10,7 @@ Every change with logic starts from a spec you approved. This file is the **inde
 | 001 | ["Under construction" page](001-under-construction/spec.md) | normal | done | 2026-12-21 |
 | 002 | [Landing with apps you can try](002-landing/spec.md) | large | done | 2026-12-22 |
 | 003 | [The landing gets its life back](003-landing-fidelity/spec.md) | normal | done | 2026-12-22 |
-| 004 | [A fuller LIT demo, the demo tabs and "at your own pace"](004-lit-demo/spec.md) | normal | in progress | 2026-12-22 |
+| 004 | [A fuller LIT demo, the demo tabs and "at your own pace"](004-lit-demo/spec.md) | normal | done | 2026-12-22 |
 | 005 | [A fuller Forum demo](005-forum-demo/spec.md) | normal | approved | 2026-12-22 |
 | 006 | [The Creators demo shows the whole idea](006-creators-demo/spec.md) | normal | approved | 2026-12-22 |
 | 007 | [The LIT minigames in the demo](007-lit-minigames/spec.md) | normal | draft | 2026-12-22 |

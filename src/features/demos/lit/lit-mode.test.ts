@@ -10,14 +10,18 @@ describe("lit mode", () => {
       isChallengeNext: false,
       isRestToday: false,
     });
-    expect(readStreak(START_PACE)).toEqual({ days: 6, restsKept: 1 });
+    expect(readStreak("open")).toEqual({ days: 6, restsKept: 1 });
   });
 
   it("AC-10: a rest today holds the streak, which goes to 7, and spends the one kept", () => {
     const rested = takeRest(START_PACE);
 
     expect(rested.isRestToday).toBe(true);
-    expect(readStreak(rested)).toEqual({ days: 7, restsKept: 0 });
+    expect(readStreak("rest")).toEqual({ days: 7, restsKept: 0 });
+  });
+
+  it("AC-10: a finished day holds the streak too, and keeps the rest", () => {
+    expect(readStreak("done")).toEqual({ days: 7, restsKept: 1 });
   });
 
   it("AC-10: a second press on the rest does nothing", () => {
@@ -38,7 +42,7 @@ describe("lit mode", () => {
     });
     const rested = chooseMode(takeRest(START_PACE), "relaxed");
     expect(rested.mode).toBe("relaxed");
-    expect(readStreak(rested)).toEqual({ days: 7, restsKept: 0 });
+    expect(rested.isRestToday).toBe(true);
   });
 
   it("AC-13: going up is only marked for the next season, and a second press unmarks it", () => {

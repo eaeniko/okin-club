@@ -8,6 +8,9 @@ vi.mock("@/components/ui/reaction-layer", () => ({
 }));
 
 const GYM = "Go to the gym";
+const BILL = "Pay the electricity bill";
+const OWN_TASK = "Your way";
+const SEVEN_DAYS = "7 days in a row";
 const STUDY = "Study English";
 const WATER = "Drink water";
 const WATER_PT = "Beber água";
@@ -39,10 +42,23 @@ function taskTexts() {
     .map((box) => box.closest("label")?.textContent.trim());
 }
 
-function attribute(name: string) {
-  const [cell] = screen.getAllByText(name, { selector: "dt" });
-  if (!cell?.parentElement) throw new Error(`No ${name}`);
-  return within(cell.parentElement);
+function goTo(tab: string) {
+  fireEvent.click(screen.getByRole("tab", { name: tab }));
+}
+
+// The XP of an attribute is on the Hero tab: a look there, and back to the tasks.
+function readAttributeXp(name: string) {
+  goTo("Hero");
+  const row = screen.getByText(name, { selector: "dt" }).parentElement;
+  if (!row) throw new Error(`No ${name}`);
+  const xp = within(row).getByText(/^\d+ XP$/).textContent;
+  goTo("Today");
+  return xp;
+}
+
+// "Level 4" and "60 / 100 XP" have a number that rolls inside.
+function headerText() {
+  return screen.getByRole("region", { name: "Your progress" }).textContent;
 }
 
 beforeEach(() => {
@@ -82,9 +98,9 @@ describe("LitDemo", () => {
       expect(react).toHaveBeenCalledExactlyOnceWith(
         screen.getByRole("button", { name: "Add" }),
         {
-          kind: "save",
-          gain: corrected,
-          message: `Task added to ${corrected}: Drink water and walk.`,
+          kind: "unlock",
+          gain: OWN_TASK,
+          message: `Task added to ${corrected}: Drink water and walk. Achievement earned: Your way.`,
         },
       );
       write(WATER);
@@ -128,16 +144,17 @@ describe("LitDemo", () => {
       STUDY,
       "Read ten pages",
       "Run 3 km",
-      "Pay the electricity bill",
+      BILL,
       GYM,
     ]);
     expect(field().value).toBe("");
     expect(react).toHaveBeenCalledExactlyOnceWith(
       screen.getByRole("button", { name: "Add" }),
       {
-        kind: "save",
-        gain: "Intelligence",
-        message: "Task added to Intelligence: Study English.",
+        kind: "unlock",
+        gain: OWN_TASK,
+        message:
+          "Task added to Intelligence: Study English. Achievement earned: Your way.",
       },
     );
   });
@@ -210,71 +227,248 @@ describe("LitDemo", () => {
     expect(container.querySelector("b")).toBeNull();
   });
 
-  it("AC-10, AC-15: completing gives 20 XP, and completing again gives them back", () => {
+  it("AC-10, AC-15: completing gives 20 XP and energy, and completing again gives them back", () => {
     render(<LitDemo locale="en" />);
-    const box = screen.getByRole<HTMLInputElement>("checkbox", { name: GYM });
-    const row = box.closest("label > span");
-    expect(row?.textContent).toBe(GYM);
-    expect(attribute("Strength").getByText("40 XP")).toBeDefined();
+    const readBox = () =>
+      screen.getByRole<HTMLInputElement>("checkbox", { name: GYM });
+    const readRow = () => readBox().closest("label > span");
+    expect(readRow()?.textContent).toBe(GYM);
+    expect(readAttributeXp("Strength")).toBe("40 XP");
 
-    fireEvent.click(box);
-    expect(box.checked).toBe(true);
-    expect(screen.getByText("80 / 100 XP")).toBeDefined();
-    expect(attribute("Strength").getByText("60 XP")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(row, {
+    fireEvent.click(readBox());
+    expect(readBox().checked).toBe(true);
+    expect(headerText()).toContain("80 / 100 XP");
+    expect(headerText()).toContain("3 / 5");
+    expect(react).toHaveBeenLastCalledWith(readRow(), {
       kind: "complete",
       gain: "+20 XP",
       message:
-        "Go to the gym: done, +20 XP in Strength. Level 4, 80 of 100 XP.",
+        "Go to the gym: done, +20 XP in Strength. Level 4, 80 of 100 XP. Energy: 3.",
     });
+    expect(readAttributeXp("Strength")).toBe("60 XP");
 
-    fireEvent.click(box);
-    expect(box.checked).toBe(false);
-    expect(screen.getByText("60 / 100 XP")).toBeDefined();
-    expect(attribute("Strength").getByText("40 XP")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(row, {
+    fireEvent.click(readBox());
+    expect(readBox().checked).toBe(false);
+    expect(headerText()).toContain("60 / 100 XP");
+    expect(headerText()).toContain("2 / 5");
+    expect(react).toHaveBeenLastCalledWith(readRow(), {
       kind: "undo",
       gain: "−20 XP",
       message:
-        "Go to the gym: open again, −20 XP in Strength. Level 4, 60 of 100 XP.",
+        "Go to the gym: open again, −20 XP in Strength. Level 4, 60 of 100 XP. Energy: 2.",
     });
+    expect(readAttributeXp("Strength")).toBe("40 XP");
   });
 
   it("AC-10, AC-15: the XP that completes a level unlocks it", () => {
     render(<LitDemo locale="en" />);
     fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
     const box = screen.getByRole("checkbox", {
-      name: "Pay the electricity bill",
+      name: BILL,
     });
 
     fireEvent.click(box);
 
-    expect(screen.getByText("Level 5")).toBeDefined();
+    expect(headerText()).toContain("Level 5");
     expect(react).toHaveBeenLastCalledWith(box.closest("label > span"), {
       kind: "unlock",
       gain: "Level 5",
       message:
-        "Pay the electricity bill: done, +20 XP in Focus. You reached level 5!",
+        "Pay the electricity bill: done, +20 XP in Focus. You reached level 5! Energy: 4. Achievement earned: 7 days in a row. Achievement earned: Level 5.",
     });
   });
 
-  it("AC-10, AC-15: one tap changes the attribute, and the XP of a completed task goes along", () => {
+  it("spec 004, AC-6, AC-15: another attribute for a task, and the XP of a completed task goes along", () => {
     render(<LitDemo locale="en" />);
     const chip = screen.getByRole("button", {
       name: "Intelligence change the attribute of Read ten pages",
     });
-    expect(attribute("Vigor").getByText("40 XP")).toBeDefined();
 
     fireEvent.click(chip);
+    fireEvent.click(
+      within(
+        screen.getByRole("group", {
+          name: "Not this one? Pick the right one:",
+        }),
+      ).getByRole("button", { name: "Vigor" }),
+    );
 
     expect(chip.textContent).toContain("Vigor");
-    expect(attribute("Intelligence").getByText("40 XP")).toBeDefined();
-    expect(attribute("Vigor").getByText("60 XP")).toBeDefined();
-    expect(screen.getByText("60 / 100 XP")).toBeDefined();
+    expect(headerText()).toContain("60 / 100 XP");
     expect(react).toHaveBeenCalledExactlyOnceWith(chip, {
-      kind: "next",
-      gain: "Vigor",
-      message: "Read ten pages: now in Vigor.",
+      kind: "unlock",
+      gain: "I know myself",
+      message:
+        "Read ten pages: now in Vigor. Achievement earned: I know myself.",
     });
+    expect(readAttributeXp("Intelligence")).toBe("40 XP");
+    expect(readAttributeXp("Vigor")).toBe("60 XP");
+  });
+});
+
+describe("the planned assistant", () => {
+  it("spec 004, AC-8, AC-15: both tasks enter the list once, in the attribute the same guess gives", () => {
+    render(<LitDemo locale="en" />);
+    const button = screen.getByRole("button", { name: "Add both" });
+
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(taskTexts().slice(0, 3)).toEqual([
+      "Buy fruit",
+      STUDY,
+      "Read ten pages",
+    ]);
+    expect(taskTexts()).toHaveLength(6);
+    expect(
+      screen.getByRole("button", {
+        name: "Vigor change the attribute of Buy fruit",
+      }),
+    ).toBeDefined();
+    expect(react).toHaveBeenCalledExactlyOnceWith(button, {
+      kind: "save",
+      gain: "+2",
+      message:
+        "Two tasks added: Buy fruit (Vigor) and Study English (Intelligence).",
+    });
+  });
+});
+
+describe("the achievements of an action", () => {
+  function readAchievement(name: string) {
+    goTo("Achievements");
+    const text = screen.getByText(name).closest("li")?.textContent ?? "";
+    goTo("Today");
+    return text.endsWith("Earned");
+  }
+
+  it("spec 004, AC-10, AC-11: a rest today earns the seven days, and the message names it", () => {
+    render(<LitDemo locale="en" />);
+    expect(readAchievement(SEVEN_DAYS)).toBe(false);
+
+    goTo("Hero");
+    press("Today didn't work out: use a rest day");
+
+    expect(headerText()).toContain("7 days");
+    expect(react).toHaveBeenCalledExactlyOnceWith(
+      screen.getByRole("button", { name: "Rest day used: 7 days in a row" }),
+      {
+        kind: "unlock",
+        gain: SEVEN_DAYS,
+        message:
+          "Rest day used. Streak: 7 days. Rest days kept: 0. Achievement earned: 7 days in a row.",
+      },
+    );
+    expect(readAchievement(SEVEN_DAYS)).toBe(true);
+  });
+
+  it("spec 004, AC-11: only the first task of the person earns it", () => {
+    render(<LitDemo locale="en" />);
+    write(STUDY);
+    press("Add");
+    write(WATER);
+    press("Add");
+
+    expect(react).toHaveBeenLastCalledWith(
+      screen.getByRole("button", { name: "Add" }),
+      {
+        kind: "save",
+        gain: "Vigor",
+        message: "Task added to Vigor: Drink water.",
+      },
+    );
+  });
+
+  it("spec 004, AC-11: undoing the action takes the achievement back", () => {
+    render(<LitDemo locale="en" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
+    fireEvent.click(screen.getByRole("checkbox", { name: BILL }));
+    expect(readAchievement("Level 5")).toBe(true);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
+
+    expect(readAchievement("Level 5")).toBe(false);
+  });
+});
+
+describe("the screens of LIT", () => {
+  it.each([
+    {
+      locale: "en",
+      bar: "LIT screens",
+      names: ["Today", "Hero", "Achievements", "Mode"],
+      progress: "Your progress",
+    },
+    {
+      locale: "pt",
+      bar: "Telas do LIT",
+      names: ["Hoje", "Herói", "Conquistas", "Modo"],
+      progress: "Seu progresso",
+    },
+  ] as const)(
+    "spec 004, AC-5: in $locale it opens on the first of its tabs, and the header is on every one",
+    ({ locale, bar, names, progress }) => {
+      render(<LitDemo locale={locale} />);
+      const tabs = within(
+        screen.getByRole("tablist", { name: bar }),
+      ).getAllByRole("tab");
+
+      expect(tabs.map(({ textContent }) => textContent)).toEqual(names);
+      expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
+        names[0],
+      );
+      for (const tab of tabs) {
+        fireEvent.click(tab);
+        expect(tab.getAttribute("aria-selected")).toBe("true");
+        expect(screen.getByRole("region", { name: progress })).toBeDefined();
+      }
+    },
+  );
+
+  it("spec 004, AC-4: a finished task, and the one being written with its attribute, are still there after another tab", () => {
+    render(<LitDemo locale="en" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
+    write(WATER);
+    fireEvent.click(screen.getByRole("radio", { name: "Focus" }));
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /change the attribute of Run/ }),
+    );
+
+    goTo("Hero");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    goTo("Today");
+
+    // What was only open is closed.
+    expect(
+      screen
+        .getByRole("button", { name: /change the attribute of Run/ })
+        .getAttribute("aria-expanded"),
+    ).toBe("false");
+
+    expect(
+      screen.getByRole<HTMLInputElement>("checkbox", { name: GYM }).checked,
+    ).toBe(true);
+    expect(field().value).toBe(WATER);
+    expect(chosenAttribute()).toBe("Focus");
+  });
+
+  it("spec 004, AC-10, AC-13: Relaxed applies at once, on the header and on Hero, and Challenge only when its season comes", () => {
+    render(<LitDemo locale="en" />);
+    expect(headerText()).toContain("Rest days kept");
+    goTo("Mode");
+
+    press("Switch now Relaxed");
+    expect(headerText()).toContain("Relaxed");
+    expect(headerText()).not.toContain("Rest days kept");
+    press("Switch next season Challenge");
+    expect(headerText()).toContain("Relaxed");
+
+    goTo("Hero");
+    expect(
+      screen.queryByRole("button", {
+        name: "Today didn't work out: use a rest day",
+      }),
+    ).toBeNull();
   });
 });

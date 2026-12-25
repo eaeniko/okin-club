@@ -1,9 +1,24 @@
 import type { Locale } from "@/lib/locales";
 import type { Attribute } from "./guess-attribute";
+import type { Mode } from "./lit-mode";
 import { LEVEL_XP, TASK_XP, type SampleTaskId, type Score } from "./lit-state";
 
+export const LIT_TABS = ["today", "hero", "achievements", "mode"] as const;
+export type LitTab = (typeof LIT_TABS)[number];
+
 type LitTexts = {
+  tabsLabel: string;
+  tabs: Record<LitTab, string>;
+  progressLabel: string;
   level: string;
+  energy: string;
+  streak: string;
+  // After the number of the streak, which is never one.
+  days: string;
+  restsKept: string;
+  mode: string;
+  modes: Record<Mode, string>;
+  attributesTitle: string;
   attributes: Record<Attribute, string>;
   fieldLabel: string;
   examplesLabel: string;
@@ -18,6 +33,7 @@ type LitTexts = {
   tasks: Record<SampleTaskId, string>;
   changeAttribute: (task: string) => string;
   score: (score: Score) => string;
+  energyNow: (energy: number) => string;
   added: (task: string, attribute: string) => string;
   completed: (task: string, attribute: string) => string;
   levelUp: (level: number) => string;
@@ -27,7 +43,22 @@ type LitTexts = {
 
 export const LIT_TEXTS: Record<Locale, LitTexts> = {
   en: {
+    tabsLabel: "LIT screens",
+    tabs: {
+      today: "Today",
+      hero: "Hero",
+      achievements: "Achievements",
+      mode: "Mode",
+    },
+    progressLabel: "Your progress",
     level: "Level",
+    energy: "Energy",
+    streak: "Streak",
+    days: "days",
+    restsKept: "Rest days kept",
+    mode: "Mode",
+    modes: { relaxed: "Relaxed", challenge: "Challenge" },
+    attributesTitle: "Attributes",
     attributes: {
       strength: "Strength",
       intelligence: "Intelligence",
@@ -51,6 +82,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     changeAttribute: (task) => `change the attribute of ${task}`,
     score: ({ level, xp }) =>
       `Level ${String(level)}, ${String(xp)} of ${String(LEVEL_XP)} XP.`,
+    energyNow: (energy) => `Energy: ${String(energy)}.`,
     added: (task, attribute) => `Task added to ${attribute}: ${task}.`,
     completed: (task, attribute) =>
       `${task}: done, +${String(TASK_XP)} XP in ${attribute}.`,
@@ -60,7 +92,22 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     moved: (task, attribute) => `${task}: now in ${attribute}.`,
   },
   pt: {
+    tabsLabel: "Telas do LIT",
+    tabs: {
+      today: "Hoje",
+      hero: "Herói",
+      achievements: "Conquistas",
+      mode: "Modo",
+    },
+    progressLabel: "Seu progresso",
     level: "Nível",
+    energy: "Energia",
+    streak: "Sequência",
+    days: "dias",
+    restsKept: "Folgas guardadas",
+    mode: "Modo",
+    modes: { relaxed: "Tranquilo", challenge: "Desafio" },
+    attributesTitle: "Atributos",
     attributes: {
       strength: "Força",
       intelligence: "Inteligência",
@@ -84,6 +131,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     changeAttribute: (task) => `trocar o atributo de ${task}`,
     score: ({ level, xp }) =>
       `Nível ${String(level)}, ${String(xp)} de ${String(LEVEL_XP)} XP.`,
+    energyNow: (energy) => `Energia: ${String(energy)}.`,
     added: (task, attribute) => `Tarefa adicionada em ${attribute}: ${task}.`,
     completed: (task, attribute) =>
       `${task}: feita, +${String(TASK_XP)} XP em ${attribute}.`,

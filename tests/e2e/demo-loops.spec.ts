@@ -8,6 +8,7 @@ const SHELF_TITLE = "Your shelf";
 // On the screen when the demo opens.
 const FIRST_EXAMPLE = "Witcher";
 const LAST_EXAMPLE = "Zelda";
+const PROGRESS = "Your progress";
 const LONG_AFTER_MS = 10_000;
 
 // Walks with Tab, as a person without a mouse does, until the element has the focus.
@@ -52,6 +53,7 @@ test("AC-10, AC-21: LIT, with the keyboard: a written task is corrected, complet
   const dialog = page.getByRole("dialog", { name: "LIT" });
   const task = dialog.getByRole("listitem").first();
   const status = dialog.getByRole("status");
+  const progress = dialog.getByRole("region", { name: PROGRESS });
 
   await tabTo(page, dialog.getByRole("textbox"));
   await page.keyboard.type("Walk with <b>Ana</b>");
@@ -69,20 +71,106 @@ test("AC-10, AC-21: LIT, with the keyboard: a written task is corrected, complet
 
   await tabTo(page, task.getByRole("button"));
   await page.keyboard.press("Enter");
-  await expect(status).toHaveText("Walk with <b>Ana</b>: now in Vigor.");
+  const attributes = dialog.getByRole("group", {
+    name: "Not this one? Pick the right one:",
+  });
+  await page.keyboard.press("Escape");
+  await expect(attributes).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Enter");
+  await tabTo(page, attributes.getByRole("button", { name: "Vigor" }));
+  await page.keyboard.press("Enter");
+  await expect(status).toHaveText(
+    "Walk with <b>Ana</b>: now in Vigor. Achievement earned: I know myself.",
+  );
+  await expect(task.getByRole("button", { name: /^Vigor/ })).toBeFocused();
 
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Space");
   await expect(task.getByRole("checkbox")).toBeChecked();
-  await expect(dialog.getByText("80 / 100 XP")).toBeVisible();
+  await expect(progress).toContainText("80 / 100 XP");
 
   await page.keyboard.press("Space");
   await expect(task.getByRole("checkbox")).not.toBeChecked();
-  await expect(dialog.getByText("60 / 100 XP")).toBeVisible();
+  await expect(progress).toContainText("60 / 100 XP");
   await expect(status).toHaveText(
-    "Walk with <b>Ana</b>: open again, −20 XP in Vigor. Level 4, 60 of 100 XP.",
+    "Walk with <b>Ana</b>: open again, −20 XP in Vigor. Level 4, 60 of 100 XP. Energy: 2.",
   );
 });
+
+test(
+  "spec 004, AC-3, AC-10 to AC-13: LIT, with the keyboard: the arrows walk its tabs, a rest earns an achievement and the mode goes down",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.goto("/#try-lit");
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    const status = dialog.getByRole("status");
+    const progress = dialog.getByRole("region", { name: PROGRESS });
+    const tab = (name: string) => dialog.getByRole("tab", { name });
+
+    await tabTo(page, tab("Today"));
+    await page.keyboard.press("ArrowRight");
+    await expect(tab("Hero")).toBeFocused();
+    await expect(tab("Hero")).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("tabpanel", { name: "Hero" })).toBeFocused();
+    await tabTo(page, dialog.getByRole("button", { name: /use a rest day$/ }));
+    await page.keyboard.press("Enter");
+    await expect(progress).toContainText("7 days");
+    await expect(status).toHaveText(
+      "Rest day used. Streak: 7 days. Rest days kept: 0. Achievement earned: 7 days in a row.",
+    );
+    await expect(
+      dialog.getByRole("button", { name: "Rest day used: 7 days in a row" }),
+    ).toBeFocused();
+
+    await tab("Hero").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(
+      dialog.getByRole("listitem").filter({ hasText: "7 days in a row" }),
+    ).toContainText("Earned");
+    await page.keyboard.press("End");
+    await expect(tab("Mode")).toBeFocused();
+    await tabTo(page, dialog.getByRole("button", { name: /^Switch now/ }));
+    await page.keyboard.press("Enter");
+    await expect(progress).toContainText("Relaxed");
+    await expect(status).toHaveText("Your mode now: Relaxed.");
+  },
+);
+
+// The text of the button takes two lines before the rest in the first one, and after it in the second.
+const NARROW_PHONES = [
+  { address: "/#try-lit", width: 360, tab: "Hero" },
+  { address: "/pt#try-lit", width: 320, tab: "Herói" },
+];
+const REST_BUTTON = /rest day|folga/i;
+
+for (const { address, width, tab } of NARROW_PHONES)
+  test(`spec 004, AC-10: on ${address} at ${String(width)} px, a rest keeps the height of its card, so nothing under it moves`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(address);
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    await dialog.getByRole("tab", { name: tab }).click();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const button = dialog.getByRole("button", { name: REST_BUTTON });
+    // The height in the layout: the button leans for a moment, and that moves nothing else.
+    const readCardHeight = () =>
+      button.evaluate((element) => {
+        const card = element.closest("section");
+        if (!card) throw new Error("No card");
+        return card.offsetHeight;
+      });
+    const before = await readCardHeight();
+
+    await button.click();
+
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(await readCardHeight()).toBe(before);
+  });
 
 test("AC-10, AC-21: Tracker, with the keyboard: one word finds the book, the game and the series, and saving fills the shelf", async ({
   page,

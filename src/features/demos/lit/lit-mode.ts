@@ -6,6 +6,8 @@ export type Pace = Readonly<{
   isChallengeNext: boolean;
   isRestToday: boolean;
 }>;
+// How a day ended, or that it has not ended yet.
+export type DayState = "done" | "rest" | "open";
 export type Streak = Readonly<{ days: number; restsKept: number }>;
 
 // What the sample player had before today.
@@ -30,10 +32,10 @@ export function chooseMode(pace: Pace, chosen: Mode): Pace {
   return { ...pace, isChallengeNext: !pace.isChallengeNext };
 }
 
-export function readStreak({ isRestToday }: Pace): Streak {
-  const restsToday = Number(isRestToday);
+// A finished day and a rest hold the streak the same; only the rest is spent.
+export function readStreak(today: DayState): Streak {
   return {
-    days: EARLIER_STREAK_DAYS + restsToday,
-    restsKept: EARLIER_RESTS_KEPT - restsToday,
+    days: EARLIER_STREAK_DAYS + Number(today !== "open"),
+    restsKept: EARLIER_RESTS_KEPT - Number(today === "rest"),
   };
 }
