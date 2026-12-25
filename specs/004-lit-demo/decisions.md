@@ -49,3 +49,27 @@ option already taken. The owner reviews them when possible; every one can still 
 - **Taken:** (b), with the message naming what happened. The button then says that they are on the list, and cannot add them twice.
 - **To change:** the `gain` of `addBoth`. Minutes.
 - **Where:** `src/features/demos/lit/today-tab.tsx`
+
+## D-07: an achievement takes over the reaction of the action that earns it
+- **Would have asked:** AC-11 says that the message names it. Does the effect on the screen change too?
+- **Options:** (a) only the message for a screen reader; (b) the bigger reaction ("TA-DA!"), with the name of the achievement in place of
+  the "+20 XP" or of the attribute.
+- **Taken:** (b): otherwise somebody who sees the screen would only find out on the Achievements tab. The message still says first what the
+  action did. It happens once per achievement; undoing takes it back, and earning it again shows it again.
+- **To change:** `nameAchievements` in `lit-demo.tsx`, the one place where it is decided. Minutes, plus the tests' texts.
+- **Where:** `src/features/demos/lit/lit-demo.tsx`
+
+## D-08: the week goes from Monday to Sunday, and today is Sunday
+- **Would have asked:** the demo never reads the clock. Which day is today in it?
+- **Options:** (a) today in the middle, with days to come; (b) today is the seventh, the last one.
+- **Taken:** (b): six days behind it match the streak of 6, and the rest of Wednesday is inside it, so the number and the drawing tell the
+  same story. A rest today closes the seven days.
+- **To change:** `PAST_DAYS` and `TODAY` in `hero-week.tsx`, with the streak of `lit-mode.ts`. Under an hour.
+- **Where:** `src/features/demos/lit/hero-week.tsx`
+
+## D-09: after a rest in Challenge, going to Relaxed keeps the seven days
+- **Would have asked:** somebody uses the rest and then changes the mode. What does Hero show?
+- **Options:** (a) the rest is given back; (b) today stays a rest and the streak stays at 7; the line of Relaxed takes the button's place.
+- **Taken:** (b): changing the mode never takes away what was done (the rule of task 4 already said so).
+- **To change:** `chooseMode` in `lit-mode.ts`. Minutes.
+- **Where:** `src/features/demos/lit/lit-mode.ts`, `hero-tab.tsx`

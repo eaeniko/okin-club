@@ -8,6 +8,9 @@ vi.mock("@/components/ui/reaction-layer", () => ({
 }));
 
 const GYM = "Go to the gym";
+const BILL = "Pay the electricity bill";
+const OWN_TASK = "Your way";
+const SEVEN_DAYS = "7 days in a row";
 const STUDY = "Study English";
 const WATER = "Drink water";
 const WATER_PT = "Beber água";
@@ -95,9 +98,9 @@ describe("LitDemo", () => {
       expect(react).toHaveBeenCalledExactlyOnceWith(
         screen.getByRole("button", { name: "Add" }),
         {
-          kind: "save",
-          gain: corrected,
-          message: `Task added to ${corrected}: Drink water and walk.`,
+          kind: "unlock",
+          gain: OWN_TASK,
+          message: `Task added to ${corrected}: Drink water and walk. Achievement earned: Your way.`,
         },
       );
       write(WATER);
@@ -141,16 +144,17 @@ describe("LitDemo", () => {
       STUDY,
       "Read ten pages",
       "Run 3 km",
-      "Pay the electricity bill",
+      BILL,
       GYM,
     ]);
     expect(field().value).toBe("");
     expect(react).toHaveBeenCalledExactlyOnceWith(
       screen.getByRole("button", { name: "Add" }),
       {
-        kind: "save",
-        gain: "Intelligence",
-        message: "Task added to Intelligence: Study English.",
+        kind: "unlock",
+        gain: OWN_TASK,
+        message:
+          "Task added to Intelligence: Study English. Achievement earned: Your way.",
       },
     );
   });
@@ -260,7 +264,7 @@ describe("LitDemo", () => {
     render(<LitDemo locale="en" />);
     fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
     const box = screen.getByRole("checkbox", {
-      name: "Pay the electricity bill",
+      name: BILL,
     });
 
     fireEvent.click(box);
@@ -270,7 +274,7 @@ describe("LitDemo", () => {
       kind: "unlock",
       gain: "Level 5",
       message:
-        "Pay the electricity bill: done, +20 XP in Focus. You reached level 5! Energy: 4.",
+        "Pay the electricity bill: done, +20 XP in Focus. You reached level 5! Energy: 4. Achievement earned: Level 5.",
     });
   });
 
@@ -292,9 +296,10 @@ describe("LitDemo", () => {
     expect(chip.textContent).toContain("Vigor");
     expect(headerText()).toContain("60 / 100 XP");
     expect(react).toHaveBeenCalledExactlyOnceWith(chip, {
-      kind: "next",
-      gain: "Vigor",
-      message: "Read ten pages: now in Vigor.",
+      kind: "unlock",
+      gain: "I know myself",
+      message:
+        "Read ten pages: now in Vigor. Achievement earned: I know myself.",
     });
     expect(readAttributeXp("Intelligence")).toBe("40 XP");
     expect(readAttributeXp("Vigor")).toBe("60 XP");
@@ -329,18 +334,75 @@ describe("the planned assistant", () => {
   });
 });
 
+describe("the achievements of an action", () => {
+  function readAchievement(name: string) {
+    goTo("Achievements");
+    const text = screen.getByText(name).closest("li")?.textContent ?? "";
+    goTo("Today");
+    return text.endsWith("Earned");
+  }
+
+  it("spec 004, AC-10, AC-11: a rest today earns the seven days, and the message names it", () => {
+    render(<LitDemo locale="en" />);
+    expect(readAchievement(SEVEN_DAYS)).toBe(false);
+
+    goTo("Hero");
+    press("Today didn't work out: use a rest day");
+
+    expect(headerText()).toContain("7 days");
+    expect(react).toHaveBeenCalledExactlyOnceWith(
+      screen.getByRole("button", { name: "Rest day used" }),
+      {
+        kind: "unlock",
+        gain: SEVEN_DAYS,
+        message:
+          "Rest day used. Streak: 7 days. Rest days kept: 0. Achievement earned: 7 days in a row.",
+      },
+    );
+    expect(readAchievement(SEVEN_DAYS)).toBe(true);
+  });
+
+  it("spec 004, AC-11: only the first task of the person earns it", () => {
+    render(<LitDemo locale="en" />);
+    write(STUDY);
+    press("Add");
+    write(WATER);
+    press("Add");
+
+    expect(react).toHaveBeenLastCalledWith(
+      screen.getByRole("button", { name: "Add" }),
+      {
+        kind: "save",
+        gain: "Vigor",
+        message: "Task added to Vigor: Drink water.",
+      },
+    );
+  });
+
+  it("spec 004, AC-11: undoing the action takes the achievement back", () => {
+    render(<LitDemo locale="en" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
+    fireEvent.click(screen.getByRole("checkbox", { name: BILL }));
+    expect(readAchievement("Level 5")).toBe(true);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
+
+    expect(readAchievement("Level 5")).toBe(false);
+  });
+});
+
 describe("the screens of LIT", () => {
   it.each([
     {
       locale: "en",
       bar: "LIT screens",
-      names: ["Today", "Hero"],
+      names: ["Today", "Hero", "Achievements"],
       progress: "Your progress",
     },
     {
       locale: "pt",
       bar: "Telas do LIT",
-      names: ["Hoje", "Herói"],
+      names: ["Hoje", "Herói", "Conquistas"],
       progress: "Seu progresso",
     },
   ] as const)(

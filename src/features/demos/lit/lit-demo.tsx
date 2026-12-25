@@ -2,17 +2,42 @@
 
 import { useState } from "react";
 import { useReaction } from "@/components/ui/reaction-layer";
+import type { Reaction } from "@/lib/effects/reaction-kinds";
+import type { Locale } from "@/lib/locales";
 import type { DemoProps } from "../demo-registry";
 import { DemoTabs } from "../demo-tabs";
+import { AchievementsTab } from "./achievements-tab";
+import { ACHIEVEMENTS_TEXTS } from "./achievements-texts";
 import { HeroTab } from "./hero-tab";
 import { LitHeader } from "./lit-header";
 import { START_PACE } from "./lit-mode";
-import type { LitState } from "./lit-progress";
+import {
+  findNewAchievements,
+  type Achievement,
+  type LitState,
+} from "./lit-progress";
 import { createTasks } from "./lit-state";
 import type { Act } from "./lit-tab-props";
 import { LIT_TABS, LIT_TEXTS, type LitTab } from "./lit-texts";
 import { EMPTY_DRAFT } from "./task-form";
 import { TodayTab } from "./today-tab";
+
+// In one place for every action: what it earned is the big news, after what it did.
+function nameAchievements(
+  locale: Locale,
+  reaction: Reaction,
+  earned: readonly Achievement[],
+): Reaction {
+  const { names, result } = ACHIEVEMENTS_TEXTS[locale];
+  const [first] = earned;
+  if (first === undefined) return reaction;
+  const results = earned.map((name) => result(names[name]));
+  return {
+    kind: "unlock",
+    gain: names[first],
+    message: [reaction.message, ...results].join(" "),
+  };
+}
 
 export default function LitDemo({ locale }: DemoProps) {
   const texts = LIT_TEXTS[locale];
@@ -26,7 +51,10 @@ export default function LitDemo({ locale }: DemoProps) {
 
   const act: Act = (target, next, reaction) => {
     setState(next);
-    react(target, reaction);
+    react(
+      target,
+      nameAchievements(locale, reaction, findNewAchievements(state, next)),
+    );
   };
 
   return (
@@ -49,7 +77,12 @@ export default function LitDemo({ locale }: DemoProps) {
               onDraft={setDraft}
             />
           )}
-          {tab === "hero" && <HeroTab locale={locale} state={state} />}
+          {tab === "hero" && (
+            <HeroTab locale={locale} state={state} onAct={act} />
+          )}
+          {tab === "achievements" && (
+            <AchievementsTab locale={locale} state={state} />
+          )}
         </div>
       </DemoTabs>
     </div>

@@ -3,7 +3,7 @@ import { readScore, type LitTask, type SampleTaskId } from "./lit-state";
 
 export const ENERGY_MAX = 5;
 // The level after the one the demo starts at.
-const GOAL_LEVEL = 5;
+export const GOAL_LEVEL = 5;
 
 const READING_TASK: SampleTaskId = "read";
 const READING_TASK_PAGES = 10;
@@ -12,7 +12,7 @@ export const QUEST_PAGES = 100;
 const EARLIER_PAGES = 50;
 const STREAK_GOAL_DAYS = 7;
 
-const ACHIEVEMENTS = [
+export const ACHIEVEMENTS = [
   "firstRest",
   "sevenDays",
   "ownTask",

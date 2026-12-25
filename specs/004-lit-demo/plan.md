@@ -67,7 +67,7 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 
 ### Task 7: Hero and Achievements (AC-9, AC-10, AC-11)
 - **Files:** `hero-tab.tsx`, `hero-week.tsx`, `achievements-tab.tsx`, each with its test.
-- [ ] Commit: `feat(demos): LIT hero, the week and the achievements`
+- [x] Commit: `feat(demos): LIT hero, the week and the achievements`
 
 ### Task 8: Mode (AC-12, AC-13)
 - **Files:** `mode-tab.tsx` + test.
