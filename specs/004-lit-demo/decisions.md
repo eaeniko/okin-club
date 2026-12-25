@@ -141,7 +141,6 @@ option already taken. The owner reviews them when possible; every one can still 
   the group, so a second quick tap finds it in the same place (`attribute-picker.test.tsx`).
 
 ## Not verified
-- Firefox and WebKit: this machine has only Chromium. The tests marked `@every-browser` run in CI.
 - A real phone, a real iPhone above all, and a screen reader (P-036).
 - The preview on Vercel.
 - The playable pages of the owner: their links are private, so the screens follow the spec and `texts.md`, not those pages.
