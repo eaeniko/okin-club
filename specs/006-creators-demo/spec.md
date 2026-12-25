@@ -115,6 +115,13 @@ request; the "payment" is a sample number that nothing processes).
 - **Files (AI).** One file per screen and pure state modules (`live-state.ts`, `creator-page-state.ts`, the current
   `creators-state.ts`), within the 300-line and 100-line limits; texts split per screen if `creators-texts.ts` grows past them.
 
+## Changes after approval
+They follow `docs/briefs/creators.md`, which has the owner's words of 2026-12-22 (2026-12-25, in automatic mode; `decisions.md`, D-01 to D-03).
+- **AC-1:** the demo opens on Live, the first tab; then Panel, Production and Creator page.
+- **AC-6:** the kinds are `video`, `cut`, `short` and `post`, not `video` and `clip`.
+- **AC-5, AC-11:** finishing a reaction adds a cut, a short and a post of it to Production, at the idea stage, instead of one clip; the quest
+  "publish a clip" is "publish a piece".
+
 ## Open questions
-None. Asked on 2026-12-22 and not answered, so the AI's recommendation stands until the preview: Panel is the first screen
-and Live the second; the creator is "Lua Arcade" and the brand "Tinyloop Gear".
+None. Asked on 2026-12-22 and not answered, so the AI's recommendation stands until the preview (the order of the screens
+changed on 2026-12-25, above): the creator is "Lua Arcade" and the brand "Tinyloop Gear".
