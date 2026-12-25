@@ -55,7 +55,9 @@ function wait(milliseconds: number) {
 function changeAddress(hash: string) {
   act(() => {
     window.history.replaceState(null, "", `/${hash}`);
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    window.dispatchEvent(
+      new HashChangeEvent("hashchange", { newURL: window.location.href }),
+    );
   });
 }
 
