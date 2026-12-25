@@ -396,13 +396,13 @@ describe("the screens of LIT", () => {
     {
       locale: "en",
       bar: "LIT screens",
-      names: ["Today", "Hero", "Achievements"],
+      names: ["Today", "Hero", "Achievements", "Mode"],
       progress: "Your progress",
     },
     {
       locale: "pt",
       bar: "Telas do LIT",
-      names: ["Hoje", "Herói", "Conquistas"],
+      names: ["Hoje", "Herói", "Conquistas", "Modo"],
       progress: "Seu progresso",
     },
   ] as const)(
@@ -451,5 +451,24 @@ describe("the screens of LIT", () => {
     ).toBe(true);
     expect(field().value).toBe(WATER);
     expect(chosenAttribute()).toBe("Focus");
+  });
+
+  it("spec 004, AC-10, AC-13: Relaxed applies at once, on the header and on Hero, and Challenge only when its season comes", () => {
+    render(<LitDemo locale="en" />);
+    expect(headerText()).toContain("Rest days kept");
+    goTo("Mode");
+
+    press("Switch now Relaxed");
+    expect(headerText()).toContain("Relaxed");
+    expect(headerText()).not.toContain("Rest days kept");
+    press("From the next season Challenge");
+    expect(headerText()).toContain("Relaxed");
+
+    goTo("Hero");
+    expect(
+      screen.queryByRole("button", {
+        name: "Today didn't work out: use a rest day",
+      }),
+    ).toBeNull();
   });
 });

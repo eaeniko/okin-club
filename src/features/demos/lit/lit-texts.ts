@@ -3,7 +3,7 @@ import type { Attribute } from "./guess-attribute";
 import type { Mode } from "./lit-mode";
 import { LEVEL_XP, TASK_XP, type SampleTaskId, type Score } from "./lit-state";
 
-export const LIT_TABS = ["today", "hero", "achievements"] as const;
+export const LIT_TABS = ["today", "hero", "achievements", "mode"] as const;
 export type LitTab = (typeof LIT_TABS)[number];
 
 type LitTexts = {
@@ -44,7 +44,12 @@ type LitTexts = {
 export const LIT_TEXTS: Record<Locale, LitTexts> = {
   en: {
     tabsLabel: "LIT screens",
-    tabs: { today: "Today", hero: "Hero", achievements: "Achievements" },
+    tabs: {
+      today: "Today",
+      hero: "Hero",
+      achievements: "Achievements",
+      mode: "Mode",
+    },
     progressLabel: "Your progress",
     level: "Level",
     energy: "Energy",
@@ -88,7 +93,12 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
   },
   pt: {
     tabsLabel: "Telas do LIT",
-    tabs: { today: "Hoje", hero: "Herói", achievements: "Conquistas" },
+    tabs: {
+      today: "Hoje",
+      hero: "Herói",
+      achievements: "Conquistas",
+      mode: "Modo",
+    },
     progressLabel: "Seu progresso",
     level: "Nível",
     energy: "Energia",

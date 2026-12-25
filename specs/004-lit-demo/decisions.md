@@ -73,3 +73,24 @@ option already taken. The owner reviews them when possible; every one can still 
 - **Taken:** (b): changing the mode never takes away what was done (the rule of task 4 already said so).
 - **To change:** `chooseMode` in `lit-mode.ts`. Minutes.
 - **Where:** `src/features/demos/lit/lit-mode.ts`, `hero-tab.tsx`
+
+## D-10: "What if today goes wrong?" has no reaction
+- **Would have asked:** AC-15 asks for a reaction on every new action. Is showing the bad day an action?
+- **Options:** (a) an effect and a message on every press; (b) only the button marked and the two texts appearing.
+- **Taken:** (b), as with the group of attributes: it shows something and changes nothing in the game. A screen reader hears that the button
+  is pressed, and the texts come right after it. It is off again when the person comes back to the tab.
+- **To change:** call `onAct` in that button of `mode-tab.tsx`. Minutes.
+- **Where:** `src/features/demos/lit/mode-tab.tsx`
+
+## D-11: a double click on the Mode tab counts as one
+- **Would have asked:** a second press unmarks Challenge. What about somebody who double-clicks everything?
+- **Options:** (a) the two clicks mark and unmark, and nothing seems to happen; (b) the second click of a double click is ignored.
+- **Taken:** (b). Two separate presses still mark and unmark.
+- **To change:** the `onClickCapture` of `mode-tab.tsx`. Minutes.
+- **Where:** `src/features/demos/lit/mode-tab.tsx`
+
+## D-12: the words of the two modes are in two files, held equal by a test
+- **Would have asked:** nothing for the owner to choose; a note for whoever edits the texts.
+- **Taken:** the landing reads its dictionary and the demo reads `mode-texts.ts`, because the demo is downloaded apart and cannot import
+  from a route. A test of the landing fails when the two say different things.
+- **Where:** `src/features/demos/lit/mode-texts.ts`, `src/app/[lang]/_components/own-pace.test.tsx`

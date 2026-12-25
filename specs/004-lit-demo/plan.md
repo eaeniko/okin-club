@@ -71,7 +71,7 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 
 ### Task 8: Mode (AC-12, AC-13)
 - **Files:** `mode-tab.tsx` + test.
-- [ ] Commit: `feat(demos): LIT modes, relaxed and challenge`
+- [x] Commit: `feat(demos): LIT modes, relaxed and challenge`
 
 ### Task 9: showcase and browser tests (AC-3, AC-14, AC-15, "What must not break")
 - **Files:** `lit-showcase.tsx`; `tests/e2e/demo-loops.spec.ts`, `demos.spec.ts`, `accessibility.spec.ts`, `reactions.spec.ts`,

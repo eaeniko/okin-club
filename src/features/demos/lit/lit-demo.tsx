@@ -19,6 +19,7 @@ import {
 import { createTasks } from "./lit-state";
 import type { Act } from "./lit-tab-props";
 import { LIT_TABS, LIT_TEXTS, type LitTab } from "./lit-texts";
+import { ModeTab } from "./mode-tab";
 import { EMPTY_DRAFT } from "./task-form";
 import { TodayTab } from "./today-tab";
 
@@ -82,6 +83,9 @@ export default function LitDemo({ locale }: DemoProps) {
           )}
           {tab === "achievements" && (
             <AchievementsTab locale={locale} state={state} />
+          )}
+          {tab === "mode" && (
+            <ModeTab locale={locale} state={state} onAct={act} />
           )}
         </div>
       </DemoTabs>
