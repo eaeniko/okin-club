@@ -7,10 +7,15 @@ a permission or a rule change.
 - **Specs 002 and 003 are live** on okin.club (pull requests #25 and #27, 2026-12-22).
 - **Spec 004, part 1, is merged** (#29, 2026-12-23): "At your own pace" on the landing, the new label that slides in, the shared tab bar
   and rolling number, and the rules of LIT with no screen yet. The branch also brought specs 005 to 008 and `docs/briefs/`, one file per app.
-- **Spec 004, part 2, is done (2026-12-25)** on the branch `feat/004-lit-demo-part-2`, made in automatic mode in the cloud and checked again on the owner's
+- **Spec 004, part 2, is merged and live** (#37, 2026-12-25), made in automatic mode in the cloud and checked again on the owner's
   computer, in the three browsers: the four tabs of LIT, its header, the picture on the landing. The check found and fixed a jump of 2 px under the rest button.
-  It resolved P-065 and P-079 and left P-085 to P-087. **For the owner to review:** `specs/004-lit-demo/decisions.md`, D-15 first, because
-  it changes approved criteria. Specs 005 and 006 have a `plan.md` and a `decisions.md`, each on its own branch over this one, and no screen.
+  It resolved P-065 and P-079 and left P-085 to P-087. Tried on okin.club the same day, in both languages, on a phone width: finishing every task
+  takes the streak from 6 to 7, undoing one takes it back. The owner accepted D-15 with the merge; D-16 and D-17 are left (P-093).
+- **The two tests of the reactions that failed now and then are fixed (P-088, 2026-12-25)**, on `fix/088-reaction-tests`. Each look at the canvas read the whole
+  screen, so a slow machine saw 3 drawings of about 20; now it reads only the control. The other one read the place of a task while the tab was still coming in.
+- **Specs 005 and 006 have a plan and no screen**, on `feat/005-forum-demo` and `feat/006-creators-demo` (over 005). Each `plan.md` starts with questions about the look
+  for the owner: six for the Forum, seven for Creators. Before working there, merge `main` into the branch and keep `main`'s version of `docs/handoff.md`,
+  `docs/pending.md` and `specs/004-lit-demo/decisions.md`: P-088 and P-089 mean something else on those two branches.
 - **Look first (owner):** LIT, Forum, Creators and the roadmap exist as playable private pages outside this repository. The owner judges
   them before any screen is written here. The links are private: never in this repository. Their separate source files were lost when the
   computer restarted on 2026-12-23; each page still holds its whole code.
@@ -26,7 +31,7 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-088 in `docs/pending.md`.
+- **The open items are written down:** P-059 to P-093 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
@@ -38,14 +43,12 @@ a permission or a rule change.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-1. **Spec 004, part 2:** the owner reads D-15, pushes, opens the pull request and looks at the preview on a phone. After the merge, P-088 (a test that fails now and
-   then) on a branch of its own, and delete the plan workspace of spec 011 (`.superpowers/sdd/plan`).
-   **Then the vote, decided by the owner on 2026-12-24, in two parts.** Part one, the anonymous vote (spec 012, on a new branch from `main`: the old `feat/012-study-vote` has nothing that `main` does not have): a form outside the site, with no
+1. **The vote, decided by the owner on 2026-12-24, in two parts.** Part one, the anonymous vote (spec 012, on a new branch from `main`: the old `feat/012-study-vote` has nothing that `main` does not have): a form outside the site, with no
    email, several platforms and a box to suggest another; its totals are copied to the site once a week, when the owner asks, with the short privacy notice (P-051).
    The owner creates the form in an account of Okin; the AI brings the questions ready to paste. Still to choose: the service (P-071). Part two, later: the notice by
    email (the waitlist), where the person picks the apps and alpha, beta or news.
-   **The demos, in a session of their own, never two writing at once:** LIT is done and waits for the owner's review and pull request. The minigames (spec 007) are a draft: the owner approves it first. Forum and Creators (specs 005 and 006,
-   approved) wait for the owner's look at their playable pages. The two other ways to visit Okin (P-072) come later.
+   **The demos, in a session of their own, never two writing at once:** LIT is live. The minigames (spec 007) are a draft: the owner approves it first. Forum and Creators (specs 005 and 006,
+   approved) wait for the owner's answers about the look (P-090, P-091) and the look at their playable pages. The two other ways to visit Okin (P-072) come later.
 2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
 3. LIT waits for a later round: more creatures, with lines of their own (P-073).
 4. The camp of the Oki (`docs/briefs/idle.md`), as a playable page. Then the Tracker, the only app with no page of its own yet.
@@ -54,14 +57,15 @@ a permission or a rule change.
 6. The waitlist, part two of the vote (item 1), with F2.8 and F3.5 first.
 7. P-021 (empty `minimumReleaseAgeExclude`, possible since 2026-12-23), in its own pull request, and Dependabot's #26.
 8. Before the public launch: the Discord rules (P-052), Web Analytics off (P-053), the monitor (F2.7), the status page (P-038), F2.9.
-9. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR (P-044), the product ideas P-042
+9. Cleaning, with the owner's ok: the plan workspace of spec 011 (`.superpowers/sdd/plan`) and the branches already merged.
+10. For a session opened in the root folder (owner): the P-004 ADR, the P-007 change, the AI principle ADR (P-044), the product ideas P-042
    and P-043, and P-046 for the LIT.
 
 ## Push command
 From a separate terminal, in the project folder.
 
 ```
-cd ~/projects/okin-global/okin-club && git push -u origin feat/004-lit-demo-part-2
+cd ~/projects/okin-global/okin-club && git push -u origin fix/088-reaction-tests
 ```
 
 If the branch was born before the last merge, GitHub refuses the merge ("not up to date with the base branch"), even with no conflict: after the push,
@@ -165,6 +169,5 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. If the pull request of spec 004, part 2, is merged: do P-088, then write spec 012, the anonymous vote (P-071), on a new
-branch from `main`. For the demos, in another session: spec 005, by its `plan.md`,
-after the owner sees the playable page of the Forum.
+Read `docs/handoff.md`. Write spec 012, the anonymous vote (P-071), on a new branch from `main`. For the demos, in another session: spec 005, by its `plan.md`,
+after the owner sees the playable page of the Forum and answers the six questions of the plan.

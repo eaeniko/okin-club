@@ -134,8 +134,8 @@ option already taken. The owner reviews them when possible; every one can still 
 - **Where:** here and in `plan.md`
 
 ## Only the owner
-- The push of the branch, the pull request and the merge.
-- Reading the decisions above, D-15 first: it changes approved criteria. And the texts, in both languages.
+- D-15 was accepted with the merge of #37 (2026-12-25).
+- Reading the other decisions above, and the texts, in both languages (P-093).
 - The motion rule (D-17) and the number of life (P-087).
 - Two rows left `docs/pending.md` as resolved. P-065: D-14. P-079: the button of the attribute no longer changes its text at a tap, it opens
   the group, so a second quick tap finds it in the same place (`attribute-picker.test.tsx`).
