@@ -59,7 +59,7 @@ attribute in server HTML; motion only in Anime, through `src/app/motion.css`; fi
 
 ### Task 5: header and tabs (AC-5, AC-14)
 - **Files:** `lit-header.tsx` (from `lit-score.tsx`), `lit-demo.tsx`, `lit-texts.ts` split per tab.
-- [ ] Commit: `feat(demos): LIT header and its four tabs`
+- [x] Commit: `feat(demos): LIT header and its four tabs`
 
 ### Task 6: Today (AC-6, AC-7, AC-8)
 - **Files:** `today-tab.tsx`, `attribute-picker.tsx`, `weekly-quest.tsx`, `planned-assistant.tsx`, each with its test.

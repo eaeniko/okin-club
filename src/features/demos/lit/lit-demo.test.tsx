@@ -39,10 +39,23 @@ function taskTexts() {
     .map((box) => box.closest("label")?.textContent.trim());
 }
 
-function attribute(name: string) {
-  const [cell] = screen.getAllByText(name, { selector: "dt" });
-  if (!cell?.parentElement) throw new Error(`No ${name}`);
-  return within(cell.parentElement);
+function goTo(tab: string) {
+  fireEvent.click(screen.getByRole("tab", { name: tab }));
+}
+
+// The XP of an attribute is on the Hero tab: a look there, and back to the tasks.
+function readAttributeXp(name: string) {
+  goTo("Hero");
+  const row = screen.getByText(name, { selector: "dt" }).parentElement;
+  if (!row) throw new Error(`No ${name}`);
+  const xp = within(row).getByText(/^\d+ XP$/).textContent;
+  goTo("Today");
+  return xp;
+}
+
+// "Level 4" and "60 / 100 XP" have a number that rolls inside.
+function headerText() {
+  return screen.getByRole("region", { name: "Your progress" }).textContent;
 }
 
 beforeEach(() => {
@@ -210,34 +223,37 @@ describe("LitDemo", () => {
     expect(container.querySelector("b")).toBeNull();
   });
 
-  it("AC-10, AC-15: completing gives 20 XP, and completing again gives them back", () => {
+  it("AC-10, AC-15: completing gives 20 XP and energy, and completing again gives them back", () => {
     render(<LitDemo locale="en" />);
-    const box = screen.getByRole<HTMLInputElement>("checkbox", { name: GYM });
-    const row = box.closest("label > span");
-    expect(row?.textContent).toBe(GYM);
-    expect(attribute("Strength").getByText("40 XP")).toBeDefined();
+    const readBox = () =>
+      screen.getByRole<HTMLInputElement>("checkbox", { name: GYM });
+    const readRow = () => readBox().closest("label > span");
+    expect(readRow()?.textContent).toBe(GYM);
+    expect(readAttributeXp("Strength")).toBe("40 XP");
 
-    fireEvent.click(box);
-    expect(box.checked).toBe(true);
-    expect(screen.getByText("80 / 100 XP")).toBeDefined();
-    expect(attribute("Strength").getByText("60 XP")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(row, {
+    fireEvent.click(readBox());
+    expect(readBox().checked).toBe(true);
+    expect(headerText()).toContain("80 / 100 XP");
+    expect(headerText()).toContain("3 / 5");
+    expect(react).toHaveBeenLastCalledWith(readRow(), {
       kind: "complete",
       gain: "+20 XP",
       message:
-        "Go to the gym: done, +20 XP in Strength. Level 4, 80 of 100 XP.",
+        "Go to the gym: done, +20 XP in Strength. Level 4, 80 of 100 XP. Energy: 3.",
     });
+    expect(readAttributeXp("Strength")).toBe("60 XP");
 
-    fireEvent.click(box);
-    expect(box.checked).toBe(false);
-    expect(screen.getByText("60 / 100 XP")).toBeDefined();
-    expect(attribute("Strength").getByText("40 XP")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(row, {
+    fireEvent.click(readBox());
+    expect(readBox().checked).toBe(false);
+    expect(headerText()).toContain("60 / 100 XP");
+    expect(headerText()).toContain("2 / 5");
+    expect(react).toHaveBeenLastCalledWith(readRow(), {
       kind: "undo",
       gain: "−20 XP",
       message:
-        "Go to the gym: open again, −20 XP in Strength. Level 4, 60 of 100 XP.",
+        "Go to the gym: open again, −20 XP in Strength. Level 4, 60 of 100 XP. Energy: 2.",
     });
+    expect(readAttributeXp("Strength")).toBe("40 XP");
   });
 
   it("AC-10, AC-15: the XP that completes a level unlocks it", () => {
@@ -249,12 +265,12 @@ describe("LitDemo", () => {
 
     fireEvent.click(box);
 
-    expect(screen.getByText("Level 5")).toBeDefined();
+    expect(headerText()).toContain("Level 5");
     expect(react).toHaveBeenLastCalledWith(box.closest("label > span"), {
       kind: "unlock",
       gain: "Level 5",
       message:
-        "Pay the electricity bill: done, +20 XP in Focus. You reached level 5!",
+        "Pay the electricity bill: done, +20 XP in Focus. You reached level 5! Energy: 4.",
     });
   });
 
@@ -263,18 +279,69 @@ describe("LitDemo", () => {
     const chip = screen.getByRole("button", {
       name: "Intelligence change the attribute of Read ten pages",
     });
-    expect(attribute("Vigor").getByText("40 XP")).toBeDefined();
 
     fireEvent.click(chip);
 
     expect(chip.textContent).toContain("Vigor");
-    expect(attribute("Intelligence").getByText("40 XP")).toBeDefined();
-    expect(attribute("Vigor").getByText("60 XP")).toBeDefined();
-    expect(screen.getByText("60 / 100 XP")).toBeDefined();
+    expect(headerText()).toContain("60 / 100 XP");
     expect(react).toHaveBeenCalledExactlyOnceWith(chip, {
       kind: "next",
       gain: "Vigor",
       message: "Read ten pages: now in Vigor.",
     });
+    expect(readAttributeXp("Intelligence")).toBe("40 XP");
+    expect(readAttributeXp("Vigor")).toBe("60 XP");
+  });
+});
+
+describe("the screens of LIT", () => {
+  it.each([
+    {
+      locale: "en",
+      bar: "LIT screens",
+      names: ["Today", "Hero"],
+      progress: "Your progress",
+    },
+    {
+      locale: "pt",
+      bar: "Telas do LIT",
+      names: ["Hoje", "Herói"],
+      progress: "Seu progresso",
+    },
+  ] as const)(
+    "spec 004, AC-5: in $locale it opens on the first of its tabs, and the header is on every one",
+    ({ locale, bar, names, progress }) => {
+      render(<LitDemo locale={locale} />);
+      const tabs = within(
+        screen.getByRole("tablist", { name: bar }),
+      ).getAllByRole("tab");
+
+      expect(tabs.map(({ textContent }) => textContent)).toEqual(names);
+      expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
+        names[0],
+      );
+      for (const tab of tabs) {
+        fireEvent.click(tab);
+        expect(tab.getAttribute("aria-selected")).toBe("true");
+        expect(screen.getByRole("region", { name: progress })).toBeDefined();
+      }
+    },
+  );
+
+  it("spec 004, AC-4: a finished task, and the one being written with its attribute, are still there after another tab", () => {
+    render(<LitDemo locale="en" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
+    write(WATER);
+    fireEvent.click(screen.getByRole("radio", { name: "Focus" }));
+
+    goTo("Hero");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    goTo("Today");
+
+    expect(
+      screen.getByRole<HTMLInputElement>("checkbox", { name: GYM }).checked,
+    ).toBe(true);
+    expect(field().value).toBe(WATER);
+    expect(chosenAttribute()).toBe("Focus");
   });
 });

@@ -1,7 +1,7 @@
 import { readStreak, type Pace } from "./lit-mode";
 import { readScore, type LitTask, type SampleTaskId } from "./lit-state";
 
-const ENERGY_MAX = 5;
+export const ENERGY_MAX = 5;
 // The level after the one the demo starts at.
 const GOAL_LEVEL = 5;
 
