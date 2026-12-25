@@ -22,9 +22,9 @@
 
 ## After each deploy that changes the site (2 minutes)
 A fault in the security policy looks like a normal page whose buttons do nothing, so look for it:
-- [ ] `/`, `/pt` and an address that does not exist open with their texts.
-- [ ] One demo opens and reacts to a click.
-- [ ] The browser's console shows no "Content Security Policy" error. On a preview, ignore the ones that name
+- [ ] `/`, `/pt`, `/roadmap`, `/pt/roadmap` and an address that does not exist open with their texts.
+- [ ] One demo opens and reacts to a click, on `/` and on `/pt`: each page has a policy of its own, so one does not prove the other.
+- [ ] The browser's console shows no "Content Security Policy" error on any of those five addresses. On a preview, ignore the ones that name
       `vercel.live` (Vercel's own toolbar).
 - [ ] No other merge until this is done: on Hobby, each merge uses up the one deployment you can go back to.
 

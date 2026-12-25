@@ -18,6 +18,7 @@ Every change with logic starts from a spec you approved. This file is the **inde
 | 009 | [The landing stops being made of boxes](009-landing-flow/spec.md) | normal | done | 2026-12-23 |
 | 010 | [A stronger opening, softer reactions and the sides of the page](010-landing-opening/spec.md) | normal | done | 2026-12-23 |
 | 011 | [Reactions with a brush, finer drawings, and a rain that waits](011-landing-refinement/spec.md) | normal | done | 2026-12-24 |
+| 013 | [A security policy for each page](013-policy-per-page/spec.md) | normal | done | 2026-12-24 |
 
 Status: **draft** (being written) → **approved** (you approved it, it can be planned) → **in progress**
 (plan and code) → **done** (merged, `docs/system/` updated). Or **abandoned** (say why in the spec).

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findPolicyProblems,
+  findUncheckedRules,
   MAX_POLICY_LENGTH,
   readShippedPolicy,
 } from "../../scripts/shipped-policy.mjs";
@@ -8,6 +9,8 @@ import {
 const FIRST = "'sha256-first='";
 const SECOND = "'sha256-second='";
 const PAGE_HASHES = [FIRST, SECOND];
+const GENERAL_POLICY = "every address";
+const PORTUGUESE_POLICY = "home in Portuguese";
 
 function policyWith(...scriptSources: string[]) {
   return `default-src 'none'; script-src ${scriptSources.join(" ")}; style-src 'self'`;
@@ -18,14 +21,28 @@ function headerRule(source: string, value: string) {
 }
 
 describe("readShippedPolicy", () => {
-  const everyAddress = headerRule("/:path*", "every address");
+  const everyAddress = headerRule("/:path*", GENERAL_POLICY);
 
   it("AC-24: gives the policy of the last rule that matches, as Next.js does", () => {
     const rules = [everyAddress, headerRule("/files/:path*", "files")];
 
-    expect(readShippedPolicy(rules, "/pt")).toBe("every address");
+    expect(readShippedPolicy(rules, "/pt")).toBe(GENERAL_POLICY);
     expect(readShippedPolicy(rules, "/files/a.js")).toBe("files");
     expect(readShippedPolicy(rules, "/FILES/a.js")).toBe("files");
+  });
+
+  it("spec 013, AC-1, AC-2: gives an exact address its own policy, whatever the letter case", () => {
+    const rules = [
+      everyAddress,
+      headerRule("/", "home"),
+      headerRule("/pt", PORTUGUESE_POLICY),
+    ];
+
+    expect(readShippedPolicy(rules, "/")).toBe("home");
+    expect(readShippedPolicy(rules, "/pt")).toBe(PORTUGUESE_POLICY);
+    expect(readShippedPolicy(rules, "/PT")).toBe(PORTUGUESE_POLICY);
+    expect(readShippedPolicy(rules, "/pt/xx")).toBe(GENERAL_POLICY);
+    expect(readShippedPolicy(rules, "/ptx")).toBe(GENERAL_POLICY);
   });
 
   it("AC-24: gives nothing when no rule sends a policy", () => {
@@ -40,19 +57,48 @@ describe("readShippedPolicy", () => {
 });
 
 describe("readShippedPolicy with an address rule it does not know", () => {
-  it.each(["/about", "/files/:name", "/:path*/x"])(
-    "AC-24: stops on %s instead of guessing",
-    (source) => {
-      expect(() => readShippedPolicy([headerRule(source, "any")], "/")).toThrow(
-        source,
-      );
-    },
-  );
+  it.each([
+    "/(en)/:path*",
+    "/about(.*)",
+    "/files/*",
+    "/files/:name",
+    "/:path*/x",
+  ])("AC-24: stops on %s instead of guessing", (source) => {
+    expect(() => readShippedPolicy([headerRule(source, "any")], "/")).toThrow(
+      source,
+    );
+  });
 
   it("AC-24: does not take a name that only starts the same way", () => {
     const files = headerRule("/files/:path*", "files");
 
     expect(readShippedPolicy([files], "/filesystem")).toBeUndefined();
+  });
+});
+
+describe("findUncheckedRules", () => {
+  const checkedSources = ["/:path*", "/pt"];
+  const checkedRules = checkedSources.map((source) =>
+    headerRule(source, "any"),
+  );
+  const condition = [{ type: "header", key: "x-any" }];
+
+  it("spec 013, AC-4: finds nothing when every rule is checked", () => {
+    expect(findUncheckedRules(checkedRules, checkedSources)).toEqual([]);
+  });
+
+  it.each([
+    ["an address", headerRule("/about", "any")],
+    ["a folder", headerRule("/drawings/:path*", "any")],
+    ["a rule with has", { ...headerRule("/pt", "any"), has: condition }],
+    [
+      "a rule with missing",
+      { ...headerRule("/pt", "any"), missing: condition },
+    ],
+  ])("spec 013, AC-4: names %s that no check covers", (_, rule) => {
+    expect(findUncheckedRules([...checkedRules, rule], checkedSources)).toEqual(
+      [rule.source],
+    );
   });
 });
 

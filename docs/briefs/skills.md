@@ -22,6 +22,8 @@ Updated 2026-12-23 · from specs 002 and 003. Color `#ff9a3d`; the Oki wears a g
   It needs one small place on a server to keep the numbers. The waitlist may need one too, so it is chosen once, for both, in the spec that
   comes first (ADR 0005 leaves that choice to the waitlist spec: update it). The look comes before that, in a playable page whose numbers
   are marked as an example. Discord is only one more place to talk (owner), not a poll.
+  **Changed (owner, 2026-12-24):** no server of our own for now. The vote is a form outside the site, anonymous and with no email, where a person
+  picks several platforms and may suggest another. The totals are copied to the site once a week. The notice by email comes later, apart (P-071).
 - The person adds the courses. Reading a platform's data is a later decision, with its terms read first.
 
 ## Look and motion
