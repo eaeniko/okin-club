@@ -7,7 +7,7 @@ type Drawing = Readonly<{
   ageMs: number;
   color: string;
   background: string;
-  // Painted pixels on the whole screen, and the points of the protected area that have paint.
+  // Painted pixels on the whole screen, more or less, and the points of the protected area that have paint.
   all: number;
   onControl: number;
 }>;
@@ -48,6 +48,8 @@ export async function recordReaction(
       const GRID_PX = 2;
       // The edge itself is smooth: a pixel there is half of each.
       const EDGE_PX = 1.5;
+      // Counting one pixel in four says how much is painted, in a quarter of the time.
+      const PAINT_STEP = 4;
       const canvas = document.querySelector("canvas");
       const ctx = canvas?.getContext("2d", { willReadFrequently: true });
       const control = element.closest(selector);
@@ -62,9 +64,22 @@ export async function recordReaction(
         if (["auto", "scroll"].includes(getComputedStyle(part).overflowX))
           scrollers.push(part);
 
-      const readPixels = () => {
-        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const readPixels = (
+        left: number,
+        top: number,
+        columns: number,
+        rows: number,
+      ) => {
+        const { data } = ctx.getImageData(left, top, columns, rows);
         return new Uint32Array(data.buffer);
+      };
+
+      const countPainted = () => {
+        const pixels = readPixels(0, 0, canvas.width, canvas.height);
+        let count = 0;
+        for (let index = 0; index < pixels.length; index += PAINT_STEP)
+          if (pixels[index] !== 0) count += PAINT_STEP;
+        return count;
       };
 
       // Read it before the pixels, which take a while: in WebKit the control goes on moving in the middle of a frame.
@@ -94,12 +109,21 @@ export async function recordReaction(
         };
       };
 
-      const countOnControl = (
-        place: ReturnType<typeof readControl>,
-        pixels: Uint32Array,
-      ) => {
+      // Reads only the box of the control. The reaction ends by the clock: with the whole screen read at every look, a slow
+      // machine saw 3 drawings of about 20 (P-088).
+      const countOnControl = (place: ReturnType<typeof readControl>) => {
         const { width, height, radius, matrix, centerX, centerY } = place;
         const ratio = canvas.width / canvas.clientWidth;
+        const halfWidth =
+          (Math.abs(matrix.a) * width + Math.abs(matrix.c) * height) / 2;
+        const halfHeight =
+          (Math.abs(matrix.b) * width + Math.abs(matrix.d) * height) / 2;
+        const left = Math.floor((centerX - halfWidth) * ratio);
+        const top = Math.floor((centerY - halfHeight) * ratio);
+        const columns = Math.floor((centerX + halfWidth) * ratio) - left + 1;
+        const rows = Math.floor((centerY + halfHeight) * ratio) - top + 1;
+        // Outside the canvas nothing is painted.
+        const pixels = readPixels(left, top, columns, rows);
         const isInside = (across: number, down: number) => {
           const cornerX = Math.abs(across) - (width / 2 - radius);
           const cornerY = Math.abs(down) - (height / 2 - radius);
@@ -111,10 +135,9 @@ export async function recordReaction(
         const isPainted = (across: number, down: number) => {
           const screenX = centerX + matrix.a * across + matrix.c * down;
           const screenY = centerY + matrix.b * across + matrix.d * down;
-          const column = Math.floor(screenX * ratio);
-          const row = Math.floor(screenY * ratio);
-          if (column < 0 || column >= canvas.width) return false;
-          return (pixels[row * canvas.width + column] ?? 0) !== 0;
+          const column = Math.floor(screenX * ratio) - left;
+          const row = Math.floor(screenY * ratio) - top;
+          return (pixels[row * columns + column] ?? 0) !== 0;
         };
         let count = 0;
         for (let down = -height / 2; down <= height / 2; down += GRID_PX)
@@ -145,15 +168,10 @@ export async function recordReaction(
         const place = readControl();
         drawn = { frameTime: readFrameTime(), place };
         const ageMs = performance.now() - start;
-        const pixels = readPixels();
-        const all = pixels.reduce(
-          (count, pixel) => (pixel === 0 ? count : count + 1),
-          0,
-        );
         drawings.push({
           ageMs,
-          all,
-          onControl: countOnControl(place, pixels),
+          all: countPainted(),
+          onControl: countOnControl(place),
           color: place.color,
           background: place.background,
         });
@@ -175,7 +193,7 @@ export async function recordReaction(
           drawn?.frameTime === readFrameTime() ? drawn.place : readControl();
         frames.push({
           ageMs: performance.now() - start,
-          onControl: canvas.width > 0 ? countOnControl(place, readPixels()) : 0,
+          onControl: canvas.width > 0 ? countOnControl(place) : 0,
           color: place.color,
           background: place.background,
           isLeaning: place.matrix.c !== 0,

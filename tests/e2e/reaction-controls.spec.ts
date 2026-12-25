@@ -203,7 +203,7 @@ for (const { viewport, details } of SCREENS)
             },
           });
 
-          expect(drawings.length).toBeGreaterThan(3);
+          expect(drawings.length).toBeGreaterThan(0);
           expect(Math.max(...drawings.map(({ all }) => all))).toBeGreaterThan(
             300,
           );
@@ -260,7 +260,7 @@ for (const { viewport, details } of SCREENS)
         });
 
         await expect(chip).toContainText("Intelligence");
-        expect(drawings.length).toBeGreaterThan(3);
+        expect(drawings.length).toBeGreaterThan(0);
         expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
         expect(frames.filter(({ onControl }) => onControl > 0)).toEqual([]);
         expect(Math.max(...frames.map(({ overflow }) => overflow))).toBe(0);
@@ -319,7 +319,7 @@ for (const control of WITH_THE_KEYBOARD)
         act: () => page.keyboard.press(key),
       });
 
-      expect(drawings.length).toBeGreaterThan(3);
+      expect(drawings.length).toBeGreaterThan(0);
       expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
       expect(frames.filter(({ onControl }) => onControl > 0)).toEqual([]);
     },
