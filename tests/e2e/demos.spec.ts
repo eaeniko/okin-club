@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { demoLink } from "./app-links";
-import { chooseMode, expectModeOnButton } from "./effects-panel";
+import { chooseMode, effectsButton, expectModeOnButton } from "./effects-panel";
 
 const PAGES = [
   {
@@ -399,9 +399,15 @@ test(
 
     await openByClick(page, "LIT");
     const dialog = page.getByRole("dialog");
+    await expectModeOnButton(dialog, "Effects: Simple");
+    await effectsButton(dialog).click();
     await expect(dialog.getByRole("radio", { name: "Simple" })).toBeChecked();
-    await dialog.getByText("Paused", { exact: true }).click();
+    await dialog
+      .getByRole("group", { name: "Effects" })
+      .getByText("Paused", { exact: true })
+      .click();
     await expect(dialog.getByRole("radio", { name: "Paused" })).toBeChecked();
+    await expectModeOnButton(dialog, "Effects: Paused");
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 
     await closeButton(page).click();

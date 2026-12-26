@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useSyncExternalStore,
-  type ComponentProps,
-} from "react";
-import { EffectsControl } from "@/components/ui/effects-control";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { Oki } from "@/components/ui/oki";
 import type { AppId } from "@/lib/app-ids";
 import type { Locale } from "@/lib/locales";
@@ -17,13 +10,17 @@ import {
   returnFocusToOpener,
   subscribeToDemo,
 } from "./demo-address";
-import { DemoContent, type DemoContentTexts } from "./demo-content";
+import {
+  DemoContent,
+  type DemoContentTexts,
+  type EffectsTexts,
+} from "./demo-content";
 
 type DemoStageProps = Readonly<{
   locale: Locale;
   appNames: Partial<Record<AppId, string>>;
   texts: DemoContentTexts & Readonly<{ notice: string; close: string }>;
-  effectsTexts: ComponentProps<typeof EffectsControl>["texts"];
+  effectsTexts: EffectsTexts;
 }>;
 
 function DemoDialog({
@@ -54,33 +51,36 @@ function DemoDialog({
       className="demo-dialog m-0 h-dvh max-h-none w-full max-w-none flex-col bg-background text-foreground open:flex"
     >
       <div className="flex-none border-b border-border bg-card">
-        <div className="page-width flex flex-wrap items-center gap-x-2 gap-y-1 py-2 lg:gap-x-6">
-          <div className="flex flex-auto items-center gap-3">
-            <Oki costume={app} className="w-10 flex-none max-[19rem]:hidden" />
+        <div className="page-width flex items-center gap-3 py-2 max-[19rem]:gap-1">
+          <Oki costume={app} className="w-10 flex-none max-[19rem]:hidden" />
+          <div className="min-w-0 flex-1">
             <h2
               id={titleId}
-              className="font-brand text-lg font-extrabold max-[19rem]:text-sm"
+              className="font-brand text-lg leading-tight font-extrabold max-[19rem]:text-sm"
             >
               {appNames[app]}
             </h2>
-          </div>
-          <div className="order-1 flex w-full flex-wrap items-center gap-x-6 gap-y-1 lg:order-none lg:w-auto">
-            <p id={noticeId} className="text-sm text-muted-foreground">
+            <p id={noticeId} className="text-xs text-muted-foreground">
               {texts.notice}
             </p>
-            <EffectsControl texts={effectsTexts} />
           </div>
           <button
             ref={closeRef}
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="min-h-11 cursor-pointer rounded-full border border-transparent bg-secondary px-5 font-semibold max-[19rem]:px-2 transition-colors hover:bg-foreground hover:text-background"
+            className="min-h-11 flex-none cursor-pointer rounded-full border border-transparent bg-secondary px-5 font-semibold max-[19rem]:px-2 transition-colors hover:bg-foreground hover:text-background"
           >
             {texts.close}
           </button>
         </div>
       </div>
-      <DemoContent app={app} locale={locale} titleId={titleId} texts={texts} />
+      <DemoContent
+        app={app}
+        locale={locale}
+        titleId={titleId}
+        texts={texts}
+        effectsTexts={effectsTexts}
+      />
     </dialog>
   );
 }

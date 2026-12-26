@@ -270,7 +270,10 @@ async function checkFit(dialog: Locator, width: number) {
     Math.max(
       ...elements
         // What is only said has no line to break.
-        .filter((element) => !element.closest("[role=status]"))
+        .filter(
+          (element) =>
+            !element.closest("[role=status], [popovertarget] > span"),
+        )
         .map((element) => element.getBoundingClientRect().right),
     ),
   );
@@ -451,6 +454,10 @@ test.describe("with a demo open", () => {
         const dialog = await openDemo(page, address, app);
 
         await checkEachScreen(dialog, () => checkAxe(page));
+        // Spec 014, AC-9.
+        await effectsButton(dialog).click();
+        await expect(dialog.locator("[popover]")).toBeVisible();
+        await checkAxe(page);
       });
 
       test(`AC-21: ${app} fits a narrow phone on ${address}, with nothing cut and every button 44 px high`, async ({
@@ -486,6 +493,11 @@ test.describe("with a demo open", () => {
         await dialog.getByRole("button", { name: badDay }).click();
         await checkFit(dialog, width);
         await checkAxe(page);
+
+        await effectsButton(dialog).click();
+        await expect(dialog.locator("[popover]")).toBeVisible();
+        await checkFit(dialog, width);
+        await checkAxe(page);
         await page.goto("about:blank");
       }
     });
@@ -513,13 +525,11 @@ test.describe("with a demo open", () => {
       return getComputedStyle(sample).backgroundColor;
     });
 
-    for (const { chosen, other } of [
-      { chosen: "Paused", other: "Simple" },
-      { chosen: "Vigor", other: "Focus" },
-    ]) {
-      expect(await readBackground(chosen)).toBe(chosenColor);
-      expect(await readBackground(other)).not.toBe(chosenColor);
-    }
+    expect(await readBackground("Vigor")).toBe(chosenColor);
+    expect(await readBackground("Focus")).not.toBe(chosenColor);
+    await effectsButton(dialog).click();
+    expect(await readBackground("Paused")).toBe(chosenColor);
+    expect(await readBackground("Simple")).not.toBe(chosenColor);
   });
 
   test("spec 004, AC-3: with the colors of the system, the chosen tab and the pressed button still stand out", async ({
@@ -601,7 +611,7 @@ test.describe("with a demo open", () => {
         // A group of radio buttons is one stop.
         const expected = await dialog
           .locator(
-            "button:not([tabindex='-1']):visible, [role=tabpanel]:visible, a:visible, input:not([type=radio]):visible, input:checked[type=radio]",
+            "button:not([tabindex='-1']):visible, [role=tabpanel]:visible, a:visible, input:not([type=radio]):visible, input:checked[type=radio]:visible",
           )
           .count();
         expect(reached.size).toBe(expected);

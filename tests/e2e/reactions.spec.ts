@@ -5,7 +5,7 @@ import {
   REACTION_LIVES_MS,
   type ReactionKind,
 } from "../../src/lib/effects/reaction-kinds";
-import { chooseMode } from "./effects-panel";
+import { chooseMode, chooseModeInDemo } from "./effects-panel";
 import {
   readCanvasSize,
   waitForLanding,
@@ -192,7 +192,7 @@ for (const { mode, moving } of [
       async ({ page }) => {
         await page.goto(`/#try-${app}`);
         const dialog = page.getByRole("dialog");
-        await dialog.getByText(mode, { exact: true }).click();
+        await chooseModeInDemo(dialog, mode);
         if (before !== undefined)
           await dialog.getByRole(role, { name: before }).click();
         const control = dialog.getByRole(role, { name: action });
