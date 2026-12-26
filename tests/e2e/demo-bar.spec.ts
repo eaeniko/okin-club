@@ -107,40 +107,37 @@ for (const { address, notice, close } of PAGES)
       }
     });
 
-test(
-  "AC-5: the modes open right under the button, whole on the screen, and the choice counts everywhere",
-  EVERY_BROWSER,
-  async ({ page }) => {
-    for (const { address, group, names, width } of MODES.flatMap((language) =>
-      [195, 320, 390, 1280].map((width) => ({ ...language, width })),
-    )) {
-      await page.setViewportSize({ width, height: 640 });
-      const dialog = await openDemo(page, address, "LIT");
-      await effectsButton(dialog).click();
-      const modes = dialog.getByRole("group", { name: group });
-      for (const mode of names)
-        await expect(modes.getByText(mode, { exact: true })).toBeInViewport({
-          ratio: 1,
-        });
-      const button = await readBox(effectsButton(dialog));
-      const panel = await readBox(dialog.locator("[popover]"));
-      expect(panel.top).toBeGreaterThanOrEqual(button.bottom);
-      expect(panel.top - button.bottom).toBeLessThanOrEqual(12);
-      expect(panel.right).toBeCloseTo(button.right, 0);
-      expect(panel.left).toBeGreaterThanOrEqual(0);
-      for (const mode of names) {
-        const name = await readBox(modes.getByText(mode, { exact: true }));
-        expect(name.right).toBeLessThanOrEqual(panel.right);
-        expect(name.left).toBeGreaterThanOrEqual(panel.left);
-      }
-      const last = names.at(-1) ?? "";
-      await modes.getByText(last, { exact: true }).click();
-      await expect(dialog.locator("[popover]")).toBeVisible();
-      await expectModeOnButton(dialog, `${group}: ${last}`);
-      await page.goto("about:blank");
-    }
-  },
-);
+for (const { address, group, names } of MODES)
+  for (const width of [195, 320, 390, 1280])
+    test(
+      `AC-5: on ${address} at ${String(width)} px the modes open right under the button, whole on the screen, and the choice counts`,
+      EVERY_BROWSER,
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 640 });
+        const dialog = await openDemo(page, address, "LIT");
+        await effectsButton(dialog).click();
+        const modes = dialog.getByRole("group", { name: group });
+        for (const mode of names)
+          await expect(modes.getByText(mode, { exact: true })).toBeInViewport({
+            ratio: 1,
+          });
+        const button = await readBox(effectsButton(dialog));
+        const panel = await readBox(dialog.locator("[popover]"));
+        expect(panel.top).toBeGreaterThanOrEqual(button.bottom);
+        expect(panel.top - button.bottom).toBeLessThanOrEqual(12);
+        expect(panel.right).toBeCloseTo(button.right, 0);
+        expect(panel.left).toBeGreaterThanOrEqual(0);
+        for (const mode of names) {
+          const name = await readBox(modes.getByText(mode, { exact: true }));
+          expect(name.right).toBeLessThanOrEqual(panel.right);
+          expect(name.left).toBeGreaterThanOrEqual(panel.left);
+        }
+        const last = names.at(-1) ?? "";
+        await modes.getByText(last, { exact: true }).click();
+        await expect(dialog.locator("[popover]")).toBeVisible();
+        await expectModeOnButton(dialog, `${group}: ${last}`);
+      },
+    );
 
 test(
   "AC-6: Esc closes the modes and leaves the demo open; the next Esc closes the demo",
@@ -202,29 +199,44 @@ for (const address of ["/", "/roadmap"])
   });
 
 test(
-  "AC-5: the modes go along with the button when the content scrolls, and never stay over the bar",
+  "AC-5: the modes close when the content scrolls, so they never cross the bar",
   EVERY_BROWSER,
   async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 640 });
     const dialog = await openDemo(page, "/", "LIT");
-    const scroller = dialog.getByRole("group", { name: "LIT", exact: true });
-    const panel = dialog.locator("[popover]");
     await effectsButton(dialog).click();
-    const button = await readBox(effectsButton(dialog));
-    const gap = (await readBox(panel)).top - button.bottom;
+    await expect(dialog.locator("[popover]")).toBeVisible();
 
-    await scroller.evaluate((element) => {
-      element.scrollTop = 10;
-    });
-    await expect
-      .poll(async () => (await readBox(panel)).top)
-      .toBeCloseTo(button.bottom + gap - 10, 0);
+    await dialog
+      .getByRole("group", { name: "LIT", exact: true })
+      .evaluate((element) => {
+        element.scrollTop = 80;
+      });
 
-    await scroller.evaluate((element) => {
-      element.scrollTop = element.scrollHeight;
-    });
-    await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
-    await dialog.getByRole("button", { name: "Close" }).click();
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog.locator("[popover]")).toBeHidden();
+    await expect(dialog).toBeVisible();
   },
 );
+
+test("AC-6: on Safari, where a tap does not focus a button, the button still closes the modes after a choice", async ({
+  page,
+}) => {
+  const dialog = await openDemo(page, "/", "LIT");
+  const button = effectsButton(dialog);
+  const panel = dialog.locator("[popover]");
+  // What Safari does with the focus: it goes to the nearest parent that can have it.
+  await button.evaluate((element) => {
+    element.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+      element.parentElement?.closest<HTMLElement>("[tabindex]")?.focus();
+    });
+  });
+  await button.click();
+  await panel.getByText("Simple", { exact: true }).click();
+  await expect(panel).toBeVisible();
+
+  await button.click();
+
+  await expect(panel).toBeHidden();
+  await expectModeOnButton(dialog, "Effects: Simple");
+});

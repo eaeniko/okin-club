@@ -9,6 +9,8 @@ import { useSettledText } from "./use-settled-text";
 
 // A download longer than this counts as failed.
 const DOWNLOAD_LIMIT_MS = 15_000;
+// The space above the effects button (pt-3).
+const EFFECTS_BUTTON_TOP_PX = 12;
 // A fast download shows no text, which would only flash.
 const LOADING_TEXT_DELAY_MS = 300;
 
@@ -93,6 +95,11 @@ export function DemoContent({
     <div
       ref={contentRef}
       tabIndex={-1}
+      onScroll={({ currentTarget }) => {
+        // The button goes behind the bar: its panel would cross it.
+        if (currentTarget.scrollTop > EFFECTS_BUTTON_TOP_PX)
+          document.getElementById(effectsPanelId)?.hidePopover();
+      }}
       // Named, because Try again leaves the focus here.
       role="group"
       aria-labelledby={titleId}
@@ -102,13 +109,13 @@ export function DemoContent({
       {/* A control at the edge of a narrow screen grows a little past it in a big reaction: the page must not get wider. */}
       <div className="page-width overflow-x-clip pt-3 pb-6 scene:pb-10">
         {/* In the content, so it leaves with the scroll and covers no control of the app. There from the start:
-            nothing moves down when the demo arrives. The panel follows the button (position-area); a browser
+            nothing moves down when the demo arrives. The panel opens under the button (position-area); a browser
             without it shows the panel near the top. */}
         <EffectsButton
           texts={effectsTexts}
           panelId={effectsPanelId}
-          className="mb-3 flex justify-end"
-          panelClassName="inset-auto top-32 right-3 m-0 mt-2 [position-area:bottom_span-left] supports-[position-area:bottom]:inset-auto"
+          className="mb-3 flex justify-end [anchor-name:--demo-effects]"
+          panelClassName="inset-auto top-32 right-3 m-0 mt-2 [position-anchor:--demo-effects] [position-area:bottom_span-left] supports-[position-area:bottom]:inset-auto"
         />
         {loaded && (
           <loaded.ReactionLayer app={app} locale={locale}>
