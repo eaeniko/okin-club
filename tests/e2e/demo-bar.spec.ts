@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chooseMode, effectsButton, expectModeOnButton } from "./effects-panel";
+import { effectsButton, expectModeOnButton } from "./effects-panel";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -53,6 +53,11 @@ for (const { address, notice, close } of PAGES)
         const effects = effectsButton(dialog);
         const scroller = dialog.getByRole("group", { name: app, exact: true });
 
+        // Close is the only control before the content.
+        const before = dialog.locator(
+          "button:not([role=group] *), input:not([role=group] *), a:not([role=group] *)",
+        );
+        await expect(before).toHaveCount(1);
         const content = await readBox(scroller);
         expect(content.top).toBeLessThanOrEqual(highestBar);
         const name = await readBox(title);
@@ -128,6 +133,10 @@ test(
         expect(name.right).toBeLessThanOrEqual(panel.right);
         expect(name.left).toBeGreaterThanOrEqual(panel.left);
       }
+      const last = names.at(-1) ?? "";
+      await modes.getByText(last, { exact: true }).click();
+      await expect(dialog.locator("[popover]")).toBeVisible();
+      await expectModeOnButton(dialog, `${group}: ${last}`);
       await page.goto("about:blank");
     }
   },
@@ -155,38 +164,67 @@ test(
   },
 );
 
-test("AC-6, AC-8: from Close, Tab goes to the effects button and then to the demo, and the modes close behind it", async ({
-  page,
-}) => {
-  const dialog = await openDemo(page, "/", "LIT");
-  const panel = dialog.locator("[popover]");
-  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+test(
+  "AC-6, AC-8: from Close, Tab goes to the effects button and then to the demo, and the modes close behind it",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    const dialog = await openDemo(page, "/", "LIT");
+    const panel = dialog.locator("[popover]");
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
 
-  await page.keyboard.press("Tab");
-  await expect(effectsButton(dialog)).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(panel).toBeVisible();
-  await page.keyboard.press("Tab");
-  await expect(panel.getByRole("radio", { name: "Anime" })).toBeFocused();
-  await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(effectsButton(dialog)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(panel.getByRole("radio", { name: "Anime" })).toBeFocused();
+    await page.keyboard.press("Tab");
 
-  await expect(dialog.getByRole("tab", { name: "Today" })).toBeFocused();
-  await expect(panel).toBeHidden();
-});
+    await expect(dialog.getByRole("tab", { name: "Today" })).toBeFocused();
+    await expect(panel).toBeHidden();
+  },
+);
 
-test("AC-10: the button of the page stays in its corner, with a demo opened and closed", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const before = await readBox(effectsButton(page));
-  await chooseMode(page, "Simple");
-  await page.keyboard.press("Escape");
-  await page.goto("/#try-lit");
-  await page.getByRole("button", { name: "Close" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+for (const address of ["/", "/roadmap"])
+  test(`AC-10: on ${address} the effects button stays in the bottom left corner`, async ({
+    page,
+  }) => {
+    for (const { width, height, margin } of [
+      { width: 390, height: 780, margin: 12 },
+      { width: 1280, height: 720, margin: 24 },
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(address);
+      const { left, bottom } = await readBox(effectsButton(page));
+      expect(left).toBeCloseTo(margin, 0);
+      expect(height - bottom).toBeCloseTo(margin, 0);
+    }
+  });
 
-  await expectModeOnButton(page, "Effects: Simple");
-  const { left, bottom } = await readBox(effectsButton(page));
-  expect(left).toBe(before.left);
-  expect(bottom).toBe(before.bottom);
-});
+test(
+  "AC-5: the modes go along with the button when the content scrolls, and never stay over the bar",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 640 });
+    const dialog = await openDemo(page, "/", "LIT");
+    const scroller = dialog.getByRole("group", { name: "LIT", exact: true });
+    const panel = dialog.locator("[popover]");
+    await effectsButton(dialog).click();
+    const button = await readBox(effectsButton(dialog));
+    const gap = (await readBox(panel)).top - button.bottom;
+
+    await scroller.evaluate((element) => {
+      element.scrollTop = 10;
+    });
+    await expect
+      .poll(async () => (await readBox(panel)).top)
+      .toBeCloseTo(button.bottom + gap - 10, 0);
+
+    await scroller.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toHaveCount(0);
+  },
+);

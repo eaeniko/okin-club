@@ -56,6 +56,9 @@ export function EffectsButton({
         ref={panelRef}
         id={panelId}
         popover="auto"
+        // A press between the radios keeps the focus here: in a demo it would go to the content, and the panel
+        // would close before the choice counts.
+        tabIndex={-1}
         className={`max-w-[calc(100vw-1.5rem)] rounded-3xl border border-brand-outline bg-card p-3 text-foreground max-[19rem]:p-1 ${panelClassName}`}
       >
         <EffectsControl texts={texts} />

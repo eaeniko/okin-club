@@ -21,3 +21,12 @@ export async function chooseMode(page: Page, mode: string) {
 export async function expectModeOnButton(place: Page | Locator, text: string) {
   await expect(effectsButton(place)).toHaveText(text, { useInnerText: true });
 }
+
+// The modes of an open demo: opened, chosen and closed again, so nothing covers the demo.
+export async function chooseModeInDemo(dialog: Locator, mode: string) {
+  await effectsButton(dialog).click();
+  const panel = dialog.locator("[popover]");
+  await panel.getByText(mode, { exact: true }).click();
+  await panel.press("Escape");
+  await expect(panel).toBeHidden();
+}

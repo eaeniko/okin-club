@@ -19,7 +19,7 @@ export function EffectsControl({ texts }: EffectsControlProps) {
       <legend className="float-left text-muted-foreground max-[19rem]:sr-only">
         {texts.label}
       </legend>
-      <div className="flex rounded-full bg-secondary px-1">
+      <div className="flex rounded-full bg-secondary px-1 max-[19rem]:px-0">
         {EFFECTS_MODES.map((mode) => (
           <label
             key={mode}
