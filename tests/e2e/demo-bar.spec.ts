@@ -13,7 +13,10 @@ const SCREENS = [
   { width: 1280, height: 720, highestBar: 64 },
   { width: 320, height: 640, highestBar: 80 },
 ];
-const MODES = ["Anime", "Simple", "Paused"];
+const MODES = [
+  { address: "/", group: "Effects", names: ["Anime", "Simple", "Paused"] },
+  { address: "/pt", group: "Efeitos", names: ["Anime", "Simples", "Pausado"] },
+];
 
 async function openDemo(page: Page, address: string, app: string) {
   await page.goto(`${address}#try-${app.toLowerCase()}`);
@@ -103,12 +106,14 @@ test(
   "AC-5: the modes open right under the button, whole on the screen, and the choice counts everywhere",
   EVERY_BROWSER,
   async ({ page }) => {
-    for (const width of [195, 320, 390, 1280]) {
+    for (const { address, group, names, width } of MODES.flatMap((language) =>
+      [195, 320, 390, 1280].map((width) => ({ ...language, width })),
+    )) {
       await page.setViewportSize({ width, height: 640 });
-      const dialog = await openDemo(page, "/", "LIT");
+      const dialog = await openDemo(page, address, "LIT");
       await effectsButton(dialog).click();
-      const modes = dialog.getByRole("group", { name: "Effects" });
-      for (const mode of MODES)
+      const modes = dialog.getByRole("group", { name: group });
+      for (const mode of names)
         await expect(modes.getByText(mode, { exact: true })).toBeInViewport({
           ratio: 1,
         });
@@ -118,6 +123,11 @@ test(
       expect(panel.top - button.bottom).toBeLessThanOrEqual(12);
       expect(panel.right).toBeCloseTo(button.right, 0);
       expect(panel.left).toBeGreaterThanOrEqual(0);
+      for (const mode of names) {
+        const name = await readBox(modes.getByText(mode, { exact: true }));
+        expect(name.right).toBeLessThanOrEqual(panel.right);
+        expect(name.left).toBeGreaterThanOrEqual(panel.left);
+      }
       await page.goto("about:blank");
     }
   },

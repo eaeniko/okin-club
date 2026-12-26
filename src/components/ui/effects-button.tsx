@@ -56,7 +56,7 @@ export function EffectsButton({
         ref={panelRef}
         id={panelId}
         popover="auto"
-        className={`max-w-[calc(100vw-1.5rem)] rounded-3xl border border-brand-outline bg-card p-3 text-foreground ${panelClassName}`}
+        className={`max-w-[calc(100vw-1.5rem)] rounded-3xl border border-brand-outline bg-card p-3 text-foreground max-[19rem]:p-1 ${panelClassName}`}
       >
         <EffectsControl texts={texts} />
       </div>
