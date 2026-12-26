@@ -30,7 +30,8 @@ Nothing below is decided. No screen is written before the answers. (R) is the re
    page with one column everywhere, and no live card. *Why (a):* it is the version made after the side panel felt broken..
    **Answer (owner, 2026-12-25): (a), refined:** the choices live inside the field, as on Reddit, and not in a column of their own; the system
    is smart about it, like an @ in a chat that opens a list. Drawn again on 2026-12-26 (community as a menu on top of the sheet, `#` in the title opens the tags,
-   the live card beside it); the details wait for the owner's ok, and then change AC-10.
+   the live card beside it); the owner's ok on 2026-12-26,
+   with an @ that lists made-up people too: AC-10, AC-20 and AC-21 in `spec.md`, "Changes after approval".
 6. **On a computer, where is the community?** (a) A column on the right of the feed. (R) (b) On top, closed, as on a phone. *Why (a):* AC-6 already says it,
    and the hive is seen without a click.
 
@@ -83,7 +84,7 @@ Nothing below is decided. No screen is written before the answers. (R) is the re
 - [ ] "This helped" outlines the reply and says it in text; the 50th fires `unlock`, once per crossing
 - [ ] Commit: `feat(demos): a post of the forum, its replies and what helped`
 
-### Task 5: writing (AC-10 to AC-15)
+### Task 5: writing (AC-10 to AC-15, AC-20, AC-21)
 - **Files:** `written-field.tsx`, `reply-form.tsx`, `topic-form.tsx`
 - [ ] Visible label, limit in the description, `spellCheck={false}`, `autoComplete="off"`, `dir="auto"` on what was written; `aria-invalid` and
   the reason when refused, focus kept
@@ -98,7 +99,7 @@ Nothing below is decided. No screen is written before the answers. (R) is the re
 - [ ] The number of the mission in text; the drawing of it is hidden from a screen reader
 - [ ] Commit: `feat(demos): the community of the forum, its mission and its rules`
 
-### Task 7: the landing and starting over (AC-18, AC-19)
+### Task 7: the landing and starting over (AC-18, AC-19, AC-22)
 - **Files:** `forum-showcase.tsx`, tests
 - [ ] The picture draws the first three posts of the order the demo opens on, from the same data, with no field and no control
 - [ ] The HTML of the landing stays under its 45 KB

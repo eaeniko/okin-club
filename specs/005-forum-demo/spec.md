@@ -130,6 +130,17 @@ automatic mode; `decisions.md`, D-01 and D-02).
 - **"Errors and edge cases", Esc:** on a post or in a form, Esc goes back to the feed and keeps what was written; on the feed it closes the demo. The
   browser's Back still closes the whole demo, and a closed demo keeps nothing (AC-19).
 
+Asked by the owner on 2026-12-25 and 2026-12-26, seen in a drawing:
+- **AC-10:** the form is one sheet. The community is a menu on top of it ("Post in ..."), and the tag is a label under the title that opens the same list.
+  No column of choices. On a computer the card is drawn beside it while the person types.
+- **AC-20:** `#` in the title opens the list of tags where the person is typing; what comes after it filters the list. Arrows and Enter, or a tap, choose; Esc
+  closes only the list. The `#` and its letters leave the title. The button of the label does the same with no shortcut. While the person has not chosen, plain rules
+  suggest a tag (a title that ends in "?" is a Question), with no AI.
+- **AC-21:** `@` in the text of a topic or in a reply opens a list of made-up people, some with a verified badge, which has a name for a screen reader. It works as
+  AC-20 and leaves the name in the text, highlighted, never a link. Nobody is called: the people do not exist. What is typed with no choice stays plain text (AC-13).
+- **AC-22:** the closed picture on the landing (AC-18) shows the Forum working by itself, in a short loop: a vote, a topic being written with its `#`, a cell of
+  the hive. It moves only while it is on the screen, stops in Paused and with reduced motion, and then is the still picture of AC-18. The other four apps: P-097.
+
 ## Open questions
 None. Asked on 2026-12-22 and not answered, so the AI's recommendation stands until the preview: the phone's Back closes
 the whole demo, like the other demos. The sample texts join P-049, item 9.
