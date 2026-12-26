@@ -16,8 +16,8 @@ a permission or a rule change.
 - **Spec 014 is merged and live** (#39, 2026-12-25): a demo has one line on top, and the effects button is the first line of its content. Checked on
   okin.club in both languages: 61 px, the effect changes, no error. It holds for the five demos.
 - **Spec 005 is in progress on `feat/005-forum-demo-screens`** (from `main`; it has all that `feat/005-forum-demo` had). Done: tasks 1 and 2, the rules, with no
-  screen; the demo of today still runs on `reply-votes.ts`, which leaves in task 3. The owner answered questions 1 to 3 of `plan.md` (cards, hive, coins), each with a
-  picture; 4 to 6 are open. Every visual question goes with a picture of the options.
+  screen; the demo of today still runs on `reply-votes.ts`, which leaves in task 3. The owner answered questions 1 to 4 of `plan.md` (cards, hive, coins, the square as a
+  strip on top), each with a picture; 5 and 6 are open. Every visual question goes with a picture of the options.
 - **Spec 006 has a plan and no screen**, on `feat/006-creators-demo`, with seven questions for the owner. Before working there, merge `main` into the
   branch and keep `main`'s version of `docs/handoff.md`, `docs/pending.md` and `specs/004-lit-demo/decisions.md`: P-088 and P-089 mean something else there.
 - **Look first (owner):** LIT, Forum, Creators and the roadmap exist as playable private pages outside this repository. The owner judges

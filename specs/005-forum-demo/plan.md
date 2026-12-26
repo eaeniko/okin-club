@@ -25,6 +25,7 @@ Nothing below is decided. No screen is written before the answers. (R) is the re
    **Answer (owner, 2026-12-25): (a).** Seen in a picture of both, with 5, 4 and 0 points.
 4. **How much of the "lit square at night" enters?** (a) A drawn strip on top of the feed, with the Oki and its speech bubble, and plain cards below.
    (R) (b) The square as the background of the whole demo. (c) None. *Why (a):* it gives the place a face and never sits behind text.
+   **Answer (owner, 2026-12-25): (a).** Seen in a picture of the three on a phone. The strip leaves with the scroll.
 5. **Where is a new topic written?** (a) A full page on a phone; on a computer, the sheet in the middle with the live card beside it. (R) (b) A full
    page with one column everywhere, and no live card. *Why (a):* it is the version made after the side panel felt broken..
 6. **On a computer, where is the community?** (a) A column on the right of the feed. (R) (b) On top, closed, as on a phone. *Why (a):* AC-6 already says it,
