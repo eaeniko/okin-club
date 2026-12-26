@@ -50,20 +50,20 @@ Nothing below is decided. No screen is written before the answers. (R) is the re
 
 ### Task 1: what the person writes (AC-12, AC-14)
 - **Files:** `written-text.ts` + test (Node)
-- [ ] Tests: spaces only is empty; both ends trimmed; runs of blank lines become one; exactly at the limit stays whole; one over is cut; an
+- [x] Tests: spaces only is empty; both ends trimmed; runs of blank lines become one; exactly at the limit stays whole; one over is cut; an
   emoji made of several (a family, a flag, a skin tone) and an accent written as two characters are never split at the cut
-- [ ] `cleanText(typed, limit)` with `Intl.Segmenter`; `TITLE_MAX = 80`, `BODY_MAX = 500`, `REPLY_MAX = 300`, in UTF-16 units
-- [ ] Commit: `feat(demos): what a person writes in the forum, cut without breaking an emoji`
+- [x] `cleanText(typed, limit)` with `Intl.Segmenter`; `TITLE_MAX = 80`, `BODY_MAX = 500`, `REPLY_MAX = 300`, in UTF-16 units
+- [x] Commit: `feat(demos): what a person writes in the forum, cut without breaking an emoji`
 
 ### Task 2: the rules (AC-3, AC-4, AC-5, AC-5b, AC-8, AC-9, AC-10, AC-11)
 - **Files:** `forum-posts.ts`, `forum-state.ts`, `forum-feed.ts` + tests
-- [ ] Order: most voted, ties to the newest; newest; waiting for a reply only has posts with none, newest first
-- [ ] Vote: up, down, moved, taken back. 5 points; a down vote costs 1 and gives it back when undone or turned into an up vote; with 0
+- [x] Order: most voted, ties to the newest; newest; waiting for a reply only has posts with none, newest first
+- [x] Vote: up, down, moved, taken back. 5 points; a down vote costs 1 and gives it back when undone or turned into an up vote; with 0
   points a down vote changes nothing, and moving an up vote to down is refused too. None on the person's own posts
-- [ ] "This helped": adds 1 to the mission and takes it back; none on the person's own replies; 49 to 50 is reported as reached, 50 to 51 is not
-- [ ] New topic and reply: refused when empty after `cleanText`; the reply goes last and its post leaves "waiting for a reply"
-- [ ] Ids of new items come from the size of the list, never from the clock or from chance
-- [ ] Commit: `feat(demos): the rules of the forum, its votes, points and mission`
+- [x] "This helped": adds 1 to the mission and takes it back; none on the person's own replies; 49 to 50 is reported as reached, 50 to 51 is not
+- [x] New topic and reply: refused when empty after `cleanText`; the reply goes last and its post leaves "waiting for a reply"
+- [x] Ids of new items come from the size of the list, never from the clock or from chance
+- [x] Commit: `feat(demos): the rules of the forum, its votes, points and mission`
 
 ### Task 3: the feed (AC-1, AC-2, AC-3, AC-5, AC-17)
 - **Files:** `feed-screen.tsx`, `post-card.tsx`, `vote-control.tsx`, `forum-texts.ts`, `forum-post-texts.ts`, `forum-demo.tsx`

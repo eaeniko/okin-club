@@ -13,11 +13,13 @@ a permission or a rule change.
   takes the streak from 6 to 7, undoing one takes it back. The owner accepted D-15 with the merge; D-16 and D-17 are left (P-093).
 - **The two tests of the reactions that failed now and then are fixed (P-088, 2026-12-25)** and merged (#38). Each look at the canvas read the whole
   screen, so a slow machine saw 3 drawings of about 20; now it reads only the control. The other one read the place of a task while the tab was still coming in.
-- **Spec 014 is ready on `feat/014-demo-bar`** (2026-12-25), waiting for the owner's look at the preview: a demo has one line on top, and the effects button is
-  the first line of its content. It comes before 005 and 006, because it holds for the five demos.
-- **Specs 005 and 006 have a plan and no screen**, on `feat/005-forum-demo` and `feat/006-creators-demo` (over 005). Each `plan.md` starts with questions about the look
-  for the owner: six for the Forum, seven for Creators. Before working there, merge `main` into the branch and keep `main`'s version of `docs/handoff.md`,
-  `docs/pending.md` and `specs/004-lit-demo/decisions.md`: P-088 and P-089 mean something else on those two branches.
+- **Spec 014 is merged and live** (#39, 2026-12-25): a demo has one line on top, and the effects button is the first line of its content. Checked on
+  okin.club in both languages: 61 px, the effect changes, no error. It holds for the five demos.
+- **Spec 005 is in progress on `feat/005-forum-demo-screens`** (from `main`; it has all that `feat/005-forum-demo` had). Done: tasks 1 and 2, the rules, with no
+  screen; the demo of today still runs on `reply-votes.ts`, which leaves in task 3. The owner answered questions 1 to 3 of `plan.md` (cards, hive, coins), each with a
+  picture; 4 to 6 are open. Every visual question goes with a picture of the options.
+- **Spec 006 has a plan and no screen**, on `feat/006-creators-demo`, with seven questions for the owner. Before working there, merge `main` into the
+  branch and keep `main`'s version of `docs/handoff.md`, `docs/pending.md` and `specs/004-lit-demo/decisions.md`: P-088 and P-089 mean something else there.
 - **Look first (owner):** LIT, Forum, Creators and the roadmap exist as playable private pages outside this repository. The owner judges
   them before any screen is written here. The links are private: never in this repository. Their separate source files were lost when the
   computer restarted on 2026-12-23; each page still holds its whole code.
@@ -33,7 +35,7 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-094 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
+- **The open items are written down:** P-059 to P-096 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
