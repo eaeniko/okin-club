@@ -11,8 +11,10 @@ a permission or a rule change.
   computer, in the three browsers: the four tabs of LIT, its header, the picture on the landing. The check found and fixed a jump of 2 px under the rest button.
   It resolved P-065 and P-079 and left P-085 to P-087. Tried on okin.club the same day, in both languages, on a phone width: finishing every task
   takes the streak from 6 to 7, undoing one takes it back. The owner accepted D-15 with the merge; D-16 and D-17 are left (P-093).
-- **The two tests of the reactions that failed now and then are fixed (P-088, 2026-12-25)**, on `fix/088-reaction-tests`. Each look at the canvas read the whole
+- **The two tests of the reactions that failed now and then are fixed (P-088, 2026-12-25)** and merged (#38). Each look at the canvas read the whole
   screen, so a slow machine saw 3 drawings of about 20; now it reads only the control. The other one read the place of a task while the tab was still coming in.
+- **Spec 014 is ready on `feat/014-demo-bar`** (2026-12-25), waiting for the owner's look at the preview: a demo has one line on top, and the effects button is
+  the first line of its content. It comes before 005 and 006, because it holds for the five demos.
 - **Specs 005 and 006 have a plan and no screen**, on `feat/005-forum-demo` and `feat/006-creators-demo` (over 005). Each `plan.md` starts with questions about the look
   for the owner: six for the Forum, seven for Creators. Before working there, merge `main` into the branch and keep `main`'s version of `docs/handoff.md`,
   `docs/pending.md` and `specs/004-lit-demo/decisions.md`: P-088 and P-089 mean something else on those two branches.
@@ -31,7 +33,7 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-093 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
+- **The open items are written down:** P-059 to P-094 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
@@ -49,7 +51,7 @@ a permission or a rule change.
    email (the waitlist), where the person picks the apps and alpha, beta or news.
    **The demos, in a session of their own, never two writing at once:** LIT is live. The minigames (spec 007) are a draft: the owner approves it first. Forum and Creators (specs 005 and 006,
    approved) wait for the owner's answers about the look (P-090, P-091) and the look at their playable pages. The two other ways to visit Okin (P-072) come later.
-2. The rows of type `kit` (P-059, P-066, P-070): the owner collects them in a session opened in the kit.
+2. The rows of type `kit` (P-059, P-066, P-070, P-094): the owner collects them in a session opened in the kit.
 3. LIT waits for a later round: more creatures, with lines of their own (P-073).
 4. The camp of the Oki (`docs/briefs/idle.md`), as a playable page. Then the Tracker, the only app with no page of its own yet.
 5. After each look is approved: 005 and then 006, by their `plan.md`, one pull request each. Specs 007 and 008 are drafts and
@@ -65,7 +67,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder.
 
 ```
-cd ~/projects/okin-global/okin-club && git push -u origin fix/088-reaction-tests
+cd ~/projects/okin-global/okin-club && git push -u origin feat/014-demo-bar
 ```
 
 If the branch was born before the last merge, GitHub refuses the merge ("not up to date with the base branch"), even with no conflict: after the push,
@@ -163,6 +165,8 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   They need the build files of the page's three.js version in a folder (`cdn.jsdelivr.net` in the command's allowed domains).
 - **A test of something that moves by itself** (the rain): stop the clock of the page (`page.clock`) and let the time go on a little at a time. Then
   see the test fail on a broken version: one of them passed with the mouse disconnected, because the pile was still rolling.
+- **WSL went down twice on 2026-12-25** while two browser suites ran at once (11 GB of memory; cause not proven). One suite at a time, `--workers=3`, and commit
+  before a long run.
 - `/tmp` can run out of files (inodes) when another session fills it: use `TMPDIR=$PWD/node_modules/.cache/tmp`, which git ignores.
 - `cd` to a path with a variable (`$TMPDIR`) is refused by a rule: write absolute paths.
 - `.git/config` is read-only here: make a branch from the remote one with `git switch -c <branch> --no-track origin/main`, or the command stops halfway.

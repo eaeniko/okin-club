@@ -156,7 +156,7 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   it is.
 - **Effects control:** three radio buttons in a `secondary` pill, 44px high; the chosen one is `foreground`
   with dark text. On a page it opens from one small button at the bottom left corner, which names the current mode;
-  the footer leaves room for it. In a demo it is in the top bar.
+  the footer leaves room for it. In a demo the same button is the first line of the content, at the right, and leaves with the scroll.
 - **Back to the top:** a round link of 44px at the bottom right corner, there only after the first screen.
 - **The two corner buttons** float over any color: their focus is the yellow line with a dark one on each side. Below 19rem the effects button
   shows only its icon, so the two never touch.
@@ -284,6 +284,8 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
   color (2026-12-20, changed by spec 002 on 2026-12-21).
 - A bar floating over the page covered the cards on a phone (2026-12-21). What floats is one small button at the corner,
   closed until someone asks: the header stays free for the pages (2026-12-22, replaces "controls stay in the header").
+- A bar full of controls on top of an app confuses (2026-12-25, spec 014): a demo has one line, with its name and Close. What floats never goes
+  over the controls of an app, so in a demo the effects button is part of the content.
 - Motion that takes its time looks slow, not calm: 12 drawings a second and 1.5 s reactions were too much (2026-12-22).
 - Cards with only text and color look like a prototype: a course or a title has a picture (2026-12-22).
 - One card after another makes a page look blocked, even when each card is good (2026-12-23, spec 009): the five apps keep

@@ -1,6 +1,6 @@
 # Effects (the Okis and the reactions)
 Last updated: 2026-12-25 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo,
-specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement
+specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement, specs/014-demo-bar
 
 ## The three modes
 | | Anime | Simple | Paused |
@@ -20,7 +20,8 @@ specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement
 - It starts Paused with "reduce motion" on in the system, Simple when saving data or on a very slow connection (where the
   browser says so), Anime otherwise. The person's choice wins, lasts until the page is reloaded and is not stored.
 - The control is a small button at the bottom left corner that opens a panel (the browser's `popover`, no script needed);
-  inside a demo it is in the top bar. Its radio buttons are the one source of the mode; the CSS reads them, so Paused works with JavaScript off.
+  inside a demo the same button (`effects-button.tsx`) is the first line of the content, and its panel follows it by CSS (`position-area`; a browser
+  without it shows the panel near the top, at the right). Its radio buttons are the one source of the mode; the CSS reads them, so Paused works with JavaScript off.
 
 - **Motion by the scroll** (`src/app/scroll-motion.css`): CSS only, with `animation-timeline: view()`, so it weighs nothing in
   JavaScript, works with it off and answers to a finger the same way. The scroll is the clock: it stops when the finger stops.
@@ -74,4 +75,4 @@ to a screen reader. If the browser is so busy that the demo is already on the gr
 ## Tests
 `src/lib/effects/*.test.ts`, `reaction-layer.test.tsx`, `tests/e2e/effects.spec.ts`, `reactions.spec.ts`,
 `reaction-controls.spec.ts`, `action-button.spec.ts`, `scroll-motion.spec.ts`, `opening.spec.ts`, `okis-together.spec.ts`,
-`rain-start.spec.ts`, `window-objects.spec.ts`; `falling-bodies.test.ts`, `rain-motion.test.tsx`.
+`rain-start.spec.ts`, `window-objects.spec.ts`, `demo-bar.spec.ts`; `falling-bodies.test.ts`, `rain-motion.test.tsx`.

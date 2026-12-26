@@ -38,7 +38,8 @@ there when the demo opens and leaves with the scroll.
   the demo arrives.
 - **AC-8 (e2e):** With the keyboard: the focus starts on Close, the next Tab goes to the effects button and then to the demo.
 - **AC-9 (e2e):** axe finds no violation in the five demos, the modes open included; every target is at least 44 px high.
-- **AC-10 (e2e):** On the landing and on `/roadmap` the effects button stays as it is, in the same corner.
+- **AC-10 (e2e):** On the landing and on `/roadmap` the effects button stays as it is, in the same corner. One repair, on both: at 195 px in Portuguese
+  "Pausado" went past the edge of the panel.
 
 **What must not break:** the fall of the demo and its dust; the page behind does not scroll; the focus goes back to what opened the demo; the
 examples the Tracker types stop at the first click; Paused stops everything; the security policy of each page (spec 013).
@@ -53,7 +54,7 @@ Security and data: not applicable, no trigger (a control that exists changes pla
 
 ## Errors and edge cases
 - The download fails: the bar, the effects button and "Try again" are there (AC-7).
-- A browser that cannot tie the modes to the button (no CSS anchor positioning): they open in the middle, near the top. Still usable.
+- A browser that cannot tie the modes to the button (no CSS anchor positioning): they open at the right, near the top. Still usable.
 - The person scrolls with the modes open: they go along with the button.
 - Long text at 320 px in Portuguese ("Demonstração: nada é salvo"): two lines, never cut (AC-2).
 
