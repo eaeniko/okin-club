@@ -28,6 +28,9 @@ Nothing below is decided. No screen is written before the answers. (R) is the re
    **Answer (owner, 2026-12-25): (a).** Seen in a picture of the three on a phone. The strip leaves with the scroll.
 5. **Where is a new topic written?** (a) A full page on a phone; on a computer, the sheet in the middle with the live card beside it. (R) (b) A full
    page with one column everywhere, and no live card. *Why (a):* it is the version made after the side panel felt broken..
+   **Answer (owner, 2026-12-25): (a), refined:** the choices live inside the field, as on Reddit, and not in a column of their own; the system
+   is smart about it, like an @ in a chat that opens a list. Drawn again on 2026-12-26 (community as a menu on top of the sheet, `#` in the title opens the tags,
+   the live card beside it); the details wait for the owner's ok, and then change AC-10.
 6. **On a computer, where is the community?** (a) A column on the right of the feed. (R) (b) On top, closed, as on a phone. *Why (a):* AC-6 already says it,
    and the hive is seen without a click.
 

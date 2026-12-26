@@ -306,3 +306,5 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
   effect of the interface, not like something drawn by hand.
 - What happens once waits until the person can see all of it (2026-12-24, spec 011): the rain started before the person got to the end
   of the page, and most people missed it.
+- Choices in a column apart from the field make a screen look like a form (2026-12-25, spec 005): what belongs to a text is chosen inside it,
+  with a menu that opens where the person is typing. A button does the same thing, for who does not know the shortcut.
