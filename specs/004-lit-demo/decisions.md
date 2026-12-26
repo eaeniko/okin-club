@@ -134,13 +134,14 @@ option already taken. The owner reviews them when possible; every one can still 
 - **Where:** here and in `plan.md`
 
 ## Only the owner
-- D-15 was accepted with the merge of #37 (2026-12-25).
-- Reading the other decisions above, and the texts, in both languages (P-093).
+- The push of the branch, the pull request and the merge.
+- Reading the decisions above, D-15 first: it changes approved criteria. And the texts, in both languages.
 - The motion rule (D-17) and the number of life (P-087).
-- Two rows left `docs/pending.md` as resolved. P-065: D-14. P-079: the button of the attribute no longer changes its text at a tap, it opens
+- Closing two rows of `docs/pending.md` that are resolved and still there, marked. P-065: D-14. P-079: the button of the attribute no longer changes its text at a tap, it opens
   the group, so a second quick tap finds it in the same place (`attribute-picker.test.tsx`).
 
 ## Not verified
+- Firefox and WebKit: this machine has only Chromium. The tests marked `@every-browser` run in CI.
 - A real phone, a real iPhone above all, and a screen reader (P-036).
 - The preview on Vercel.
 - The playable pages of the owner: their links are private, so the screens follow the spec and `texts.md`, not those pages.

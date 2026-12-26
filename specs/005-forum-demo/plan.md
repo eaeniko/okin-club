@@ -1,0 +1,126 @@
+# Plan 005: The Forum demo
+
+- **Spec:** `specs/005-forum-demo/spec.md` (approved on 2026-12-22; "Changes after approval", 2026-12-25)
+- **Branch:** `feat/005-forum-demo-screens`, from `main` with spec 014 (the plan was written on `feat/005-forum-demo`)
+- **Before task 3:** the answers to the questions below and the owner's look at the playable page of the Forum (`docs/handoff.md`). Tasks 1 and 2 are rules with no screen and
+  do not wait for it.
+- **Files that will change:** `src/features/demos/forum/`, `tests/e2e/`, `docs/system/`. Nothing new in `src/lib/` or `src/components/`.
+- **Reused:** `ChoiceButtons`, `ActionButton`, `ProgressBar`, `RollingNumber`, `useReaction`, `vote-arrow.tsx`, the helpers `checkFit` and
+  `checkAxe` of `accessibility.spec.ts`. **Not used:** `DemoTabs` (the Forum has screens with Back).
+
+Every task: the test first, seen failing for the right reason, then the least code that passes, then one commit. Files up to 300
+lines, a function in `.tsx` up to 100. Staged by name.
+
+## Questions for the owner: the look
+Nothing below is decided. No screen is written before the answers. (R) is the recommendation.
+
+1. **How is a post drawn in the feed?** (a) A card for each one, with the votes on the left. (R) (b) One line for each, like a mailing list: more posts
+   on a phone, but it looks like any old forum. *Why (a):* the title, the tag and "Waiting for a reply" need room to be read by a teenager on a phone.
+   **Answer (owner, 2026-12-25): (a).** Seen in a picture of both on a phone: fewer posts, but more context.
+2. **How does the mission appear?** (a) A hive: each reply that helped lights a cell, 46 of 50 already lit. (R) (b) A bar, as in the other demos.
+   *Why (a):* it is what the brief describes, and it says "this belongs to everyone" without a text. The number stays beside it.
+   **Answer (owner, 2026-12-25): (a).** Seen in a picture of both, at 46, 47 and 50.
+3. **How do the points appear?** (a) A small purse with 5 coins, and one leaves on a down vote. (R) (b) "Your points: 5", only text. *Why (a):* the
+   cost is seen before it is read. The number stays for a screen reader.
+   **Answer (owner, 2026-12-25): (a).** Seen in a picture of both, with 5, 4 and 0 points.
+4. **How much of the "lit square at night" enters?** (a) A drawn strip on top of the feed, with the Oki and its speech bubble, and plain cards below.
+   (R) (b) The square as the background of the whole demo. (c) None. *Why (a):* it gives the place a face and never sits behind text.
+5. **Where is a new topic written?** (a) A full page on a phone; on a computer, the sheet in the middle with the live card beside it. (R) (b) A full
+   page with one column everywhere, and no live card. *Why (a):* it is the version made after the side panel felt broken..
+6. **On a computer, where is the community?** (a) A column on the right of the feed. (R) (b) On top, closed, as on a phone. *Why (a):* AC-6 already says it,
+   and the hive is seen without a click.
+
+## Files
+
+| File | What it has |
+|---|---|
+| `forum-posts.ts` | the sample posts and replies, newest first: ids, community, tag, author, votes. No words, and no age: it is only shown |
+| `reply-votes.ts` | the rules of the demo of today, renamed from `forum-state.ts`; it leaves in task 3 |
+| `forum-state.ts` | posts, replies, votes, points, marks, mission: pure functions |
+| `forum-feed.ts` | filter and order: pure functions |
+| `written-text.ts` | limits, trimming, blank lines, the cut by whole graphemes |
+| `forum-texts.ts`, `forum-post-texts.ts` | the words of the screens; the words of the sample posts |
+| `forum-demo.tsx` | the state, which screen is open, and where the focus goes |
+| `feed-screen.tsx`, `post-card.tsx`, `vote-control.tsx` | the feed |
+| `post-screen.tsx`, `reply-card.tsx`, `reply-form.tsx` | a post and its replies |
+| `topic-form.tsx`, `written-field.tsx` | a new topic; the field both forms use |
+| `community-panel.tsx` | description, mission, rules |
+
+## Tasks
+
+### Task 1: what the person writes (AC-12, AC-14)
+- **Files:** `written-text.ts` + test (Node)
+- [ ] Tests: spaces only is empty; both ends trimmed; runs of blank lines become one; exactly at the limit stays whole; one over is cut; an
+  emoji made of several (a family, a flag, a skin tone) and an accent written as two characters are never split at the cut
+- [ ] `cleanText(typed, limit)` with `Intl.Segmenter`; `TITLE_MAX = 80`, `BODY_MAX = 500`, `REPLY_MAX = 300`, in UTF-16 units
+- [ ] Commit: `feat(demos): what a person writes in the forum, cut without breaking an emoji`
+
+### Task 2: the rules (AC-3, AC-4, AC-5, AC-5b, AC-8, AC-9, AC-10, AC-11)
+- **Files:** `forum-posts.ts`, `forum-state.ts`, `forum-feed.ts` + tests
+- [ ] Order: most voted, ties to the newest; newest; waiting for a reply only has posts with none, newest first
+- [ ] Vote: up, down, moved, taken back. 5 points; a down vote costs 1 and gives it back when undone or turned into an up vote; with 0
+  points a down vote changes nothing, and moving an up vote to down is refused too. None on the person's own posts
+- [ ] "This helped": adds 1 to the mission and takes it back; none on the person's own replies; 49 to 50 is reported as reached, 50 to 51 is not
+- [ ] New topic and reply: refused when empty after `cleanText`; the reply goes last and its post leaves "waiting for a reply"
+- [ ] Ids of new items come from the size of the list, never from the clock or from chance
+- [ ] Commit: `feat(demos): the rules of the forum, its votes, points and mission`
+
+### Task 3: the feed (AC-1, AC-2, AC-3, AC-5, AC-17)
+- **Files:** `feed-screen.tsx`, `post-card.tsx`, `vote-control.tsx`, `forum-texts.ts`, `forum-post-texts.ts`, `forum-demo.tsx`
+- [ ] It opens on All, "Most voted" (change of 2026-12-25)
+- [ ] Two groups of `ChoiceButtons`, each with a name; the empty state offers "Start a topic"
+- [ ] The score has a text name; the down button with no points is `aria-disabled` and its reason is its description, not only a color
+- [ ] A vote never reorders the list under the finger: the order is taken when the person chooses it or comes back to the feed
+- [ ] Commit: `feat(demos): the feed of the forum, by community and by order`
+
+### Task 4: a post and its replies (AC-7, AC-8, AC-9)
+- **Files:** `post-screen.tsx`, `reply-card.tsx`, `forum-demo.tsx`
+- [ ] Opening takes the focus to the heading of the post; Back to the title it came from, with the same community and order
+- [ ] "This helped" outlines the reply and says it in text; the 50th fires `unlock`, once per crossing
+- [ ] Commit: `feat(demos): a post of the forum, its replies and what helped`
+
+### Task 5: writing (AC-10 to AC-15)
+- **Files:** `written-field.tsx`, `reply-form.tsx`, `topic-form.tsx`
+- [ ] Visible label, limit in the description, `spellCheck={false}`, `autoComplete="off"`, `dir="auto"` on what was written; `aria-invalid` and
+  the reason when refused, focus kept
+- [ ] The four texts of AC-13 appear letter by letter and create no element: the test counts `b`, `img` and `a` in the card
+- [ ] Enter twice posts once. The examples fill the field and do not post
+- [ ] Esc in a form or on a post goes back to the feed and keeps the draft; on the feed it closes the demo (change of 2026-12-25)
+- [ ] Commits: `feat(demos): replies you write in the forum`, then `feat(demos): a topic of your own in the forum`
+
+### Task 6: the community (AC-6, AC-9)
+- **Files:** `community-panel.tsx`, `feed-screen.tsx`
+- [ ] A column from 1024 px, a closed `<details>` below that. One copy in the page, not two hidden in turns: a screen reader and the ids need one
+- [ ] The number of the mission in text; the drawing of it is hidden from a screen reader
+- [ ] Commit: `feat(demos): the community of the forum, its mission and its rules`
+
+### Task 7: the landing and starting over (AC-18, AC-19)
+- **Files:** `forum-showcase.tsx`, tests
+- [ ] The picture draws the first three posts of the order the demo opens on, from the same data, with no field and no control
+- [ ] The HTML of the landing stays under its 45 KB
+- [ ] Commit: `feat(demos): the landing shows the feed of the forum`
+
+### Task 8: browser tests (AC-5, AC-7, AC-13 to AC-16, "What must not break")
+- **Files:** `tests/e2e/demo-loops.spec.ts`, `demos.spec.ts`, `accessibility.spec.ts`, `reactions.spec.ts`, `reaction-controls.spec.ts`,
+  `demo-privacy.spec.ts`, `weight.spec.ts`
+- [ ] The whole loop with the keyboard only: community, order, vote, open, reply, back, topic. `@every-browser`
+- [ ] A word of 80 letters and 30 emoji at 195 and 320 px, on the feed and on the post; axe on every screen, forced colors included
+- [ ] What was typed is in no storage, no address and no request
+- [ ] No fixed wait (P-058); each control of a reaction stays clear of its drawing and never makes the page wider
+- [ ] Commit: `test(e2e): every screen of the forum demo`
+
+## Risks to look at
+- **The reaction of a button that leaves** (posting closes the form): it is drawn on what stays, the new topic's heading, or the label
+  points at an empty place (P-086).
+- **`Intl.Segmenter`** is missing in older browsers (Firefox before 125), and the project has no `browserslist` of its own: without it,
+  the cut falls back to whole characters (`Array.from`), with a test, and never to a package.
+- **Weight:** the sample posts in two languages are the largest part. 60 KB with the effects is the limit; measure in task 3, not at the end.
+
+## Final check (before opening the PR)
+- [ ] The four checks, `pnpm lint:dead`, `pnpm lint:dup`, `node scripts/check-constitution.mjs`, `pnpm build`, `pnpm test:e2e`
+- [ ] Every criterion has a test (AC-1 to AC-19, AC-5b)
+- [ ] Every screen looked at in Chromium, on a phone and on a computer, in both languages, in Anime and in Paused
+- [ ] Reviewers: quality, front end and UX, and one that only tries to break the text fields (AC-13)
+- [ ] `docs/system/products.md`, `effects.md`; `specs/README.md`: "done"
+- [ ] `docs/pending.md`: what a real forum needs (moderation, reports, minors) is already there; check it before adding a row
+- [ ] The texts of `texts.md` read by the owner (P-049, item 9)
