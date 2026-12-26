@@ -1,4 +1,4 @@
-import type { VoteDirection } from "./forum-state";
+import type { VoteDirection } from "./reply-votes";
 
 const PATHS: Record<VoteDirection, string> = {
   up: "M5 12.5L10 7.5L15 12.5",

@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/locales";
-import { countVotes, INITIAL_REPLIES, REPLY_IDS } from "./forum-state";
+import { countVotes, INITIAL_REPLIES, REPLY_IDS } from "./reply-votes";
 import { FORUM_TEXTS, REPLY_AUTHORS, TOPIC_AUTHOR } from "./forum-texts";
 import { VoteArrow } from "./vote-arrow";
 

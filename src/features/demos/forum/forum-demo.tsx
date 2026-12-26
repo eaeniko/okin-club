@@ -12,7 +12,7 @@ import {
   vote,
   type ReplyId,
   type VoteDirection,
-} from "./forum-state";
+} from "./reply-votes";
 import { FORUM_TEXTS, REPLY_AUTHORS, TOPIC_AUTHOR } from "./forum-texts";
 import { ReplyCard } from "./reply-card";
 

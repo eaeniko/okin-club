@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/locales";
-import type { ReplyId, VoteDirection } from "./forum-state";
+import type { ReplyId, VoteDirection } from "./reply-votes";
 
 export const TOPIC_AUTHOR = "@leo";
 export const REPLY_AUTHORS: Record<ReplyId, string> = {

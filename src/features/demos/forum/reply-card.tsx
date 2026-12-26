@@ -5,7 +5,7 @@ import {
   type Reply,
   type ReplyId,
   type VoteDirection,
-} from "./forum-state";
+} from "./reply-votes";
 import { FORUM_TEXTS, REPLY_AUTHORS } from "./forum-texts";
 import { VoteArrow } from "./vote-arrow";
 

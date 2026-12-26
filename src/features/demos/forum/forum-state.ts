@@ -1,38 +1,125 @@
-export const REPLY_IDS = ["ana", "rafa", "bia"] as const;
-export type ReplyId = (typeof REPLY_IDS)[number];
+import {
+  SAMPLE_POSTS,
+  type CommunityId,
+  type Post,
+  type Reply,
+  type TagId,
+  type VoteDirection,
+} from "./forum-posts";
+import { BODY_MAX, cleanText, REPLY_MAX, TITLE_MAX } from "./written-text";
 
-export type VoteDirection = "up" | "down";
-export type Reply = Readonly<{
-  votesOfOthers: number;
-  ownVote: VoteDirection | null;
-  isHelpful: boolean;
-}>;
-export type ForumState = Readonly<Record<ReplyId, Reply>>;
+// The points and the mission are not here: they are counted from the votes and
+// the marks, so they can never disagree with them.
+export type ForumState = Readonly<{ posts: readonly Post[] }>;
 
-export const INITIAL_REPLIES: ForumState = {
-  ana: { votesOfOthers: 14, ownVote: null, isHelpful: false },
-  rafa: { votesOfOthers: 8, ownVote: "up", isHelpful: true },
-  bia: { votesOfOthers: 6, ownVote: null, isHelpful: false },
-};
+export const INITIAL_FORUM: ForumState = { posts: SAMPLE_POSTS };
+export const MISSION_GOAL = 50;
 
+const FIRST_POINTS = 5;
+const HELPED_BEFORE = 46;
+const OWN_AUTHOR = "you";
 const VOTE_VALUES: Record<VoteDirection, number> = { up: 1, down: -1 };
 
-// The person's vote is kept apart from the others', so it can never count twice.
-export function countVotes({ votesOfOthers, ownVote }: Reply) {
+export function isOwn({ author }: Post | Reply) {
+  return author === OWN_AUTHOR;
+}
+
+export function countVotes({ votesOfOthers, ownVote }: Post) {
   return votesOfOthers + (ownVote === null ? 0 : VOTE_VALUES[ownVote]);
+}
+
+export function countPoints({ posts }: ForumState) {
+  const spent = posts.filter(({ ownVote }) => ownVote === "down");
+  return FIRST_POINTS - spent.length;
+}
+
+export function countMission({ posts }: ForumState) {
+  const marked = posts
+    .flatMap(({ replies }) => replies)
+    .filter(({ isHelpful }) => isHelpful);
+  return HELPED_BEFORE + marked.length;
+}
+
+export function isMissionReached(before: ForumState, after: ForumState) {
+  return (
+    countMission(before) < MISSION_GOAL && countMission(after) >= MISSION_GOAL
+  );
+}
+
+function replacePost(state: ForumState, changed: Post): ForumState {
+  return {
+    posts: state.posts.map((post) => (post.id === changed.id ? changed : post)),
+  };
 }
 
 export function vote(
   state: ForumState,
-  replyId: ReplyId,
+  postId: string,
   direction: VoteDirection,
 ): ForumState {
-  const reply = state[replyId];
-  const ownVote = reply.ownVote === direction ? null : direction;
-  return { ...state, [replyId]: { ...reply, ownVote } };
+  const post = state.posts.find(({ id }) => id === postId);
+  if (!post || isOwn(post)) return state;
+  const ownVote = post.ownVote === direction ? null : direction;
+  if (ownVote === "down" && countPoints(state) === 0) return state;
+  return replacePost(state, { ...post, ownVote });
 }
 
-export function toggleHelpful(state: ForumState, replyId: ReplyId): ForumState {
-  const reply = state[replyId];
-  return { ...state, [replyId]: { ...reply, isHelpful: !reply.isHelpful } };
+export function toggleHelpful(
+  state: ForumState,
+  postId: string,
+  replyId: string,
+): ForumState {
+  const post = state.posts.find(({ id }) => id === postId);
+  const marked = post?.replies.find(({ id }) => id === replyId);
+  if (!post || !marked || isOwn(marked)) return state;
+  const replies = post.replies.map((reply) =>
+    reply === marked ? { ...reply, isHelpful: !reply.isHelpful } : reply,
+  );
+  return replacePost(state, { ...post, replies });
+}
+
+type NewTopic = Readonly<{
+  community: CommunityId;
+  tag: TagId;
+  title: string;
+  body: string;
+}>;
+
+export function addTopic(
+  state: ForumState,
+  { community, tag, title, body }: NewTopic,
+): ForumState {
+  const written = {
+    title: cleanText(title, TITLE_MAX),
+    body: cleanText(body, BODY_MAX),
+  };
+  if (written.title === "") return state;
+  const topic: Post = {
+    id: `own-topic-${String(state.posts.length)}`,
+    community,
+    tag,
+    author: OWN_AUTHOR,
+    written,
+    votesOfOthers: 0,
+    ownVote: null,
+    replies: [],
+  };
+  return { posts: [topic, ...state.posts] };
+}
+
+export function addReply(
+  state: ForumState,
+  postId: string,
+  typed: string,
+): ForumState {
+  const post = state.posts.find(({ id }) => id === postId);
+  const written = cleanText(typed, REPLY_MAX);
+  if (!post || written === "") return state;
+  const reply: Reply = {
+    id: `${postId}-own-${String(post.replies.length)}`,
+    author: OWN_AUTHOR,
+    written,
+    isHelpful: false,
+  };
+  return replacePost(state, { ...post, replies: [...post.replies, reply] });
 }
