@@ -1,8 +1,8 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
-// The floating button of the page, closed until somebody opens it.
-export function effectsButton(page: Page) {
-  return page.getByRole("button", { name: /^(?:Effects|Efeitos): / });
+// The button of the page, or the one of an open demo: closed until somebody opens it.
+export function effectsButton(place: Page | Locator) {
+  return place.getByRole("button", { name: /^(?:Effects|Efeitos): / });
 }
 
 // The control of the page itself, not the one inside an open demo.
@@ -18,6 +18,6 @@ export async function chooseMode(page: Page, mode: string) {
 }
 
 // Every mode is in the button, and only the one that is on shows.
-export async function expectModeOnButton(page: Page, text: string) {
-  await expect(effectsButton(page)).toHaveText(text, { useInnerText: true });
+export async function expectModeOnButton(place: Page | Locator, text: string) {
+  await expect(effectsButton(place)).toHaveText(text, { useInnerText: true });
 }

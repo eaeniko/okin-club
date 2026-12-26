@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 
 describe("DemoStage", () => {
-  it("AC-7, AC-9: the dialog has the app's name, the notice, the effects and Close", async () => {
+  it("AC-7, AC-9: the dialog has the app's name, the notice, the effects button and Close", async () => {
     vi.spyOn(DEMO_LOADERS, "lit").mockResolvedValue({ default: LitDemo });
     renderStage();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -80,7 +80,10 @@ describe("DemoStage", () => {
     const dialog = screen.getByRole("dialog", { name: "LIT" });
     const notice = screen.getByText("Demo: nothing is saved");
     expect(dialog.getAttribute("aria-describedby")).toBe(notice.id);
-    expect(screen.getByRole("group", { name: "Effects" })).toBeDefined();
+    // Spec 014, AC-7: there while the demo downloads, so nothing moves when it arrives.
+    const effects = screen.getByRole("button", { name: /^Effects: / });
+    const content = screen.getByRole("group", { name: "LIT" });
+    expect(content.contains(effects)).toBe(true);
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Close" }),
     );
@@ -96,6 +99,7 @@ describe("DemoStage", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("The demo did not load.");
+    expect(screen.getByRole("button", { name: /^Effects: / })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByText(LIT_CONTENT)).toBeDefined();

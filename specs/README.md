@@ -19,7 +19,7 @@ Every change with logic starts from a spec you approved. This file is the **inde
 | 010 | [A stronger opening, softer reactions and the sides of the page](010-landing-opening/spec.md) | normal | done | 2026-12-23 |
 | 011 | [Reactions with a brush, finer drawings, and a rain that waits](011-landing-refinement/spec.md) | normal | done | 2026-12-24 |
 | 013 | [A security policy for each page](013-policy-per-page/spec.md) | normal | done | 2026-12-24 |
-| 014 | [One line on top of a demo](014-demo-bar/spec.md) | normal | draft | 2026-12-25 |
+| 014 | [One line on top of a demo](014-demo-bar/spec.md) | normal | in progress | 2026-12-25 |
 
 Status: **draft** (being written) → **approved** (you approved it, it can be planned) → **in progress**
 (plan and code) → **done** (merged, `docs/system/` updated). Or **abandoned** (say why in the spec).

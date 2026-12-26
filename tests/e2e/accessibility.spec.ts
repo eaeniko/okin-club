@@ -486,6 +486,11 @@ test.describe("with a demo open", () => {
         await dialog.getByRole("button", { name: badDay }).click();
         await checkFit(dialog, width);
         await checkAxe(page);
+
+        await effectsButton(dialog).click();
+        await expect(dialog.locator("[popover]")).toBeVisible();
+        await checkFit(dialog, width);
+        await checkAxe(page);
         await page.goto("about:blank");
       }
     });
@@ -601,7 +606,7 @@ test.describe("with a demo open", () => {
         // A group of radio buttons is one stop.
         const expected = await dialog
           .locator(
-            "button:not([tabindex='-1']):visible, [role=tabpanel]:visible, a:visible, input:not([type=radio]):visible, input:checked[type=radio]",
+            "button:not([tabindex='-1']):visible, [role=tabpanel]:visible, a:visible, input:not([type=radio]):visible, input:checked[type=radio]:visible",
           )
           .count();
         expect(reached.size).toBe(expected);

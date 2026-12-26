@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
+import { EffectsButton } from "@/components/ui/effects-button";
 import type { AppId } from "@/lib/app-ids";
 import type { Locale } from "@/lib/locales";
 import { DEMO_LOADERS } from "./demo-registry";
@@ -28,6 +29,8 @@ export type DemoContentTexts = Readonly<{
   tryAgain: string;
 }>;
 
+export type EffectsTexts = ComponentProps<typeof EffectsButton>["texts"];
+
 type LoadedDemo = Awaited<ReturnType<typeof loadDemo>>;
 
 type DemoContentProps = Readonly<{
@@ -35,9 +38,17 @@ type DemoContentProps = Readonly<{
   locale: Locale;
   titleId: string;
   texts: DemoContentTexts;
+  effectsTexts: EffectsTexts;
 }>;
 
-export function DemoContent({ app, locale, titleId, texts }: DemoContentProps) {
+export function DemoContent({
+  app,
+  locale,
+  titleId,
+  texts,
+  effectsTexts,
+}: DemoContentProps) {
+  const effectsPanelId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [hasFailed, setHasFailed] = useState(false);
@@ -89,7 +100,16 @@ export function DemoContent({ app, locale, titleId, texts }: DemoContentProps) {
       className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
     >
       {/* A control at the edge of a narrow screen grows a little past it in a big reaction: the page must not get wider. */}
-      <div className="page-width overflow-x-clip py-6 scene:py-10">
+      <div className="page-width overflow-x-clip pt-3 pb-6 scene:pb-10">
+        {/* In the content, so it leaves with the scroll and covers no control of the app. There from the start:
+            nothing moves down when the demo arrives. The panel follows the button (position-area); a browser
+            without it shows the panel near the top. */}
+        <EffectsButton
+          texts={effectsTexts}
+          panelId={effectsPanelId}
+          className="mb-3 flex justify-end"
+          panelClassName="inset-auto top-32 right-3 m-0 mt-2 [position-area:bottom_span-left] supports-[position-area:bottom]:inset-auto"
+        />
         {loaded && (
           <loaded.ReactionLayer app={app} locale={locale}>
             <loaded.DemoLanding />
