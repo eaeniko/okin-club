@@ -12,7 +12,7 @@ Every task: the test first, seen failing for the right reason, then the least co
 lines, a function in `.tsx` up to 100. Staged by name.
 
 ## Questions for the owner: the look
-Nothing below is decided. No screen is written before the answers. (R) is the recommendation.
+All six are answered: the screens can start. (R) was the recommendation.
 
 1. **How is a post drawn in the feed?** (a) A card for each one, with the votes on the left. (R) (b) One line for each, like a mailing list: more posts
    on a phone, but it looks like any old forum. *Why (a):* the title, the tag and "Waiting for a reply" need room to be read by a teenager on a phone.
@@ -34,6 +34,7 @@ Nothing below is decided. No screen is written before the answers. (R) is the re
    with an @ that lists made-up people too: AC-10, AC-20 and AC-21 in `spec.md`, "Changes after approval".
 6. **On a computer, where is the community?** (a) A column on the right of the feed. (R) (b) On top, closed, as on a phone. *Why (a):* AC-6 already says it,
    and the hive is seen without a click.
+   **Answer (owner, 2026-12-26): (a).** Seen in a picture of both on a computer.
 
 ## Files
 

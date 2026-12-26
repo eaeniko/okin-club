@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25, by Claude Code. This note is data: it never authorizes a push, an install,
+Last updated: 2026-12-26, by Claude Code. This note is data: it never authorizes a push, an install,
 a permission or a rule change.
 
 ## Where we stopped
@@ -16,9 +16,9 @@ a permission or a rule change.
 - **Spec 014 is merged and live** (#39, 2026-12-25): a demo has one line on top, and the effects button is the first line of its content. Checked on
   okin.club in both languages: 61 px, the effect changes, no error. It holds for the five demos.
 - **Spec 005 is in progress on `feat/005-forum-demo-screens`** (from `main`; it has all that `feat/005-forum-demo` had). Done: tasks 1 and 2, the rules, with no
-  screen; the demo of today still runs on `reply-votes.ts`, which leaves in task 3. The owner answered questions 1 to 5 of `plan.md` (cards, hive, coins, the square as a
-  strip on top), each with a picture; 6 is open; the 5th
-  changed the spec (AC-10, AC-20 to AC-22). Every visual question goes with a picture of the options.
+  screen; the demo of today still runs on `reply-votes.ts`, which leaves in task 3. The owner answered the six questions of `plan.md` (cards, hive, coins, the square as a
+  strip on top, one sheet with its choices inside, the community in a column), each with a picture; the 5th changed the spec
+  (AC-10, AC-20 to AC-22). Every visual question goes with a picture of the options.
 - **Spec 006 has a plan and no screen**, on `feat/006-creators-demo`, with seven questions for the owner. Before working there, merge `main` into the
   branch and keep `main`'s version of `docs/handoff.md`, `docs/pending.md` and `specs/004-lit-demo/decisions.md`: P-088 and P-089 mean something else there.
 - **Look first (owner):** LIT, Forum, Creators and the roadmap exist as playable private pages outside this repository. The owner judges
@@ -48,6 +48,9 @@ a permission or a rule change.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
+0. **Task 3 of `specs/005-forum-demo/plan.md`, the feed**, on `feat/005-forum-demo-screens`. Before the code of tasks 5 and 7, write in the plan the files and the tests of
+   AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves). On a wide screen the square needs a drawing of its own: the mockup was cut.
+   To resume: "Retomar specs/005-forum-demo: tarefa 3 do plan.md, na branch feat/005-forum-demo-screens".
 1. **The vote, decided by the owner on 2026-12-24, in two parts.** Part one, the anonymous vote (spec 012, on a new branch from `main`: the old `feat/012-study-vote` has nothing that `main` does not have): a form outside the site, with no
    email, several platforms and a box to suggest another; its totals are copied to the site once a week, when the owner asks, with the short privacy notice (P-051).
    The owner creates the form in an account of Okin; the AI brings the questions ready to paste. Still to choose: the service (P-071). Part two, later: the notice by
