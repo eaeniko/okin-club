@@ -1,7 +1,7 @@
 # Spec 014: One line on top of a demo
 
 - **Size:** normal (a control changes place in the five demos; no data, no login, no new package)
-- **Status:** approved (owner, 2026-12-25, from the summary and the pictures in the chat)
+- **Status:** done, approved (owner, 2026-12-25, from the summary and the pictures in the chat)
 - **Date:** 2026-12-25
 - **System areas affected:** products, effects
 - **Branch:** `feat/014-demo-bar`
@@ -55,7 +55,7 @@ Security and data: not applicable, no trigger (a control that exists changes pla
 ## Errors and edge cases
 - The download fails: the bar, the effects button and "Try again" are there (AC-7).
 - A browser that cannot tie the modes to the button (no CSS anchor positioning): they open at the right, near the top. Still usable.
-- The person scrolls with the modes open: they go along with the button.
+- The person scrolls with the modes open: they close when the button starts to go behind the bar, so they never cross it.
 - Long text at 320 px in Portuguese ("Demonstração: nada é salvo"): two lines, never cut (AC-2).
 
 ## Decisions

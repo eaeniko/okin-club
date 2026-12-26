@@ -20,7 +20,7 @@ specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement,
 - It starts Paused with "reduce motion" on in the system, Simple when saving data or on a very slow connection (where the
   browser says so), Anime otherwise. The person's choice wins, lasts until the page is reloaded and is not stored.
 - The control is a small button at the bottom left corner that opens a panel (the browser's `popover`, no script needed);
-  inside a demo the same button (`effects-button.tsx`) is the first line of the content, and its panel follows it by CSS (`position-area`; a browser
+  inside a demo the same button (`effects-button.tsx`) is the first line of the content, and its panel opens under it by CSS and closes with the scroll (`position-area`; a browser
   without it shows the panel near the top, at the right). Its radio buttons are the one source of the mode; the CSS reads them, so Paused works with JavaScript off.
 
 - **Motion by the scroll** (`src/app/scroll-motion.css`): CSS only, with `animation-timeline: view()`, so it weighs nothing in
