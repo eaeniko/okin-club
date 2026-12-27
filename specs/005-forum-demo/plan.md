@@ -50,6 +50,7 @@ All six are answered: the screens can start. (R) was the recommendation.
 | `feed-screen.tsx`, `post-card.tsx`, `vote-control.tsx` | the feed |
 | `post-screen.tsx`, `reply-card.tsx`, `reply-form.tsx` | a post and its replies |
 | `topic-form.tsx`, `written-field.tsx` | a new topic; the field both forms use |
+| `forum-square.tsx`, `coin-purse.tsx` | the drawing on top, with the Oki and the notice; the points as coins |
 | `community-panel.tsx` | description, mission, rules |
 
 ## Tasks
@@ -71,16 +72,32 @@ All six are answered: the screens can start. (R) was the recommendation.
 - [x] Ids of new items come from the size of the list, never from the clock or from chance
 - [x] Commit: `feat(demos): the rules of the forum, its votes, points and mission`
 
-### Task 3: the feed (AC-1, AC-2, AC-3, AC-5, AC-17)
-- **Files:** `feed-screen.tsx`, `post-card.tsx`, `vote-control.tsx`, `forum-texts.ts`, `forum-post-texts.ts`, `forum-demo.tsx`
+### Task 3: the feed (AC-1, AC-2, AC-3, AC-5, AC-5b, AC-16, AC-17, AC-18)
+- **Files:** `feed-screen.tsx`, `post-card.tsx`, `vote-control.tsx`, `forum-square.tsx`, `coin-purse.tsx`, `forum-texts.ts`, `forum-post-texts.ts`, `forum-demo.tsx`,
+  `forum-showcase.tsx`, `vote-arrow.tsx` + tests; `tests/e2e/` where it names the old replies
+- **Leaves:** `reply-votes.ts` and its test, and the `reply-card.tsx` of today (task 4 writes a new one). The branch is merged whole, so `main` never sees the steps
+  between two tasks
 - [ ] It opens on All, "Most voted" (change of 2026-12-25)
-- [ ] Two groups of `ChoiceButtons`, each with a name; the empty state offers "Start a topic"
-- [ ] The score has a text name; the down button with no points is `aria-disabled` and its reason is its description, not only a color
-- [ ] A vote never reorders the list under the finger: the order is taken when the person chooses it or comes back to the feed
+- [ ] Two groups of `ChoiceButtons`, each with a name; an empty list says "Nothing here yet." The offer to start a topic comes in task 5, with its form: no
+  button that does nothing
+- [ ] A card: votes on the left (in a row on top below 19rem), then community, author and age, the title (`h3`), the body, the tag, the number of replies. The title
+  is only text until task 4
+- [ ] `VoteControl`: a `div` with up, score, down; the reaction is drawn around the `div`. The score has a text name; the down button with no points is
+  `aria-disabled` and its reason is its description, not only a color
+- [ ] Reactions as today: up `complete`, down `save`, taken back `undo`, the gain is the change of the score. Sentences from `texts.md`; an up vote that takes the place
+  of a down vote also says "1 point back"
+- [ ] The purse: 5 coins drawn, the spent ones empty, hidden from a screen reader; beside it the text of the points, which at 0 is the reason of the down button
+- [ ] The square: one wide drawing (`viewBox` 1440 x 260, `xMidYMax slice`), so a phone sees its middle and a computer sees all of it. Night, houses, trees, lamps on a
+  cord, the bandstand in the middle, only in the tones of the app. The Oki of the Forum in front, on the left, and the example notice (AC-17) in a
+  solid speech bubble. It carries the `product-light`, leaves with the scroll, and nothing in it moves
+- [ ] A vote never reorders the list under the finger: the ids are taken when the person chooses an order or a community
+- [ ] The picture on the landing: the first three posts of the order it opens on, from the same data, still, with no field and no control (AC-18)
+- [ ] The weight of the demo and of the HTML of the landing, measured and written in the commit
 - [ ] Commit: `feat(demos): the feed of the forum, by community and by order`
 
 ### Task 4: a post and its replies (AC-7, AC-8, AC-9)
 - **Files:** `post-screen.tsx`, `reply-card.tsx`, `forum-demo.tsx`
+- [ ] The title of a card becomes a button that opens the post
 - [ ] Opening takes the focus to the heading of the post; Back to the title it came from, with the same community and order
 - [ ] "This helped" outlines the reply and says it in text; the 50th fires `unlock`, once per crossing
 - [ ] Commit: `feat(demos): a post of the forum, its replies and what helped`
@@ -90,6 +107,7 @@ All six are answered: the screens can start. (R) was the recommendation.
 - [ ] Visible label, limit in the description, `spellCheck={false}`, `autoComplete="off"`, `dir="auto"` on what was written; `aria-invalid` and
   the reason when refused, focus kept
 - [ ] The four texts of AC-13 appear letter by letter and create no element: the test counts `b`, `img` and `a` in the card
+- [ ] "Start a topic" on the feed and in the empty list; a post of the person's own has a score and no vote buttons
 - [ ] Enter twice posts once. The examples fill the field and do not post
 - [ ] Esc in a form or on a post goes back to the feed and keeps the draft; on the feed it closes the demo (change of 2026-12-25)
 - [ ] Commits: `feat(demos): replies you write in the forum`, then `feat(demos): a topic of your own in the forum`
@@ -102,7 +120,7 @@ All six are answered: the screens can start. (R) was the recommendation.
 
 ### Task 7: the landing and starting over (AC-18, AC-19, AC-22)
 - **Files:** `forum-showcase.tsx`, tests
-- [ ] The picture draws the first three posts of the order the demo opens on, from the same data, with no field and no control
+- [ ] The still picture is done in task 3; here it moves (AC-22), and is still again in Paused and with reduced motion
 - [ ] The HTML of the landing stays under its 45 KB
 - [ ] Commit: `feat(demos): the landing shows the feed of the forum`
 
