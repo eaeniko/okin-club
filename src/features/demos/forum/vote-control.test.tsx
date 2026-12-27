@@ -9,6 +9,7 @@ function renderControl(
   options: Partial<Parameters<typeof VoteControl>[0]> = {},
 ) {
   const onVote = vi.fn();
+  const onBlocked = vi.fn();
   render(
     <>
       <p id="points">{REASON}</p>
@@ -20,13 +21,14 @@ function renderControl(
         isDownBlocked={false}
         pointsId="points"
         onVote={onVote}
+        onBlocked={onBlocked}
         {...options}
       />
     </>,
   );
   const up = screen.getByRole("button", { name: "Vote up (A title)" });
   const down = screen.getByRole("button", { name: "Vote down (A title)" });
-  return { onVote, up, down };
+  return { onVote, onBlocked, up, down };
 }
 
 describe("VoteControl", () => {
@@ -47,11 +49,14 @@ describe("VoteControl", () => {
   });
 
   it("AC-5b: with no points, the down button stays, does nothing and says why", () => {
-    const { onVote, up, down } = renderControl({ isDownBlocked: true });
+    const { onVote, onBlocked, up, down } = renderControl({
+      isDownBlocked: true,
+    });
 
     fireEvent.click(down);
 
     expect(onVote).not.toHaveBeenCalled();
+    expect(onBlocked).toHaveBeenCalledOnce();
     expect(down.getAttribute(DISABLED)).toBe("true");
     expect(down.hasAttribute("disabled")).toBe(false);
     const reasonId = down.getAttribute("aria-describedby") ?? "";

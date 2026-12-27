@@ -2,11 +2,9 @@ import { HEXAGON_PATH } from "@/components/ui/character-shapes";
 
 // The center of each coin inside the purse.
 const COIN_PLACES = [
-  [48, 82],
-  [80, 82],
-  [112, 82],
-  [64, 112],
-  [96, 112],
+  [59, 82],
+  [101, 82],
+  [80, 115],
 ] as const;
 
 type CoinPurseProps = Readonly<{ points: number }>;
@@ -42,7 +40,7 @@ export function CoinPurse({ points }: CoinPurseProps) {
             key={left}
             data-coin={isKept ? "kept" : "spent"}
             d={HEXAGON_PATH}
-            transform={`translate(${String(left)} ${String(top)}) scale(.33) translate(-60 -60)`}
+            transform={`translate(${String(left)} ${String(top)}) scale(.42) translate(-60 -60)`}
             strokeWidth="8"
             className={isKept ? "fill-ring stroke-ring" : "fill-drawing-ink"}
           />

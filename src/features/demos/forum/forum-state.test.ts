@@ -64,17 +64,17 @@ describe("votes and points", () => {
     expect(votesOf(vote(up, "marina", "down"), "marina")).toBe(40);
   });
 
-  it("AC-5b: a vote up is free and a vote down costs one of 5 points", () => {
-    expect(countPoints(INITIAL_FORUM)).toBe(5);
-    expect(countPoints(vote(INITIAL_FORUM, "marina", "up"))).toBe(5);
-    expect(countPoints(vote(INITIAL_FORUM, "marina", "down"))).toBe(4);
+  it("AC-5b: a vote up is free and a vote down costs one of 3 points", () => {
+    expect(countPoints(INITIAL_FORUM)).toBe(3);
+    expect(countPoints(vote(INITIAL_FORUM, "marina", "up"))).toBe(3);
+    expect(countPoints(vote(INITIAL_FORUM, "marina", "down"))).toBe(2);
   });
 
   it("AC-5b: the point comes back when the vote is taken back or turned up", () => {
     const down = vote(INITIAL_FORUM, "marina", "down");
 
-    expect(countPoints(vote(down, "marina", "down"))).toBe(5);
-    expect(countPoints(vote(down, "marina", "up"))).toBe(5);
+    expect(countPoints(vote(down, "marina", "down"))).toBe(3);
+    expect(countPoints(vote(down, "marina", "up"))).toBe(3);
   });
 
   it("AC-5b: with no point left, a vote down is refused, from an up vote too", () => {

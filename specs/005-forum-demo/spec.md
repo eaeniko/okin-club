@@ -133,6 +133,8 @@ automatic mode; `decisions.md`, D-01 and D-02).
 Asked by the owner on 2026-12-25 and 2026-12-26, seen in a drawing:
 - **AC-10:** the form is one sheet. The community is a menu on top of it ("Post in ..."), and the tag is a label under the title that opens the same list.
   No column of choices. On a computer the card is drawn beside it while the person types.
+- **AC-5b (2026-12-27):** the person starts with 3 points, not 5: with 5 sample posts nobody could see what happens with none left. Pressing the blocked arrow
+  writes the reason on that post too.
 - **AC-20:** `#` in the title opens the list of tags where the person is typing; what comes after it filters the list. Arrows and Enter, or a tap, choose; Esc
   closes only the list. The `#` and its letters leave the title. The button of the label does the same with no shortcut. While the person has not chosen, plain rules
   suggest a tag (a title that ends in "?" is a Question), with no AI.

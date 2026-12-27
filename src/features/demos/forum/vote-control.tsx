@@ -14,6 +14,7 @@ type VoteControlProps = DemoProps &
     // The text of the points, which with none left is the reason.
     pointsId: string;
     onVote: (direction: VoteDirection, votes: Element) => void;
+    onBlocked: () => void;
   }>;
 
 export function VoteControl({
@@ -24,6 +25,7 @@ export function VoteControl({
   isDownBlocked,
   pointsId,
   onVote,
+  onBlocked,
 }: VoteControlProps) {
   const texts = FORUM_TEXTS[locale];
   const votesRef = useRef<HTMLDivElement>(null);
@@ -38,8 +40,8 @@ export function VoteControl({
         aria-disabled={isBlocked || undefined}
         aria-describedby={isBlocked ? pointsId : undefined}
         onClick={() => {
-          if (votesRef.current && !isBlocked)
-            onVote(direction, votesRef.current);
+          if (isBlocked) onBlocked();
+          else if (votesRef.current) onVote(direction, votesRef.current);
         }}
         className="group/vote relative size-11 cursor-pointer rounded-xl aria-disabled:cursor-not-allowed"
       >

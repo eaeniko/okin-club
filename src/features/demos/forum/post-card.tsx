@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { DemoProps } from "../demo-registry";
 import { readPostTexts } from "./forum-post-texts";
 import type { Post, VoteDirection } from "./forum-posts";
@@ -23,6 +24,8 @@ export function PostCard({
   const texts = FORUM_TEXTS[locale];
   const { title, body, age } = readPostTexts(locale, post);
   const { community, author, tag, ownVote, replies } = post;
+  const isDownBlocked = !hasPoints && ownVote !== "down";
+  const [hasAskedWhy, setHasAskedWhy] = useState(false);
 
   return (
     <li className="flex gap-3 rounded-2xl border border-border bg-card p-3 max-[19rem]:flex-col scene:gap-5 scene:p-5">
@@ -31,9 +34,12 @@ export function PostCard({
         title={title}
         score={countVotes(post)}
         ownVote={ownVote}
-        isDownBlocked={!hasPoints && ownVote !== "down"}
+        isDownBlocked={isDownBlocked}
         pointsId={pointsId}
         onVote={onVote}
+        onBlocked={() => {
+          setHasAskedWhy(true);
+        }}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
@@ -57,6 +63,10 @@ export function PostCard({
             {texts.replies(replies.length)}
           </span>
         </p>
+        {/* Here too: the text of the points may be far up the screen. */}
+        {isDownBlocked && hasAskedWhy && (
+          <p className="text-sm text-product-text">{texts.noPoints}</p>
+        )}
       </div>
     </li>
   );

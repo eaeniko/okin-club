@@ -4,7 +4,7 @@ import { CoinPurse } from "./coin-purse";
 import { countPoints, INITIAL_FORUM } from "./forum-state";
 
 describe("CoinPurse", () => {
-  it.each([5, 4, 0])(
+  it.each([3, 2, 0])(
     "AC-5b: with %i points, the coins spent are still drawn, and empty",
     (points) => {
       const { container } = render(<CoinPurse points={points} />);

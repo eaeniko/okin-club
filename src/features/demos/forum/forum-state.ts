@@ -15,7 +15,8 @@ export type ForumState = Readonly<{ posts: readonly Post[] }>;
 export const INITIAL_FORUM: ForumState = { posts: SAMPLE_POSTS };
 export const MISSION_GOAL = 50;
 
-const FIRST_POINTS = 5;
+// Fewer than the sample posts: or nobody would ever see what happens with none left.
+const FIRST_POINTS = 3;
 const HELPED_BEFORE = 46;
 const OWN_AUTHOR = "you";
 const VOTE_VALUES: Record<VoteDirection, number> = { up: 1, down: -1 };

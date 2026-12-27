@@ -22,7 +22,7 @@ All six are answered: the screens can start. (R) was the recommendation.
    **Answer (owner, 2026-12-25): (a).** Seen in a picture of both, at 46, 47 and 50.
 3. **How do the points appear?** (a) A small purse with 5 coins, and one leaves on a down vote. (R) (b) "Your points: 5", only text. *Why (a):* the
    cost is seen before it is read. The number stays for a screen reader.
-   **Answer (owner, 2026-12-25): (a).** Seen in a picture of both, with 5, 4 and 0 points.
+   **Answer (owner, 2026-12-25): (a).** Seen in a picture of both, with 5, 4 and 0 points. **3 coins since 2026-12-27 (owner):** AC-5b in `spec.md`.
 4. **How much of the "lit square at night" enters?** (a) A drawn strip on top of the feed, with the Oki and its speech bubble, and plain cards below.
    (R) (b) The square as the background of the whole demo. (c) None. *Why (a):* it gives the place a face and never sits behind text.
    **Answer (owner, 2026-12-25): (a).** Seen in a picture of the three on a phone. The strip leaves with the scroll.
@@ -65,7 +65,7 @@ All six are answered: the screens can start. (R) was the recommendation.
 ### Task 2: the rules (AC-3, AC-4, AC-5, AC-5b, AC-8, AC-9, AC-10, AC-11)
 - **Files:** `forum-posts.ts`, `forum-state.ts`, `forum-feed.ts` + tests
 - [x] Order: most voted, ties to the newest; newest; waiting for a reply only has posts with none, newest first
-- [x] Vote: up, down, moved, taken back. 5 points; a down vote costs 1 and gives it back when undone or turned into an up vote; with 0
+- [x] Vote: up, down, moved, taken back. 5 points (3 since 2026-12-27); a down vote costs 1 and gives it back when undone or turned into an up vote; with 0
   points a down vote changes nothing, and moving an up vote to down is refused too. None on the person's own posts
 - [x] "This helped": adds 1 to the mission and takes it back; none on the person's own replies; 49 to 50 is reported as reached, 50 to 51 is not
 - [x] New topic and reply: refused when empty after `cleanText`; the reply goes last and its post leaves "waiting for a reply"
@@ -86,7 +86,7 @@ All six are answered: the screens can start. (R) was the recommendation.
   `aria-disabled` and its reason is its description, not only a color
 - [x] Reactions as today: up `complete`, down `save`, taken back `undo`, the gain is the change of the score. Sentences from `texts.md`; an up vote that takes the place
   of a down vote also says "1 point back"
-- [x] The purse: 5 coins drawn, the spent ones empty, hidden from a screen reader; beside it the text of the points, which at 0 is the reason of the down button
+- [x] The purse: every coin drawn (3 since 2026-12-27), the spent ones empty, hidden from a screen reader; beside it the text of the points, which at 0 is the reason of the down button
 - [x] The square: one wide drawing (`viewBox` 1440 x 260, `xMidYMax slice`), so a phone sees its middle and a computer sees all of it. Night, houses, trees, lamps on a
   cord, the bandstand in the middle, only in the tones of the app. The Oki of the Forum in front, on the left, and the example notice (AC-17) in a
   solid speech bubble. It carries the `product-light`, leaves with the scroll, and nothing in it moves

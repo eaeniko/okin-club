@@ -50,7 +50,7 @@ a permission or a rule change.
 ## Next step
 0. **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
    5 and 7, write in the plan the files and the tests of AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves).
-   Open: the number of points at the start (P-098) and the room left in the HTML of the landing (P-099).
+   The person starts with 3 points (owner, 2026-12-27). Open: whether the rows of buttons take one line on a phone, and the room left in the HTML of the landing (P-099).
    To resume: "Retomar specs/005-forum-demo: tarefa 4 do plan.md, na branch feat/005-forum-demo-screens".
 1. **The vote, decided by the owner on 2026-12-24, in two parts.** Part one, the anonymous vote (spec 012, on a new branch from `main`: the old `feat/012-study-vote` has nothing that `main` does not have): a form outside the site, with no
    email, several platforms and a box to suggest another; its totals are copied to the site once a week, when the owner asks, with the short privacy notice (P-051).

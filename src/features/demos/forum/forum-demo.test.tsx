@@ -11,9 +11,10 @@ const PIXEL_ART = "I drew my first pixel art of the Oki";
 const PLAN_THE_WEEK =
   "How do you plan the week without being hard on yourself?";
 const FLASHCARDS = "Flashcards or summaries for vocabulary?";
+const NO_POINTS = "You have no points left to vote down.";
 const PRESSED = "aria-pressed";
-const POINTS = "Your points: 5 · Voting down costs 1 point.";
-const POINTS_AFTER_A_VOTE_DOWN = "Your points: 4 · Voting down costs 1 point.";
+const POINTS = "Your points: 3 · Voting down costs 1 point.";
+const POINTS_AFTER_A_VOTE_DOWN = "Your points: 2 · Voting down costs 1 point.";
 
 function readTitles() {
   return screen
@@ -161,13 +162,34 @@ describe("ForumDemo", () => {
     fireEvent.click(up);
 
     expect(
-      screen.getByText("Seus pontos: 5 · Votar contra custa 1 ponto."),
+      screen.getByText("Seus pontos: 3 · Votar contra custa 1 ponto."),
     ).toBeDefined();
     expect(react).toHaveBeenLastCalledWith(up.parentElement, {
       kind: "complete",
       gain: "+2",
       message: `Você votou a favor de "${title}": 88 votos, 1 ponto de volta.`,
     });
+  });
+
+  it("AC-5b: with the 3 points spent, a post says why it cannot be voted down, until a point comes back", () => {
+    render(<ForumDemo locale="en" />);
+    const [first, second, third, blocked] = readTitles().map(findVotes);
+    for (const post of [first, second, third])
+      if (post) fireEvent.click(post.down);
+    expect(screen.getAllByText(NO_POINTS)).toHaveLength(1);
+    react.mockClear();
+
+    if (blocked) fireEvent.click(blocked.down);
+
+    expect(react).not.toHaveBeenCalled();
+    expect(blocked?.votes?.textContent).toBe("23 votes");
+    const card = blocked?.down.closest("li");
+    if (!card) throw new Error("No card");
+    expect(within(card).getByText(NO_POINTS)).toBeDefined();
+
+    if (first) fireEvent.click(first.down);
+    expect(screen.queryByText(NO_POINTS)).toBeNull();
+    expect(blocked?.down.hasAttribute("aria-disabled")).toBe(false);
   });
 
   it("AC-5: a vote stays when the list changes", () => {

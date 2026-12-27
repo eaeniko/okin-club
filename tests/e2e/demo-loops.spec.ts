@@ -313,10 +313,10 @@ test("AC-10, AC-21: Forum, with the keyboard: a community, an order, a vote up, 
   await expect(status).toHaveText(
     'You voted down "How do you go back to a course after a break?": 30 votes, 1 point spent.',
   );
-  await expect(dialog.getByText(/^Your points: 4/)).toBeVisible();
+  await expect(dialog.getByText(/^Your points: 2/)).toBeVisible();
   await page.keyboard.press("Space");
   await expect(status).toHaveText("Vote removed: 31 votes, 1 point back.");
-  await expect(dialog.getByText(/^Your points: 5/)).toBeVisible();
+  await expect(dialog.getByText(/^Your points: 3/)).toBeVisible();
 });
 
 test("AC-10, AC-21: Creators, with the keyboard: a video goes from the idea to published, and the focus goes along", async ({
