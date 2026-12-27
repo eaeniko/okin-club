@@ -42,6 +42,7 @@ type RealControl = Readonly<{
 
 const TASK = "label > span";
 const VOTES = "div";
+const VOTED_POST = "How do you go back to a course after a break?";
 const findButton = (name: string | RegExp) => (page: Page) =>
   page.getByRole("button", { name });
 const findAdd = (page: Page) =>
@@ -78,7 +79,7 @@ const SHORT_TASK: RealControl = {
 const VOTE_FOR: RealControl = {
   name: "a vote for",
   app: "forum",
-  find: findButton("Upvote @ana's reply"),
+  find: findButton(`Vote up (${VOTED_POST})`),
   controlSelector: VOTES,
 };
 const NEXT_STAGE: RealControl = {
@@ -128,7 +129,7 @@ const CONTROLS: readonly RealControl[] = [
   {
     ...VOTE_FOR,
     name: "a vote against",
-    find: findButton("Downvote @ana's reply"),
+    find: findButton(`Vote down (${VOTED_POST})`),
   },
   {
     ...VOTE_FOR,

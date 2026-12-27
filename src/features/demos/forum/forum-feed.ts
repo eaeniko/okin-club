@@ -4,6 +4,12 @@ import { countVotes } from "./forum-state";
 export type FeedOrder = "top" | "newest" | "waiting";
 export type FeedCommunity = CommunityId | "all";
 
+// What the demo opens on, and so what its picture on the landing shows.
+export const FIRST_CHOICE = {
+  community: "all",
+  order: "top",
+} as const satisfies { community: FeedCommunity; order: FeedOrder };
+
 // The posts arrive newest first and the sort keeps that order between equals, so
 // a tie goes to the newest.
 export function listPosts(

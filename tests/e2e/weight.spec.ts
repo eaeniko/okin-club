@@ -28,7 +28,7 @@ const DEMO_CODE: Record<string, string> = {
   Skills: "Two on the shelf",
   LIT: "Today's tasks",
   Tracker: "Your shelf",
-  Forum: "Upvote",
+  Forum: "Voting down costs 1 point",
   Creators: "How I edit in one hour",
 };
 

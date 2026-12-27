@@ -1,55 +1,50 @@
 import type { Locale } from "@/lib/locales";
-import { countVotes, INITIAL_REPLIES, REPLY_IDS } from "./reply-votes";
-import { FORUM_TEXTS, REPLY_AUTHORS, TOPIC_AUTHOR } from "./forum-texts";
+import { FIRST_CHOICE, listPosts } from "./forum-feed";
+import { readPostTexts } from "./forum-post-texts";
+import { SAMPLE_POSTS } from "./forum-posts";
+import { countVotes } from "./forum-state";
+import { FORUM_TEXTS } from "./forum-texts";
 import { VoteArrow } from "./vote-arrow";
 
+const SHOWN_POSTS = 3;
 const ARROW = "size-7 rounded-lg p-1";
 
 export function ForumShowcase({ locale }: Readonly<{ locale: Locale }>) {
-  const { topic, replies, helpful, markAsHelpful } = FORUM_TEXTS[locale];
+  const texts = FORUM_TEXTS[locale];
+  const { community, order } = FIRST_CHOICE;
+  const posts = listPosts(SAMPLE_POSTS, community, order).slice(0, SHOWN_POSTS);
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1 pb-1">
-        <span className="text-xs text-muted-foreground">{TOPIC_AUTHOR}</span>
-        <span className="text-lg leading-snug font-semibold">{topic}</span>
-      </div>
-      {REPLY_IDS.map((replyId) => {
-        const reply = INITIAL_REPLIES[replyId];
-        const { ownVote, isHelpful } = reply;
+      {posts.map((post) => {
+        const { title, body, age } = readPostTexts(locale, post);
         return (
           <div
-            key={replyId}
-            className="flex flex-col gap-1.5 rounded-2xl border border-border bg-card p-3"
+            key={post.id}
+            className="flex gap-3 rounded-2xl border border-border bg-card p-3"
           >
-            <span className="text-xs text-muted-foreground">
-              {REPLY_AUTHORS[replyId]}
+            <span className="flex flex-none flex-col items-center gap-1 self-start font-semibold">
+              <VoteArrow direction="up" isOn={false} className={ARROW} />
+              {countVotes(post)}
+              <VoteArrow direction="down" isOn={false} className={ARROW} />
             </span>
-            <span className="text-pretty">{replies[replyId]}</span>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-              <span className="flex items-center gap-2 font-semibold">
-                <VoteArrow
-                  direction="up"
-                  isOn={ownVote === "up"}
-                  className={ARROW}
-                />
-                {countVotes(reply)}
-                <VoteArrow
-                  direction="down"
-                  isOn={ownVote === "down"}
-                  className={ARROW}
-                />
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-xs text-muted-foreground">
+                {`${texts.communities[post.community]} · ${post.author} · ${age}`}
               </span>
-              <span
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                  isHelpful
-                    ? "border-product text-product-text"
-                    : "border-border text-muted-foreground"
-                }`}
-              >
-                {isHelpful ? helpful : markAsHelpful}
+              <span className="text-base leading-snug font-semibold text-pretty">
+                {title}
               </span>
-            </div>
+              <span className="text-pretty text-muted-foreground">{body}</span>
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs">
+                <span className="rounded-full border border-brand-outline px-2.5 py-0.5 font-medium">
+                  {texts.tags[post.tag]}
+                </span>
+                <span className="text-muted-foreground">
+                  {texts.replies(post.replies.length)}
+                </span>
+              </span>
+            </span>
           </div>
         );
       })}

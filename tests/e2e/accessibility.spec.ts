@@ -274,6 +274,12 @@ async function checkFit(dialog: Locator, width: number) {
           (element) =>
             !element.closest("[role=status], [popovertarget] > span"),
         )
+        // Nor does a drawing that its own edge cuts: only that edge counts.
+        .filter((element) => {
+          const drawing =
+            element instanceof SVGElement ? element.ownerSVGElement : null;
+          return !drawing || getComputedStyle(drawing).overflow === "visible";
+        })
         .map((element) => element.getBoundingClientRect().right),
     ),
   );

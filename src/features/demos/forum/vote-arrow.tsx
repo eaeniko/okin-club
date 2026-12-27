@@ -1,4 +1,4 @@
-import type { VoteDirection } from "./reply-votes";
+import type { VoteDirection } from "./forum-posts";
 
 const PATHS: Record<VoteDirection, string> = {
   up: "M5 12.5L10 7.5L15 12.5",
@@ -19,7 +19,7 @@ export function VoteArrow({ direction, isOn, className }: VoteArrowProps) {
       className={`fill-none transition-colors ${className} ${
         isOn
           ? "bg-product stroke-on-product"
-          : "bg-secondary stroke-foreground group-hover/vote:bg-border"
+          : "bg-secondary stroke-foreground group-hover/vote:bg-border group-aria-disabled/vote:bg-secondary group-aria-disabled/vote:stroke-brand-outline"
       }`}
       strokeWidth="2.4"
       strokeLinecap="round"

@@ -60,7 +60,12 @@ const DEMO_ACTIONS: Record<
     before: "5",
     after: "6",
   },
-  Forum: { role: "button", name: /ana/, before: "14", after: "15" },
+  Forum: {
+    role: "button",
+    name: /^Vote up \(I drew/,
+    before: "87",
+    after: "88",
+  },
   Creators: {
     role: "button",
     name: /How I edit/,

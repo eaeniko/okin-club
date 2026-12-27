@@ -77,23 +77,23 @@ All six are answered: the screens can start. (R) was the recommendation.
   `forum-showcase.tsx`, `vote-arrow.tsx` + tests; `tests/e2e/` where it names the old replies
 - **Leaves:** `reply-votes.ts` and its test, and the `reply-card.tsx` of today (task 4 writes a new one). The branch is merged whole, so `main` never sees the steps
   between two tasks
-- [ ] It opens on All, "Most voted" (change of 2026-12-25)
-- [ ] Two groups of `ChoiceButtons`, each with a name; an empty list says "Nothing here yet." The offer to start a topic comes in task 5, with its form: no
+- [x] It opens on All, "Most voted" (change of 2026-12-25)
+- [x] Two groups of `ChoiceButtons`, each with a name; an empty list says "Nothing here yet." The offer to start a topic comes in task 5, with its form: no
   button that does nothing
-- [ ] A card: votes on the left (in a row on top below 19rem), then community, author and age, the title (`h3`), the body, the tag, the number of replies. The title
+- [x] A card: votes on the left (in a row on top below 19rem), then community, author and age, the title (`h3`), the body, the tag, the number of replies. The title
   is only text until task 4
-- [ ] `VoteControl`: a `div` with up, score, down; the reaction is drawn around the `div`. The score has a text name; the down button with no points is
+- [x] `VoteControl`: a `div` with up, score, down; the reaction is drawn around the `div`. The score has a text name; the down button with no points is
   `aria-disabled` and its reason is its description, not only a color
-- [ ] Reactions as today: up `complete`, down `save`, taken back `undo`, the gain is the change of the score. Sentences from `texts.md`; an up vote that takes the place
+- [x] Reactions as today: up `complete`, down `save`, taken back `undo`, the gain is the change of the score. Sentences from `texts.md`; an up vote that takes the place
   of a down vote also says "1 point back"
-- [ ] The purse: 5 coins drawn, the spent ones empty, hidden from a screen reader; beside it the text of the points, which at 0 is the reason of the down button
-- [ ] The square: one wide drawing (`viewBox` 1440 x 260, `xMidYMax slice`), so a phone sees its middle and a computer sees all of it. Night, houses, trees, lamps on a
+- [x] The purse: 5 coins drawn, the spent ones empty, hidden from a screen reader; beside it the text of the points, which at 0 is the reason of the down button
+- [x] The square: one wide drawing (`viewBox` 1440 x 260, `xMidYMax slice`), so a phone sees its middle and a computer sees all of it. Night, houses, trees, lamps on a
   cord, the bandstand in the middle, only in the tones of the app. The Oki of the Forum in front, on the left, and the example notice (AC-17) in a
   solid speech bubble. It carries the `product-light`, leaves with the scroll, and nothing in it moves
-- [ ] A vote never reorders the list under the finger: the ids are taken when the person chooses an order or a community
-- [ ] The picture on the landing: the first three posts of the order it opens on, from the same data, still, with no field and no control (AC-18)
-- [ ] The weight of the demo and of the HTML of the landing, measured and written in the commit
-- [ ] Commit: `feat(demos): the feed of the forum, by community and by order`
+- [x] A vote never reorders the list under the finger: the ids are taken when the person chooses an order or a community
+- [x] The picture on the landing: the first three posts of the order it opens on, from the same data, still, with no field and no control (AC-18)
+- [x] The weight of the demo and of the HTML of the landing, measured and written in the commit
+- [x] Commit: `feat(demos): the feed of the forum, by community and by order`
 
 ### Task 4: a post and its replies (AC-7, AC-8, AC-9)
 - **Files:** `post-screen.tsx`, `reply-card.tsx`, `forum-demo.tsx`

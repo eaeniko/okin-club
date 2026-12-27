@@ -7,12 +7,38 @@ vi.mock("@/components/ui/reaction-layer", () => ({
   useReaction: () => react,
 }));
 
-const THANKS = "You said thank you to @ana.";
+const PIXEL_ART = "I drew my first pixel art of the Oki";
+const PLAN_THE_WEEK =
+  "How do you plan the week without being hard on yourself?";
+const FLASHCARDS = "Flashcards or summaries for vocabulary?";
+const PRESSED = "aria-pressed";
+const POINTS = "Your points: 5 · Voting down costs 1 point.";
+const POINTS_AFTER_A_VOTE_DOWN = "Your points: 4 · Voting down costs 1 point.";
 
-function reply(author: string) {
-  const card = screen.getByText(author).closest("li");
-  if (!card) throw new Error(`No reply from ${author}`);
-  return within(card);
+function readTitles() {
+  return screen
+    .queryAllByRole("heading", { level: 3 })
+    .map(({ textContent }) => textContent);
+}
+
+function choose(group: string, name: string) {
+  fireEvent.click(
+    within(screen.getByRole("group", { name: group })).getByRole("button", {
+      name,
+    }),
+  );
+}
+
+function readChosen(group: string) {
+  return within(screen.getByRole("group", { name: group }))
+    .getAllByRole("button", { pressed: true })
+    .map(({ textContent }) => textContent);
+}
+
+function findVotes(title: string) {
+  const up = screen.getByRole("button", { name: `Vote up (${title})` });
+  const down = screen.getByRole("button", { name: `Vote down (${title})` });
+  return { up, down, votes: up.parentElement };
 }
 
 beforeEach(() => {
@@ -20,101 +46,162 @@ beforeEach(() => {
 });
 
 describe("ForumDemo", () => {
-  it("AC-10, AC-15: a vote up, taken back, then a vote down", () => {
+  it("AC-1: opens on All, with the most voted post first", () => {
     render(<ForumDemo locale="en" />);
-    const ana = reply("@ana");
-    const up = ana.getByRole("button", { name: "Upvote @ana's reply" });
-    const down = ana.getByRole("button", {
-      name: "Downvote @ana's reply",
-    });
 
-    // The two arrows and the count between them: the reaction covers none of the three.
-    const votes = up.parentElement;
-    expect(votes?.textContent).toBe("14");
-    expect(votes?.contains(down)).toBe(true);
+    expect(readChosen("Community")).toEqual(["All"]);
+    expect(readChosen("Order")).toEqual(["Most voted"]);
+    expect(readTitles()).toEqual([
+      PIXEL_ART,
+      PLAN_THE_WEEK,
+      "How do you go back to a course after a break?",
+      "Finished a long sci-fi series. What next?",
+      FLASHCARDS,
+    ]);
+  });
+
+  it("AC-1: a post shows its community, author, age, body, tag, votes and replies", () => {
+    render(<ForumDemo locale="en" />);
+    const [post] = screen.getAllByRole("listitem");
+    if (!post) throw new Error("No post");
+    const card = within(post);
+
+    for (const text of [
+      "General",
+      "@rafa",
+      "5 h",
+      "It took two evenings. Tips are welcome!",
+      "Showing",
+      "87",
+      "1 reply",
+    ])
+      expect(card.getByText(text)).toBeDefined();
+  });
+
+  it("AC-2: a community shows only its posts, in the order already chosen", () => {
+    render(<ForumDemo locale="en" />);
+    choose("Order", "Newest");
+
+    choose("Community", "Study");
+
+    expect(readChosen("Community")).toEqual(["Study"]);
+    expect(readChosen("Order")).toEqual(["Newest"]);
+    expect(readTitles()).toEqual([
+      FLASHCARDS,
+      "How do you go back to a course after a break?",
+    ]);
+  });
+
+  it("AC-3: waiting for a reply shows the posts with none, and an empty list says so", () => {
+    render(<ForumDemo locale="en" />);
+    choose("Order", "Waiting for a reply");
+    expect(readTitles()).toEqual([FLASHCARDS]);
+    expect(screen.queryByText("Nothing here yet.")).toBeNull();
+
+    choose("Community", "General");
+
+    expect(readTitles()).toEqual([]);
+    expect(screen.getByText("Nothing here yet.")).toBeDefined();
+  });
+
+  it("AC-5, AC-16: a vote up is something done, and pressed again it is taken back", () => {
+    render(<ForumDemo locale="en" />);
+    const { up, down, votes } = findVotes(PIXEL_ART);
 
     fireEvent.click(up);
-    expect(ana.getByText("15")).toBeDefined();
-    expect(up.getAttribute("aria-pressed")).toBe("true");
+    expect(up.getAttribute(PRESSED)).toBe("true");
+    expect(down.getAttribute(PRESSED)).toBe("false");
+    expect(votes?.textContent).toBe("88 votes");
     expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "complete",
       gain: "+1",
-      message: "You upvoted. @ana's reply has 15 votes.",
+      message: `You voted up "${PIXEL_ART}": 88 votes.`,
     });
 
     fireEvent.click(up);
-    expect(ana.getByText("14")).toBeDefined();
-    expect(up.getAttribute("aria-pressed")).toBe("false");
+    expect(up.getAttribute(PRESSED)).toBe("false");
+    expect(votes?.textContent).toBe("87 votes");
     expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "undo",
       gain: "−1",
-      message: "Vote removed. @ana's reply has 14 votes.",
+      message: "Vote removed: 87 votes.",
     });
+  });
+
+  it("AC-5b, AC-16: a vote down is something small that costs a point, and taken back it returns", () => {
+    render(<ForumDemo locale="en" />);
+    const { down, votes } = findVotes(PIXEL_ART);
+    expect(screen.getByText(POINTS)).toBeDefined();
 
     fireEvent.click(down);
-    expect(ana.getByText("13")).toBeDefined();
+    expect(screen.getByText(POINTS_AFTER_A_VOTE_DOWN)).toBeDefined();
     expect(react).toHaveBeenLastCalledWith(votes, {
       kind: "save",
       gain: "−1",
-      message: "You downvoted. @ana's reply has 13 votes.",
+      message: `You voted down "${PIXEL_ART}": 86 votes, 1 point spent.`,
+    });
+
+    fireEvent.click(down);
+    expect(screen.getByText(POINTS)).toBeDefined();
+    expect(react).toHaveBeenLastCalledWith(votes, {
+      kind: "undo",
+      gain: "+1",
+      message: "Vote removed: 87 votes, 1 point back.",
     });
   });
 
-  it("spec 011, AC-1: a vote against is something small, and only a vote taken back is an undo", () => {
-    render(<ForumDemo locale="en" />);
-    const ana = reply("@ana");
-    const down = ana.getByRole("button", { name: "Downvote @ana's reply" });
-
-    fireEvent.click(ana.getByRole("button", { name: "Upvote @ana's reply" }));
-    fireEvent.click(down);
-    fireEvent.click(down);
-
-    expect(react.mock.calls.map(([, reaction]: unknown[]) => reaction)).toEqual(
-      [
-        expect.objectContaining({ kind: "complete", gain: "+1" }),
-        expect.objectContaining({ kind: "save", gain: "−2" }),
-        expect.objectContaining({ kind: "undo", gain: "+1" }),
-      ],
-    );
-  });
-
-  it("AC-10, AC-15: the opposite vote swaps it, and the gain says how much changed", () => {
+  it("AC-5b, AC-16: a vote up in the place of a vote down gives the point back and says so", () => {
     render(<ForumDemo locale="pt" />);
-    const ana = reply("@ana");
-    const up = ana.getByRole("button", { name: /a favor/ });
-    const votes = up.parentElement;
+    const title = "Fiz meu primeiro pixel art do Oki";
+    const up = screen.getByRole("button", { name: `Votar a favor (${title})` });
 
-    fireEvent.click(ana.getByRole("button", { name: /contra/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: `Votar contra (${title})` }),
+    );
     fireEvent.click(up);
 
-    expect(ana.getByText("15")).toBeDefined();
-    expect(react).toHaveBeenLastCalledWith(votes, {
+    expect(
+      screen.getByText("Seus pontos: 5 · Votar contra custa 1 ponto."),
+    ).toBeDefined();
+    expect(react).toHaveBeenLastCalledWith(up.parentElement, {
       kind: "complete",
       gain: "+2",
-      message: "Você votou a favor. A resposta de @ana tem 15 votos.",
+      message: `Você votou a favor de "${title}": 88 votos, 1 ponto de volta.`,
     });
   });
 
-  it("AC-10, AC-15: a helpful reply shows the thank-you, and unmarking it takes it away", () => {
+  it("AC-5: a vote stays when the list changes", () => {
     render(<ForumDemo locale="en" />);
-    const ana = reply("@ana");
-    const button = ana.getByRole("button", { name: /Mark as helpful/ });
+    fireEvent.click(findVotes(PIXEL_ART).up);
 
-    fireEvent.click(button);
-    expect(ana.getByText(THANKS)).toBeDefined();
-    expect(button.textContent).toContain("Helpful");
-    expect(react).toHaveBeenLastCalledWith(button, {
-      kind: "save",
-      gain: "Thank you!",
-      message: THANKS,
-    });
+    choose("Community", "General");
 
-    fireEvent.click(button);
-    expect(ana.queryByText(THANKS)).toBeNull();
-    expect(react).toHaveBeenLastCalledWith(button, {
-      kind: "undo",
-      gain: "Removed",
-      message: "@ana's reply is no longer marked as helpful.",
-    });
+    const { up, votes } = findVotes(PIXEL_ART);
+    expect(up.getAttribute(PRESSED)).toBe("true");
+    expect(votes?.textContent).toBe("88 votes");
   });
+
+  it.each([
+    {
+      locale: "en",
+      notice: "Example posts by made-up people. The Forum is not open yet.",
+    },
+    {
+      locale: "pt",
+      notice:
+        "Posts de exemplo, de pessoas inventadas. O Forum ainda não abriu.",
+    },
+  ] as const)(
+    "AC-17: in $locale, the example notice is a text before the feed",
+    ({ locale, notice }) => {
+      render(<ForumDemo locale={locale} />);
+      const text = screen.getByText(notice);
+
+      expect(text.closest("[aria-hidden=true]")).toBeNull();
+      expect(
+        text.compareDocumentPosition(screen.getByRole("list")) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
 });

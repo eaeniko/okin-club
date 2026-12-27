@@ -32,7 +32,7 @@ type DemoAction = Readonly<{
   // Part of what a screen reader hears.
   result: string;
 }>;
-const DOWNVOTE = "Downvote @ana's reply";
+const VOTE_DOWN = "Vote down (How do you go back to a course after a break?)";
 const DEMOS: DemoAction[] = [
   {
     app: "skills",
@@ -61,19 +61,19 @@ const DEMOS: DemoAction[] = [
   {
     app: "forum",
     kind: "save",
-    action: DOWNVOTE,
+    action: VOTE_DOWN,
     controlSelector: "div",
     gain: "−1",
-    result: "@ana's reply has 13 votes.",
+    result: "30 votes, 1 point spent.",
   },
   {
     app: "forum",
     kind: "undo",
-    before: DOWNVOTE,
-    action: DOWNVOTE,
+    before: VOTE_DOWN,
+    action: VOTE_DOWN,
     controlSelector: "div",
     gain: "+1",
-    result: "@ana's reply has 14 votes.",
+    result: "Vote removed: 31 votes, 1 point back.",
   },
   {
     app: "creators",

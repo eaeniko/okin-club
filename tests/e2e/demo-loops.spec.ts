@@ -267,30 +267,56 @@ test(
   },
 );
 
-test("AC-10, AC-21: Forum, with the keyboard: a vote up, its undo, a vote down and a thank-you", async ({
+test("AC-10, AC-21: Forum, with the keyboard: a community, an order, a vote up, its undo, and a vote down that costs a point and gives it back", async ({
   page,
 }) => {
   await page.goto("/#try-forum");
   const dialog = page.getByRole("dialog", { name: "Forum" });
-  const reply = dialog.getByRole("listitem").filter({ hasText: "@ana" });
-  await expect(reply.getByText("14", { exact: true })).toBeVisible();
+  const status = dialog.getByRole("status");
+  const titles = dialog.getByRole("heading", { level: 3 });
+  const post = dialog.getByRole("listitem").filter({ hasText: "@leo" });
+  const score = (count: number) =>
+    post.getByText(String(count), { exact: true });
+  await expect(titles).toHaveCount(5);
 
-  await tabTo(page, reply.getByRole("button", { name: /^Upvote/ }));
+  await tabTo(
+    page,
+    dialog
+      .getByRole("group", { name: "Community" })
+      .getByRole("button", { name: "Study" }),
+  );
   await page.keyboard.press("Enter");
-  await expect(reply.getByText("15", { exact: true })).toBeVisible();
+  await expect(titles).toHaveText([
+    "How do you go back to a course after a break?",
+    "Flashcards or summaries for vocabulary?",
+  ]);
+  await tabTo(
+    page,
+    dialog
+      .getByRole("group", { name: "Order" })
+      .getByRole("button", { name: "Newest" }),
+  );
+  await page.keyboard.press("Space");
+  await expect(titles.first()).toHaveText(
+    "Flashcards or summaries for vocabulary?",
+  );
+
+  await tabTo(page, post.getByRole("button", { name: /^Vote up/ }));
   await page.keyboard.press("Enter");
-  await expect(reply.getByText("14", { exact: true })).toBeVisible();
+  await expect(score(32)).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(score(31)).toBeVisible();
 
   await page.keyboard.press("Tab");
   await page.keyboard.press("Space");
-  await expect(reply.getByText("13", { exact: true })).toBeVisible();
-  await expect(dialog.getByRole("status")).toHaveText(
-    "You downvoted. @ana's reply has 13 votes.",
+  await expect(score(30)).toBeVisible();
+  await expect(status).toHaveText(
+    'You voted down "How do you go back to a course after a break?": 30 votes, 1 point spent.',
   );
-
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Enter");
-  await expect(reply.getByText("You said thank you to @ana.")).toBeVisible();
+  await expect(dialog.getByText(/^Your points: 4/)).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(status).toHaveText("Vote removed: 31 votes, 1 point back.");
+  await expect(dialog.getByText(/^Your points: 5/)).toBeVisible();
 });
 
 test("AC-10, AC-21: Creators, with the keyboard: a video goes from the idea to published, and the focus goes along", async ({
