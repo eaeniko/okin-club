@@ -20,6 +20,7 @@ Every change with logic starts from a spec you approved. This file is the **inde
 | 011 | [Reactions with a brush, finer drawings, and a rain that waits](011-landing-refinement/spec.md) | normal | done | 2026-12-24 |
 | 013 | [A security policy for each page](013-policy-per-page/spec.md) | normal | done | 2026-12-24 |
 | 014 | [One line on top of a demo](014-demo-bar/spec.md) | normal | done | 2026-12-25 |
+| 015 | [LIT as a real app on a phone, a livelier one on a computer, and notes](015-lit-layout/spec.md) | normal | draft | 2026-12-28 |
 
 Status: **draft** (being written) → **approved** (you approved it, it can be planned) → **in progress**
 (plan and code) → **done** (merged, `docs/system/` updated). Or **abandoned** (say why in the spec).

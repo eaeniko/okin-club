@@ -50,8 +50,9 @@ a permission or a rule change.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-0. **First, the layout of the demos (P-101):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused until the
-   owner chooses from the pictures and a spec is approved.
+0. **First, the layout of the demos (P-101):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused. LIT goes first:
+   `specs/015-lit-layout/spec.md` is a draft with its pictures. When the owner approves it: a branch `feat/015-lit-layout` from `main`, with the docs commits of 2026-12-28, and its plan.
+   Then the change to spec 005 for the Forum, with the same pieces.
    Then: **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
    5 and 7, write in the plan the files and the tests of AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves).
    The person starts with 3 points (owner, 2026-12-27). Open: whether the rows of buttons take one line on a phone, and the room left in the HTML of the landing (P-099).
