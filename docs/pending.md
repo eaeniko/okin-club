@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-102
+Last number used: P-103
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -110,7 +110,8 @@ Last number used: P-102
 | P-099 | The HTML of the landing is at 43.7 KB of 45 in Portuguese (43.2 in English) after the new picture of the Forum: 1.3 KB are left for its motion (AC-22) and for the other four pictures (P-097) | Risk | no | 2026-12-27, task 3 of spec 005 | `tests/e2e/weight.spec.ts`, `src/features/demos/forum/forum-showcase.tsx` | task 7 of spec 005 |
 | P-100 | **Soon (owner, 2026-12-28):** the pill only on the main action, a rectangle with round corners on every other control, and a choice of font for the texts, so Fredoka is not everywhere. Spec 015 (draft) brings the font to the whole site and the shapes to LIT; the shapes of the other demos and pages stay here. A small spec of its own: the shared buttons, `DESIGN.md` ("Shapes", "Typography", "Components") and the five demos in the same change | Pending decision | no | 2026-12-28, session | `docs/research/rounded-corners-and-fonts.md`, `DESIGN.md`, `src/features/demos/choice-buttons.tsx` | right after spec 005 |
 | P-101 | The layout of the demos on a phone (owner, 2026-12-28): the frame takes the first screen (first post at 657 px, first task at 767 px of 844). Asked for: points and XP in the header beside the profile, no open rows of tags, a floating button that opens a sheet to create, the same header on phone and computer. LIT: spec 015 is approved. The Forum comes after it, with the same pieces | Pending decision | no | 2026-12-28, session | `docs/research/phone-and-desktop-layout.md`, `src/features/demos/forum/`, `src/features/demos/lit/` | before task 4 of spec 005 |
-| P-102 | The new colors of the apps. **Waits for the owner**, who reopened the choice on 2026-12-28 (dark text on purple, and no sad color): family 1 or 2 of the study. Then, as a small change with no logic (`Spec: mini`): the five values, and a tone for the button where the text is white, in `globals.css` and `DESIGN.md` with the reason of each, the drawings written again by their test, the shared picture, and a look at every page. Then the brand kit, outside this repository | Pending decision | no | 2026-12-28, session | `docs/research/color-of-each-app.md` | before the code of spec 015 |
+| P-102 | The new colors of the apps. **Decided (owner, 2026-12-28), family 2:** Skills `#EA8700`, LIT `#3DD694`, Tracker `#3489DD`, Forum `#FFE815`, Creators `#EC22A1`. To do, as a small change with no logic (`Spec: mini`): the five values, and a tone for the button where the text is white, in `globals.css` and `DESIGN.md` with the reason of each, the drawings written again by their test, the shared picture, and a look at every page. Then the brand kit, outside this repository | Work | no | 2026-12-28, session | `docs/research/color-of-each-app.md` | before the code of spec 015 |
+| P-103 | The "+ Create" button of LIT bothers the owner (2026-12-28): another word or another shape. Looked at later, on purpose: the landing comes first. The code keeps the word and the shape in one place, so the change is small | Pending decision | no | 2026-12-28, session | `specs/015-lit-layout/spec.md`, AC-9 | after LIT is live |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |

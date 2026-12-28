@@ -3,7 +3,7 @@
 Checked on 2026-12-28 · Read again by 2027-06-28 · Written in our own words; a quote is marked as one.
 
 Why: the owner asked what each color of the family means, and is open to change or swap them (2026-12-28). What rules a screen is still `DESIGN.md`: this
-file is the material behind the decision. The owner chose option 3 and **reopened it the same day**: see "Reopened".
+file is the material behind the decision. The owner chose option 3 and reopened it the same day. **Decided: family 2, with LIT green** (owner, 2026-12-28): see "Reopened".
 
 ## What the sources say
 1. **One main color per app helps people find it.** Google gave most of its apps the same four colors and went back in 2026 to one main color each: "an isolated dominant color
