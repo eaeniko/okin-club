@@ -3,7 +3,7 @@
 Checked on 2026-12-28 · Read again by 2027-06-28 · Written in our own words; a quote is marked as one.
 
 Why: the owner asked what each color of the family means, and is open to change or swap them (2026-12-28). What rules a screen is still `DESIGN.md`: this
-file is the material behind the decision. **Decided (owner, 2026-12-28): option 3**, with the purple `#A653FF`.
+file is the material behind the decision. The owner chose option 3 and **reopened it the same day**: see "Reopened".
 
 ## What the sources say
 1. **One main color per app helps people find it.** Google gave most of its apps the same four colors and went back in 2026 to one main color each: "an isolated dominant color
@@ -57,6 +57,21 @@ Four were drawn on LIT (`specs/015-lit-layout/pictures/phone-purples.jpg`). Ligh
 | B. `#B06BFF`, lighter | Forum, 7.2 | gets close to the blue of the Forum |
 | C. `#C552FF`, toward magenta | Forum, 7.8 | also gets closer to Creators |
 | D. `#8B66FF`, toward blue | Forum, 12.5 | as good by numbers, but it is almost the old purple of the Forum |
+
+## Reopened (owner, 2026-12-28)
+Two doubts: the dark text on the purple button reads badly, and no app should bring sadness (nostalgia at most, where it fits).
+- **The text:** right. WCAG gives the dark text 5.0:1 and white 4.0:1, but APCA, a newer formula made to follow the eye, gives 38 to the dark and 72 to white. The pink of Creators has the same fault (40 and 69).
+  The way out is a darker tone of the color on the button, with white text: `#9333EA` 5.4:1, `#D6106C` 5.1:1.
+- **The sadness:** in the review, sadness is in 6 of 20 studies of purple and in 21 of 40 of blue; in the tables read of green and pink it is not among the main links.
+
+| | Skills | LIT | Tracker | Forum | Creators |
+|---|---|---|---|---|---|
+| Family 1, purple with white text | `#F2900E` | `#A653FF` | `#23EF9A` | `#1FB0F0` | `#F91981` |
+| Family 2, no purple (recommended) | `#EA8700` | `#3DD694` | `#3489DD` | `#FFE815` | `#EC22A1` |
+| Why, in family 2 | the energy to learn | calm and growth, one day at a time | calm and memory: what you lived | joy: the talk | love and joy: the audience |
+
+Family 2: closest pair 22.1 in normal sight, 11.9 in the worst color blindness. "Growth" for green is a choice of ours, not from the review. In it the yellow focus ring does not show on the Forum (a dark
+one there, as on the orange), Vigor in LIT turns pink, and the blue button needs a darker tone with white text. Pictures: `family-buttons` and `phone-purple-or-green`, in `specs/015-lit-layout/pictures/`.
 
 ## Not verified
 - The review was read in part (its abstract and the tables of blue, green, blue-green, purple and pink), with its authors' article for the rest; the 30-country study and Wilms and Oberfeld through their abstracts

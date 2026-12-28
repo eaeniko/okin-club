@@ -103,7 +103,7 @@ task. The computer has the same pieces in more room, with the Oki as a character
   ground. Text over glass keeps 4.5:1 with any content behind it. With "reduce transparency" or "more contrast" on in the system, or with no support for blur,
   the same surfaces are solid.
 - **AC-24b:** The color of LIT is only for what acts or advances (buttons, a task done, bars, the level), and never the orange of Skills. Each attribute has its own color, always with its icon and name:
-  Intelligence blue, Vigor green, Strength coral, Focus yellow; the streak is orange. The text of each keeps 4.5:1. LIT is purple, `#A653FF` (P-102, `docs/research/color-of-each-app.md`).
+  Intelligence blue, Vigor green, Strength coral, Focus yellow; the streak is orange. The text of each keeps 4.5:1. *The color of LIT, purple or green, waits for the owner (P-102, `docs/research/color-of-each-app.md`); if green, Vigor is pink.*
 - **AC-25:** In LIT, the pill is only on the main action of each screen or panel. Every other control is a rectangle with round corners.
 - **AC-26 (e2e):** The still picture of LIT on the landing shows the new Today, drawn from the state the demo starts with, with no field.
 
