@@ -3,7 +3,7 @@
 Checked on 2026-12-28 · Read again by 2027-06-28 · Written in our own words.
 
 Why: the owner found the Forum and LIT demos hard to use on a phone. Measured at 390 × 844 px: the first post of the Forum starts at 657 px
-and the first task of LIT at 767 px. **Nothing here is decided:** the proposal waits for the owner (P-101).
+and the first task of LIT at 767 px. Only the XP in the header is decided (below); the rest of the proposal waits for the owner (P-101).
 
 ## What was found
 - **Top bar:** Apple asks for only the most important items, in the same place on every platform [1]. Duolingo and Habitica keep their numbers there.
@@ -16,6 +16,14 @@ and the first task of LIT at 767 px. **Nothing here is decided:** the proposal w
 - **Decoration:** Duolingo took drawings out of the headers of its tabs because they took space and told nothing [8].
 - **Accessibility:** targets of 24 px at least (WCAG 2.5.8), 44 on Apple; what is fixed on the screen never covers the focus (2.4.11).
 - No source gives how much of the first screen should be content.
+
+## The first LIT, in code (read on 2026-12-28)
+The owner's app of 2025, <https://github.com/eaeniko/lit-app> (Flutter; one commit read, never run). It already had a floating button that opens a
+window to create a task (name, subtasks, repeat, reminder), and a profile that opens on a tap, with level, XP bar and totals. Its card of level and XP
+is always open at the top, 90 px high. For the demo: "more options" follows its fields (repeat, reminder, subtasks), plus the attribute and the day.
+
+## Decided by the owner (2026-12-28)
+The level stays visible in the header, and the XP card opens on a tap. The first pictures were too raw; the look of the card is being refined.
 
 ## Not verified
 No app was opened: what is said of each one comes from help pages, press and reviews. The site of Material 3 did not load; Android's pages were used.
