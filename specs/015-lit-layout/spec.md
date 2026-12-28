@@ -17,7 +17,7 @@ task. The computer has the same pieces in more room, with the Oki as a character
 
 ## Out of scope
 - The Forum (its own change to spec 005), the other three demos and their shapes (P-100 keeps them), the minigames (spec 007).
-- Deleting a task or a note, search in the notes, pictures, voice, notes in folders, a real calendar.
+- Deleting a task, a note or a folder, renaming a folder, a folder inside another, pictures, voice, a real calendar.
 - Any real notification, permission or alarm. Keeping anything after the demo closes.
 
 ## Acceptance criteria (testable)
@@ -36,22 +36,25 @@ task. The computer has the same pieces in more room, with the Oki as a character
   (the three modes). Mode is no longer a screen of the navigation.
 
 **Navigation and Today**
-- **AC-6 (e2e):** Four screens: Today, Notes, Hero, Achievements. Below 64rem they are a bar at the bottom, always in view; from 64rem, a menu at the
-  left. It is one tab list: arrows in both directions, Home and End choose, and a change of screen loses nothing.
-- **AC-7 (e2e):** At 390 × 844, in both languages, the first task starts at 200 px or less, and the four sample tasks are whole on the first screen.
+- **AC-6 (e2e):** Four screens: Today, Notes, Hero, Achievements. Below 64rem they are a bar that floats at the bottom, always in view, with the create button
+  at its right; from 64rem, a menu at the left. It is one tab list: arrows in both directions, Home and End choose, and a change of screen loses nothing.
+- **AC-7 (e2e):** At 390 × 844, in both languages, the first task starts at 230 px or less (the search is above it), and the four sample tasks are whole on
+  the first screen.
 - **AC-8 (component):** Tasks are in groups: "To do", "Tomorrow" (only if there is one) and "Done". Above them, "2 of 4 done" and a bar with one block
   per task of today; past 8 tasks it becomes one plain bar. A task done goes to "Done", and the focus stays on its box.
-- **AC-9 (e2e):** The Create button floats over the bottom bar on a phone and stands beside the title from 64rem. The content ends with free room, so
-  the last row can always scroll clear of it, and it never covers what has the keyboard focus.
+- **AC-9 (e2e):** The create button is a round "+" (named "Create") beside the bottom bar, and "+ Create" beside the title from 64rem. The content ends with
+  free room, so the last row can always scroll clear of the bar, and the bar never covers what has the keyboard focus.
 
 **Create and edit (one panel)**
-- **AC-10 (e2e, three browsers):** Create opens a panel (from the bottom on a phone, a window in the middle from 64rem) with a switch "Task | Note" and the
-  focus in the field. On the Notes screen it opens on Note, on the others on Task. Changing the switch keeps what was typed.
-- **AC-11 (component):** A task needs only a name: Enter or "Add" creates it. The attribute guessed from the words is shown before that, as today.
-- **AC-12 (component):** "More options" opens in the same panel, never another one over it: attribute (four), when (today, tomorrow), repeat (never,
-  every day, every week, every month), reminder (none or a time) and up to 5 subtasks. Closed again, it keeps what was chosen.
-- **AC-13 (component):** A tap on a task opens the same panel to edit it, with "Save". This takes the place of the attribute button of each row; the
-  achievement "I know myself" is still earned by a changed attribute.
+- **AC-10 (e2e, three browsers):** Create opens a small menu, "New task" and "New note", next to the button. Each opens its own panel (from the bottom on a
+  phone, a window in the middle from 64rem) with its own fields, no switch, and the focus in the field. The menu works with arrows, Enter and Esc, and a tap
+  outside closes it. On every screen it is the same menu.
+- **AC-11 (component):** A task needs only a name: Enter or "Add" creates it. The attribute is always chosen by the words and never by the person: the panel says
+  "Will give XP in Intelligence" while they type, as a text and not as a control. A new name on an edited task chooses again.
+- **AC-12 (component):** Under the name, four buttons: when (today, tomorrow), reminder (none or a time), repeat (never, every day, every week, every month) and up to 5
+  subtasks. Each opens its choices in the same panel, one at a time, never another panel over it, and then shows what was chosen.
+- **AC-13 (component):** A tap on a task opens the same panel to edit it, with "Save". The attribute button of each row goes away. The achievement "I know myself"
+  (change an attribute) gives its place to "Idea in motion": turn a note into a task.
 - **AC-14 (unit):** A task of tomorrow counts for nothing today: not for "of 4 done", the streak or the end of the day. A repeat and a reminder show on
   the row, with an icon and a text for a screen reader.
 - **AC-15 (unit):** Subtasks show under the task, each with a box, and give no XP. A task done shows them all done; undone, each one goes back to how
@@ -61,6 +64,12 @@ task. The computer has the same pieces in more room, with the Oki as a character
 **Notes**
 - **AC-17 (component):** The Notes screen lists them, newest first, with three samples. "Keep" creates one: up to 280 characters, line breaks kept, shown
   exactly as typed, as text (`<b>hi</b>` appears literally). A tap opens it to edit.
+- **AC-17a (component):** A note is in one folder or in none. A row of folders filters the list ("All" first); two samples, Ideas and Home. "+" creates one, with a
+  name of up to 24 characters; a repeated name (case and accents ignored) opens the one that exists. The panel of a note chooses the folder, and starts with the one open
+  in the list. Up to 12 folders. An empty folder says so.
+- **AC-17b (component):** Today and Notes have a search each. It filters while the person types, ignores case and accents, looks at the words of the task and
+  its subtasks, or of the note inside the open folder, says how many it found, and clears with an X or Esc (the first Esc clears, it does not close the demo). It also
+  finds tasks done and notes archived. With nothing found, it says so and offers to clear. "2 of 4 done" never changes with a search.
 - **AC-18 (component):** "Make it a task" opens the panel on Task with the note's words, cut at the last whole word within 60 characters. Only "Add"
   creates the task, and then the note goes to "Archived". Closing changes nothing.
 - **AC-19 (component):** "Archive" moves a note to a closed group, "Archived", and "Bring back" returns it. With no note, the screen says what a note is
@@ -73,15 +82,17 @@ task. The computer has the same pieces in more room, with the Oki as a character
   so. It says that the demo sends no notice. A dot on the bell, and its name, say how many there are. The clock is never read.
 
 **Computer**
-- **AC-22 (e2e):** From 80rem, a column at the right, the full height, with the Oki on a ground in LIT's color, the potion and the shield, the sentence
-  that changes with the tasks (the one Hero has), the level, the numbers and the week. Between 64 and 80rem it is not there, and all of it is in the progress
-  panel and in Hero. From 64rem, the newest note stands beside the weekly quest, with "Make it a task".
-- **AC-23 (e2e):** The Oki of the column blinks and breathes as every Oki; when a task is done it answers with one short jump, only in Anime. Nothing
-  else moves by itself, and Paused stops it all.
+- **AC-22 (e2e):** From 64rem the task list is the center: one column, up to 46rem wide, with the search above and the weekly quest as one thin line below. The level is only in
+  the header, as on the phone. No column of numbers.
+- **AC-23 (e2e):** At the foot of the menu at the left, a small Oki says the sentence that changes with the tasks (the one Hero has). It blinks and breathes as every Oki, and
+  answers a task done with one short jump, only in Anime. Nothing else moves by itself, and Paused stops it all.
 
 **Look**
 - **AC-24 (e2e):** Geist takes the place of Fredoka in the texts of the whole site; Unbounded stays. Still two families, from our own address. No text
   is cut or goes past its place at 195, 320, 390 and 1280 px, on the landing, the roadmap and the five demos.
+- **AC-24a (e2e):** Glass (a see-through blurred surface) is only on what floats: the bottom bar, the left menu, the create menu and the panels. Tasks and notes stand on a solid
+  ground. Text over glass keeps 4.5:1 with any content behind it. With "reduce transparency" or "more contrast" on in the system, or with no support for blur,
+  the same surfaces are solid. *Waits for the owner's choice between pictures A and B.*
 - **AC-25:** In LIT, the pill is only on the main action of each screen or panel. Every other control is a rectangle with round corners.
 - **AC-26 (e2e):** The still picture of LIT on the landing shows the new Today, drawn from the state the demo starts with, with no field.
 
@@ -111,14 +122,19 @@ the negative test.
 - **Back on the phone:** in Chrome on Android it should close the panel first; on an iPhone it closes the demo, as today. To check on real phones (P-036).
 - The keyboard of the phone is open: the field and the main button stay in view; a panel taller than the screen scrolls inside.
 - A word of 60 letters wraps; with 30 tasks the page scrolls and the header and the bar stay.
-- Undoing a task after a level-up takes the level back; the panel, the header and the column say the same number.
+- Undoing a task after a level-up takes the level back; the panel, the header and Hero say the same number.
 
 ## Decisions
 - **One spec per app, phone and computer together (owner accepted, 2026-12-28).** They are the same components; the plan builds the phone first.
 - **XP in the header, open on a tap (owner).** Always visible, never open.
-- **Create goes straight to the panel, with a switch (AI; the owner left it free).** The first LIT opened a small menu first (New Note, New Task). The switch saves
-  one tap in what is done most, and what was typed is not lost when a task turns out to be an idea. *A third option later* fits in the switch; from the fourth on, a
-  menu is better.
+- **The create button opens a menu, and each thing has its own panel (owner, 2026-12-28),** as in the first LIT. A switch inside one panel was drawn and refused. *Cost:* one more
+  tap. *Gain:* each panel has only its own fields, and a third thing to create is one more line in the menu.
+- **The attribute is automatic (owner, 2026-12-28).** Nobody should get Intelligence for going to the gym. *Cost:* the guess is a list of words, so it can be wrong and the
+  person cannot fix it; with no known word it is Focus, as today.
+- **Folders for notes and a search in both lists (owner, 2026-12-28).** One folder per note and no folder inside a folder, to stay simple.
+- **The computer is about the tasks (owner, 2026-12-28).** The colored column with the level was drawn and refused: it was bigger than the tasks and said again what the header says.
+- **Glass only on what floats (AI, waits for the owner).** Apple says the same of its own Liquid Glass: for navigation and controls, not for the content, and used sparingly
+  (https://developer.apple.com/design/human-interface-guidelines/materials). *Cost:* blur weighs on a weak phone, so it is measured in the plan, and the solid look is ready.
 - **Notes are a screen of the navigation (AI; the owner left it free),** as in the first LIT, and not a tab inside Today: the first screen stays for tasks.
 - **A note can become a task (AI).** This is what ties the two. It is archived and not deleted, so words past the limit are not lost.
 - **A note gives no XP (AI).** In the first LIT archiving gave a little. Here one block of the bar is one task, and that has to stay true.
@@ -131,7 +147,7 @@ the negative test.
   correction in `DESIGN.md` gets this exception.
 - **Geist on the whole site, not only in LIT (AI).** Three families would break the limit of `docs/architecture.md`. It is the change people see most outside LIT, so
   it is a commit of its own, easy to take back. The other shapes of P-100 stay for later.
-- **"Anotação" → `note` (owner's word; the name waits for the ok):** a new row in the glossary.
+- **"Anotação" → `note` and "Pasta" → `folder` (owner's words; the names wait for the ok):** two new rows in the glossary.
 
 ## Open questions
 None that stops the plan. To check in it: the license file of Geist (for `ASSETS.md`), its accents, and the weight of the pages before and after.
