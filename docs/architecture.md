@@ -207,6 +207,8 @@ for the ok. `scripts/check-constitution.mjs` reads the **first column** of this 
 | Tranquilo | `relaxed` | the mode where a bad day changes nothing | `features/demos/lit/` | `docs/system/products.md` |
 | Folga | `rest` | a day kept for when things go wrong: it holds the streak and costs nothing; "rest day" on the screen in English | `features/demos/lit/` | `docs/system/products.md` |
 | Desafio | `challenge` | the mode where a missed day has a cost, unless a rest covers it | `features/demos/lit/` | `docs/system/products.md` |
+| Anotação | `note` | an idea kept in LIT that is not a task; it can become one | `features/demos/lit/` | `docs/system/products.md` |
+| Pasta | `folder` | a group of notes in LIT; a note is in one or in none | `features/demos/lit/` | `docs/system/products.md` |
 
 "Roadmap" has no row on purpose: the word is the same in both languages, and the check would read the
 English folder `features/roadmap/` as a Portuguese term. It means what comes next for each product, read

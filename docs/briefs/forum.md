@@ -33,6 +33,10 @@ Updated 2026-12-23 · from specs 002 and 005 and the second prototype. Color `#7
 
 ## To decide in the app
 - How points are earned, and a limit per day so that helping cannot be farmed.
+- **Owner, 2026-12-25:** points may be one kind for all of Okin, with a limit of votes a day in place of a price (P-095); many down votes in
+  a day bring a warning, then a pause (P-096).
+- What helping gives (AI's proposal, 2026-12-25): something small when another person marks the reply, "You helped 12 people" on the
+  profile, and achievements. A streak of help counts weeks, not days: nobody controls whether somebody needs them today.
 - Moderation: reports, who acts on them, hiding by votes, a block between two people, what a minor sees by default (P-046).
 - Text is shown as text: no HTML, no link made clickable, until the forum's own spec says how and how it is checked.
 - Notices, search, following a topic, editing and deleting one's own words.
