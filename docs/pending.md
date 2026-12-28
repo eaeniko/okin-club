@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-099
+Last number used: P-100
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -108,6 +108,7 @@ Last number used: P-099
 | P-096 | A research and a spec only for the rules against cheating and abuse (owner, 2026-12-25). Cheating: in LIT the person marks their own task as done, so XP can be made up, and shared XP takes it to every app. Abuse: many down votes in a day (the owner's example: 5) bring a kind warning, then a pause or a block of the votes, because the person may be having a bad day or may be there to hurt. Also: how help earns something, with a daily limit; a streak of help by week, never by day (AI's proposal) | Pending decision | yes | 2026-12-25, session | the hub's repository; `docs/briefs/forum.md`; P-063 | before the first app gives XP or the Forum accepts votes |
 | P-097 | The closed demos on the landing move by themselves, so who does not want to click sees the product working (owner, 2026-12-26). The Forum is the first (spec 005, AC-22). For the other four: a small spec after it, with a way to stop, nothing moving outside the screen, one thing moving at a time and the weight of the landing measured | Pending decision | no | 2026-12-26, session | `src/features/demos/*/*-showcase.tsx`, `DESIGN.md` | after the Forum is live |
 | P-099 | The HTML of the landing is at 43.7 KB of 45 in Portuguese (43.2 in English) after the new picture of the Forum: 1.3 KB are left for its motion (AC-22) and for the other four pictures (P-097) | Risk | no | 2026-12-27, task 3 of spec 005 | `tests/e2e/weight.spec.ts`, `src/features/demos/forum/forum-showcase.tsx` | task 7 of spec 005 |
+| P-100 | **Soon (owner, 2026-12-28):** the pill only on the main action, a rectangle with round corners on every other control, and a choice of font for the texts, so Fredoka is not everywhere. A small spec of its own: the shared buttons, `DESIGN.md` ("Shapes", "Typography", "Components") and the five demos in the same change | Pending decision | no | 2026-12-28, session | `docs/research/rounded-corners-and-fonts.md`, `DESIGN.md`, `src/features/demos/choice-buttons.tsx` | right after spec 005 |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
