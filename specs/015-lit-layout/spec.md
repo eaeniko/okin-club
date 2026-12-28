@@ -111,7 +111,7 @@ task. The computer has the same pieces in more room, with the Oki as a character
 - Spec 002: AC-9 (nothing stored, no request outside), AC-15 (each action has a reaction and a message), AC-20 (axe, here with each panel open too),
   AC-21 (keyboard, 320 px, 200% zoom, 44 px).
 - Spec 004: AC-4, AC-7, AC-9 to AC-11, AC-13, AC-14 (no price, no date, no other person), AC-19 to AC-21.
-- The weights: LIT up to 60 KB with the effects, 15 KB on arrival, 45 KB of HTML on the landing, a security policy up to 8,000 characters.
+- The weights: LIT up to 60 KB with the effects, 15 KB on arrival, 70 KB of HTML on the landing (P-099), a security policy up to 8,000 characters.
 - The other four demos keep their header and their effects button (spec 014).
 
 **Replaces, only for LIT:** spec 004, AC-3, AC-5, AC-6 and AC-12 (where Mode stands); spec 014, AC-1, AC-3 (the whole sentence stays in the panels and in

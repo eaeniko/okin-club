@@ -31,17 +31,18 @@ split into specs is the AI's choice. One pull request each, in this order; each 
 
 | | What | Spec | Before the code |
 |---|---|---|---|
-| 1 | New colors of the apps, and Space Grotesk on the whole site | mini (P-102, AC-24 of 015) | nothing |
+| 1 | New colors of the apps, Space Grotesk on the whole site, and the new limit of the HTML (P-099) | mini (P-102, AC-24 of 015) | nothing |
 | 2 | LIT, whole: the new look, notes, search, bell, free days, "See it on a phone" | 015, approved | `plan.md` |
 | 3 | Forum, with the pieces of LIT | 005, approved | its new layout, with pictures (P-101) |
 | 4 | The LIT minigames | 007, draft | approval, with the look of the games |
 | 5 | Creators, with the same pieces | 006, approved | the seven questions of its plan, and its layout |
 | 6 | Skills and Tracker with the same pieces, tabs and shapes (P-060, P-100) | new | a short spec |
-| 7 | The closed picture of every app moves by itself (P-097) | new, except the Forum (005) | a short spec; room in the HTML of the landing (P-099) |
+| 7 | The closed picture of every app moves by itself (P-097) | new, except the Forum (005) | a short spec |
 | 8 | The roadmap by product | 008, draft | approval, with its look |
 | 9 | Last check: privacy notice, Discord rules, the shared picture, text at 200%, security contact, a real iPhone, speed (P-051, P-052, P-078, P-080, P-035, P-036, P-057) | mini, or as each one asks | nothing |
 
-The other ways to visit Okin (P-072) and the vote (P-071) were not named by the owner in this list: ask before number 9.
+The anonymous vote (P-071, spec 012) comes in before number 9 **if it fits**; it does not hold the announcement (owner, 2026-12-28). Before it: the owner picks the service of the form, and the privacy notice (P-051).
+The day with the Oki and the island in 3D (P-072) stay for after the announcement (owner, 2026-12-28).
 
 ## The size of the change decides the process
 | Size | Examples | Requires |

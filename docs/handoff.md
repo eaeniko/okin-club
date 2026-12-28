@@ -54,7 +54,7 @@ a permission or a rule change.
    **First, the colors and the layout of the demos (P-101, P-102):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused. In this order:
    a) the new colors of the five apps (P-102, decided: LIT green), a pull request of its own, `Spec: mini`; b) `specs/015-lit-layout/spec.md`, approved on 2026-12-28 with its pictures: its `plan.md`, then the code, on
    `feat/015-lit-layout`. Both start from `main`. The docs commits of 2026-12-28 are on `feat/005-forum-demo-screens`, mixed with code of the Forum: decide first how they get to `main`.
-   To resume: "Retomar P-102: as cores novas dos apps, e depois o plan.md da specs/015-lit-layout".
+   To resume: "Retomar P-102: as cores novas dos apps, a fonte Space Grotesk e o limite do HTML (P-099), e depois o plan.md da specs/015-lit-layout".
    Then the change to spec 005 for the Forum, with the same pieces.
    Then: **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
    5 and 7, write in the plan the files and the tests of AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves).

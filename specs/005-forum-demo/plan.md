@@ -121,7 +121,7 @@ All six are answered: the screens can start. (R) was the recommendation.
 ### Task 7: the landing and starting over (AC-18, AC-19, AC-22)
 - **Files:** `forum-showcase.tsx`, tests
 - [ ] The still picture is done in task 3; here it moves (AC-22), and is still again in Paused and with reduced motion
-- [ ] The HTML of the landing stays under its 45 KB
+- [ ] The HTML of the landing stays under its 70 KB (P-099)
 - [ ] Commit: `feat(demos): the landing shows the feed of the forum`
 
 ### Task 8: browser tests (AC-5, AC-7, AC-13 to AC-16, "What must not break")
