@@ -5,7 +5,8 @@
 - **Date:** 2026-12-28
 - **System areas affected:** products, effects, site (`docs/system/`), `DESIGN.md`, the glossary in `docs/architecture.md`
 - **Branch:** `feat/015-lit-layout`, from `main` (not from the Forum branch: LIT can go live first)
-- **Pictures:** `pictures/`, in this folder. They rule the look; this file rules the behavior. `phone-create-and-notes`, `phone-search-and-progress` and
+- **Pictures:** `pictures/`, in this folder. They rule the look; this file rules the behavior. `phone-create-and-profile`, `computer-create` and `computer-phone-view` still show
+  the bar in blocks and the old blue. `phone-create-and-notes`, `phone-search-and-progress` and
   `computer-create-menu` are from the round before: they hold for notes, folders, search and the open menu, not for the top, the bar, the button or the colors.
 
 ## Modules applied
@@ -31,8 +32,8 @@ task. The computer has the same pieces in more room, with the Oki as a character
 - **AC-3 (e2e):** While the demo downloads, or if the download fails, the strip has the notice and Close; nothing moves when the rest arrives.
 
 **Profile (a tap on the level). It takes the place of the Hero screen**
-- **AC-4 (component):** It shows the level, the Oki, how many tasks are left to the next level ("2 more tasks and you reach 5"), a bar with one block
-  per 20 XP, the streak, the energy, the rest days kept (in Challenge), the week, the four attributes and, in Challenge, "Use a rest day". With one task left the sentence is in the singular.
+- **AC-4 (component):** It shows the level, the Oki, how many tasks are left to the next level ("2 more tasks and you reach 5"), one continuous bar
+  of XP, the streak, the energy, the rest days kept (in Challenge), the week, the four attributes and, in Challenge, "Use a rest day". With one task left the sentence is in the singular.
 - **AC-5 (component):** From it the person changes the free days, the mode (the content of today's Mode screen, inside the same panel, with Back) and the effects
   (the three modes). Hero and Mode are no longer screens of the navigation.
 - **AC-5a (unit):** Free days: none, one or two days of the week, Saturday and Sunday at the start. A free day with nothing done keeps the streak the same and spends no rest day; with a task
@@ -44,8 +45,8 @@ task. The computer has the same pieces in more room, with the Oki as a character
   a menu at the left. It is one tab list: arrows in both directions, Home and End choose, and a change of screen loses nothing.
 - **AC-7 (e2e):** At 390 × 844, in both languages, the first task starts at 260 px or less (the strip, the header and the search are above it), and the four sample tasks are whole on
   the first screen.
-- **AC-8 (component):** Tasks are in groups: "To do", "Tomorrow" (only if there is one) and "Done". Above them, "2 of 4 done" and a bar with one block
-  per task of today; past 8 tasks it becomes one plain bar. A task done goes to "Done", and the focus stays on its box.
+- **AC-8 (component):** Tasks are in groups: "To do", "Tomorrow" (only if there is one) and "Done". Above them, "2 of 4 done" and one thin
+  continuous bar. A task done goes to "Done", and the focus stays on its box.
 - **AC-9 (e2e):** The create button always says "+ Create". Below 64rem it floats above the bottom bar, at the right, and never inside it; from 64rem it is beside the title. The content ends
   with free room, so the last row can always scroll clear of both, and neither covers what has the keyboard focus.
 
@@ -96,13 +97,14 @@ task. The computer has the same pieces in more room, with the Oki as a character
   switch.
 
 **Look**
-- **AC-24 (e2e):** One new font takes the place of Fredoka in the texts of the whole site; Unbounded, the font of the logo, stays. *Waits for the owner's choice: Space Grotesk (recommended) or Geist.* Still two
+- **AC-24 (e2e):** Space Grotesk takes the place of Fredoka in the texts of the whole site; Unbounded, the font of the logo, stays. Still two
   families, from our own address. No text is cut or goes past its place at 195, 320, 390 and 1280 px, on the landing, the roadmap and the five demos.
 - **AC-24a (e2e):** Glass (a see-through blurred surface) is only on what floats: the bottom bar, the left menu, the create menu and the panels. Tasks and notes stand on a solid
   ground. Text over glass keeps 4.5:1 with any content behind it. With "reduce transparency" or "more contrast" on in the system, or with no support for blur,
   the same surfaces are solid.
-- **AC-24b:** Blue is only for what acts or advances (buttons, a task done, bars, the level). Each attribute has its own color, always with its icon and name; the streak is orange. The text of each
-  keeps 4.5:1. *Waits for the owner's choice between the three pictures of color.*
+- **AC-24b:** The color of LIT is only for what acts or advances (buttons, a task done, bars, the level), and never the orange of Skills. Each attribute has its own color, always with its icon and name:
+  Intelligence blue, Vigor green, Strength coral, Focus yellow; the streak is orange. The text of each keeps 4.5:1. *Which color is LIT's waits for the owner: options 1 to 3 of
+  `docs/research/color-of-each-app.md` (pictures `family-colors` and `phone-two-colors`).*
 - **AC-25:** In LIT, the pill is only on the main action of each screen or panel. Every other control is a rectangle with round corners.
 - **AC-26 (e2e):** The still picture of LIT on the landing shows the new Today, drawn from the state the demo starts with, with no field.
 
@@ -153,7 +155,7 @@ the negative test.
   (https://developer.apple.com/design/human-interface-guidelines/materials). *Cost:* blur weighs on a weak phone, so it is measured in the plan, and the solid look is ready.
 - **Notes are a screen of the navigation (AI; the owner left it free),** as in the first LIT, and not a tab inside Today: the first screen stays for tasks.
 - **A note can become a task (AI).** This is what ties the two. It is archived and not deleted, so words past the limit are not lost.
-- **A note gives no XP (AI).** In the first LIT archiving gave a little. Here one block of the bar is one task, and that has to stay true.
+- **A note gives no XP (AI).** In the first LIT archiving gave a little. Here an idea is not something done.
 - **The options come from the first LIT:** repeat, reminder and subtasks. "When" is only today or tomorrow, so the demo needs no calendar.
 - **The bell shows reminders and nothing else (AI),** so it is not a drawing that does nothing.
 - **The assistant moves from Today to the note it reads (AI).** It makes more sense there and gives the first screen back.
@@ -161,14 +163,15 @@ the negative test.
   the system for less motion still starts in Paused.
 - **A floating button (owner),** against the correction of 2026-12-25 ("what floats never goes over the controls of an app"). AC-9 is the condition, and the
   correction in `DESIGN.md` gets this exception.
-- **The new font is for the whole site, not only LIT (AI).** Three families would break the limit of `docs/architecture.md`. Space Grotesk is already the text font of the brand's covers and the lightest file of the
-  two (22 KB against 29 KB); Geist is more neutral, and tells "I", "l" and "1" apart better. It is the change people see most outside LIT, so it is a commit of its own, easy to take back.
-- **Color with a job (AI, waits for the owner).** The blue came from the first LIT (`#4CC2FF`) and became the color of the product; no written meaning was found. An all-orange LIT was drawn too, but it is
-  the color of Skills. `DESIGN.md` says one color per app, so the colors of the attributes need an exception there.
+- **Space Grotesk on the whole site (owner, 2026-12-28).** It is already the text font of the brand's covers, and the lightest file of those tried (22 KB). Three families would break the limit of
+  `docs/architecture.md`, so Fredoka leaves. A commit of its own, easy to take back.
+- **One continuous bar (owner, 2026-12-28).** The bar in blocks looked like the steps of a tutorial. This also ends "one block is one task" as the reason notes give no XP; they give none because an idea is not something done.
+- **Color with a job (AI; the owner agreed that LIT is not orange).** `DESIGN.md` says one color per app, so the colors of the attributes need an exception there. If the family changes its colors, that is a change of
+  its own (P-102), before this one.
 - **"Anotação" → `note` and "Pasta" → `folder` (owner's words; the names wait for the ok):** two new rows in the glossary.
 
 ## Open questions
-The font, the colors and the free days wait for the owner. To check in the plan: how the panels stay inside the phone shape (a native modal `<dialog>` opens over the whole window), the license file of the chosen font (for `ASSETS.md`), its accents, and the weight of the pages before and after.
+The color of LIT and the free days wait for the owner. To check in the plan: how the panels stay inside the phone shape (a native modal `<dialog>` opens over the whole window), the license file of the chosen font (for `ASSETS.md`), its accents, and the weight of the pages before and after.
 
 ## Module: Front end and UX
 - **Main device and network:** a phone on mobile data. LCP up to 2.5 s, INP up to 200 ms, CLS up to 0.1.
