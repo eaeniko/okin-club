@@ -36,7 +36,7 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-100 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
+- **The open items are written down:** P-059 to P-101 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
@@ -50,7 +50,9 @@ a permission or a rule change.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-0. **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
+0. **First, the layout of the demos (P-101):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused until the
+   owner chooses from the pictures and a spec is approved.
+   Then: **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
    5 and 7, write in the plan the files and the tests of AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves).
    The person starts with 3 points (owner, 2026-12-27). Open: whether the rows of buttons take one line on a phone, and the room left in the HTML of the landing (P-099).
    To resume: "Retomar specs/005-forum-demo: tarefa 4 do plan.md, na branch feat/005-forum-demo-screens".
