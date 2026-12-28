@@ -1,7 +1,7 @@
 # Spec 015: LIT as a real app on a phone, a livelier one on a computer, and notes
 
 - **Size:** normal (the screens and rules of one demo, and the text font of the site; no data, no login, no new package)
-- **Status:** draft
+- **Status:** approved (owner, 2026-12-28)
 - **Date:** 2026-12-28
 - **System areas affected:** products, effects, site (`docs/system/`), `DESIGN.md`, the glossary in `docs/architecture.md`
 - **Branch:** `feat/015-lit-layout`, from `main` (not from the Forum branch: LIT can go live first)
@@ -38,7 +38,7 @@ task. The computer has the same pieces in more room, with the Oki as a character
   (the three modes). Hero and Mode are no longer screens of the navigation.
 - **AC-5a (unit):** Free days: none, one or two days of the week, Saturday and Sunday at the start. A free day with nothing done keeps the streak the same and spends no rest day; with a task
   done, it adds one as any day. The week shows it as "free", in text and not only by color. In Relaxed nothing changes, since a bad day already changes nothing. The sample
-  week is on a Friday, so both free days show. *Waits for the owner's ok.*
+  week is on a Friday, so both free days show.
 
 **Navigation and Today**
 - **AC-6 (e2e):** Three screens: Today, Notes, Achievements. Below 64rem they are a bar that floats at the bottom, always in view, only with screens and never with an action; from 64rem,
@@ -103,8 +103,7 @@ task. The computer has the same pieces in more room, with the Oki as a character
   ground. Text over glass keeps 4.5:1 with any content behind it. With "reduce transparency" or "more contrast" on in the system, or with no support for blur,
   the same surfaces are solid.
 - **AC-24b:** The color of LIT is only for what acts or advances (buttons, a task done, bars, the level), and never the orange of Skills. Each attribute has its own color, always with its icon and name:
-  Intelligence blue, Vigor green, Strength coral, Focus yellow; the streak is orange. The text of each keeps 4.5:1. *Which color is LIT's waits for the owner: options 1 to 3 of
-  `docs/research/color-of-each-app.md` (pictures `family-colors` and `phone-two-colors`).*
+  Intelligence blue, Vigor green, Strength coral, Focus yellow; the streak is orange. The text of each keeps 4.5:1. LIT is purple, `#A653FF` (P-102, `docs/research/color-of-each-app.md`).
 - **AC-25:** In LIT, the pill is only on the main action of each screen or panel. Every other control is a rectangle with round corners.
 - **AC-26 (e2e):** The still picture of LIT on the landing shows the new Today, drawn from the state the demo starts with, with no field.
 
@@ -166,12 +165,12 @@ the negative test.
 - **Space Grotesk on the whole site (owner, 2026-12-28).** It is already the text font of the brand's covers, and the lightest file of those tried (22 KB). Three families would break the limit of
   `docs/architecture.md`, so Fredoka leaves. A commit of its own, easy to take back.
 - **One continuous bar (owner, 2026-12-28).** The bar in blocks looked like the steps of a tutorial. This also ends "one block is one task" as the reason notes give no XP; they give none because an idea is not something done.
-- **Color with a job (AI; the owner agreed that LIT is not orange).** `DESIGN.md` says one color per app, so the colors of the attributes need an exception there. If the family changes its colors, that is a change of
-  its own (P-102), before this one.
-- **"Anotação" → `note` and "Pasta" → `folder` (owner's words; the names wait for the ok):** two new rows in the glossary.
+- **Color with a job (AI; the owner agreed that LIT is not orange).** `DESIGN.md` says one color per app, so the colors of the attributes need an exception there. The new colors of the family are a change of
+  their own (P-102), before this one.
+- **"Anotação" → `note` and "Pasta" → `folder` (owner, 2026-12-28):** two new rows in the glossary.
 
 ## Open questions
-The color of LIT and the free days wait for the owner. To check in the plan: how the panels stay inside the phone shape (a native modal `<dialog>` opens over the whole window), the license file of the chosen font (for `ASSETS.md`), its accents, and the weight of the pages before and after.
+None that waits for the owner. To check in the plan: how the panels stay inside the phone shape (a native modal `<dialog>` opens over the whole window), the license file of the chosen font (for `ASSETS.md`), its accents, and the weight of the pages before and after.
 
 ## Module: Front end and UX
 - **Main device and network:** a phone on mobile data. LCP up to 2.5 s, INP up to 200 ms, CLS up to 0.1.

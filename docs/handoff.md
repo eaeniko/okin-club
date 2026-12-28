@@ -36,22 +36,24 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-101 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
+- **The open items are written down:** P-059 to P-102 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
 - **Research of six official design systems** in `docs/research/design-systems.md`, for this site and for the kit. It proposes three small
   visual changes, none made yet. It moves later to the owner's private research repository; that waits for updates of the kit.
-- **A change of look comes soon (owner, 2026-12-28, P-100):** the pill only on the main action, rectangles with round corners on the rest, and a font for
-  the texts still to choose. Research and decision in `docs/research/rounded-corners-and-fonts.md`. The site has not changed yet.
+- **A change of look comes soon (owner, 2026-12-28, P-100):** the pill only on the main action, rectangles with round corners on the rest, and Space Grotesk
+  in the place of Fredoka (it comes with spec 015). Research and decision in `docs/research/rounded-corners-and-fonts.md`. The site has not changed yet.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
 - **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari was seen only by CI;
   the playable pages on a real phone.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-0. **First, the layout of the demos (P-101):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused. LIT goes first:
-   `specs/015-lit-layout/spec.md` is a draft with its pictures. When the owner approves it: a branch `feat/015-lit-layout` from `main`, with the docs commits of 2026-12-28, and its plan.
+0. **First, the colors and the layout of the demos (P-101, P-102):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused. In this order:
+   a) the new colors of the five apps (P-102), a pull request of its own, `Spec: mini`; b) `specs/015-lit-layout/spec.md`, approved on 2026-12-28 with its pictures: its `plan.md`, then the code, on
+   `feat/015-lit-layout`. Both start from `main`. The docs commits of 2026-12-28 are on `feat/005-forum-demo-screens`, mixed with code of the Forum: decide first how they get to `main`.
+   To resume: "Retomar P-102: as cores novas dos apps, e depois o plan.md da specs/015-lit-layout".
    Then the change to spec 005 for the Forum, with the same pieces.
    Then: **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
    5 and 7, write in the plan the files and the tests of AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves).
