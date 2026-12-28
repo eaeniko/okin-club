@@ -50,7 +50,7 @@ a permission or a rule change.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
-0. **The landing ready comes before more refinement (owner, 2026-12-28).**
+0. **The landing is announced only with everything ready, the games included (owner, 2026-12-28).** The order is in `specs/README.md` and wins over the list below. Small refinements wait (P-103).
    **First, the colors and the layout of the demos (P-101, P-102):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused. In this order:
    a) the new colors of the five apps (P-102, decided: LIT green), a pull request of its own, `Spec: mini`; b) `specs/015-lit-layout/spec.md`, approved on 2026-12-28 with its pictures: its `plan.md`, then the code, on
    `feat/015-lit-layout`. Both start from `main`. The docs commits of 2026-12-28 are on `feat/005-forum-demo-screens`, mixed with code of the Forum: decide first how they get to `main`.

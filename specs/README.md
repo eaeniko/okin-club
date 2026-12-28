@@ -25,6 +25,24 @@ Every change with logic starts from a spec you approved. This file is the **inde
 Status: **draft** (being written) → **approved** (you approved it, it can be planned) → **in progress**
 (plan and code) → **done** (merged, `docs/system/` updated). Or **abandoned** (say why in the spec).
 
+## The order until the landing is shown to people
+Owner, 2026-12-28: the landing is announced only with **all** of this ready, the games included. Only the page of each app (`okin.club/<product>`, P-048) can wait. How the work is
+split into specs is the AI's choice. One pull request each, in this order; each one goes live when it is ready.
+
+| | What | Spec | Before the code |
+|---|---|---|---|
+| 1 | New colors of the apps, and Space Grotesk on the whole site | mini (P-102, AC-24 of 015) | nothing |
+| 2 | LIT, whole: the new look, notes, search, bell, free days, "See it on a phone" | 015, approved | `plan.md` |
+| 3 | Forum, with the pieces of LIT | 005, approved | its new layout, with pictures (P-101) |
+| 4 | The LIT minigames | 007, draft | approval, with the look of the games |
+| 5 | Creators, with the same pieces | 006, approved | the seven questions of its plan, and its layout |
+| 6 | Skills and Tracker with the same pieces, tabs and shapes (P-060, P-100) | new | a short spec |
+| 7 | The closed picture of every app moves by itself (P-097) | new, except the Forum (005) | a short spec; room in the HTML of the landing (P-099) |
+| 8 | The roadmap by product | 008, draft | approval, with its look |
+| 9 | Last check: privacy notice, Discord rules, the shared picture, text at 200%, security contact, a real iPhone, speed (P-051, P-052, P-078, P-080, P-035, P-036, P-057) | mini, or as each one asks | nothing |
+
+The other ways to visit Okin (P-072) and the vote (P-071) were not named by the owner in this list: ask before number 9.
+
 ## The size of the change decides the process
 | Size | Examples | Requires |
 |---|---|---|
