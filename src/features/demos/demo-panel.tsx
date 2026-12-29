@@ -165,7 +165,8 @@ export function DemoPanel({
           </div>
           <div
             ref={contentRef}
-            className="min-h-0 overflow-y-auto overscroll-contain px-5 pt-2 pb-5"
+            // Never sideways: Safari counts a button that leans for a moment as wider content.
+            className="min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-2 pb-5"
           >
             {children}
           </div>

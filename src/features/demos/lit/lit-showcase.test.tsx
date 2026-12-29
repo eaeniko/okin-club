@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LitHeader } from "./lit-header";
+import { ProgressCard } from "./progress-card";
 import { START_PACE } from "./lit-mode";
 import { LitShowcase } from "./lit-showcase";
 import { createTasks } from "./lit-state";
@@ -14,7 +14,7 @@ describe.each([
 
   it("spec 004, AC-15: draws the header of the state the demo opens with", () => {
     const demo = render(
-      <LitHeader
+      <ProgressCard
         locale={locale}
         state={{
           tasks: createTasks(

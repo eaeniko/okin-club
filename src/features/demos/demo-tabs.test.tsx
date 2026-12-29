@@ -188,6 +188,7 @@ describe("DemoTabs, as the navigation of an app", () => {
         tabs={TABS}
         names={NAMES}
         icons={ICONS}
+        head={<p>LIT</p>}
         foot={<p>Two left</p>}
         chosen={chosen}
         onChoose={setChosen}
@@ -211,7 +212,15 @@ describe("DemoTabs, as the navigation of an app", () => {
     ).toEqual(["first", "second", "third"]);
     expect(screen.getByRole("tabpanel", { name: "One" })).toBeDefined();
     // Only tabs can be in a tab list.
-    expect(list.contains(screen.getByText("Two left"))).toBe(false);
+    const head = screen.getByText("LIT");
+    const foot = screen.getByText("Two left");
+    expect(list.contains(head) || list.contains(foot)).toBe(false);
+    expect(head.compareDocumentPosition(list)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(list.compareDocumentPosition(foot)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   it.each([

@@ -166,13 +166,15 @@ export function DemoContent({
       <div className="page-width overflow-x-clip pt-3 pb-6 scene:pb-10">
         {/* In the content, so it leaves with the scroll and covers no control of the app. There from the start:
             nothing moves down when the demo arrives. The panel opens under the button (position-area); a browser
-            without it shows the panel near the top. */}
-        <EffectsButton
-          texts={effectsTexts}
-          panelId={effectsPanelId}
-          className="mb-3 flex justify-end [anchor-name:--demo-effects]"
-          panelClassName="inset-auto top-32 right-3 m-0 mt-2 [position-anchor:--demo-effects] [position-area:bottom_span-left] supports-[position-area:bottom]:inset-auto"
-        />
+            without it shows the panel near the top. An app with a frame has the effects in a place of its own. */}
+        {!hasFrame && (
+          <EffectsButton
+            texts={effectsTexts}
+            panelId={effectsPanelId}
+            className="mb-3 flex justify-end [anchor-name:--demo-effects]"
+            panelClassName="inset-auto top-32 right-3 m-0 mt-2 [position-anchor:--demo-effects] [position-area:bottom_span-left] supports-[position-area:bottom]:inset-auto"
+          />
+        )}
         {hasFrame ? <div ref={setSlot} /> : demo}
         {loaded === null && (
           <DownloadNews

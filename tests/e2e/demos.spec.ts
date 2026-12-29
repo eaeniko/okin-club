@@ -32,7 +32,7 @@ const SCRIPTS = "**/_next/static/chunks/*.js";
 // A text only that demo has, in the language of the address the test opens.
 const DEMO_TEXTS: Record<string, string> = {
   Skills: "Two on the shelf",
-  LIT: "Today's tasks",
+  LIT: "Quest of the week",
   Tracker: "Your shelf",
   Forum: "3 replies",
   Creators: "150 / 200 XP",
@@ -51,8 +51,8 @@ const DEMO_ACTIONS: Record<
   LIT: {
     role: "checkbox",
     name: /^Go to the gym/,
-    before: "60 / 100 XP",
-    after: "80 / 100 XP",
+    before: "2 of 4 done",
+    after: "3 of 4 done",
   },
   Tracker: {
     role: "button",
@@ -397,7 +397,7 @@ test(
     await chooseMode(page, "Simple");
     await page.keyboard.press("Escape");
 
-    await openByClick(page, "LIT");
+    await openByClick(page, "Skills");
     const dialog = page.getByRole("dialog");
     await expectModeOnButton(dialog, "Effects: Simple");
     await effectsButton(dialog).click();

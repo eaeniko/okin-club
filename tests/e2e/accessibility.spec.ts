@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { effectsButton, openEffects } from "./effects-panel";
-import { waitForLanding, waitForReaction } from "./open-demo";
+import { effectsButton, openEffects, openProfile } from "./effects-panel";
+import { openNewTask, waitForLanding, waitForReaction } from "./open-demo";
 import {
   countFallen,
   goToTheEnd,
@@ -136,7 +136,6 @@ const LIT_OPENED = [
     task: LONGEST_TASK,
     chip: `change the attribute of ${LONGEST_TASK}`,
     today: "Not this one? Pick the right one:",
-    mode: "Mode",
     badDay: "What if today goes wrong?",
   },
   {
@@ -144,7 +143,6 @@ const LIT_OPENED = [
     task: LONGEST_TASK,
     chip: `trocar o atributo de ${LONGEST_TASK}`,
     today: "Não é esse? Escolha o certo:",
-    mode: "Modo",
     badDay: "E se hoje der tudo errado?",
   },
 ];
@@ -455,6 +453,8 @@ test.describe("with a demo open", () => {
         const dialog = await openDemo(page, address, app);
 
         await checkEachScreen(dialog, () => checkAxe(page));
+        // In LIT the effects are in the profile: see below.
+        if (app === "LIT") return;
         // Spec 014, AC-9.
         await effectsButton(dialog).click();
         await expect(dialog.locator("[popover]")).toBeVisible();
@@ -475,7 +475,7 @@ test.describe("with a demo open", () => {
       });
     }
 
-  for (const { address, task, chip, today, mode, badDay } of LIT_OPENED)
+  for (const { address, task, chip, today, badDay } of LIT_OPENED)
     test(`spec 004, AC-3, AC-6, AC-12: LIT on ${address} with all it can open: axe, and it fits a narrow phone`, async ({
       page,
     }) => {
@@ -483,20 +483,28 @@ test.describe("with a demo open", () => {
         await page.setViewportSize({ width, height: SCREEN_HEIGHT });
         const dialog = await openDemo(page, address, "LIT");
         await page.evaluate(() => document.fonts.ready);
-        await dialog.getByRole("textbox").fill(task);
-        await dialog.getByRole("textbox").press("Enter");
+        const panel = await openNewTask(dialog);
+        await panel.getByRole("textbox").fill(task);
+        await checkFit(dialog, width);
+        await checkAxe(page);
+        await panel.getByRole("textbox").press("Enter");
+        await page.keyboard.press("Escape");
+        await expect(panel).toHaveCount(0);
         await dialog.getByRole("button", { name: chip }).click();
         await expect(dialog.getByRole("group", { name: today })).toBeVisible();
         await checkFit(dialog, width);
         await checkAxe(page);
 
-        await dialog.getByRole("tab", { name: mode }).click();
-        await dialog.getByRole("button", { name: badDay }).click();
-        await checkFit(dialog, width);
-        await checkAxe(page);
+        await page.keyboard.press("Escape");
+        const search = dialog.getByRole("textbox");
+        for (const query of ["aaa", "zebra"]) {
+          await search.fill(query);
+          await checkFit(dialog, width);
+          await checkAxe(page);
+        }
 
-        await effectsButton(dialog).click();
-        await expect(dialog.locator("[popover]")).toBeVisible();
+        await openProfile(dialog);
+        await dialog.getByRole("button", { name: badDay }).click();
         await checkFit(dialog, width);
         await checkAxe(page);
         await page.goto("about:blank");
@@ -508,7 +516,8 @@ test.describe("with a demo open", () => {
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
     const dialog = await openDemo(page, "/", "LIT");
-    await dialog.getByRole("button", { name: "Drink water" }).click();
+    const panel = await openNewTask(dialog);
+    await panel.getByRole("button", { name: "Drink water" }).click();
     // The color is on the text in the effects control, and on the input behind it in the attributes.
     const readBackground = (option: string) =>
       dialog.getByRole("radio", { name: option }).evaluate((input) => {
@@ -528,7 +537,8 @@ test.describe("with a demo open", () => {
 
     expect(await readBackground("Vigor")).toBe(chosenColor);
     expect(await readBackground("Focus")).not.toBe(chosenColor);
-    await effectsButton(dialog).click();
+    await page.keyboard.press("Escape");
+    await openProfile(dialog);
     expect(await readBackground("Paused")).toBe(chosenColor);
     expect(await readBackground("Simple")).not.toBe(chosenColor);
   });
@@ -540,13 +550,14 @@ test.describe("with a demo open", () => {
     const dialog = await openDemo(page, "/", "LIT");
     const readBackground = (control: Locator) =>
       control.evaluate((element) => getComputedStyle(element).backgroundColor);
-    const mode = dialog.getByRole("tab", { name: "Mode" });
+    const achievements = dialog.getByRole("tab", { name: "Achievements" });
 
-    await mode.click();
-    expect(await readBackground(mode)).not.toBe(
-      await readBackground(dialog.getByRole("tab", { name: "Hero" })),
+    await achievements.click();
+    expect(await readBackground(achievements)).not.toBe(
+      await readBackground(dialog.getByRole("tab", { name: "Today" })),
     );
 
+    await openProfile(dialog);
     const badDay = dialog.getByRole("button", {
       name: "What if today goes wrong?",
     });

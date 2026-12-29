@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import type { DemoProps } from "../demo-registry";
+import { AttributeTag } from "./attribute-tag";
 import { ATTRIBUTES, type Attribute } from "./guess-attribute";
 import type { LitTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
@@ -62,9 +63,12 @@ export function AttributePicker({
         onClick={() => {
           onOpen(!isOpen);
         }}
-        className="relative ml-auto flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-product/60 px-3 text-sm font-semibold text-product-text transition-colors hover:border-foreground hover:text-foreground"
+        className="group relative -mt-1 flex h-12 cursor-pointer items-start gap-1 rounded-lg pt-3"
       >
-        {texts.attributes[task.attribute]}{" "}
+        <AttributeTag
+          attribute={task.attribute}
+          name={texts.attributes[task.attribute]}
+        />{" "}
         <span className="sr-only">{texts.changeAttribute(task.text)}</span>
         <svg
           aria-hidden="true"
@@ -72,7 +76,7 @@ export function AttributePicker({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-3.5 fill-none stroke-current"
+          className="mt-1 size-3 flex-none fill-none stroke-current text-muted-foreground group-hover:text-foreground"
         >
           <path d={isOpen ? "M4 10L8 6L12 10" : "M4 6L8 10L12 6"} />
         </svg>

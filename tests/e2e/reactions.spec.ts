@@ -47,7 +47,7 @@ const DEMOS: DemoAction[] = [
     role: "checkbox",
     before: "Go to the gym",
     action: "Pay the electricity bill",
-    controlSelector: "label > span",
+    controlSelector: ".press",
     gain: "Level 5",
     result: "You reached level 5!",
   },

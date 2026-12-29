@@ -30,3 +30,19 @@ export function findNotes(
       isWanted([note.text]),
   );
 }
+
+// Where the first of what the search looks for is in a text as it was written, with its accents and signs.
+export function findMatch(
+  text: string,
+  query: string,
+): readonly [start: number, end: number] | null {
+  const wanted = foldText(query);
+  if (wanted === "") return null;
+  for (let start = 0; start < text.length; start += 1) {
+    const isWordStart = start === 0 || foldText(text.charAt(start - 1)) === "";
+    if (!isWordStart || foldText(text.charAt(start)) === "") continue;
+    for (let end = start + 1; end <= text.length; end += 1)
+      if (foldText(text.slice(start, end)) === wanted) return [start, end];
+  }
+  return null;
+}

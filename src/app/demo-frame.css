@@ -36,9 +36,12 @@
   contain: layout;
 }
 
-/* What gets the focus never stops under the bar or the create button, which float over the end of the scroll. */
+/* What gets the focus never stops under the header of the app, which stays at the top, nor under the bar or the create
+   button, which float over the end of the scroll. Each distance has a control of 44 px more than what it is kept clear of:
+   Firefox and Safari do not scroll while a part of the control shows. */
 .demo-app:has(.app-menu) > * {
-  scroll-padding-bottom: calc(var(--app-bar-height) + 5.25rem);
+  scroll-padding-top: 6.5rem;
+  scroll-padding-bottom: calc(var(--app-bar-height) + 7.5rem);
 }
 
 /* As page-width (globals.css), measured on the app. */

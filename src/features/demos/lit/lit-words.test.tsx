@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { Fragment } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Reaction } from "@/lib/effects/reaction-kinds";
 import type { Locale } from "@/lib/locales";
 import { HeroTab } from "./hero-tab";
@@ -14,6 +15,7 @@ const { react } = vi.hoisted(() => ({
 }));
 vi.mock("@/components/ui/reaction-layer", () => ({
   useReaction: () => react,
+  ReactionLayer: Fragment,
 }));
 
 // What the demo must never speak of (AC-14). "May" is left out: it is also a verb.
@@ -45,6 +47,7 @@ const LANGUAGES = [
   {
     locale: "en",
     bad: "What if today goes wrong?",
+    search: "Search tasks",
     press: [
       "Add both",
       "Today didn't work out: use a rest day",
@@ -54,6 +57,7 @@ const LANGUAGES = [
     // The ones that are only there for a moment.
     seen: [
       "Not this one? Pick the right one:",
+      "Nothing found",
       "2 left.",
       "Just one left. No rush.",
       "All done!",
@@ -66,6 +70,7 @@ const LANGUAGES = [
   {
     locale: "pt",
     bad: "E se hoje der tudo errado?",
+    search: "Buscar tarefa",
     press: [
       "Adicionar as duas",
       "Hoje não deu: usar folga",
@@ -74,6 +79,7 @@ const LANGUAGES = [
     ],
     seen: [
       "Não é esse? Escolha o certo:",
+      "Nada encontrado",
       "Faltam 2.",
       "Só falta uma. Sem pressa.",
       "Tudo feito!",
@@ -84,6 +90,7 @@ const LANGUAGES = [
     ai: /\bIA\b/g,
   },
 ] as const;
+type Language = (typeof LANGUAGES)[number];
 
 // One space between two texts: together, the last word of one and the first of the next would be a single word.
 function readTexts(container: Element) {
@@ -93,26 +100,54 @@ function readTexts(container: Element) {
   return texts.join(" ");
 }
 
-// Every screen before and after its actions, and every message told to a screen reader.
-function collectWords({ locale, bad, press }: (typeof LANGUAGES)[number]) {
-  const { container } = render(<LitDemo locale={locale} />);
+const EFFECTS_TEXTS = {
+  label: "Effects",
+  anime: "Anime",
+  simple: "Simple",
+  paused: "Paused",
+};
+
+// Every screen and panel before and after its actions, and every message told to a screen reader.
+function collectWords({ locale, bad, press, search }: Language) {
+  const { container } = render(
+    <LitDemo locale={locale} effectsTexts={EFFECTS_TEXTS} />,
+  );
   const words = [readTexts(container)];
+  const look = () => words.push(readTexts(container));
   const tabs = screen.getAllByRole("tab");
   // Twice: the second time in the other mode.
   for (const tab of [...tabs, ...tabs]) {
     fireEvent.click(tab);
-    words.push(readTexts(container));
+    look();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Open your profile$|seu perfil$/ }),
+    );
+    look();
     for (const name of [bad, ...press]) {
       const button = screen.queryByRole("button", { name });
       if (!button) continue;
       fireEvent.click(button);
-      words.push(readTexts(container));
+      look();
     }
+    fireEvent(screen.getByRole("dialog"), new Event("close"));
+    fireEvent.click(screen.getByRole("button", { name: /^(Create|Criar)$/ }));
+    look();
+    fireEvent.click(screen.getByRole("menuitem"));
+    look();
+    fireEvent(screen.getByRole("dialog"), new Event("close"));
     for (const box of screen.queryAllByRole("checkbox")) fireEvent.click(box);
-    const [chip] = screen.queryAllByRole("button", { expanded: false });
+    const [chip] = screen.queryAllByRole("button", {
+      name: /change the attribute|trocar o atributo/,
+    });
     if (!chip) continue;
     fireEvent.click(chip);
-    words.push(readTexts(container));
+    look();
+    for (const value of ["zebra", ""]) {
+      fireEvent.change(screen.getByRole("textbox", { name: search }), {
+        target: { value },
+      });
+      look();
+    }
   }
   const messages = react.mock.calls.map(([, { gain, message }]) =>
     [gain, message].join(" "),
@@ -138,6 +173,13 @@ function collectOkiLines(locale: Locale) {
     return readTexts(container);
   });
 }
+
+beforeEach(() => {
+  // jsdom has no modal dialogs.
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
+});
 
 describe.each(LANGUAGES)("the words of LIT in $locale", (language) => {
   it("spec 004, AC-14: no price, shop, date, ranking or other person, and AI only where it says there is none", () => {

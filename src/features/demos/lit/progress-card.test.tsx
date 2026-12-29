@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LitHeader } from "./lit-header";
+import { ProgressCard } from "./progress-card";
 import { START_PACE, takeRest } from "./lit-mode";
 import { createTasks, toggleTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
@@ -14,10 +14,10 @@ function readStats() {
     .map((name) => [name.textContent, name.nextElementSibling?.textContent]);
 }
 
-describe("LitHeader", () => {
+describe("ProgressCard", () => {
   it("AC-5: level, XP, energy, streak, rests and mode, each with a name in text", () => {
     const { container } = render(
-      <LitHeader locale="en" state={{ tasks, pace: START_PACE }} />,
+      <ProgressCard locale="en" state={{ tasks, pace: START_PACE }} />,
     );
 
     expect(container.textContent).toContain("Level 4");
@@ -32,7 +32,7 @@ describe("LitHeader", () => {
 
   it("AC-5, AC-18: the same names in Portuguese", () => {
     render(
-      <LitHeader
+      <ProgressCard
         locale="pt"
         state={{
           tasks: createTasks(LIT_TEXTS.pt.tasks, LIT_TEXTS.pt.subtasks),
@@ -51,7 +51,7 @@ describe("LitHeader", () => {
 
   it("AC-5, AC-7: a finished task fills the energy and the XP", () => {
     const { container } = render(
-      <LitHeader
+      <ProgressCard
         locale="en"
         state={{ tasks: toggleTask(tasks, "train"), pace: START_PACE }}
       />,
@@ -63,7 +63,7 @@ describe("LitHeader", () => {
 
   it("AC-10: in Relaxed there are no rests to count", () => {
     render(
-      <LitHeader
+      <ProgressCard
         locale="en"
         state={{ tasks, pace: { ...START_PACE, mode: "relaxed" } }}
       />,

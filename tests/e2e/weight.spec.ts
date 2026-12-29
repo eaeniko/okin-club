@@ -26,7 +26,7 @@ const OUR_FIRST_CODE = "effectsReady";
 // A text only the code of that demo has.
 const DEMO_CODE: Record<string, string> = {
   Skills: "Two on the shelf",
-  LIT: "Today's tasks",
+  LIT: "Quest of the week",
   Tracker: "Your shelf",
   Forum: "Upvote",
   Creators: "How I edit in one hour",

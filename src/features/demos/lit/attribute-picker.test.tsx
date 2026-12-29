@@ -18,7 +18,10 @@ function renderList() {
     <TaskList
       locale="en"
       tasks={tasks}
+      query=""
+      onClearQuery={vi.fn()}
       onToggle={onToggle}
+      onToggleSubtask={vi.fn()}
       onSetAttribute={onSetAttribute}
     />,
   );

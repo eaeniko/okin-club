@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openNewTask } from "./open-demo";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -62,13 +63,18 @@ test(
     await page.goto("/#try-lit");
     const dialog = page.getByRole("dialog", { name: "LIT" });
 
-    await dialog.getByRole("textbox").pressSequentially(MARKER);
-    await dialog.getByRole("button", { name: "Add", exact: true }).click();
+    const search = dialog.getByRole("textbox", { name: "Search tasks" });
+
+    const panel = await openNewTask(dialog);
+    await panel.getByRole("textbox").pressSequentially(MARKER);
+    await panel.getByRole("button", { name: "Add", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await search.pressSequentially(MARKER);
     await dialog.getByRole("checkbox", { name: MARKER }).check();
     await expect(dialog.getByRole("status")).toContainText(MARKER);
     await expectNothingLeft(page, seen);
     await reopen(page, "lit");
-    await expect(dialog.getByRole("textbox")).toHaveValue("");
+    await expect(search).toHaveValue("");
     await expect(page.getByText(MARKER)).toHaveCount(0);
     await expectNothingLeft(page, seen);
   },

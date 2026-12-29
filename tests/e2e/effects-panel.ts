@@ -22,8 +22,29 @@ export async function expectModeOnButton(place: Page | Locator, text: string) {
   await expect(effectsButton(place)).toHaveText(text, { useInnerText: true });
 }
 
+// The panel of LIT with what is about the person, the effects included.
+export async function openProfile(dialog: Locator) {
+  await dialog
+    .getByRole("button", { name: /Open your profile$|Abrir seu perfil$/ })
+    .click();
+  const profile = dialog.getByRole("dialog", {
+    name: /^(?:Your profile|Seu perfil)$/,
+  });
+  await expect(profile).toBeVisible();
+  return profile;
+}
+
 // The modes of an open demo: opened, chosen and closed again, so nothing covers the demo.
 export async function chooseModeInDemo(dialog: Locator, mode: string) {
+  const frame = dialog.locator(".demo-app");
+  await expect(frame.or(effectsButton(dialog)).first()).toBeVisible();
+  if ((await frame.count()) > 0) {
+    const profile = await openProfile(dialog);
+    await profile.getByText(mode, { exact: true }).click();
+    await profile.press("Escape");
+    await expect(profile).toHaveCount(0);
+    return;
+  }
   await effectsButton(dialog).click();
   const panel = dialog.locator("[popover]");
   await panel.getByText(mode, { exact: true }).click();

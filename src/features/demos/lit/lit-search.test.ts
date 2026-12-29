@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createNotebook, setArchived } from "./lit-notes";
-import { findNotes, findTasks } from "./lit-search";
+import { findMatch, findNotes, findTasks } from "./lit-search";
 import { createTasks } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 
@@ -33,6 +33,27 @@ describe("the search of tasks", () => {
       expect(findTasks(TASKS, query)).toEqual(TASKS);
     },
   );
+});
+
+describe("the place of what was found", () => {
+  const TEXT = "Ler dez páginas";
+
+  it.each([
+    { text: TEXT, query: "LER", found: "Ler" },
+    { text: TEXT, query: "pagi", found: "pági" },
+    { text: "Ler, dez páginas", query: "ler dez", found: "Ler, dez" },
+    // Only from the start of a word, as the search itself.
+    { text: "Reler ler", query: "ler", found: "ler" },
+    { text: "🎮 jogar", query: "jogar", found: "jogar" },
+  ])("spec 015, AC-17b: $query in $text", ({ text, query, found }) => {
+    const [start, end] = findMatch(text, query) ?? [0, 0];
+
+    expect(text.slice(start, end)).toBe(found);
+  });
+
+  it.each(["", "!!!", "xadrez"])("spec 015, AC-17b: %j is nowhere", (query) => {
+    expect(findMatch(TEXT, query)).toBeNull();
+  });
 });
 
 describe("the search of notes", () => {

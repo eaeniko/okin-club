@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/locales";
 import { CheckBox } from "./check-box";
-import { LitHeader } from "./lit-header";
+import { ProgressCard } from "./progress-card";
 import { START_PACE } from "./lit-mode";
 import { createTasks } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
@@ -11,7 +11,7 @@ export function LitShowcase({ locale }: Readonly<{ locale: Locale }>) {
 
   return (
     <div className="flex flex-col gap-4">
-      <LitHeader locale={locale} state={{ tasks, pace: START_PACE }} />
+      <ProgressCard locale={locale} state={{ tasks, pace: START_PACE }} />
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex-auto rounded-xl border border-brand-outline px-3 py-2.5">
           {texts.examples[0]}

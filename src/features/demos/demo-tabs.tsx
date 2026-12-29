@@ -13,7 +13,8 @@ type DemoTabsProps<Tab extends string> = Readonly<{
   names: Readonly<Record<Tab, string>>;
   // Drawn in the color around them. Only in the look of an app.
   icons?: Readonly<Record<Tab, ReactNode>>;
-  // At the end of the menu, on a computer. Only in the look of an app.
+  // At the start of the menu, and at its end, on a computer. Only in the look of an app.
+  head?: ReactNode;
   foot?: ReactNode;
   chosen: Tab;
   onChoose: (tab: Tab) => void;
@@ -34,7 +35,7 @@ const LOOKS: Record<TabsLook, LookClasses> = {
     panel: "",
   },
   app: {
-    menu: "app-menu glass fixed inset-x-3 bottom-3 z-10 mx-auto flex h-(--app-bar-height) max-w-md flex-col justify-between rounded-2xl p-1 @5xl/app:inset-y-4 @5xl/app:right-auto @5xl/app:left-4 @5xl/app:h-auto @5xl/app:w-57 @5xl/app:p-3",
+    menu: "app-menu glass fixed inset-x-3 bottom-3 z-10 mx-auto flex h-(--app-bar-height) max-w-md flex-col rounded-2xl p-1 @5xl/app:inset-y-4 @5xl/app:right-auto @5xl/app:left-4 @5xl/app:h-auto @5xl/app:w-57 @5xl/app:p-3",
     list: "flex min-h-0 flex-1 gap-1 @5xl/app:flex-none @5xl/app:flex-col",
     tab: "group relative flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium text-muted-foreground -outline-offset-2 hover:text-foreground aria-selected:bg-foreground/15 aria-selected:text-foreground aria-selected:forced-selected @5xl/app:min-h-12 @5xl/app:flex-none @5xl/app:flex-row @5xl/app:justify-start @5xl/app:gap-3 @5xl/app:px-3 @5xl/app:text-base @5xl/app:aria-selected:bg-product/20",
     // Three names do not fit in a phone zoomed to 200%: the icons stay, and a screen reader still has the names.
@@ -73,6 +74,7 @@ export function DemoTabs<Tab extends string>({
   tabs,
   names,
   icons,
+  head,
   foot,
   chosen,
   onChoose,
@@ -98,6 +100,9 @@ export function DemoTabs<Tab extends string>({
   return (
     <>
       <div className={classes.menu}>
+        {head !== undefined && (
+          <div className="hidden px-2 pt-2 pb-5 @5xl/app:block">{head}</div>
+        )}
         <div role="tablist" aria-label={label} className={classes.list}>
           {tabs.map((tab) => (
             <button
@@ -131,7 +136,7 @@ export function DemoTabs<Tab extends string>({
           ))}
         </div>
         {foot !== undefined && (
-          <div className="hidden @5xl/app:block">{foot}</div>
+          <div className="mt-auto hidden @5xl/app:block">{foot}</div>
         )}
       </div>
       {/* In the Tab order, so the keyboard reaches a tab with no button in it. */}

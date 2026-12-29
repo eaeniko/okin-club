@@ -6,10 +6,9 @@ import {
   type Route,
 } from "@playwright/test";
 import { demoLink } from "./app-links";
-import { effectsButton, expectModeOnButton } from "./effects-panel";
+import { openProfile } from "./effects-panel";
 import { waitForLanding, waitForPictures } from "./open-demo";
 import { recordReaction } from "./protected-area";
-import { waitFrames } from "./wait-frames";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -17,7 +16,6 @@ const SCRIPTS = "**/_next/static/chunks/*.js";
 const PHONE = { width: 390, height: 844 };
 const COMPUTER = { width: 1280, height: 1000 };
 const LOW_COMPUTER = { width: 1280, height: 600 };
-// The app has no other name on the screen until its own header comes (task 6 of spec 015).
 const APP = "LIT";
 const STRIP = ".demo-strip";
 const PHONE_VIEW = "See it on a phone";
@@ -164,7 +162,6 @@ for (const viewport of [PHONE, COMPUTER])
       await expect(dialog.getByText("Loading the demo…")).toBeVisible();
       await waitForFall(dialog);
       const before = await readPlaces(dialog);
-      const buttonBefore = await readBox(effectsButton(dialog));
 
       await Promise.all(waiting.map((route) => route.continue()));
       await page.unroute(SCRIPTS);
@@ -173,7 +170,6 @@ for (const viewport of [PHONE, COMPUTER])
       ).toBeVisible();
 
       expect(await readPlaces(dialog)).toEqual(before);
-      expect(await readBox(effectsButton(dialog))).toEqual(buttonBefore);
     },
   );
 
@@ -315,7 +311,7 @@ for (const { address, phone: phoneName } of PAGES)
   });
 
 test(
-  "spec 015, AC-23a: in the phone view a reaction is drawn at its button, and the effects open inside the shape",
+  "spec 015, AC-23a: in the phone view a reaction is drawn at its button, and the effects are inside the shape",
   EVERY_BROWSER,
   async ({ page }) => {
     await page.setViewportSize(COMPUTER);
@@ -334,7 +330,7 @@ test(
       return { x, y, width, height };
     });
     const { drawings } = await recordReaction(task, {
-      controlSelector: "label > span",
+      controlSelector: ".press",
     });
 
     expect(await (await readCanvas).jsonValue()).toEqual({
@@ -345,21 +341,15 @@ test(
     expect(drawings.length).toBeGreaterThan(0);
     expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
 
-    await findScroller(dialog).evaluate((element) => {
-      element.scrollTop = 0;
-    });
-    await waitFrames(page, 2);
-    await effectsButton(dialog).click();
-    const panel = dialog.locator("[popover]");
-    await expect(panel).toBeVisible();
+    const profile = await openProfile(dialog);
+    const modes = profile.getByRole("group", { name: "Effects" });
+    await modes.scrollIntoViewIfNeeded();
     const frame = await readBox(findFrame(dialog));
-    const modes = await readBox(panel);
-    const button = await readBox(effectsButton(dialog));
-    expect(modes.x).toBeGreaterThanOrEqual(frame.x);
-    expect(modes.x + modes.width).toBeLessThanOrEqual(frame.x + frame.width);
-    expect(modes.y).toBeGreaterThanOrEqual(button.y + button.height);
-    await panel.getByText("Paused", { exact: true }).click();
-    await expectModeOnButton(dialog, "Effects: Paused");
+    const box = await readBox(modes);
+    expect(box.x).toBeGreaterThanOrEqual(frame.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+    await modes.getByText("Paused", { exact: true }).click();
+    await expect(modes.getByRole("radio", { name: "Paused" })).toBeChecked();
   },
 );
 

@@ -28,9 +28,12 @@ export function DemoLanding() {
 
   useEffect(() => {
     const dialog = markRef.current?.closest("dialog");
-    // The name of the app, where it can be seen: with the strip of the site, the title is only for a screen reader.
+    // The name of the app, where it can be seen: with the strip of the site, the title is only for a screen reader. An app
+    // may have its name in two places, one for each width.
+    const marks = [...(dialog?.querySelectorAll("[data-landing-mark]") ?? [])];
     const title =
-      dialog?.querySelector("[data-landing-mark]") ??
+      marks.find((mark) => mark.getClientRects().length > 0) ??
+      marks[0] ??
       dialog?.querySelector("h2");
     const fall = dialog && findFall(dialog);
     if (!title || !fall) return;

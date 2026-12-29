@@ -18,6 +18,13 @@
   --color-drawing-shade: #cdc7e6;
   --color-drawing-ink: #14121f;
 
+  /* LIT: one for each attribute, always with its icon and its name, and the streak. Never on a control. */
+  --color-attribute-intelligence: #7cb8ff;
+  --color-attribute-vigor: #ff7ac0;
+  --color-attribute-strength: #ff8a7a;
+  --color-attribute-focus: #ffe066;
+  --color-streak: #ff9f43;
+
   /* Each app sets its own below; outside an app there is no product color. */
   --color-product: var(--color-foreground);
   --color-product-button: var(--color-foreground);

@@ -84,6 +84,19 @@ describe("the colors of the apps", () => {
     ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
   });
 
+  it.each([
+    "attribute-intelligence",
+    "attribute-vigor",
+    "attribute-strength",
+    "attribute-focus",
+    "streak",
+  ])("spec 015, AC-24b: %s can be read on a card and on the page", (token) => {
+    for (const ground of ["card", "background"])
+      expect(
+        measureContrast(readColor("lit", token), readColor("lit", ground)),
+      ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
+
   // Behind a glass surface there can be anything of the app: its lightest color is the one of the text.
   it.each(["foreground", "muted-foreground", "product"])(
     "spec 015, AC-24a: %s can be read on glass, with the lightest thing behind it",

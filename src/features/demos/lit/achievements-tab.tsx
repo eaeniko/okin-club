@@ -36,11 +36,10 @@ export function AchievementsTab({ locale, state }: LitStateProps) {
   const earned = readAchievements(state);
 
   return (
-    <section className="flex flex-col gap-4">
-      <h3 className="text-xl font-semibold">{texts.title}</h3>
+    <section>
       <ul
         aria-label={texts.title}
-        className="grid gap-3 @min-[47.5rem]/app:grid-cols-2 @5xl/app:grid-cols-3"
+        className="grid gap-3 @min-[47.5rem]/app:grid-cols-2"
       >
         {ACHIEVEMENTS.map((id) => {
           const hint = texts.hints[id];

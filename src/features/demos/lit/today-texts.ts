@@ -1,8 +1,40 @@
 import type { Locale } from "@/lib/locales";
+import type { TaskDetails } from "./task-details";
+
+// How often a task comes back, when it does.
+type RepeatName = Exclude<TaskDetails["repeat"], "never">;
+
+export type RowTexts = {
+  // Before the time, told only to a screen reader.
+  reminder: string;
+  repeats: Record<RepeatName, string>;
+  subtasks: string;
+  countOf: (done: number, total: number) => string;
+  // Told to a screen reader.
+  subtaskDone: (subtask: string, count: string, task: string) => string;
+  subtaskOpen: (subtask: string, count: string, task: string) => string;
+};
 
 type TodayTexts = {
+  // After the level and the XP, in the name of the button.
+  openProfile: string;
+  profile: string;
+  create: string;
+  close: string;
+  newTask: string;
+  count: (done: number, total: number) => string;
+  groups: Record<"todo" | "tomorrow" | "done", string>;
+  search: {
+    label: string;
+    clear: string;
+    found: (count: number) => string;
+    nothing: string;
+    clearAll: string;
+  };
+  row: RowTexts;
   attributeGroup: string;
-  quest: { title: string; name: string; pages: string };
+  // "of" is between the pages read and the whole.
+  quest: { title: string; name: string; of: string };
   assistant: {
     title: string;
     planned: string;
@@ -23,11 +55,39 @@ type TodayTexts = {
 
 export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
   en: {
+    openProfile: "Open your profile",
+    profile: "Your profile",
+    create: "Create",
+    close: "Close",
+    newTask: "New task",
+    count: (done, total) => `${String(done)} of ${String(total)} done`,
+    groups: { todo: "To do", tomorrow: "Tomorrow", done: "Done" },
+    search: {
+      label: "Search tasks",
+      clear: "Clear",
+      found: (count) => (count === 1 ? "1 task" : `${String(count)} tasks`),
+      nothing: "Nothing found",
+      clearAll: "Clear the search",
+    },
+    row: {
+      reminder: "Reminder: ",
+      repeats: {
+        daily: "Repeats every day",
+        weekly: "Repeats every week",
+        monthly: "Repeats every month",
+      },
+      subtasks: "Subtasks: ",
+      countOf: (done, total) => `${String(done)} of ${String(total)}`,
+      subtaskDone: (subtask, count, task) =>
+        `${subtask}: done. ${count} in ${task}.`,
+      subtaskOpen: (subtask, count, task) =>
+        `${subtask}: open again. ${count} in ${task}.`,
+    },
     attributeGroup: "Not this one? Pick the right one:",
     quest: {
       title: "Quest of the week",
       name: "Read 100 pages",
-      pages: "pages",
+      of: "of",
     },
     assistant: {
       title: "Assistant",
@@ -44,11 +104,39 @@ export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
     },
   },
   pt: {
+    openProfile: "Abrir seu perfil",
+    profile: "Seu perfil",
+    create: "Criar",
+    close: "Fechar",
+    newTask: "Nova tarefa",
+    count: (done, total) => `${String(done)} de ${String(total)} feitas`,
+    groups: { todo: "Para fazer", tomorrow: "Amanhã", done: "Feitas" },
+    search: {
+      label: "Buscar tarefa",
+      clear: "Limpar",
+      found: (count) => (count === 1 ? "1 tarefa" : `${String(count)} tarefas`),
+      nothing: "Nada encontrado",
+      clearAll: "Limpar a busca",
+    },
+    row: {
+      reminder: "Lembrete: ",
+      repeats: {
+        daily: "Repete todo dia",
+        weekly: "Repete toda semana",
+        monthly: "Repete todo mês",
+      },
+      subtasks: "Subtarefas: ",
+      countOf: (done, total) => `${String(done)} de ${String(total)}`,
+      subtaskDone: (subtask, count, task) =>
+        `${subtask}: feita. ${count} em ${task}.`,
+      subtaskOpen: (subtask, count, task) =>
+        `${subtask}: aberta de novo. ${count} em ${task}.`,
+    },
     attributeGroup: "Não é esse? Escolha o certo:",
     quest: {
       title: "Missão da semana",
       name: "Ler 100 páginas",
-      pages: "páginas",
+      of: "de",
     },
     assistant: {
       title: "Assistente",

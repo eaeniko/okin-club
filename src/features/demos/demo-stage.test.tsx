@@ -83,7 +83,7 @@ beforeEach(() => {
 });
 
 describe("DemoStage", () => {
-  it("AC-7, AC-9: the dialog has the app's name, the notice, the effects button and Close", async () => {
+  it("AC-7, AC-9: the dialog has the app's name, the notice and Close", async () => {
     vi.spyOn(DEMO_LOADERS, "lit").mockResolvedValue({ default: LitDemo });
     renderStage();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -93,14 +93,30 @@ describe("DemoStage", () => {
     const dialog = screen.getByRole("dialog", { name: "LIT" });
     const notice = screen.getByText("Demo: nothing is saved");
     expect(dialog.getAttribute("aria-describedby")).toBe(notice.id);
-    // Spec 014, AC-7: there while the demo downloads, so nothing moves when it arrives.
-    const effects = screen.getByRole("button", { name: /^Effects: / });
-    const content = screen.getByRole("group", { name: "LIT" });
-    expect(content.contains(effects)).toBe(true);
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Close" }),
     );
     expect(await screen.findByText(LIT_CONTENT)).toBeDefined();
+  });
+
+  it("spec 014, AC-7: the effects button is there while the demo downloads; an app with a frame has the effects in a place of its own", () => {
+    vi.spyOn(DEMO_LOADERS, "forum").mockReturnValue(
+      Promise.withResolvers<DemoModule>().promise,
+    );
+    vi.spyOn(DEMO_LOADERS, "lit").mockReturnValue(
+      Promise.withResolvers<DemoModule>().promise,
+    );
+    renderStage();
+    const findEffects = () =>
+      screen.queryByRole("button", { name: /^Effects: / });
+
+    changeAddress("#try-forum");
+    const content = screen.getByRole("group", { name: APP_NAMES.forum });
+    expect(content.contains(findEffects())).toBe(true);
+
+    changeAddress("#try-lit");
+    expect(screen.getByRole("group", { name: "LIT" })).toBeDefined();
+    expect(findEffects()).toBeNull();
   });
 
   it("AC-13: a failed download says so, and Try again downloads it again", async () => {
@@ -112,7 +128,6 @@ describe("DemoStage", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("The demo did not load.");
-    expect(screen.getByRole("button", { name: /^Effects: / })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByText(LIT_CONTENT)).toBeDefined();

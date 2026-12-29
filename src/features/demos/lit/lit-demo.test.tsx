@@ -1,10 +1,13 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { Fragment } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Locale } from "@/lib/locales";
 import LitDemo from "./lit-demo";
 
 const { react } = vi.hoisted(() => ({ react: vi.fn() }));
 vi.mock("@/components/ui/reaction-layer", () => ({
   useReaction: () => react,
+  ReactionLayer: Fragment,
 }));
 
 const GYM = "Go to the gym";
@@ -15,6 +18,31 @@ const STUDY = "Study English";
 const WATER = "Drink water";
 const WATER_PT = "Beber água";
 const LONGER_WATER = `${WATER} and walk`;
+
+const EFFECTS_TEXTS = {
+  label: "Effects",
+  anime: "Anime",
+  simple: "Simple",
+  paused: "Paused",
+};
+
+function renderLit(locale: Locale = "en") {
+  return render(<LitDemo locale={locale} effectsTexts={EFFECTS_TEXTS} />);
+}
+
+function openNewTask(create = "Create", newTask = "New task") {
+  fireEvent.click(screen.getByRole("button", { name: create }));
+  fireEvent.click(screen.getByRole("menuitem", { name: newTask }));
+}
+
+function openProfile() {
+  fireEvent.click(screen.getByRole("button", { name: /Open your profile$/ }));
+}
+
+function closePanel(name = "Your profile") {
+  // As the browser does with Esc, the X and Back.
+  fireEvent(screen.getByRole("dialog", { name }), new Event("close"));
+}
 
 function field() {
   return screen.getByRole<HTMLInputElement>("textbox", {
@@ -36,38 +64,55 @@ function chosenAttribute(group = "Goes to") {
     ?.textContent;
 }
 
-function taskTexts() {
+// The boxes of the tasks, in the order of the screen, without the ones of their subtasks.
+function taskBoxes() {
   return screen
-    .getAllByRole("checkbox")
-    .map((box) => box.closest("label")?.textContent.trim());
+    .getAllByRole<HTMLInputElement>("checkbox")
+    .filter((box) => !box.closest("li li"));
+}
+
+const taskTexts = () =>
+  taskBoxes().map(({ labels }) => labels?.[0]?.textContent);
+const readRow = (box: Element) => box.closest(".press");
+
+function taskBox(name: string) {
+  return screen.getByRole<HTMLInputElement>("checkbox", { name });
 }
 
 function goTo(tab: string) {
   fireEvent.click(screen.getByRole("tab", { name: tab }));
 }
 
-// The XP of an attribute is on the Hero tab: a look there, and back to the tasks.
+// The XP of an attribute is in the profile: a look there, and back to the tasks.
 function readAttributeXp(name: string) {
-  goTo("Hero");
+  openProfile();
   const row = screen.getByText(name, { selector: "dt" }).parentElement;
   if (!row) throw new Error(`No ${name}`);
   const xp = within(row).getByText(/^\d+ XP$/).textContent;
-  goTo("Today");
+  closePanel();
   return xp;
 }
 
-// "Level 4" and "60 / 100 XP" have a number that rolls inside.
-function headerText() {
-  return screen.getByRole("region", { name: "Your progress" }).textContent;
+function readLevel() {
+  return screen
+    .getByRole("button", { name: /Open your profile$/ })
+    .getAttribute("aria-label");
 }
+
+const LEVEL_4 = "Level 4, 60 of 100 XP. Open your profile";
 
 beforeEach(() => {
   react.mockClear();
+  // jsdom has no modal dialogs.
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
 });
 
 describe("LitDemo", () => {
   it("AC-10, AC-11: the guess follows the text while it is written", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
+    openNewTask();
 
     write("Study");
     expect(chosenAttribute()).toBe("Intelligence");
@@ -80,7 +125,8 @@ describe("LitDemo", () => {
   it.each(["Strength", "Intelligence", "Focus"])(
     "AC-10: one tap corrects the guess to %s, the task keeps it while its text changes, and the next one is guessed again",
     (corrected) => {
-      render(<LitDemo locale="en" />);
+      renderLit();
+      openNewTask();
       write(WATER);
 
       fireEvent.click(screen.getByRole("radio", { name: corrected }));
@@ -109,7 +155,8 @@ describe("LitDemo", () => {
   );
 
   it("AC-10: another task in the field, an example or an emptied field, is guessed again", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
+    openNewTask();
     write(WATER);
     fireEvent.click(screen.getByRole("radio", { name: "Focus" }));
 
@@ -122,7 +169,8 @@ describe("LitDemo", () => {
   });
 
   it("AC-10, AC-17: the field is described by the attribute the task goes to", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
+    openNewTask();
     const readDescription = () =>
       (field().getAttribute("aria-describedby") ?? "")
         .split(" ")
@@ -135,17 +183,18 @@ describe("LitDemo", () => {
   });
 
   it("AC-10, AC-15: a written task comes first in the list, with its reaction, and the field empties", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
+    openNewTask();
 
     write(STUDY);
     press("Add");
 
     expect(taskTexts()).toEqual([
       STUDY,
-      "Read ten pages",
-      "Run 3 km",
       BILL,
       GYM,
+      "Read ten pages",
+      "Run 3 km",
     ]);
     expect(field().value).toBe("");
     expect(react).toHaveBeenCalledExactlyOnceWith(
@@ -160,13 +209,15 @@ describe("LitDemo", () => {
   });
 
   it("AC-9: a spell checker that works online never gets the text", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
+    openNewTask();
 
     expect(field().getAttribute("spellcheck")).toBe("false");
   });
 
   it("AC-10: an example fills the field", () => {
-    render(<LitDemo locale="pt" />);
+    renderLit("pt");
+    openNewTask("Criar", "Nova tarefa");
 
     press(WATER_PT);
 
@@ -181,16 +232,24 @@ describe("LitDemo", () => {
   it.each([
     {
       locale: "en",
+      menu: ["Create", "New task"],
       example: STUDY,
       said: "Study English: goes to Intelligence",
     },
-    { locale: "pt", example: WATER_PT, said: "Beber água: vai para Vigor" },
+    {
+      locale: "pt",
+      menu: ["Criar", "Nova tarefa"],
+      example: WATER_PT,
+      said: "Beber água: vai para Vigor",
+    },
   ] as const)(
     "AC-17: in $locale an example says where it goes, and typing or adding says nothing",
-    ({ locale, example, said }) => {
-      const { container } = render(<LitDemo locale={locale} />);
-      const guess = container.querySelector("[aria-live=polite]");
-      const input = screen.getByRole("textbox");
+    ({ locale, menu, example, said }) => {
+      renderLit(locale);
+      openNewTask(...menu);
+      const panel = screen.getByRole("dialog");
+      const guess = panel.querySelector("[aria-live=polite]");
+      const input = within(panel).getByRole("textbox");
       const button = screen.getByRole("button", { name: example });
       expect(guess?.textContent).toBe("");
 
@@ -208,7 +267,8 @@ describe("LitDemo", () => {
   );
 
   it("AC-10: only spaces add nothing", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
+    openNewTask();
 
     write("   ");
     press("Add");
@@ -218,7 +278,8 @@ describe("LitDemo", () => {
   });
 
   it.each(["<b>oi</b>", "🎮"])("AC-10: %j shows as typed", (text) => {
-    const { container } = render(<LitDemo locale="en" />);
+    const { container } = renderLit();
+    openNewTask();
 
     write(text);
     press("Add");
@@ -228,18 +289,14 @@ describe("LitDemo", () => {
   });
 
   it("AC-10, AC-15: completing gives 20 XP and energy, and completing again gives them back", () => {
-    render(<LitDemo locale="en" />);
-    const readBox = () =>
-      screen.getByRole<HTMLInputElement>("checkbox", { name: GYM });
-    const readRow = () => readBox().closest("label > span");
-    expect(readRow()?.textContent).toBe(GYM);
+    renderLit();
+    expect(readLevel()).toBe(LEVEL_4);
     expect(readAttributeXp("Strength")).toBe("40 XP");
 
-    fireEvent.click(readBox());
-    expect(readBox().checked).toBe(true);
-    expect(headerText()).toContain("80 / 100 XP");
-    expect(headerText()).toContain("3 / 5");
-    expect(react).toHaveBeenLastCalledWith(readRow(), {
+    fireEvent.click(taskBox(GYM));
+    expect(taskBox(GYM).checked).toBe(true);
+    expect(readLevel()).toBe("Level 4, 80 of 100 XP. Open your profile");
+    expect(react).toHaveBeenLastCalledWith(readRow(taskBox(GYM)), {
       kind: "complete",
       gain: "+20 XP",
       message:
@@ -247,11 +304,10 @@ describe("LitDemo", () => {
     });
     expect(readAttributeXp("Strength")).toBe("60 XP");
 
-    fireEvent.click(readBox());
-    expect(readBox().checked).toBe(false);
-    expect(headerText()).toContain("60 / 100 XP");
-    expect(headerText()).toContain("2 / 5");
-    expect(react).toHaveBeenLastCalledWith(readRow(), {
+    fireEvent.click(taskBox(GYM));
+    expect(taskBox(GYM).checked).toBe(false);
+    expect(readLevel()).toBe(LEVEL_4);
+    expect(react).toHaveBeenLastCalledWith(readRow(taskBox(GYM)), {
       kind: "undo",
       gain: "−20 XP",
       message:
@@ -261,16 +317,13 @@ describe("LitDemo", () => {
   });
 
   it("AC-10, AC-15: the XP that completes a level unlocks it", () => {
-    render(<LitDemo locale="en" />);
-    fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
-    const box = screen.getByRole("checkbox", {
-      name: BILL,
-    });
+    renderLit();
+    fireEvent.click(taskBox(GYM));
 
-    fireEvent.click(box);
+    fireEvent.click(taskBox(BILL));
 
-    expect(headerText()).toContain("Level 5");
-    expect(react).toHaveBeenLastCalledWith(box.closest("label > span"), {
+    expect(readLevel()).toBe("Level 5, 0 of 100 XP. Open your profile");
+    expect(react).toHaveBeenLastCalledWith(readRow(taskBox(BILL)), {
       kind: "unlock",
       gain: "Level 5",
       message:
@@ -279,7 +332,7 @@ describe("LitDemo", () => {
   });
 
   it("spec 004, AC-6, AC-15: another attribute for a task, and the XP of a completed task goes along", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
     const chip = screen.getByRole("button", {
       name: "Intelligence change the attribute of Read ten pages",
     });
@@ -294,7 +347,7 @@ describe("LitDemo", () => {
     );
 
     expect(chip.textContent).toContain("Vigor");
-    expect(headerText()).toContain("60 / 100 XP");
+    expect(readLevel()).toBe(LEVEL_4);
     expect(react).toHaveBeenCalledExactlyOnceWith(chip, {
       kind: "unlock",
       gain: "I know myself",
@@ -308,17 +361,13 @@ describe("LitDemo", () => {
 
 describe("the planned assistant", () => {
   it("spec 004, AC-8, AC-15: both tasks enter the list once, in the attribute the same guess gives", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
     const button = screen.getByRole("button", { name: "Add both" });
 
     fireEvent.click(button);
     fireEvent.click(button);
 
-    expect(taskTexts().slice(0, 3)).toEqual([
-      "Buy fruit",
-      STUDY,
-      "Read ten pages",
-    ]);
+    expect(taskTexts().slice(0, 3)).toEqual(["Buy fruit", STUDY, BILL]);
     expect(taskTexts()).toHaveLength(6);
     expect(
       screen.getByRole("button", {
@@ -343,13 +392,14 @@ describe("the achievements of an action", () => {
   }
 
   it("spec 004, AC-10, AC-11: a rest today earns the seven days, and the message names it", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
     expect(readAchievement(SEVEN_DAYS)).toBe(false);
 
-    goTo("Hero");
+    openProfile();
     press("Today didn't work out: use a rest day");
 
-    expect(headerText()).toContain("7 days");
+    const progress = screen.getByRole("region", { name: "Your progress" });
+    expect(progress.textContent).toContain("7 days");
     expect(react).toHaveBeenCalledExactlyOnceWith(
       screen.getByRole("button", { name: "Rest day used: 7 days in a row" }),
       {
@@ -359,11 +409,13 @@ describe("the achievements of an action", () => {
           "Rest day used. Streak: 7 days. Rest days kept: 0. Achievement earned: 7 days in a row.",
       },
     );
+    closePanel();
     expect(readAchievement(SEVEN_DAYS)).toBe(true);
   });
 
   it("spec 004, AC-11: only the first task of the person earns it", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
+    openNewTask();
     write(STUDY);
     press("Add");
     write(WATER);
@@ -380,7 +432,7 @@ describe("the achievements of an action", () => {
   });
 
   it("spec 004, AC-11: undoing the action takes the achievement back", () => {
-    render(<LitDemo locale="en" />);
+    renderLit();
     fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
     fireEvent.click(screen.getByRole("checkbox", { name: BILL }));
     expect(readAchievement("Level 5")).toBe(true);
@@ -396,19 +448,21 @@ describe("the screens of LIT", () => {
     {
       locale: "en",
       bar: "LIT screens",
-      names: ["Today", "Hero", "Achievements", "Mode"],
-      progress: "Your progress",
+      names: ["Today", "Achievements"],
+      level: /^Level 4/,
+      create: "Create",
     },
     {
       locale: "pt",
       bar: "Telas do LIT",
-      names: ["Hoje", "Herói", "Conquistas", "Modo"],
-      progress: "Seu progresso",
+      names: ["Hoje", "Conquistas"],
+      level: /^Nível 4, 60 de 100 XP\. Abrir seu perfil$/,
+      create: "Criar",
     },
   ] as const)(
-    "spec 004, AC-5: in $locale it opens on the first of its tabs, and the header is on every one",
-    ({ locale, bar, names, progress }) => {
-      render(<LitDemo locale={locale} />);
+    "spec 015, AC-6: in $locale it opens on Today, and each screen has its title, the level and Create",
+    ({ locale, bar, names, level, create }) => {
+      const { container } = renderLit(locale);
       const tabs = within(
         screen.getByRole("tablist", { name: bar }),
       ).getAllByRole("tab");
@@ -420,55 +474,228 @@ describe("the screens of LIT", () => {
       for (const tab of tabs) {
         fireEvent.click(tab);
         expect(tab.getAttribute("aria-selected")).toBe("true");
-        expect(screen.getByRole("region", { name: progress })).toBeDefined();
+        expect(
+          container.querySelector("[data-screen-title]")?.textContent,
+        ).toBe(tab.textContent);
+        expect(screen.getByRole("button", { name: level })).toBeDefined();
+        const button = screen.getByRole("button", { name: create });
+        // What moves would take it out of its place.
+        expect(button.closest(".enter")).toBeNull();
       }
     },
   );
 
-  it("spec 004, AC-4: a finished task, and the one being written with its attribute, are still there after another tab", () => {
-    render(<LitDemo locale="en" />);
-    fireEvent.click(screen.getByRole("checkbox", { name: GYM }));
+  it("spec 015, AC-6: a finished task, the search and the task being written are still there after another screen", () => {
+    renderLit();
+    fireEvent.click(taskBox(GYM));
+    openNewTask();
     write(WATER);
     fireEvent.click(screen.getByRole("radio", { name: "Focus" }));
+    closePanel("New task");
+    fireEvent.change(screen.getByRole("textbox", { name: "Search tasks" }), {
+      target: { value: "gym" },
+    });
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /change the attribute of Run/ }),
-    );
-
-    goTo("Hero");
+    goTo("Achievements");
     expect(screen.queryByRole("checkbox")).toBeNull();
     goTo("Today");
 
-    // What was only open is closed.
-    expect(
-      screen
-        .getByRole("button", { name: /change the attribute of Run/ })
-        .getAttribute("aria-expanded"),
-    ).toBe("false");
-
-    expect(
-      screen.getByRole<HTMLInputElement>("checkbox", { name: GYM }).checked,
-    ).toBe(true);
+    expect(taskTexts()).toEqual([GYM]);
+    expect(taskBox(GYM).checked).toBe(true);
+    openNewTask();
     expect(field().value).toBe(WATER);
     expect(chosenAttribute()).toBe("Focus");
   });
 
-  it("spec 004, AC-10, AC-13: Relaxed applies at once, on the header and on Hero, and Challenge only when its season comes", () => {
-    render(<LitDemo locale="en" />);
-    expect(headerText()).toContain("Rest days kept");
-    goTo("Mode");
+  it("spec 004, AC-10, AC-13: Relaxed applies at once, and Challenge only when its season comes", () => {
+    renderLit();
+    openProfile();
+    const progress = screen.getByRole("region", { name: "Your progress" });
+    expect(progress.textContent).toContain("Rest days kept");
 
     press("Switch now Relaxed");
-    expect(headerText()).toContain("Relaxed");
-    expect(headerText()).not.toContain("Rest days kept");
-    press("Switch next season Challenge");
-    expect(headerText()).toContain("Relaxed");
-
-    goTo("Hero");
+    expect(progress.textContent).toContain("Relaxed");
+    expect(progress.textContent).not.toContain("Rest days kept");
     expect(
       screen.queryByRole("button", {
         name: "Today didn't work out: use a rest day",
       }),
     ).toBeNull();
+    press("Switch next season Challenge");
+    expect(progress.textContent).toContain("Relaxed");
+  });
+
+  it("spec 015, AC-5: the effects are in the profile", () => {
+    renderLit();
+    openProfile();
+
+    const effects = within(screen.getByRole("group", { name: "Effects" }));
+
+    expect(effects.getAllByRole("radio")).toHaveLength(3);
+  });
+});
+
+function readList() {
+  return within(screen.getByRole("list", { name: "Today's tasks" }))
+    .getAllByRole("listitem")
+    .filter((item) => !item.closest("li li"))
+    .map(
+      (item) =>
+        item.querySelector("h4, label")?.textContent ?? item.textContent,
+    );
+}
+
+describe("spec 015: Today", () => {
+  const search = () => screen.getByRole("textbox", { name: "Search tasks" });
+  const searchFor = (value: string) => {
+    fireEvent.change(search(), { target: { value } });
+  };
+  const READ = "Read ten pages";
+  const RUN = "Run 3 km";
+
+  it("AC-8: the tasks are in groups, and a group with none has no title", () => {
+    renderLit();
+    expect(readList()).toEqual(["To do", BILL, GYM, "Done", READ, RUN]);
+    expect(screen.getByText("2 of 4 done")).toBeDefined();
+
+    for (const name of [READ, RUN]) fireEvent.click(taskBox(name));
+    expect(readList()).toEqual(["To do", READ, RUN, BILL, GYM]);
+    expect(screen.getByText("0 of 4 done")).toBeDefined();
+
+    for (const name of [READ, RUN, BILL, GYM]) fireEvent.click(taskBox(name));
+    expect(readList()).toEqual(["Done", READ, RUN, BILL, GYM]);
+  });
+
+  it("AC-8: a task done goes to Done, the same box with the focus still on it", () => {
+    renderLit();
+    const box = taskBox(BILL);
+    box.focus();
+
+    fireEvent.click(box);
+
+    expect(readList()).toEqual(["To do", GYM, "Done", READ, RUN, BILL]);
+    expect(taskBox(BILL)).toBe(box);
+    expect(document.activeElement).toBe(box);
+  });
+
+  it("AC-8: the rest of a double click does not reach the task that takes the place of the one done", () => {
+    renderLit();
+
+    fireEvent.click(taskBox(BILL), { detail: 1 });
+    fireEvent.click(taskBox(GYM), { detail: 2 });
+    expect(taskBox(GYM).checked).toBe(false);
+
+    fireEvent.click(taskBox(GYM), { detail: 1 });
+    expect(taskBox(GYM).checked).toBe(true);
+  });
+
+  it("AC-15: the subtasks show under their task, give no XP, and are all done with it", () => {
+    renderLit();
+    const boxes = () =>
+      ["Warm up", "Weights", "Stretch"].map((name) => taskBox(name));
+    const readBoxes = () => boxes().map(({ checked }) => checked);
+    expect(readBoxes()).toEqual([true, false, false]);
+
+    fireEvent.click(taskBox("Weights"));
+    expect(readBoxes()).toEqual([true, true, false]);
+    expect(readLevel()).toBe(LEVEL_4);
+    expect(react).toHaveBeenCalledExactlyOnceWith(readRow(taskBox("Weights")), {
+      kind: "save",
+      message: "Weights: done. 2 of 3 in Go to the gym.",
+    });
+
+    fireEvent.click(taskBox(GYM));
+    expect(readBoxes()).toEqual([true, true, true]);
+    expect(boxes().every(({ disabled }) => disabled)).toBe(true);
+    fireEvent.click(taskBox(GYM));
+    fireEvent.click(taskBox("Weights"));
+    expect(readBoxes()).toEqual([true, false, false]);
+    expect(react).toHaveBeenLastCalledWith(readRow(taskBox("Weights")), {
+      kind: "undo",
+      message: "Weights: open again. 1 of 3 in Go to the gym.",
+    });
+  });
+
+  it("AC-17b: the search filters while it is written, and the count of the day stays", () => {
+    const { container } = renderLit();
+
+    searchFor("READ");
+
+    expect(readList()).toEqual(["1 task", READ]);
+    expect(container.querySelector("mark")?.textContent).toBe("Read");
+    expect(screen.getByText("2 of 4 done")).toBeDefined();
+    searchFor("weights");
+    expect(readList()).toEqual(["1 task", GYM]);
+  });
+
+  it("AC-17b: a task finished while the search is on stays in it, and the count does not jump", () => {
+    renderLit();
+    searchFor("p");
+    expect(readList()).toEqual(["2 tasks", BILL, READ]);
+
+    fireEvent.click(taskBox(BILL));
+
+    expect(taskBox(BILL).checked).toBe(true);
+    expect(readList()).toHaveLength(3);
+    expect(readList()[0]).toBe("2 tasks");
+  });
+
+  it("AC-17b: the first Esc clears the search and does not close the demo; the next one is the demo's", () => {
+    renderLit();
+    searchFor("read");
+
+    // False when the key was used here: the browser then leaves the dialog open.
+    expect(fireEvent.keyDown(search(), { key: "Escape" })).toBe(false);
+
+    expect(search()).toHaveProperty("value", "");
+    expect(readList()).toHaveLength(6);
+    expect(fireEvent.keyDown(search(), { key: "Escape" })).toBe(true);
+  });
+
+  it.each(["Clear", "Clear the search"])(
+    "AC-17b: with nothing found it says so, and %s shows every task and gives the focus to the field",
+    (name) => {
+      renderLit();
+      expect(screen.queryByRole("button", { name })).toBeNull();
+      searchFor("zebra");
+      expect(screen.queryByRole("checkbox")).toBeNull();
+      expect(
+        screen.getByText("Nothing found", { selector: "h4" }),
+      ).toBeDefined();
+
+      press(name);
+
+      expect(readList()).toHaveLength(6);
+      expect(document.activeElement).toBe(search());
+    },
+  );
+
+  it("AC-17b: what the search found is said when the person stops writing", () => {
+    vi.useFakeTimers();
+    try {
+      renderLit();
+      const live = search()
+        .closest("search")
+        ?.querySelector("[aria-live=polite]");
+      searchFor("read");
+      expect(live?.textContent).toBe("");
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(live?.textContent).toBe("1 task");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("AC-24b: each task has its attribute by name, and one with a time says what it is", () => {
+    renderLit();
+    const bill = taskBox(BILL).closest("li");
+
+    expect(bill?.textContent).toContain("Focus");
+    expect(bill?.textContent).toContain("Reminder: 19:00");
+    expect(taskBox(GYM).closest("li")?.textContent).toContain(
+      "Subtasks: 1 of 3",
+    );
   });
 });

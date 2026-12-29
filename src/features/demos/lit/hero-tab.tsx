@@ -34,7 +34,7 @@ function EnergyCard({ locale, tasks }: TasksProps) {
   return (
     <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 @min-[47.5rem]/app:p-5">
       <h3 className="text-xl font-semibold">{texts.energyTitle}</h3>
-      {/* The header says the number. */}
+      {/* The card at the top of the profile says the number. */}
       <div aria-hidden="true" className="flex gap-2">
         {Array.from({ length: ENERGY_MAX }, (_, index) => (
           <EnergyBolt
@@ -90,7 +90,7 @@ export function HeroTab({ locale, state, onAct }: LitTabProps) {
   }
 
   return (
-    <div className="grid items-start gap-8 @5xl/app:grid-cols-[2fr_3fr] @5xl/app:gap-12">
+    <div className="flex flex-col gap-8">
       <div className="flex min-w-0 flex-col gap-4">
         <section className="flex flex-col items-center gap-4 rounded-3xl border border-border bg-card p-4 text-center product-light @min-[47.5rem]/app:p-5">
           <Oki costume="lit" className="mt-3 w-36 @min-[47.5rem]/app:w-44" />

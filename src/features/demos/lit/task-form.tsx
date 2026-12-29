@@ -21,9 +21,34 @@ type TaskFormProps = DemoProps &
     onAdd: (entry: TaskEntry, button: HTMLButtonElement) => void;
   }>;
 
+type ExamplesProps = DemoProps &
+  Readonly<{ onPick: (example: string) => void }>;
+
+function Examples({ locale, onPick }: ExamplesProps) {
+  const { examplesLabel, examples } = LIT_TEXTS[locale];
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-sm text-muted-foreground">{examplesLabel}</span>
+      {examples.map((example) => (
+        <button
+          key={example}
+          type="button"
+          onClick={() => {
+            onPick(example);
+          }}
+          className="min-h-11 cursor-pointer rounded-full border border-brand-outline px-4 text-sm font-medium transition-colors hover:border-foreground"
+        >
+          {example}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function TaskForm({ locale, draft, onDraft, onAdd }: TaskFormProps) {
   const texts = LIT_TEXTS[locale];
   const fieldId = useId();
+  const hintId = useId();
   const legendId = useId();
   const chosenId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
@@ -57,27 +82,17 @@ export function TaskForm({ locale, draft, onDraft, onAdd }: TaskFormProps) {
       <h3 className="text-xl font-semibold">
         <label htmlFor={fieldId}>{texts.fieldLabel}</label>
       </h3>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted-foreground">
-          {texts.examplesLabel}
-        </span>
-        {texts.examples.map((example) => (
-          <button
-            key={example}
-            type="button"
-            onClick={() => {
-              startTask(example);
-              setPickedExample(example);
-            }}
-            className="min-h-11 cursor-pointer rounded-full border border-brand-outline px-4 text-sm font-medium transition-colors hover:border-foreground"
-          >
-            {example}
-          </button>
-        ))}
-      </div>
+      <Examples
+        locale={locale}
+        onPick={(example) => {
+          startTask(example);
+          setPickedExample(example);
+        }}
+      />
       <div className="flex flex-wrap gap-2">
         <input
           ref={fieldRef}
+          data-panel-focus
           id={fieldId}
           type="text"
           value={text}
@@ -86,7 +101,7 @@ export function TaskForm({ locale, draft, onDraft, onAdd }: TaskFormProps) {
           // Some browsers check the spelling online: what is typed here never leaves the page (AC-9).
           spellCheck={false}
           enterKeyHint="done"
-          aria-describedby={isBlank ? legendId : `${legendId} ${chosenId}`}
+          aria-describedby={isBlank ? hintId : `${legendId} ${chosenId}`}
           onChange={({ target }) => {
             setPickedExample("");
             if (target.value.trim() === "") startTask(target.value);
@@ -102,22 +117,27 @@ export function TaskForm({ locale, draft, onDraft, onAdd }: TaskFormProps) {
           {texts.add}
         </button>
       </div>
-      {isBlank ? (
-        <p id={legendId} className="text-sm text-muted-foreground">
-          {texts.guessHint}
-        </p>
-      ) : (
-        <AttributeChoices
-          legendId={legendId}
-          chosenId={chosenId}
-          legend={texts.guess}
-          names={texts.attributes}
-          chosen={attribute}
-          onChoose={(chosen) => {
-            onDraft({ text, correction: chosen });
-          }}
-        />
-      )}
+      {/* The choices keep their room while nothing is written: the panel stands on its bottom, and Add would move under the
+          finger. */}
+      <div className="grid *:[grid-area:1/1]">
+        {isBlank && (
+          <p id={hintId} className="text-sm text-muted-foreground">
+            {texts.guessHint}
+          </p>
+        )}
+        <div style={{ visibility: isBlank ? "hidden" : "visible" }}>
+          <AttributeChoices
+            legendId={legendId}
+            chosenId={chosenId}
+            legend={texts.guess}
+            names={texts.attributes}
+            chosen={attribute}
+            onChoose={(chosen) => {
+              onDraft({ text, correction: chosen });
+            }}
+          />
+        </div>
+      </div>
       <p aria-live="polite" className="sr-only">
         {isAsPicked && texts.guessed(text, texts.attributes[attribute])}
       </p>
