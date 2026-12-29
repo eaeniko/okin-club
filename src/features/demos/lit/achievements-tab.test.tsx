@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AchievementsTab } from "./achievements-tab";
 import { START_PACE, takeRest } from "./lit-mode";
 import type { LitState } from "./lit-progress";
-import { addTask, createTasks, setAttribute, toggleTask } from "./lit-state";
+import { addTask, createTasks, editTask, toggleTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 import { NO_DETAILS } from "./task-details";
 
@@ -43,7 +43,11 @@ describe("AchievementsTab", () => {
       text: "Draw",
       attribute: null,
     });
-    const changed = setAttribute(own, "run", "focus");
+    const changed = editTask(own, "run", {
+      ...NO_DETAILS,
+      text: "Run 3 km",
+      attribute: "focus",
+    });
     const tasks = toggleTask(toggleTask(changed, "train"), "bills");
     render(
       <AchievementsTab

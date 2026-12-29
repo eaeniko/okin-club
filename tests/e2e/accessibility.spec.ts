@@ -1,7 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { effectsButton, openEffects, openProfile } from "./effects-panel";
-import { openNewTask, waitForLanding, waitForReaction } from "./open-demo";
+import {
+  findWords,
+  openNewTask,
+  waitForLanding,
+  waitForReaction,
+} from "./open-demo";
 import {
   countFallen,
   goToTheEnd,
@@ -128,21 +133,24 @@ const LEVEL_UPS = [
   },
 ];
 
+// The five options of a task.
+const TASK_OPTIONS = [
+  /^(?:When|Quando)/,
+  /^(?:Reminder|Lembrete)/,
+  /^(?:Repeat|Repetir)/,
+  /^(?:Subtasks|Subtarefas)/,
+  /^(?:Attribute|Atributo)/,
+];
+
 // A task of 60 letters with no space, the most that one can have, and what opens in LIT.
 const LONGEST_TASK = "a".repeat(60);
 const LIT_OPENED = [
   {
     address: "/",
-    task: LONGEST_TASK,
-    chip: `change the attribute of ${LONGEST_TASK}`,
-    today: "Not this one? Pick the right one:",
     badDay: "What if today goes wrong?",
   },
   {
     address: "/pt",
-    task: LONGEST_TASK,
-    chip: `trocar o atributo de ${LONGEST_TASK}`,
-    today: "Não é esse? Escolha o certo:",
     badDay: "E se hoje der tudo errado?",
   },
 ];
@@ -475,25 +483,40 @@ test.describe("with a demo open", () => {
       });
     }
 
-  for (const { address, task, chip, today, badDay } of LIT_OPENED)
-    test(`spec 004, AC-3, AC-6, AC-12: LIT on ${address} with all it can open: axe, and it fits a narrow phone`, async ({
-      page,
-    }) => {
-      for (const width of DEMO_WIDTHS) {
+  for (const { address, badDay } of LIT_OPENED)
+    for (const width of DEMO_WIDTHS)
+      test(`spec 004, AC-3, AC-12, spec 015, AC-10 to AC-13: LIT on ${address} at ${String(width)} px with all it can open: axe, and it fits`, async ({
+        page,
+      }) => {
         await page.setViewportSize({ width, height: SCREEN_HEIGHT });
         const dialog = await openDemo(page, address, "LIT");
         await page.evaluate(() => document.fonts.ready);
         const panel = await openNewTask(dialog);
-        await panel.getByRole("textbox").fill(task);
-        await checkFit(dialog, width);
-        await checkAxe(page);
-        await panel.getByRole("textbox").press("Enter");
-        await page.keyboard.press("Escape");
+        const field = dialog.getByRole("dialog").getByRole("textbox");
+        const look = async () => {
+          await checkFit(dialog, width);
+          await checkAxe(page);
+        };
+        await field.press("Enter");
+        await expect(field).toHaveAttribute("aria-invalid", "true");
+        await look();
+        await field.fill(LONGEST_TASK);
+        await panel.getByRole("button", { name: /^(?:More|Mais)/ }).click();
+        await look();
+        for (const name of TASK_OPTIONS) {
+          await panel.getByRole("button", { name }).click();
+          await expect(panel).toHaveCount(0);
+          await look();
+          await dialog
+            .getByRole("button", { name: /^(?:Back|Voltar)$/ })
+            .click();
+        }
+        await field.press("Enter");
         await expect(panel).toHaveCount(0);
-        await dialog.getByRole("button", { name: chip }).click();
-        await expect(dialog.getByRole("group", { name: today })).toBeVisible();
-        await checkFit(dialog, width);
-        await checkAxe(page);
+        await look();
+        await findWords(dialog, LONGEST_TASK).click();
+        await expect(field).toHaveValue(LONGEST_TASK);
+        await look();
 
         await page.keyboard.press("Escape");
         const search = dialog.getByRole("textbox");
@@ -507,26 +530,20 @@ test.describe("with a demo open", () => {
         await dialog.getByRole("button", { name: badDay }).click();
         await checkFit(dialog, width);
         await checkAxe(page);
-        await page.goto("about:blank");
-      }
-    });
+      });
 
-  test("AC-21: with the colors of the system, the chosen effect and attribute still stand out", async ({
+  test("AC-21: with the colors of the system, the chosen effect still stands out", async ({
     page,
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
     const dialog = await openDemo(page, "/", "LIT");
-    const panel = await openNewTask(dialog);
-    await panel.getByRole("button", { name: "Drink water" }).click();
-    // The color is on the text in the effects control, and on the input behind it in the attributes.
     const readBackground = (option: string) =>
-      dialog.getByRole("radio", { name: option }).evaluate((input) => {
-        const text = input.nextElementSibling ?? input;
-        const [own, behind] = [text, input].map(
-          (element) => getComputedStyle(element).backgroundColor,
+      dialog
+        .getByRole("radio", { name: option })
+        .evaluate(
+          (input) =>
+            getComputedStyle(input.nextElementSibling ?? input).backgroundColor,
         );
-        return own === "rgba(0, 0, 0, 0)" ? behind : own;
-      });
 
     const chosenColor = await page.evaluate(() => {
       const sample = document.createElement("i");
@@ -535,9 +552,6 @@ test.describe("with a demo open", () => {
       return getComputedStyle(sample).backgroundColor;
     });
 
-    expect(await readBackground("Vigor")).toBe(chosenColor);
-    expect(await readBackground("Focus")).not.toBe(chosenColor);
-    await page.keyboard.press("Escape");
     await openProfile(dialog);
     expect(await readBackground("Paused")).toBe(chosenColor);
     expect(await readBackground("Simple")).not.toBe(chosenColor);

@@ -2,7 +2,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { AppId } from "../../src/lib/app-ids";
 import { openProfile } from "./effects-panel";
 import {
-  openNewTask,
+  addTask,
+  findWords,
   readCanvasSize,
   waitForLanding,
   waitForPictures,
@@ -48,13 +49,6 @@ const TASK = ".press";
 const VOTES = "div";
 const findButton = (name: string | RegExp) => (page: Page) =>
   page.getByRole("button", { name });
-const findAdd = (page: Page) =>
-  page.getByRole("button", { name: "Add", exact: true });
-const writeTask = (text: string) => async (page: Page) => {
-  const panel = await openNewTask(page.getByRole("dialog", { name: "LIT" }));
-  await panel.getByRole("textbox").fill(text);
-  await waitForEntrance(panel);
-};
 const inProfile = async (page: Page) => {
   await waitForEntrance(
     await openProfile(page.getByRole("dialog", { name: "LIT" })),
@@ -98,7 +92,6 @@ const NEXT_STAGE: RealControl = {
   hasNewText: true,
 };
 const CONTROLS: readonly RealControl[] = [
-  { name: "Add", app: "lit", find: findAdd, prepare: writeTask("Read") },
   SHORT_TASK,
   {
     name: "a task with a name that fills the row",
@@ -107,9 +100,9 @@ const CONTROLS: readonly RealControl[] = [
     controlSelector: TASK,
     changesGroup: true,
     async prepare(page) {
-      await writeTask(LONG_TASK)(page);
-      await waitForReaction(page, () => findAdd(page).click());
-      await page.keyboard.press("Escape");
+      await addTask(page.getByRole("dialog", { name: "LIT" }), LONG_TASK);
+      await expect(page.getByRole("status")).toContainText(LONG_TASK);
+      await waitForLanding(page);
     },
   },
   {
@@ -269,26 +262,35 @@ for (const { viewport, details } of SCREENS)
     }
 
     test(
-      "spec 004, AC-6, AC-15: the attribute chosen for a task reacts on its button, no drawing covers it and nothing gets wider",
+      "spec 015, AC-13: what was saved in a panel reacts on its row once the panel is gone, no drawing covers it and nothing gets wider",
       details,
       async ({ page }) => {
         const pictures = waitForPictures(page, "lit");
         await page.goto("/#try-lit");
-        const chip = page.getByRole("button", {
-          name: "change the attribute of Go to the gym",
-        });
-        await chip.click();
+        const dialog = page.getByRole("dialog", { name: "LIT" });
+        const words = findWords(dialog, "Go to the gym");
+        await expect(words).toBeVisible();
         await waitForLanding(page);
+        await words.click();
         await pictures;
-        const option = page
-          .getByRole("group", { name: "Not this one? Pick the right one:" })
-          .getByRole("button", { name: "Intelligence" });
+        await dialog.getByRole("button", { name: /^Attribute/ }).click();
+        await dialog
+          .getByRole("button", { name: "Intelligence", exact: true })
+          .click();
+        const save = dialog.getByRole("button", { name: "Save" });
 
-        const { drawings, frames } = await recordReaction(chip, {
-          act: () => option.click(),
+        const { drawings, frames } = await recordReaction(words, {
+          controlSelector: TASK,
+          isAfterPanel: true,
+          act: () => save.click(),
         });
 
-        await expect(chip).toContainText("Intelligence");
+        await expect(save).toHaveCount(0);
+        await expect(words).toContainText("Intelligence");
+        await expect(words).toBeFocused();
+        await expect(dialog.getByRole("status")).toHaveText(
+          "Go to the gym: now in Intelligence. Achievement earned: I know myself.",
+        );
         expect(drawings.length).toBeGreaterThan(0);
         expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
         expect(frames.filter(({ onControl }) => onControl > 0)).toEqual([]);

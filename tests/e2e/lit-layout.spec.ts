@@ -255,7 +255,7 @@ test("spec 015: what was written in the panel is a task of both views", async ({
   const panel = await openNewTask(dialog);
   await panel.getByRole("textbox").fill("Call the dentist");
   await page.keyboard.press("Enter");
-  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
   await expect(findCreate(dialog)).toBeFocused();
 
   await dialog.getByText("See it on a phone").click();

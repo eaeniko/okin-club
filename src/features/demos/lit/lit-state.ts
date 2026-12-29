@@ -128,6 +128,26 @@ function changeTask(
   return tasks.map((task) => (task.id === taskId ? change(task) : task));
 }
 
+// A task as the person would write it again: an automatic attribute stays automatic.
+export function readTaskEntry({
+  text,
+  when,
+  reminder,
+  repeat,
+  subtasks,
+  attribute,
+  isAttributeChosen,
+}: LitTask): TaskEntry {
+  return {
+    text,
+    when,
+    reminder,
+    repeat,
+    subtasks,
+    attribute: isAttributeChosen ? attribute : null,
+  };
+}
+
 export function editTask(
   tasks: readonly LitTask[],
   taskId: string,
@@ -138,19 +158,14 @@ export function editTask(
   return changeTask(tasks, taskId, (task) => ({
     ...task,
     ...written,
+    // What is done is marked on the row, never where a task is written.
+    subtasks: written.subtasks.map((subtask) => ({
+      ...subtask,
+      isDone:
+        task.subtasks.find(({ id }) => id === subtask.id)?.isDone ??
+        subtask.isDone,
+    })),
     isDone: task.isDone && written.when === "today",
-  }));
-}
-
-export function setAttribute(
-  tasks: readonly LitTask[],
-  taskId: string,
-  attribute: Attribute,
-) {
-  return changeTask(tasks, taskId, (task) => ({
-    ...task,
-    attribute,
-    isAttributeChosen: true,
   }));
 }
 

@@ -22,18 +22,20 @@ import {
   createTasks,
   editTask,
   readScore,
-  setAttribute,
   toggleTask,
   type LitTask,
   type TaskEntry,
 } from "./lit-state";
+import type { Attribute } from "./guess-attribute";
 import { LIT_TEXTS } from "./lit-texts";
 import { NO_DETAILS } from "./task-details";
 
+const RUN = "Run 3 km";
+const READ = "Read ten pages";
 const TASKS = createTasks(
   {
-    read: "Read ten pages",
-    run: "Run 3 km",
+    read: READ,
+    run: RUN,
     bills: "Pay the bill",
     train: "Go to the gym",
   },
@@ -60,7 +62,11 @@ describe("weekly quest", () => {
 
   it("AC-7: no other task has pages, and another attribute does not change them", () => {
     expect(readQuestPages(toggleTask(TASKS, "train"))).toBe(60);
-    expect(readQuestPages(setAttribute(TASKS, "read", "focus"))).toBe(60);
+    expect(
+      readQuestPages(
+        editTask(TASKS, "read", write(READ, { attribute: "focus" })),
+      ),
+    ).toBe(60);
   });
 });
 
@@ -146,7 +152,7 @@ describe("today", () => {
   });
 
   it("spec 015, AC-14: a done task moved to tomorrow gives back its energy, its XP and its pages", () => {
-    const later = write("Read ten pages", { when: "tomorrow" });
+    const later = write(READ, { when: "tomorrow" });
     const moved = editTask(TASKS, "read", later);
 
     expect(readEnergy(moved)).toBe(1);
@@ -271,9 +277,11 @@ describe("achievements", () => {
   });
 
   it("AC-11: another attribute gives I know myself, and putting it back takes it", () => {
-    const changed = withTasks(setAttribute(TASKS, "run", "focus"));
-    const same = withTasks(setAttribute(TASKS, "run", "vigor"));
-    const undone = withTasks(setAttribute(changed.tasks, "run", "vigor"));
+    const chooseForRun = (tasks: readonly LitTask[], attribute: Attribute) =>
+      editTask(tasks, "run", write(RUN, { attribute }));
+    const changed = withTasks(chooseForRun(TASKS, "focus"));
+    const same = withTasks(chooseForRun(TASKS, "vigor"));
+    const undone = withTasks(chooseForRun(changed.tasks, "vigor"));
 
     expect(findNewAchievements(START, changed)).toEqual(["selfKnowledge"]);
     expect(findNewAchievements(START, same)).toEqual([]);
@@ -283,10 +291,10 @@ describe("achievements", () => {
   it("spec 015, AC-13: only an attribute the person chose gives I know myself, not a new guess", () => {
     const renamed = withTasks(editTask(TASKS, "run", write("Study")));
     const chosen = withTasks(
-      editTask(TASKS, "run", write("Run 3 km", { attribute: "focus" })),
+      editTask(TASKS, "run", write(RUN, { attribute: "focus" })),
     );
     const same = withTasks(
-      editTask(TASKS, "run", write("Run 3 km", { attribute: "vigor" })),
+      editTask(TASKS, "run", write(RUN, { attribute: "vigor" })),
     );
 
     expect(findNewAchievements(START, renamed)).toEqual([]);

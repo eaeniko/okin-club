@@ -32,7 +32,6 @@ type TodayTexts = {
     clearAll: string;
   };
   row: RowTexts;
-  attributeGroup: string;
   // "of" is between the pages read and the whole.
   quest: { title: string; name: string; of: string };
   assistant: {
@@ -83,7 +82,6 @@ export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
       subtaskOpen: (subtask, count, task) =>
         `${subtask}: open again. ${count} in ${task}.`,
     },
-    attributeGroup: "Not this one? Pick the right one:",
     quest: {
       title: "Quest of the week",
       name: "Read 100 pages",
@@ -132,7 +130,6 @@ export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
       subtaskOpen: (subtask, count, task) =>
         `${subtask}: aberta de novo. ${count} em ${task}.`,
     },
-    attributeGroup: "Não é esse? Escolha o certo:",
     quest: {
       title: "Missão da semana",
       name: "Ler 100 páginas",

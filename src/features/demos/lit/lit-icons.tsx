@@ -29,9 +29,41 @@ export const ACHIEVEMENTS_ICON = (
   </LineIcon>
 );
 
-export const TASK_ICON = (
+export const CHECK_ICON = (
   <LineIcon>
     <path d="M5 13l4 4L19 7" />
+  </LineIcon>
+);
+
+export const PLUS_ICON = (
+  <LineIcon>
+    <path d="M12 4v16M4 12h16" />
+  </LineIcon>
+);
+
+export const CROSS_ICON = (
+  <LineIcon>
+    <path d="M4 4l16 16M20 4L4 20" />
+  </LineIcon>
+);
+
+// To the right; what opens downwards turns it.
+export const CHEVRON_ICON = (
+  <LineIcon>
+    <path d="M8 4l8 8-8 8" />
+  </LineIcon>
+);
+
+export const WHEN_ICON = (
+  <LineIcon>
+    <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
+  </LineIcon>
+);
+
+// Lines of a text: what the person wrote decides.
+export const WORDS_ICON = (
+  <LineIcon>
+    <path d="M4 6h16M4 12h10M4 18h13" />
   </LineIcon>
 );
 

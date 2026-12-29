@@ -62,6 +62,24 @@ export async function waitForReaction(page: Page, act: () => Promise<void>) {
   await expect.poll(() => readCanvasSize(page)).toEqual([0, 0]);
 }
 
+// Writes a task in the panel and adds it: its answer is drawn on its row, by the demo, once the panel is gone.
+export async function addTask(dialog: Locator, text: string) {
+  const panel = await openNewTask(dialog);
+  await panel.getByRole("textbox").fill(text);
+  await panel.getByRole("button", { name: /^(?:Add|Adicionar)$/ }).click();
+  await expect(panel).toHaveCount(0);
+  const task = dialog.getByRole("checkbox", { name: text, exact: true });
+  await expect(task).toBeVisible();
+  return task;
+}
+
+// The words of a task open it.
+export function findWords(dialog: Locator, name: string) {
+  return dialog.getByRole("button", {
+    name: new RegExp(`^(?:Edit|Editar)\\s*${name}`),
+  });
+}
+
 // The two pictures that fly in a big reaction, asked for when the demo opens: call it before that.
 export function waitForPictures(page: Page, app: AppId) {
   return Promise.all(

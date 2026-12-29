@@ -1,57 +1,38 @@
-import { useId } from "react";
+import type { DemoProps } from "../demo-registry";
 import { ATTRIBUTES, type Attribute } from "./guess-attribute";
+import { ATTRIBUTE_ICONS, WORDS_ICON } from "./lit-icons";
+import { LIT_TEXTS } from "./lit-texts";
+import { OptionChoices } from "./option-choices";
+import { TASK_TEXTS } from "./task-texts";
 
-type AttributeChoicesProps = Readonly<{
-  // The field is described by the legend and by the chosen attribute.
-  legendId: string;
-  chosenId: string;
-  legend: string;
-  names: Record<Attribute, string>;
-  chosen: Attribute;
-  onChoose: (attribute: Attribute) => void;
-}>;
+type AttributeChoicesProps = DemoProps &
+  Readonly<{
+    // None: the words of the task choose it.
+    chosen: Attribute | null;
+    onChoose: (attribute: Attribute | null) => void;
+  }>;
 
-// The four on the screen at once: whatever the guess, any other one is a single tap away.
 export function AttributeChoices({
-  legendId,
-  chosenId,
-  legend,
-  names,
+  locale,
   chosen,
   onChoose,
 }: AttributeChoicesProps) {
-  const groupName = useId();
+  const { options, automatic } = TASK_TEXTS[locale];
+  const { attributes } = LIT_TEXTS[locale];
 
   return (
-    <fieldset className="min-w-0">
-      <legend id={legendId} className="mb-2 text-sm text-muted-foreground">
-        {legend}
-      </legend>
-      <div className="flex flex-wrap gap-2">
-        {ATTRIBUTES.map((attribute) => (
-          <label
-            key={attribute}
-            className="relative flex min-h-11 cursor-pointer items-center"
-          >
-            <input
-              type="radio"
-              name={groupName}
-              checked={attribute === chosen}
-              onChange={() => {
-                onChoose(attribute);
-              }}
-              autoComplete="off"
-              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full border border-brand-outline transition-colors checked:border-product-button checked:bg-product-button checked:forced-selected hover:border-foreground"
-            />
-            <span
-              id={attribute === chosen ? chosenId : undefined}
-              className="pointer-events-none relative px-3 text-sm font-semibold peer-checked:text-on-product peer-checked:forced-color-adjust-none forced-colors:peer-checked:text-[SelectedItemText]"
-            >
-              {names[attribute]}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <OptionChoices<Attribute | null>
+      label={options.attribute}
+      choices={[
+        { value: null, name: automatic, icon: WORDS_ICON },
+        ...ATTRIBUTES.map((attribute) => ({
+          value: attribute,
+          name: attributes[attribute],
+          icon: ATTRIBUTE_ICONS[attribute],
+        })),
+      ]}
+      chosen={chosen}
+      onChoose={onChoose}
+    />
   );
 }

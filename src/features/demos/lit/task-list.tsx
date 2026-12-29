@@ -1,13 +1,13 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { foldText } from "../fold-text";
 import type { DemoProps } from "../demo-registry";
-import { AttributePicker } from "./attribute-picker";
-import type { Attribute } from "./guess-attribute";
+import { AttributeTag } from "./attribute-tag";
 import { findTasks } from "./lit-search";
 import type { LitTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 import type { Subtask } from "./task-details";
 import { TaskRow } from "./task-row";
+import { TASK_TEXTS } from "./task-texts";
 import { TODAY_TEXTS } from "./today-texts";
 
 type TaskGroup = Readonly<{
@@ -48,11 +48,7 @@ type TaskListProps = DemoProps &
     onClearQuery: () => void;
     onToggle: (task: LitTask, row: Element) => void;
     onToggleSubtask: (task: LitTask, subtask: Subtask, row: Element) => void;
-    onSetAttribute: (
-      task: LitTask,
-      attribute: Attribute,
-      chip: HTMLButtonElement,
-    ) => void;
+    onEdit: (task: LitTask) => void;
   }>;
 
 export function TaskList({
@@ -62,10 +58,9 @@ export function TaskList({
   onClearQuery,
   onToggle,
   onToggleSubtask,
-  onSetAttribute,
+  onEdit,
 }: TaskListProps) {
   const texts = TODAY_TEXTS[locale];
-  const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const haveRowsMoved = useRef(false);
   const isSearching = foldText(query) !== "";
   const shown = groupTasks(findTasks(tasks, query), texts.groups);
@@ -94,6 +89,10 @@ export function TaskList({
       task={task}
       texts={texts.row}
       query={query}
+      editText={TASK_TEXTS[locale].edit}
+      onEdit={() => {
+        onEdit(task);
+      }}
       onToggle={(row) => {
         haveRowsMoved.current = true;
         onToggle(task, row);
@@ -102,17 +101,9 @@ export function TaskList({
         onToggleSubtask(task, subtask, row);
       }}
     >
-      <AttributePicker
-        locale={locale}
-        task={task}
-        isOpen={task.id === openTaskId}
-        onOpen={(isOpen) => {
-          haveRowsMoved.current = true;
-          setOpenTaskId(isOpen ? task.id : null);
-        }}
-        onChoose={(attribute, chip) => {
-          onSetAttribute(task, attribute, chip);
-        }}
+      <AttributeTag
+        attribute={task.attribute}
+        name={LIT_TEXTS[locale].attributes[task.attribute]}
       />
     </TaskRow>
   );
@@ -122,7 +113,7 @@ export function TaskList({
     // reaction go with it.
     <ul
       aria-label={LIT_TEXTS[locale].tasksTitle}
-      // A task done, or a group of choices that opens, moves the rows: the rest of a double click would fall on another task.
+      // A task done moves the rows: the rest of a double click would fall on another task.
       onClickCapture={(event) => {
         if (event.detail <= 1) haveRowsMoved.current = false;
         if (!haveRowsMoved.current) return;

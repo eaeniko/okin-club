@@ -48,74 +48,96 @@ test("AC-10, AC-21: Skills, with the keyboard: a lesson finishes a course and un
   );
 });
 
-test("AC-10, AC-21: LIT, with the keyboard: a written task is corrected, completed and undone", async ({
-  page,
-}) => {
-  await page.goto("/#try-lit");
-  const dialog = page.getByRole("dialog", { name: "LIT" });
-  const list = dialog.getByRole("list", { name: "Today's tasks" });
-  const task = list.locator("> li").filter({ hasText: WRITTEN });
-  const box = task.getByRole("checkbox");
-  // The status of the panel comes first while it is open.
-  const status = dialog.getByRole("status");
-  const panel = dialog.getByRole("dialog", { name: "New task" });
+test(
+  "spec 015, AC-10 to AC-13: LIT, with the keyboard: a task is created, corrected, finished and undone",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.goto("/#try-lit");
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    const list = dialog.getByRole("list", { name: "Today's tasks" });
+    const task = list.locator("> li").filter({ hasText: WRITTEN });
+    const box = task.getByRole("checkbox");
+    const words = task.getByRole("button");
+    const status = dialog.getByRole("status");
+    const create = dialog.getByRole("button", { name: "Create" });
+    const panel = dialog.getByRole("dialog", { name: "New task" });
+    const editPanel = dialog.getByRole("dialog", { name: "Edit task" });
 
-  await tabTo(page, dialog.getByRole("button", { name: "Create" }));
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await expect(panel.getByRole("textbox")).toBeFocused();
-  await page.keyboard.type(WRITTEN);
-  const choices = panel.getByRole("group", { name: "Goes to" });
-  await expect(choices.getByRole("radio", { name: "Vigor" })).toBeChecked();
-  await tabTo(page, choices.getByRole("radio", { name: "Vigor" }));
-  await page.keyboard.press("ArrowLeft");
-  await expect(
-    choices.getByRole("radio", { name: "Intelligence" }),
-  ).toBeChecked();
-  await page.keyboard.press("Enter");
-  await expect(panel.getByRole("textbox")).toHaveValue("");
-  await expect(panel.getByRole("textbox")).toBeFocused();
-  await expect(panel.getByRole("status")).toContainText(
-    "Task added to Intelligence",
-  );
-  await page.keyboard.press("Escape");
-  await expect(panel).toHaveCount(0);
-  await expect(dialog.getByRole("button", { name: "Create" })).toBeFocused();
+    await tabTo(page, create);
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await expect(panel.getByRole("textbox")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(panel.getByRole("textbox")).toBeFocused();
+    await expect(panel.getByRole("textbox")).toHaveAccessibleDescription(
+      "Give the task a name first.",
+    );
+    await page.keyboard.type(WRITTEN);
+    await tabTo(page, panel.getByRole("button", { name: "More options" }));
+    await page.keyboard.press("Enter");
+    await tabTo(page, panel.getByRole("button", { name: /^Reminder/ }));
+    await page.keyboard.press("Enter");
+    await expect(
+      dialog.getByRole("button", { name: "None", exact: true }),
+    ).toBeFocused();
+    await tabTo(
+      page,
+      dialog.getByRole("button", { name: "08:00", exact: true }),
+    );
+    await page.keyboard.press("Space");
+    await expect(
+      panel.getByRole("button", { name: /^Reminder\s*08:00$/ }),
+    ).toBeFocused();
+    await tabTo(page, panel.getByRole("button", { name: "Add", exact: true }));
+    await page.keyboard.press("Enter");
+    await expect(panel).toHaveCount(0);
+    await expect(create).toBeFocused();
+    await expect(status).toHaveText(
+      "Task added to Vigor: Walk with <b>Ana</b>. Achievement earned: Your way.",
+    );
 
-  await tabTo(page, task.getByRole("button"));
-  await page.keyboard.press("Enter");
-  const attributes = dialog.getByRole("group", {
-    name: "Not this one? Pick the right one:",
-  });
-  await page.keyboard.press("Escape");
-  await expect(attributes).toHaveCount(0);
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press("Enter");
-  await tabTo(page, attributes.getByRole("button", { name: "Vigor" }));
-  await page.keyboard.press("Enter");
-  await expect(status).toHaveText(
-    "Walk with <b>Ana</b>: now in Vigor. Achievement earned: I know myself.",
-  );
-  await expect(task.getByRole("button", { name: /^Vigor/ })).toBeFocused();
+    await tabTo(page, words);
+    await page.keyboard.press("Enter");
+    await expect(editPanel).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(editPanel).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await expect(words).toBeFocused();
+    await page.keyboard.press("Enter");
+    await tabTo(page, editPanel.getByRole("button", { name: /^Attribute/ }));
+    await page.keyboard.press("Enter");
+    await tabTo(
+      page,
+      dialog.getByRole("button", { name: "Focus", exact: true }),
+    );
+    await page.keyboard.press("Enter");
+    await tabTo(page, editPanel.getByRole("button", { name: "Save" }));
+    await page.keyboard.press("Enter");
+    await expect(editPanel).toHaveCount(0);
+    await expect(status).toHaveText(
+      "Walk with <b>Ana</b>: now in Focus. Achievement earned: I know myself.",
+    );
+    await expect(words).toBeFocused();
 
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Space");
-  await expect(box).toBeChecked();
-  await expect(box).toBeFocused();
-  await expect(
-    dialog.getByRole("button", { name: /^Level 4, 80 of 100 XP/ }),
-  ).toBeVisible();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Space");
+    await expect(box).toBeChecked();
+    await expect(box).toBeFocused();
+    await expect(
+      dialog.getByRole("button", { name: /^Level 4, 80 of 100 XP/ }),
+    ).toBeVisible();
 
-  await page.keyboard.press("Space");
-  await expect(box).not.toBeChecked();
-  await expect(box).toBeFocused();
-  await expect(
-    dialog.getByRole("button", { name: /^Level 4, 60 of 100 XP/ }),
-  ).toBeVisible();
-  await expect(status).toHaveText(
-    "Walk with <b>Ana</b>: open again, −20 XP in Vigor. Level 4, 60 of 100 XP. Energy: 2.",
-  );
-});
+    await page.keyboard.press("Space");
+    await expect(box).not.toBeChecked();
+    await expect(box).toBeFocused();
+    await expect(
+      dialog.getByRole("button", { name: /^Level 4, 60 of 100 XP/ }),
+    ).toBeVisible();
+    await expect(status).toHaveText(
+      "Walk with <b>Ana</b>: open again, −20 XP in Focus. Level 4, 60 of 100 XP. Energy: 2.",
+    );
+  },
+);
 
 test(
   "spec 004, AC-10 to AC-13: LIT, with the keyboard: a rest earns an achievement and the mode goes down, inside the profile",

@@ -4,7 +4,7 @@ import { foldText } from "../fold-text";
 import { percentOf } from "../percent-of";
 import { ProgressBar } from "../progress-bar";
 import { SearchField } from "../search-field";
-import { guessAttribute, type Attribute } from "./guess-attribute";
+import { guessAttribute } from "./guess-attribute";
 import { readEnergy } from "./lit-progress";
 import { findTasks } from "./lit-search";
 import {
@@ -12,14 +12,13 @@ import {
   hasAssistantTasks,
   readScore,
   readTodayTasks,
-  setAttribute,
   TASK_XP,
   toggleSubtask,
   toggleTask,
   type LitTask,
 } from "./lit-state";
 import type { LitTabProps } from "./lit-tab-props";
-import { LIT_TEXTS } from "./lit-texts";
+import { GIVEN_BACK, LIT_TEXTS } from "./lit-texts";
 import { PlannedAssistant } from "./planned-assistant";
 import { ScreenTitle } from "./screen-title";
 import type { Subtask } from "./task-details";
@@ -28,7 +27,6 @@ import { TODAY_TEXTS } from "./today-texts";
 import { WeeklyQuest } from "./weekly-quest";
 
 const GAINED = `+${String(TASK_XP)} XP`;
-const GIVEN_BACK = `−${String(TASK_XP)} XP`;
 
 const BOTH_ADDED = "+2";
 
@@ -80,15 +78,6 @@ function useTaskActions({ locale, state, onAct }: LitTabProps) {
     });
   }
 
-  function chooseAttribute(task: LitTask, chosen: Attribute, chip: Element) {
-    const attribute = texts.attributes[chosen];
-    changeTasks(chip, setAttribute(tasks, task.id, chosen), {
-      kind: "next",
-      gain: attribute,
-      message: texts.moved(task.text, attribute),
-    });
-  }
-
   function addBoth(
     [first, second]: readonly [string, string],
     button: HTMLButtonElement,
@@ -105,7 +94,7 @@ function useTaskActions({ locale, state, onAct }: LitTabProps) {
     });
   }
 
-  return { toggle, toggleStep, chooseAttribute, addBoth };
+  return { toggle, toggleStep, addBoth };
 }
 
 function readDay(tasks: readonly LitTask[]) {
@@ -123,23 +112,25 @@ type TodayScreenProps = LitTabProps &
     // Kept by the demo, so another screen does not lose it.
     query: string;
     onQuery: (query: string) => void;
+    onEdit: (task: LitTask) => void;
     create: ReactNode;
   }>;
 
 export function TodayScreen({
   query,
   onQuery,
+  onEdit,
   create,
   ...props
 }: TodayScreenProps) {
   const { locale, state } = props;
   const { tasks } = state;
   const { count, search } = TODAY_TEXTS[locale];
-  const { toggle, toggleStep, chooseAttribute, addBoth } =
-    useTaskActions(props);
+  const { toggle, toggleStep, addBoth } = useTaskActions(props);
   const fieldRef = useRef<HTMLInputElement>(null);
   const { done, total, percent } = readDay(tasks);
   const foundCount = findTasks(tasks, query).length;
+  const isSearching = foldText(query) !== "";
   const found = foundCount === 0 ? search.nothing : search.found(foundCount);
 
   return (
@@ -157,7 +148,7 @@ export function TodayScreen({
         clearText={search.clear}
         query={query}
         onQuery={onQuery}
-        found={foldText(query) === "" ? "" : found}
+        found={isSearching ? found : ""}
         fieldRef={fieldRef}
       />
       {/* Only this moves when the screen changes: the create button would float in the wrong place. */}
@@ -172,15 +163,20 @@ export function TodayScreen({
           }}
           onToggle={toggle}
           onToggleSubtask={toggleStep}
-          onSetAttribute={chooseAttribute}
+          onEdit={onEdit}
         />
-        <WeeklyQuest locale={locale} tasks={tasks} />
-        {/* Until the notes come, and it goes under the one it reads. */}
-        <PlannedAssistant
-          locale={locale}
-          isAdded={hasAssistantTasks(tasks)}
-          onAdd={addBoth}
-        />
+        {/* During a search only what it found shows. */}
+        {!isSearching && (
+          <>
+            <WeeklyQuest locale={locale} tasks={tasks} />
+            {/* Until the notes come, and it goes under the one it reads. */}
+            <PlannedAssistant
+              locale={locale}
+              isAdded={hasAssistantTasks(tasks)}
+              onAdd={addBoth}
+            />
+          </>
+        )}
       </div>
     </div>
   );

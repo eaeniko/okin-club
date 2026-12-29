@@ -141,7 +141,7 @@ export function DemoPanel({
             aria-hidden="true"
             className="mx-auto mt-2.5 h-1 w-9 flex-none rounded-full bg-brand-outline @5xl/app:hidden"
           />
-          <div className="flex flex-none items-center gap-1 px-2 pt-1 pb-1 @5xl/app:pt-3">
+          <div className="flex flex-none items-center gap-1 px-2 pt-1 pb-1 @max-[19rem]/app:gap-0 @max-[19rem]/app:px-1 @5xl/app:pt-3">
             {onBack && (
               <IconButton
                 name={BACK_TEXTS[locale]}
@@ -153,7 +153,7 @@ export function DemoPanel({
               ref={titleRef}
               id={titleId}
               tabIndex={-1}
-              className={`min-w-0 flex-1 text-xl font-semibold wrap-anywhere outline-none ${onBack ? "" : "pl-3"}`}
+              className={`min-w-0 flex-1 text-xl font-semibold wrap-anywhere outline-none @max-[19rem]/app:text-base ${onBack ? "" : "pl-3"}`}
             >
               {title}
             </h3>

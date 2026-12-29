@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Fragment } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Reaction } from "@/lib/effects/reaction-kinds";
 import type { Locale } from "@/lib/locales";
 import { HeroTab } from "./hero-tab";
@@ -9,6 +9,7 @@ import { START_PACE } from "./lit-mode";
 import { LitShowcase } from "./lit-showcase";
 import { createTasks, toggleTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
+import { SUBTASKS_MAX } from "./task-details";
 
 const { react } = vi.hoisted(() => ({
   react: vi.fn<(target: Element, reaction: Reaction) => void>(),
@@ -56,7 +57,9 @@ const LANGUAGES = [
     ],
     // The ones that are only there for a moment.
     seen: [
-      "Not this one? Pick the right one:",
+      "Give the task a name first.",
+      "Every month",
+      "Up to 5 subtasks.",
       "Nothing found",
       "2 left.",
       "Just one left. No rush.",
@@ -78,7 +81,9 @@ const LANGUAGES = [
       "Mudar na próxima temporada Desafio",
     ],
     seen: [
-      "Não é esse? Escolha o certo:",
+      "Dê um nome à tarefa primeiro.",
+      "Todo mês",
+      "Até 5 subtarefas.",
       "Nada encontrado",
       "Faltam 2.",
       "Só falta uma. Sem pressa.",
@@ -107,6 +112,42 @@ const EFFECTS_TEXTS = {
   paused: "Paused",
 };
 
+const SUBTASKS_ROW = /^(Subtasks|Subtarefas) /;
+const ADD_SUBTASK = /^(Add a subtask|Adicionar subtarefa)$/;
+
+// The panel of a task: its error, and each option open.
+function lookAtTaskPanel(look: () => void) {
+  const press = (name: RegExp) => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  };
+  const more = screen.queryByRole("button", { name: /^(More|Mais) / });
+  if (more) fireEvent.click(more);
+  press(/^(Add|Adicionar)$/);
+  look();
+  for (const name of [
+    /^(When|Quando) /,
+    /^(Reminder|Lembrete) /,
+    /^(Repeat|Repetir) /,
+    SUBTASKS_ROW,
+    /^(Attribute|Atributo) /,
+  ]) {
+    press(name);
+    look();
+    for (
+      let step = 0;
+      name === SUBTASKS_ROW && step < SUBTASKS_MAX;
+      step += 1
+    ) {
+      const [blank] = screen.getAllByRole("textbox").slice(-1);
+      if (blank) fireEvent.change(blank, { target: { value: "x" } });
+      const add = screen.queryByRole("button", { name: ADD_SUBTASK });
+      if (add) fireEvent.click(add);
+      look();
+    }
+    press(/^(Back|Voltar)$/);
+  }
+}
+
 // Every screen and panel before and after its actions, and every message told to a screen reader.
 function collectWords({ locale, bad, press, search }: Language) {
   const { container } = render(
@@ -134,14 +175,19 @@ function collectWords({ locale, bad, press, search }: Language) {
     look();
     fireEvent.click(screen.getByRole("menuitem"));
     look();
+    lookAtTaskPanel(look);
     fireEvent(screen.getByRole("dialog"), new Event("close"));
     for (const box of screen.queryAllByRole("checkbox")) fireEvent.click(box);
-    const [chip] = screen.queryAllByRole("button", {
-      name: /change the attribute|trocar o atributo/,
+    const [words] = screen.queryAllByRole("button", {
+      name: /^(Edit|Editar) /,
     });
-    if (!chip) continue;
-    fireEvent.click(chip);
+    if (!words) continue;
+    fireEvent.click(words);
     look();
+    fireEvent.click(screen.getByRole("button", { name: /^(Save|Salvar)$/ }));
+    act(() => {
+      vi.runAllTimers();
+    });
     for (const value of ["zebra", ""]) {
       fireEvent.change(screen.getByRole("textbox", { name: search }), {
         target: { value },
@@ -175,10 +221,17 @@ function collectOkiLines(locale: Locale) {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers();
+  // jsdom draws nothing, so it has nowhere to scroll to.
+  Element.prototype.scrollIntoView = () => undefined;
   // jsdom has no modal dialogs.
   HTMLDialogElement.prototype.showModal = function showModal() {
     this.open = true;
   };
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe.each(LANGUAGES)("the words of LIT in $locale", (language) => {

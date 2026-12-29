@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ATTRIBUTES } from "./guess-attribute";
+import { ATTRIBUTES, type Attribute } from "./guess-attribute";
 import {
   addAssistantTasks,
   addTask,
@@ -7,7 +7,8 @@ import {
   editTask,
   hasAssistantTasks,
   readScore,
-  setAttribute,
+  readTaskEntry,
+  toggleSubtask,
   toggleTask,
   type LitTask,
   type TaskEntry,
@@ -43,6 +44,16 @@ function findTask(tasks: readonly LitTask[], taskId: string) {
   const task = tasks.find(({ id }) => id === taskId);
   if (!task) throw new Error(`No ${taskId}`);
   return task;
+}
+
+// The words stay, and the person chooses the attribute.
+function choose(
+  tasks: readonly LitTask[],
+  taskId: string,
+  attribute: Attribute,
+) {
+  const entry = readTaskEntry(findTask(tasks, taskId));
+  return editTask(tasks, taskId, { ...entry, attribute });
 }
 
 describe("lit state", () => {
@@ -87,7 +98,7 @@ describe("lit state", () => {
 
   it("AC-10: another attribute on a completed task takes its XP along", () => {
     const before = readScore(TASKS);
-    const moved = setAttribute(TASKS, "read", "vigor");
+    const moved = choose(TASKS, "read", "vigor");
     const after = readScore(moved);
 
     expect(moved.find(({ id }) => id === "read")?.attribute).toBe("vigor");
@@ -104,7 +115,7 @@ describe("lit state", () => {
   it.each(ATTRIBUTES)(
     "spec 004, AC-6: a task takes the attribute %s at once, the others keep theirs, and a repeated press changes nothing more",
     (attribute) => {
-      const once = setAttribute(TASKS, "run", attribute);
+      const once = choose(TASKS, "run", attribute);
 
       expect(once).toEqual(
         TASKS.map((task) =>
@@ -113,10 +124,8 @@ describe("lit state", () => {
             : task,
         ),
       );
-      expect(setAttribute(once, "run", attribute)).toEqual(once);
-      expect(readScore(setAttribute(once, "run", "vigor"))).toEqual(
-        readScore(TASKS),
-      );
+      expect(choose(once, "run", attribute)).toEqual(once);
+      expect(readScore(choose(once, "run", "vigor"))).toEqual(readScore(TASKS));
     },
   );
 
@@ -173,7 +182,7 @@ describe("lit state", () => {
   it("spec 004, AC-8: the assistant's tasks enter once, even after they are done or corrected", () => {
     const once = addAssistantTasks(TASKS, SUGGESTED);
     const { id } = lastAdded(once);
-    const worked = setAttribute(toggleTask(once, id), id, "focus");
+    const worked = choose(toggleTask(once, id), id, "focus");
 
     expect(hasAssistantTasks(TASKS)).toBe(false);
     expect(hasAssistantTasks(once)).toBe(true);
@@ -278,6 +287,37 @@ describe("a task with its details", () => {
       expect(editTask(TASKS, "run", write(text))).toBe(TASKS);
     },
   );
+
+  it("spec 015, AC-13: it is written as it is, with no attribute while it is automatic, and saving that changes nothing", () => {
+    const gym = findTask(TASKS, "train");
+    const chosen = choose(TASKS, "train", "strength");
+
+    expect(readTaskEntry(gym)).toEqual({
+      ...NO_DETAILS,
+      text: gym.text,
+      attribute: null,
+      subtasks: gym.subtasks,
+    });
+    expect(readTaskEntry(findTask(chosen, "train")).attribute).toBe("strength");
+    expect(editTask(TASKS, "train", readTaskEntry(gym))).toEqual(TASKS);
+  });
+
+  it("spec 015, AC-15: an entry left half written does not take back a subtask that was done since", () => {
+    const entry = readTaskEntry(findTask(TASKS, "train"));
+    const later = toggleSubtask(TASKS, "train", "weights");
+
+    const saved = editTask(later, "train", {
+      ...entry,
+      subtasks: [
+        ...entry.subtasks,
+        { id: "drink", text: "Drink water", isDone: false },
+      ],
+    });
+
+    expect(
+      findTask(saved, "train").subtasks.map(({ isDone }) => isDone),
+    ).toEqual([true, true, false, false]);
+  });
 
   it("spec 015, AC-14: a done task moved to tomorrow opens again, and stays open back in today", () => {
     const later = editTask(TASKS, "run", write(RUN, { when: "tomorrow" }));

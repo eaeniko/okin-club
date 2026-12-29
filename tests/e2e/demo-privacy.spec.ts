@@ -67,10 +67,14 @@ test(
 
     const panel = await openNewTask(dialog);
     await panel.getByRole("textbox").pressSequentially(MARKER);
+    await panel.getByRole("button", { name: "More options" }).click();
+    await panel.getByRole("button", { name: /^Subtasks/ }).click();
+    const subtask = dialog.getByRole("dialog", { name: "Subtasks" });
+    await subtask.getByRole("textbox").pressSequentially(`${MARKER} again`);
+    await subtask.getByRole("button", { name: "Back" }).click();
     await panel.getByRole("button", { name: "Add", exact: true }).click();
-    await page.keyboard.press("Escape");
     await search.pressSequentially(MARKER);
-    await dialog.getByRole("checkbox", { name: MARKER }).check();
+    await dialog.getByRole("checkbox", { name: MARKER, exact: true }).check();
     await expect(dialog.getByRole("status")).toContainText(MARKER);
     await expectNothingLeft(page, seen);
     await reopen(page, "lit");

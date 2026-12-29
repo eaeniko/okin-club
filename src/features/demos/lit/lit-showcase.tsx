@@ -14,7 +14,7 @@ export function LitShowcase({ locale }: Readonly<{ locale: Locale }>) {
       <ProgressCard locale={locale} state={{ tasks, pace: START_PACE }} />
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex-auto rounded-xl border border-brand-outline px-3 py-2.5">
-          {texts.examples[0]}
+          {texts.example}
         </span>
         <span className="rounded-xl bg-product-button px-4 py-2.5 font-semibold text-on-product">
           {texts.add}

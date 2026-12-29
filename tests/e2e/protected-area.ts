@@ -33,6 +33,8 @@ type RecordOptions = Readonly<{
   controlSelector?: string;
   // How much around the control is protected too: the ring of the keyboard focus.
   ringPx?: number;
+  // The reaction comes after an open panel leaves, and the canvas of the panel, the first one, leaves with it.
+  isAfterPanel?: boolean;
   act?: () => Promise<void>;
 }>;
 
@@ -41,16 +43,23 @@ type RecordOptions = Readonly<{
 // that leans is larger than the control.
 export async function recordReaction(
   pressed: Locator,
-  { controlSelector = "*", ringPx = 0, act }: RecordOptions = {},
+  {
+    controlSelector = "*",
+    ringPx = 0,
+    isAfterPanel = false,
+    act,
+  }: RecordOptions = {},
 ): Promise<Recording> {
   const recorder = await pressed.evaluateHandle(
-    (element, { goneByMs, selector, ring }) => {
+    (element, { goneByMs, selector, ring, isLate }) => {
       const GRID_PX = 2;
       // The edge itself is smooth: a pixel there is half of each.
       const EDGE_PX = 1.5;
       // Counting one pixel in four says how much is painted, in a quarter of the time.
       const PAINT_STEP = 4;
-      const canvas = document.querySelector("canvas");
+      const canvas = [...document.querySelectorAll("canvas")].at(
+        isLate ? -1 : 0,
+      );
       const ctx = canvas?.getContext("2d", { willReadFrequently: true });
       const control = element.closest(selector);
       const size = Object.getOwnPropertyDescriptor(
@@ -203,7 +212,13 @@ export async function recordReaction(
         });
       };
       const record = async () => {
-        while (start === 0) await new Promise(requestAnimationFrame);
+        // After a panel the drawing starts later than the click, and the code that draws asks for its first frame only then.
+        const isWaiting = () =>
+          start === 0 ||
+          (isLate &&
+            canvas.width === 0 &&
+            performance.now() - start < goneByMs);
+        while (isWaiting()) await new Promise(requestAnimationFrame);
         // The code that draws asked for its first frame in the click. Asked for after it, ours comes after it in every frame, and
         // sees the control where it was erased.
         await new Promise((resolve) => {
@@ -224,7 +239,12 @@ export async function recordReaction(
       };
       return { recording: record() };
     },
-    { goneByMs: GONE_BY_MS, selector: controlSelector, ring: ringPx },
+    {
+      goneByMs: GONE_BY_MS,
+      selector: controlSelector,
+      ring: ringPx,
+      isLate: isAfterPanel,
+    },
   );
   if (act) await act();
   else

@@ -13,6 +13,7 @@ import {
 } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 import {
+  createSubtask,
   isSubtaskDone,
   NO_DETAILS,
   REMINDER_TIMES,
@@ -163,4 +164,16 @@ describe("the reminders", () => {
     ]);
     expect(readReminders(toggleTask(TASKS, "bills"))).toEqual([]);
   });
+});
+
+it("spec 015, AC-12: a new subtask is empty, open, and never has the id of another", () => {
+  const first = createSubtask();
+  const second = createSubtask();
+
+  expect(first).toMatchObject({ text: "", isDone: false });
+  expect(second.id).not.toBe(first.id);
+  const sampleIds = TASKS.flatMap(({ subtasks }) => subtasks).map(
+    ({ id }) => id,
+  );
+  expect(sampleIds).not.toContain(first.id);
 });

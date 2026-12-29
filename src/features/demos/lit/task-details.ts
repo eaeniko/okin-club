@@ -22,6 +22,18 @@ export const NO_DETAILS: TaskDetails = {
   subtasks: [],
 };
 
+let createdSubtasks = 0;
+
+// Counted for as long as the page is open: the id of a subtask that was taken away never comes back in another.
+export function createSubtask(): Subtask {
+  createdSubtasks += 1;
+  return {
+    id: `subtask-${String(createdSubtasks)}`,
+    text: "",
+    isDone: false,
+  };
+}
+
 const LINE_BREAKS = /[\n\r\u2028\u2029]+/g;
 
 // The name of a task and of a subtask is one line.

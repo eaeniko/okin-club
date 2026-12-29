@@ -2,20 +2,18 @@ import { useReaction } from "@/components/ui/reaction-layer";
 import type { Reaction } from "@/lib/effects/reaction-kinds";
 import type { Locale } from "@/lib/locales";
 import { ACHIEVEMENTS_TEXTS } from "./achievements-texts";
-import {
-  findNewAchievements,
-  type Achievement,
-  type LitState,
-} from "./lit-progress";
+import { findNewAchievements, type LitState } from "./lit-progress";
 import type { Act } from "./lit-tab-props";
 
 // In one place for every action: what it earned is the big news, after what it did.
-function nameAchievements(
+export function nameAchievements(
   locale: Locale,
   reaction: Reaction,
-  earned: readonly Achievement[],
+  before: LitState,
+  after: LitState,
 ): Reaction {
   const { names, result } = ACHIEVEMENTS_TEXTS[locale];
+  const earned = findNewAchievements(before, after);
   // The last of the list is the biggest: a new level.
   const biggest = earned.at(-1);
   if (biggest === undefined) return reaction;
@@ -39,9 +37,6 @@ export function useLitAct({ locale, state, onState }: LitActOptions): Act {
   const react = useReaction();
   return (target, next, reaction) => {
     onState(next);
-    react(
-      target,
-      nameAchievements(locale, reaction, findNewAchievements(state, next)),
-    );
+    react(target, nameAchievements(locale, reaction, state, next));
   };
 }
