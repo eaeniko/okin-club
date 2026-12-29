@@ -5,7 +5,7 @@ import { ProgressBar } from "../progress-bar";
 import { RollingNumber } from "../rolling-number";
 import { ATTRIBUTE_COLORS, AttributeTag } from "./attribute-tag";
 import { ATTRIBUTES } from "./guess-attribute";
-import { HeroWeek } from "./hero-week";
+import { ProfileWeek } from "./profile-week";
 import { EnergyBolt, RestMoon, StreakFlame } from "./lit-icons";
 import { readStreak, takeRest } from "./lit-mode";
 import { ENERGY_MAX, readEnergy, readToday } from "./lit-progress";
@@ -187,7 +187,7 @@ export function ProfileSummary(props: LitTabProps) {
     <>
       <LevelCard locale={locale} state={state} />
       <Stats locale={locale} state={state} />
-      <HeroWeek locale={locale} state={state} />
+      <ProfileWeek locale={locale} state={state} />
       <RestDay {...props} />
       <Attributes locale={locale} state={state} />
     </>

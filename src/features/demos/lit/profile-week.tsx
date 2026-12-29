@@ -37,7 +37,7 @@ function DayMark({ state, freeText }: DayMarkProps) {
   );
 }
 
-export function HeroWeek({ locale, state: litState }: LitStateProps) {
+export function ProfileWeek({ locale, state: litState }: LitStateProps) {
   const texts = PROFILE_TEXTS[locale];
 
   return (
