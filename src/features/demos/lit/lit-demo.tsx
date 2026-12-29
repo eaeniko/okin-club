@@ -19,6 +19,10 @@ import { useOpenPanel } from "./use-open-panel";
 import { useRowReaction } from "./use-row-reaction";
 import { useTaskSaving } from "./use-task-saving";
 
+// What the stage needs around the demo, in the same download (demo-registry.ts).
+export { ReactionLayer } from "@/components/ui/reaction-layer";
+export { DemoLanding } from "../demo-landing";
+
 const TAB_ICONS = {
   today: TODAY_ICON,
   notes: NOTES_ICON,

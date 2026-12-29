@@ -5,7 +5,11 @@ import { createPortal } from "react-dom";
 import { EffectsButton } from "@/components/ui/effects-button";
 import type { AppId } from "@/lib/app-ids";
 import type { Locale } from "@/lib/locales";
-import { DEMO_LOADERS, type EffectsTexts } from "./demo-registry";
+import {
+  DEMO_LOADERS,
+  type DemoModule,
+  type EffectsTexts,
+} from "./demo-registry";
 import type { DemoView } from "./demo-view";
 import { useSettledText } from "./use-settled-text";
 
@@ -16,24 +20,11 @@ const EFFECTS_BUTTON_TOP_PX = 12;
 // A fast download shows no text, which would only flash.
 const LOADING_TEXT_DELAY_MS = 300;
 
-// The effects come with the demo, so the page itself does not carry them.
-async function loadDemo(app: AppId) {
-  const [{ default: Demo }, { ReactionLayer }, { DemoLanding }] =
-    await Promise.all([
-      DEMO_LOADERS[app](),
-      import("@/components/ui/reaction-layer"),
-      import("./demo-landing"),
-    ]);
-  return { Demo, ReactionLayer, DemoLanding };
-}
-
 export type DemoContentTexts = Readonly<{
   loading: string;
   failed: string;
   tryAgain: string;
 }>;
-
-type LoadedDemo = Awaited<ReturnType<typeof loadDemo>>;
 
 type DemoContentProps = Readonly<{
   app: AppId;
@@ -49,7 +40,7 @@ type DemoContentProps = Readonly<{
 function useDemoDownload(app: AppId) {
   const [attempt, setAttempt] = useState(0);
   const [hasFailed, setHasFailed] = useState(false);
-  const [loaded, setLoaded] = useState<LoadedDemo | null>(null);
+  const [loaded, setLoaded] = useState<DemoModule | null>(null);
 
   useEffect(() => {
     let isWaiting = true;
@@ -61,7 +52,7 @@ function useDemoDownload(app: AppId) {
       isWaiting = false;
       clearTimeout(limit);
     }
-    loadDemo(app)
+    DEMO_LOADERS[app]()
       .then((demo) => {
         if (isWaiting) setLoaded(demo);
       })
@@ -139,7 +130,7 @@ export function DemoContent({
   const parts = loaded && (
     <>
       <loaded.DemoLanding />
-      <loaded.Demo locale={locale} effectsTexts={effectsTexts} />
+      <loaded.default locale={locale} effectsTexts={effectsTexts} />
     </>
   );
   const demo = loaded && (

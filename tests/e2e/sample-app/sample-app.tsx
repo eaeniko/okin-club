@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { EffectsControl } from "../../../src/components/ui/effects-control";
-import { useReaction } from "../../../src/components/ui/reaction-layer";
+import {
+  ReactionLayer,
+  useReaction,
+} from "../../../src/components/ui/reaction-layer";
 import { CreateMenu } from "../../../src/features/demos/create-menu";
+import { DemoLanding } from "../../../src/features/demos/demo-landing";
 import { DemoPanel } from "../../../src/features/demos/demo-panel";
 import {
   DEMO_LOADERS,
@@ -195,7 +199,8 @@ function SamplePage() {
   );
 }
 
-DEMO_LOADERS.lit = () => Promise.resolve({ default: SampleApp });
+DEMO_LOADERS.lit = () =>
+  Promise.resolve({ default: SampleApp, ReactionLayer, DemoLanding });
 
 const root = document.getElementById("root");
 if (root) createRoot(root).render(<SamplePage />);

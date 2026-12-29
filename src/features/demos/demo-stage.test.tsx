@@ -1,10 +1,13 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ReactionLayer } from "@/components/ui/reaction-layer";
 import type { AppId } from "@/lib/app-ids";
+import { DemoLanding } from "./demo-landing";
 import {
   APPS_WITH_FRAME,
   DEMO_LOADERS,
+  type DemoModule,
   type DemoRootProps,
 } from "./demo-registry";
 import { DemoStage } from "./demo-stage";
@@ -42,11 +45,16 @@ const LIT_CONTENT = "The LIT demo";
 const SHORT_WAIT_MS = 1000;
 const DOWNLOAD_LIMIT_MS = 15_000;
 
-type DemoModule = Awaited<ReturnType<(typeof DEMO_LOADERS)["lit"]>>;
-
 function LitDemo() {
   return <p>{LIT_CONTENT}</p>;
 }
+
+// The effects come with each demo.
+const asModule = (demo: DemoModule["default"]): DemoModule => ({
+  default: demo,
+  ReactionLayer,
+  DemoLanding,
+});
 
 function renderStage() {
   render(
@@ -84,7 +92,7 @@ beforeEach(() => {
 
 describe("DemoStage", () => {
   it("AC-7, AC-9: the dialog has the app's name, the notice and Close", async () => {
-    vi.spyOn(DEMO_LOADERS, "lit").mockResolvedValue({ default: LitDemo });
+    vi.spyOn(DEMO_LOADERS, "lit").mockResolvedValue(asModule(LitDemo));
     renderStage();
     expect(screen.queryByRole("dialog")).toBeNull();
 
@@ -122,7 +130,7 @@ describe("DemoStage", () => {
   it("AC-13: a failed download says so, and Try again downloads it again", async () => {
     vi.spyOn(DEMO_LOADERS, "lit")
       .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValue({ default: LitDemo });
+      .mockResolvedValue(asModule(LitDemo));
     renderStage();
     changeAddress("#try-lit");
 
@@ -177,7 +185,7 @@ describe("DemoStage", () => {
       expect(screen.getByRole("status").textContent).toBe(TEXTS.loading);
 
       await act(async () => {
-        download.resolve({ default: LitDemo });
+        download.resolve(asModule(LitDemo));
         await vi.advanceTimersByTimeAsync(0);
       });
       expect(screen.getByText(LIT_CONTENT)).toBeDefined();
@@ -194,7 +202,7 @@ describe("DemoStage", () => {
     changeAddress("");
 
     await act(async () => {
-      download.resolve({ default: LitDemo });
+      download.resolve(asModule(LitDemo));
       await download.promise;
     });
 
@@ -222,7 +230,7 @@ describe("DemoStage", () => {
 
     async function openWithPanel(app: AppId) {
       mounts = 0;
-      vi.spyOn(DEMO_LOADERS, app).mockResolvedValue({ default: DemoWithPanel });
+      vi.spyOn(DEMO_LOADERS, app).mockResolvedValue(asModule(DemoWithPanel));
       renderStage();
       changeAddress(`#try-${app}`);
       return screen.findByRole<HTMLInputElement>("textbox", { name: FIELD });
