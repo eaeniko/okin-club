@@ -117,7 +117,7 @@
 
 ### Task 4: the strip of the site and the frame (AC-1, AC-3, AC-23a)
 - **Files:** `demo-strip.tsx`, `demo-view.ts`, `demo-stage.tsx`, `demo-content.tsx`, `demo-landing.tsx`, `demo-registry.ts`, `src/app/demo-frame.css`, the dictionaries + tests; `tests/e2e/demo-frame.spec.ts`
-- **Gives:** `APPS_WITH_FRAME: readonly AppId[] = ["lit"]` in `demo-registry.ts`: only these get the strip. `DemoProps` gains `effectsTexts: EffectsTexts`. The box
+- **Gives:** `APPS_WITH_FRAME: readonly AppId[] = ["lit"]` in `demo-registry.ts`: only these get the strip. What the stage gives a demo is `DemoRootProps`, which is `DemoProps` with `effectsTexts: EffectsTexts` (changed in task 4: about 25 parts of the demos use `DemoProps` only for the language). The box
   `.demo-app` (`data-view`, a container named `app`) around the demo, with the four variables of decision 1
 - [ ] e2e: the strip has only the notice and Close at 390 px, and the long notice with the switch from 1024 px; the exact texts of AC-1. In Portuguese: "Prévia: a versão final deve mudar" and
   "Isto é uma prévia. A versão final pode mudar, e provavelmente vai."
