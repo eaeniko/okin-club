@@ -51,6 +51,8 @@ const findCreate = (dialog: Locator) => dialog.locator("[aria-haspopup=menu]");
 const findBar = (dialog: Locator) => dialog.locator(".app-menu");
 const findName = (dialog: Locator) =>
   dialog.locator("[data-landing-mark]:visible");
+const findBell = (dialog: Locator) =>
+  dialog.getByRole("button", { name: /^(?:Reminders|Lembretes), / });
 const findLevel = (dialog: Locator) =>
   dialog.getByRole("button", { name: /^(?:Level|Nível) / });
 const findStreak = (dialog: Locator) =>
@@ -92,16 +94,19 @@ for (const { address, list, last, bill } of PAGES) {
   );
 
   for (const width of [195, 320, 351, 352, 390])
-    test(`spec 015, AC-1: on ${address} at ${String(width)} px the header has the name and the level, and the streak only from 22rem`, async ({
+    test(`spec 015, AC-1: on ${address} at ${String(width)} px the header has the name, the bell and the level, and the streak only from 22rem`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 640 });
       const dialog = await openLit(page, address);
 
       const name = await readBox(findName(dialog));
+      const bell = await readBox(findBell(dialog));
       const level = await readBox(findLevel(dialog));
       expect(name.x).toBeGreaterThanOrEqual(0);
-      expect(name.right).toBeLessThanOrEqual(level.x);
+      expect(name.right).toBeLessThanOrEqual(bell.x);
+      expect(bell.right).toBeLessThanOrEqual(level.x);
+      expect(Math.min(bell.width, bell.height)).toBeGreaterThanOrEqual(44);
       expect(level.right).toBeLessThanOrEqual(width);
       expect(Math.min(level.width, level.height)).toBeGreaterThanOrEqual(44);
       await expect(findStreak(dialog)).toBeVisible({ visible: width >= 352 });

@@ -72,6 +72,8 @@ const LANGUAGES = [
       "No notes in this folder",
       "A note keeps an idea that is not a task yet.",
       "Up to 12 folders.",
+      "No reminders for today",
+      "The demo sends no notice",
     ],
     noAi: "with no AI on this page",
     ai: /\bAI\b/g,
@@ -102,6 +104,8 @@ const LANGUAGES = [
       "Nenhuma anotação nesta pasta",
       "Uma anotação guarda uma ideia que ainda não é tarefa.",
       "Até 12 pastas.",
+      "Nenhum lembrete para hoje",
+      "A demonstração não envia avisos",
     ],
     noAi: "sem IA nesta página",
     ai: /\bIA\b/g,
@@ -195,6 +199,12 @@ function lookAtProfile(look: () => void, presses: readonly string[]) {
   closePanel();
 }
 
+function lookAtBell(look: () => void) {
+  press(/^(Reminders|Lembretes), /);
+  look();
+  closePanel();
+}
+
 // The panels of a note and of a folder with their errors, the folders full, and every note archived.
 function lookAtNotes(look: () => void) {
   press(/^(Create|Criar)$/);
@@ -251,11 +261,12 @@ function collectWords({ locale, bad, press: presses, search }: Language) {
   const words = [readTexts(container)];
   const look = () => words.push(readTexts(container));
   const tabs = screen.getAllByRole("tab");
+  lookAtBell(look);
   // Twice: the second time in the other mode.
   for (const tab of [...tabs, ...tabs]) {
     fireEvent.click(tab);
     look();
-    // The same from every screen: once in each mode is enough.
+    // The profile and the panel of a new task are the same from every screen: once in each mode is enough.
     if (tab === tabs[0]) lookAtProfile(look, [bad, ...presses]);
     // Only the assistant has one of these on its screen.
     pressAll(look, presses);
@@ -263,7 +274,7 @@ function collectWords({ locale, bad, press: presses, search }: Language) {
     look();
     fireEvent.click(screen.getByRole("menuitem", { name: /task|tarefa/ }));
     look();
-    lookAtTaskPanel(look);
+    if (tab === tabs[0]) lookAtTaskPanel(look);
     fireEvent(screen.getByRole("dialog"), new Event("close"));
     for (const box of screen.queryAllByRole("checkbox")) fireEvent.click(box);
     const [words] = screen.queryAllByRole("button", {
@@ -287,6 +298,8 @@ function collectWords({ locale, bad, press: presses, search }: Language) {
       });
       look();
     }
+    // The tasks changed: with none left to remind of, or with one again.
+    lookAtBell(look);
   }
   const messages = react.mock.calls.map(([, { gain, message }]) =>
     [gain, message].join(" "),
@@ -336,7 +349,7 @@ describe.each(LANGUAGES)("the words of LIT in $locale", (language) => {
     // All five were pressed: the words after them were read too.
     expect(react.mock.calls.length).toBeGreaterThan(language.press.length);
 
-    for (const text of words) {
+    for (const text of new Set(words)) {
       expect(findForbidden(text)).toEqual([]);
       expect(text.replaceAll(language.noAi, "")).not.toMatch(language.ai);
     }

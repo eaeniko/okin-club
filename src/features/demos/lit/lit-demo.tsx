@@ -27,7 +27,7 @@ type LitFrameProps = LitStateProps &
   Readonly<{
     tab: LitTab;
     onTab: (tab: LitTab) => void;
-    onProfile: () => void;
+    onPanel: (panel: LitPanel) => void;
     children: ReactNode;
   }>;
 
@@ -37,13 +37,22 @@ function LitFrame({
   state,
   tab,
   onTab,
-  onProfile,
+  onPanel,
   children,
 }: LitFrameProps) {
   const { tabsLabel, tabs } = LIT_TEXTS[locale];
   return (
     <>
-      <LitHeader locale={locale} state={state} onProfile={onProfile} />
+      <LitHeader
+        locale={locale}
+        state={state}
+        onBell={() => {
+          onPanel("bell");
+        }}
+        onProfile={() => {
+          onPanel("profile");
+        }}
+      />
       <DemoTabs
         look="app"
         label={tabsLabel}
@@ -114,9 +123,7 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
         state={state}
         tab={tab}
         onTab={openTab}
-        onProfile={() => {
-          changePanel("profile");
-        }}
+        onPanel={changePanel}
       >
         <LitScreen
           {...options}

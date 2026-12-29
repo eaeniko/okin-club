@@ -144,6 +144,7 @@ const TASK_OPTIONS = [
 ];
 
 const PROFILE = /^(?:Your profile|Seu perfil)$/;
+const BELL = /^(?:Reminders|Lembretes)/;
 const ACHIEVEMENTS = /^(?:Achievements|Conquistas)/;
 const PROFILE_ROWS = [
   /^(?:Free days|Dias livres)/,
@@ -538,7 +539,7 @@ test.describe("with a demo open", () => {
           await checkAxe(page);
         }
 
-        await openProfile(dialog);
+        const profile = await openProfile(dialog);
         await look();
         for (const name of PROFILE_ROWS) {
           await dialog.getByRole("button", { name }).click();
@@ -552,6 +553,11 @@ test.describe("with a demo open", () => {
             .getByRole("button", { name: /^(?:Back|Voltar)$/ })
             .click();
         }
+        await profile.press("Escape");
+        await dialog.getByRole("button", { name: BELL }).click();
+        await look();
+        await dialog.getByRole("dialog", { name: BELL }).press("Escape");
+        await openProfile(dialog);
         await dialog.getByRole("button", { name: ACHIEVEMENTS }).click();
         await expect(
           dialog.getByRole("heading", { name: ACHIEVEMENTS }),

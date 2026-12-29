@@ -101,6 +101,12 @@ export const REMINDER_ICON = (
   </LineIcon>
 );
 
+export const BELL_ICON = (
+  <LineIcon>
+    <path d="M5 17h14l-2-3V10a5 5 0 0 0-10 0v4zM10 20.5h4" />
+  </LineIcon>
+);
+
 export const REPEAT_ICON = (
   <LineIcon>
     <path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4" />

@@ -1,4 +1,5 @@
 import type { EffectsTexts } from "../demo-registry";
+import { BellPanel } from "./bell-panel";
 import { FolderPanel } from "./folder-panel";
 import { NotePanel } from "./note-panel";
 import { ProfilePanel } from "./profile-panel";
@@ -8,7 +9,7 @@ import type { useNoteSaving } from "./use-note-saving";
 import type { useTaskSaving } from "./use-task-saving";
 
 export type LitPanel =
-  "profile" | "profileFromAchievements" | "task" | "note" | "folder";
+  "bell" | "profile" | "profileFromAchievements" | "task" | "note" | "folder";
 
 type LitPanelsProps = LitActOptions &
   Readonly<{
@@ -34,6 +35,14 @@ export function LitPanels({
   const { task } = tasks;
   const { note, folder } = notes;
   switch (panel) {
+    case "bell":
+      return (
+        <BellPanel
+          locale={locale}
+          tasks={options.state.tasks}
+          onClose={onClose}
+        />
+      );
     case "profile":
     case "profileFromAchievements":
       return (
