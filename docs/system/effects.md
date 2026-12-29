@@ -1,6 +1,6 @@
 # Effects (the Okis and the reactions)
-Last updated: 2026-12-25 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo,
-specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement, specs/014-demo-bar
+Last updated: 2026-12-29 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo,
+specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement, specs/014-demo-bar, specs/015-lit-layout
 
 ## The three modes
 | | Anime | Simple | Paused |
@@ -12,6 +12,7 @@ specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement,
 | Sections of the landing | arrive with the scroll | in place | in place |
 | The things on the window of an app | fall into place with the scroll, with a squash | in place | in place |
 | The bad day of "At your own pace" | the umbrella opens, the bolt falls, the life goes down | changes at once | changes at once |
+| The Oki at the foot of the menu of LIT, on a computer | blinks, breathes, one short jump when a task is done | blinks | still |
 | Demo opening | falls, lands with a word and dust | just there | just there |
 | Buttons, cards, bars | squash, lift, overshoot | still | still |
 | A new label of a button (Skills, Tracker, Creators, LIT) | slides in, 220 ms | changes at once | changes at once |
@@ -21,7 +22,7 @@ specs/009-landing-flow, specs/010-landing-opening, specs/011-landing-refinement,
   browser says so), Anime otherwise. The person's choice wins, lasts until the page is reloaded and is not stored.
 - The control is a small button at the bottom left corner that opens a panel (the browser's `popover`, no script needed);
   inside a demo the same button (`effects-button.tsx`) is the first line of the content, and its panel opens under it by CSS and closes with the scroll (`position-area`; a browser
-  without it shows the panel near the top, at the right). Its radio buttons are the one source of the mode; the CSS reads them, so Paused works with JavaScript off.
+  without it shows the panel near the top, at the right). In LIT there is no button: the same three choices are a page of the profile. Its radio buttons are the one source of the mode; the CSS reads them, so Paused works with JavaScript off.
 
 - **Motion by the scroll** (`src/app/scroll-motion.css`): CSS only, with `animation-timeline: view()`, so it weighs nothing in
   JavaScript, works with it off and answers to a finger the same way. The scroll is the clock: it stops when the finger stops.
@@ -69,7 +70,9 @@ to a screen reader. If the browser is so busy that the demo is already on the gr
   Each one is copied once to a small canvas when it arrives: drawing the SVG again nine times took 8 ms more per drawing, with the CPU 6 times slower.
 - The canvas has no size, and so no memory, while nothing reacts. With three reactions in the same second, the next one shows only its
   gain (WCAG 2.3.1), as Simple and Paused always do (`still-gain.tsx`).
-- In LIT, an action that earns an achievement reacts with `unlock` and the name of the achievement, whatever its own kind (`lit-demo.tsx`).
+- **Panels.** A panel covers the layer of the demo, so it has one of its own. An action that closes its panel (Add, Save, Keep) reacts on the row it changed, once
+  the panel is gone (`use-row-reaction.ts`).
+- In LIT, an action that earns an achievement reacts with `unlock` and the name of the achievement, whatever its own kind (`use-lit-act.ts`).
 - A `role="status"` region says the result in every mode.
 
 ## Tests
