@@ -27,10 +27,11 @@ state, a still showcase and a demo that opens over the whole screen.
 - **LIT** has a header (level, energy, streak, rests, mode) over four tabs (`DemoTabs`); the showcase draws the same header.
   - **Today:** the tasks, each with a button that opens the four attributes; the quest of the week; the assistant, marked "Planned",
     a ready example with no AI.
-  - **Hero:** the Oki's line, the week, the energy, the attributes, and the rest of today. The demo never reads the clock: today is Sunday.
+  - **Hero:** the Oki's line, the week, the energy, the attributes, and the rest of today. The demo never reads the clock: today is Friday.
   - **Achievements:** five, counted from the state, so undoing the action takes one back.
   - **Mode:** Relaxed and Challenge. Down applies at once; up is only marked for the next season.
-  - **A day counts for the streak** when every task is finished, or with a rest. Only the rest is spent. The rules are in
+  - **A day counts for the streak** when every task is finished, or with a rest. Only the rest is spent. On a **free day** (up to two,
+    Saturday and Sunday at the start, only in Challenge) one task is enough, and none keeps the streak as it was. The rules are in
     `lit-mode.ts`, `lit-progress.ts` and `lit-state.ts`.
 - The LIT guess is a list of word beginnings (`src/features/demos/lit/`), not AI, and is never called AI.
 

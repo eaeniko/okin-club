@@ -120,7 +120,7 @@ export function HeroTab({ locale, state, onAct }: LitTabProps) {
         <EnergyCard locale={locale} tasks={tasks} />
       </div>
       <div className="flex min-w-0 flex-col gap-8">
-        <HeroWeek locale={locale} todayState={today} />
+        <HeroWeek locale={locale} state={state} />
         <Attributes locale={locale} tasks={tasks} />
       </div>
     </div>

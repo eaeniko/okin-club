@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { chooseMode, START_PACE, takeRest } from "./lit-mode";
+import {
+  chooseMode,
+  readStreak,
+  START_PACE,
+  takeRest,
+  type Pace,
+  type WeekDay,
+} from "./lit-mode";
 import {
   findNewAchievements,
   readAchievements,
   readEnergy,
   readQuestPages,
   readToday,
+  readWeek,
+  type LitState,
 } from "./lit-progress";
 import {
   addAssistantTasks,
@@ -143,6 +152,90 @@ describe("today", () => {
     expect(readEnergy(moved)).toBe(1);
     expect(readQuestPages(moved)).toBe(50);
     expect(readScore(moved)).toEqual(readScore(toggleTask(TASKS, "read")));
+  });
+});
+
+describe("free days", () => {
+  const noneDone = TASKS.map((task) => ({ ...task, isDone: false }));
+  const oneDone = toggleTask(noneDone, "run");
+  const later = write("Later", { when: "tomorrow" });
+  const allLater = TASKS.reduce(
+    (tasks, { id }) => editTask(tasks, id, later),
+    TASKS,
+  );
+  const fridayFree: Pace = { ...START_PACE, freeDays: ["friday"] };
+
+  function readDays(state: LitState) {
+    return readStreak(readToday(state));
+  }
+
+  function readStates(pace: Pace, tasks = noneDone) {
+    return readWeek({ tasks, pace }).map(({ state }) => state);
+  }
+
+  it.each([
+    { today: "none of four done", tasks: noneDone },
+    { today: "every task moved to tomorrow", tasks: allLater },
+  ])(
+    "spec 015, AC-5a: a free Friday with $today keeps the streak at 6 and the rest",
+    ({ tasks }) => {
+      const state = { tasks, pace: fridayFree };
+
+      expect(readToday(state)).toBe("free");
+      expect(readDays(state)).toEqual({ days: 6, restsKept: 1 });
+      expect(readAchievements(state).sevenDays).toBe(false);
+    },
+  );
+
+  it("spec 015, AC-5a: a free Friday with one of four done adds a day, as a day not free does not", () => {
+    const free = { tasks: oneDone, pace: fridayFree };
+    const usual = { tasks: oneDone, pace: START_PACE };
+
+    expect(readDays(free)).toEqual({ days: 7, restsKept: 1 });
+    expect(readDays(usual)).toEqual({ days: 6, restsKept: 1 });
+  });
+
+  it("spec 015, AC-5a: the week goes from Monday to Sunday, with Friday open and the weekend free", () => {
+    expect(readWeek(START)).toEqual([
+      { day: "monday", state: "done" },
+      { day: "tuesday", state: "done" },
+      { day: "wednesday", state: "rest" },
+      { day: "thursday", state: "done" },
+      { day: "friday", state: "open" },
+      { day: "saturday", state: "free" },
+      { day: "sunday", state: "free" },
+    ]);
+  });
+
+  it.each<{ freeDays: readonly WeekDay[]; ending: readonly string[] }>([
+    { freeDays: [], ending: ["open", "ahead", "ahead"] },
+    { freeDays: ["friday"], ending: ["free", "ahead", "ahead"] },
+    { freeDays: ["sunday"], ending: ["open", "ahead", "free"] },
+    { freeDays: ["wednesday"], ending: ["open", "ahead", "ahead"] },
+  ])(
+    "spec 015, AC-5a: with $freeDays free, the days gone stay and the others end as $ending",
+    ({ freeDays, ending }) => {
+      expect(readStates({ ...START_PACE, freeDays })).toEqual([
+        "done",
+        "done",
+        "rest",
+        "done",
+        ...ending,
+      ]);
+    },
+  );
+
+  it("spec 015, AC-5a: in Relaxed the free days change neither the streak nor the week", () => {
+    const relaxed = chooseMode(fridayFree, "relaxed");
+    const noneFree: Pace = { ...relaxed, freeDays: [] };
+    const weekend = chooseMode(START_PACE, "relaxed");
+
+    for (const tasks of [noneDone, oneDone]) {
+      expect(readDays({ tasks, pace: relaxed }).days).toBe(6);
+      expect(readStates(relaxed, tasks)).toEqual(readStates(noneFree, tasks));
+      expect(readStates(weekend, tasks)).toEqual(readStates(noneFree, tasks));
+    }
+    expect(readStates(weekend).slice(4)).toEqual(["open", "ahead", "ahead"]);
   });
 });
 

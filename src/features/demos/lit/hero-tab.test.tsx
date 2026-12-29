@@ -90,15 +90,47 @@ describe("HeroTab", () => {
       "Tuesday: done",
       "Wednesday: rest day",
       "Thursday: done",
-      "Friday: done",
-      "Saturday: done",
-      "Sunday, today: open",
+      "Friday, today: open",
+      "Saturday: free",
+      "Sunday: free",
     ]);
     expect(
       screen.getByText(
         "On Wednesday you used a rest day and the streak went on.",
       ),
     ).toBeDefined();
+  });
+
+  it.each([
+    { locale: "en", title: "Your week", free: "free", said: "Saturday: free" },
+    { locale: "pt", title: "Sua semana", free: "livre", said: "Sábado: livre" },
+  ] as const)(
+    "spec 015, AC-5a: $free is written inside the mark of the day, and said once",
+    ({ locale, title, free, said }) => {
+      render(
+        <HeroTab
+          locale={locale}
+          state={{ tasks, pace: START_PACE }}
+          onAct={onAct}
+        />,
+      );
+      const week = within(screen.getByRole("list", { name: title }));
+
+      const marks = week.getAllByText(free);
+      expect(marks).toHaveLength(2);
+      for (const mark of marks)
+        expect(mark.closest("[aria-hidden=true]")).not.toBeNull();
+      expect(week.getByText(said)).toBeDefined();
+    },
+  );
+
+  it("spec 015, AC-5a: in Relaxed the weekend is only ahead", () => {
+    renderHero({ pace: chooseMode(START_PACE, "relaxed") });
+
+    expect(readWeek().slice(-2)).toEqual([
+      "Saturday: still to come",
+      "Sunday: still to come",
+    ]);
   });
 
   it("AC-9: the week is the same on any date", () => {
@@ -134,7 +166,7 @@ describe("HeroTab", () => {
     rerender(
       <HeroTab locale="en" state={{ tasks, pace: RESTED }} onAct={onAct} />,
     );
-    expect(readWeek().at(-1)).toBe("Sunday, today: rest day");
+    expect(readWeek()).toContain("Friday, today: rest day");
     const used = screen.getByRole("button", {
       name: "Rest day used: 7 days in a row",
     });
@@ -146,7 +178,7 @@ describe("HeroTab", () => {
   it("AC-10: with every task finished today counts, and there is no rest to use", () => {
     renderHero({ tasks: noneLeft });
 
-    expect(readWeek().at(-1)).toBe("Sunday, today: done");
+    expect(readWeek()).toContain("Friday, today: done");
     expect(
       screen.getByText(
         "Today counts for your streak, and your rest day is still kept.",

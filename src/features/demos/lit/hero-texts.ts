@@ -1,6 +1,5 @@
 import type { Locale } from "@/lib/locales";
-import type { WeekDay } from "./hero-week";
-import type { DayState } from "./lit-mode";
+import type { DayState, WeekDay } from "./lit-mode";
 
 type HeroTexts = {
   // What the Oki says, by the tasks left today.
@@ -43,7 +42,13 @@ export const HERO_TEXTS: Record<Locale, HeroTexts> = {
       sunday: { short: "Sun", full: "Sunday" },
     },
     today: "today",
-    states: { done: "done", rest: "rest day", open: "open" },
+    states: {
+      done: "done",
+      rest: "rest day",
+      open: "open",
+      free: "free",
+      ahead: "still to come",
+    },
     pastRest: "On Wednesday you used a rest day and the streak went on.",
     useRest: "Today didn't work out: use a rest day",
     restUsed: (days) => `Rest day used: ${String(days)} days in a row`,
@@ -71,7 +76,13 @@ export const HERO_TEXTS: Record<Locale, HeroTexts> = {
       sunday: { short: "dom", full: "Domingo" },
     },
     today: "hoje",
-    states: { done: "feito", rest: "folga", open: "em aberto" },
+    states: {
+      done: "feito",
+      rest: "folga",
+      open: "em aberto",
+      free: "livre",
+      ahead: "ainda vai chegar",
+    },
     pastRest: "Na quarta você usou uma folga e a sequência seguiu.",
     useRest: "Hoje não deu: usar folga",
     restUsed: (days) => `Folga usada: ${String(days)} dias seguidos`,

@@ -1,4 +1,11 @@
-import { readStreak, type DayState, type Pace } from "./lit-mode";
+import {
+  isFreeDay,
+  readStreak,
+  TODAY,
+  type DayState,
+  type Pace,
+  type WeekDay,
+} from "./lit-mode";
 import {
   readScore,
   readTodayTasks,
@@ -26,6 +33,14 @@ export const ACHIEVEMENTS = [
 ] as const;
 export type Achievement = (typeof ACHIEVEMENTS)[number];
 
+const PAST_DAYS = [
+  { day: "monday", state: "done" },
+  { day: "tuesday", state: "done" },
+  { day: "wednesday", state: "rest" },
+  { day: "thursday", state: "done" },
+] as const;
+const DAYS_AHEAD = ["saturday", "sunday"] as const;
+
 export type LitState = Readonly<{ tasks: readonly LitTask[]; pace: Pace }>;
 
 export function readQuestPages(tasks: readonly LitTask[]) {
@@ -38,13 +53,32 @@ export function readEnergy(tasks: readonly LitTask[]) {
 }
 
 // Counted, like everything else: a task undone, or a new one, opens the day again.
-// A day with no task of its own is open too, or moving them all to tomorrow would earn it.
+// A day with no task of its own is not done, or moving them all to tomorrow would earn it.
+// On a free day one task is enough, and none is no loss.
 export function readToday({ tasks, pace }: LitState): DayState {
   if (pace.isRestToday) return "rest";
   const todayTasks = readTodayTasks(tasks);
+  if (isFreeDay(pace, TODAY))
+    return todayTasks.some(({ isDone }) => isDone) ? "done" : "free";
   const isFinished =
     todayTasks.length > 0 && todayTasks.every(({ isDone }) => isDone);
   return isFinished ? "done" : "open";
+}
+
+// The days gone keep what happened, whatever days are free now.
+export function readWeek(
+  state: LitState,
+): readonly Readonly<{ day: WeekDay; state: DayState }>[] {
+  return [
+    ...PAST_DAYS,
+    { day: TODAY, state: readToday(state) },
+    ...DAYS_AHEAD.map((day) => ({
+      day,
+      state: isFreeDay(state.pace, day)
+        ? ("free" as const)
+        : ("ahead" as const),
+    })),
+  ];
 }
 
 export function readAchievements(
