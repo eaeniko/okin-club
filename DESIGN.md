@@ -23,12 +23,15 @@ colors:
   drawing-line: "#A39BC8"      # the lines of a text in a drawing; the gray of what is taken back
   drawing-ink: "#14121F"       # what is dark in a drawing: a hole, a lens, a question mark
   # product: the color of the app around it, read from data-app. Outside an app: foreground.
-  product-skills: "#FF9A3D"
-  product-lit: "#3D8BFF"
-  product-tracker: "#1FC28A"
-  product-forum: "#7C5CFF"
-  product-creators: "#FF4FA3"
-  on-product: "#0A0910"        # text on any product color: always the dark ink
+  product-skills: "#EA8700"    # the energy to learn
+  product-lit: "#3DD694"       # calm and growth, one day at a time
+  product-tracker: "#3489DD"   # calm and memory: what you lived
+  product-forum: "#FFE815"     # joy: the talk
+  product-creators: "#EC22A1"  # love and joy: the audience
+  # product-button: the product color behind a text. The same as product, but a darker tone in the two apps with white text.
+  product-button-tracker: "#1F6FBF"
+  product-button-creators: "#CF1689"
+  on-product: "#0A0910"        # text on product-button; foreground in Tracker and Creators
   # product-text: 60% product, 40% foreground. The product color as text on a dark background.
   # drawing-light, drawing-deep: the light and the dark tone of the product color inside a drawing ("Colors").
   # primary: to decide with the landing (its main action)
@@ -36,16 +39,16 @@ colors:
 typography:
   caption:
     fontSize: 0.75rem   # the kit's floor: 12px, captions only
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
   ui:
     fontSize: 0.875rem  # 14px: the effects control
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
   body:
     fontSize: 1rem      # 16px: app names, buttons, language link
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
   lead:
     fontSize: 1.125rem  # 18px: the sentence under the title
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
   heading-1:
     fontSize: clamp(1.6875rem, 3.5vw, 2.75rem)
     fontFamily: Unbounded
@@ -53,7 +56,7 @@ typography:
     lineHeight: 1.17
   title:
     fontSize: 1.25rem   # 20px: the sentence of an app
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
     fontWeight: 600
   heading-2:
     fontSize: clamp(1.5rem, 2.6vw, 2rem)
@@ -74,7 +77,7 @@ spacing:
   base: 0.25rem         # the Tailwind scale (1 = 0.25rem)
 components:
   button-secondary: { backgroundColor: "{colors.secondary}", textColor: "{colors.foreground}", typography: "{typography.body}", rounded: "{rounded.pill}" }
-  button-product: { backgroundColor: "{colors.product-skills}", textColor: "{colors.on-product}", typography: "{typography.body}", rounded: "{rounded.pill}" }
+  button-product: { backgroundColor: "{colors.product-button}", textColor: "{colors.on-product}", typography: "{typography.body}", rounded: "{rounded.pill}" }
   input: { backgroundColor: "{colors.card}", textColor: "{colors.foreground}", typography: "{typography.body}", rounded: "{rounded.input}", height: 3rem }
   input-search: { backgroundColor: "{colors.card}", textColor: "{colors.foreground}", typography: "{typography.lead}", rounded: "{rounded.input}", height: 3.5rem }
 ---
@@ -96,8 +99,14 @@ is the brand's own strong color and marks the keyboard focus.
 
 - `product` comes from the closest `data-app` attribute (`skills`, `lit`, `tracker`, `forum`, `creators`): a
   component never names an app's color.
-- Text on `product` is always `on-product`: white on the Forum purple is only 3.9:1.
-- Colored text on a dark background is `product-text`, never `product`: the Forum purple on a card is only 4.2:1.
+- **Why these five** (2026-12-28, `docs/research/color-of-each-app.md`): each one has a reason that fits its app, in the file header above, and any two of them
+  can be told apart by people with the three kinds of color blindness.
+- **Text on the color of an app** is `on-product` over `product-button`, always the two together. It is dark in Skills, LIT and Forum, and white in Tracker and
+  Creators, whose button is a darker tone: on their own blue and pink neither dark nor white reads well. With the mouse on it the button turns
+  `foreground`, and its text `background`.
+- The opening writes with `background` straight on `product`: large letters, on the color itself.
+- White never goes over `product` in a drawing or a costume of the Forum: on its yellow it is 1.1:1. What is written there is dark.
+- Colored text on a dark background is `product-text`, never `product`: the Creators pink on a card is only 4.7:1.
 - **The tones of a drawing.** The one color of the app has a light and a dark tone, in flat areas, never a gradient. They are made from
   `product`, so a drawing never names a color. They are for drawings only, and are not the light behind a section (`product-light`).
 
@@ -117,7 +126,7 @@ Minimum WCAG AA contrast: 4.5:1 for normal text, 3:1 for large text, icons and o
 
 ## Typography
 Two families, self-hosted with `next/font`: **Unbounded** for the logo (800, and 300 for "CLUB"), the titles of
-the page and of its sections and the names of the apps; **Fredoka** for everything else (400 for text, 500 for
+the page and of its sections and the names of the apps; **Space Grotesk** for everything else (400 for text, 500 for
 names, 600 for buttons). A 12px (0.75rem) floor for captions only; interface at 14px (0.875rem); reading at 16px
 (1rem). Below 19rem (a phone zoomed in) the titles go down to 1.25rem, so no word breaks in the middle.
 The main sentence, in the opening, goes from 1.5rem on a phone to 2.875rem, and only there: it shares the first screen with a large Oki.
@@ -148,7 +157,7 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
 ## Components
 - **Button (secondary):** 48px high, pill, `secondary` background, the site's name as text. Hover: lighter
   text or background; focus: a 3px `ring` outline.
-- **Button (product):** the same, with `product` behind and `on-product` as text.
+- **Button (product):** the same, with `product-button` behind and `on-product` as text.
 - **Input:** two sizes, both with the `card` background and round corners of 1rem. A field inside a form (LIT) is
   48px high, with text of 16px and a `brand-outline` border. The search that is the main action of its screen
   (Tracker) is 56px high, with text of 18px, the magnifying glass inside and a `product` border. Text is never
@@ -178,8 +187,8 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   to the middle of the screen. The trail goes down the side on a phone and across the row on a larger screen.
 - **Opening:** one app at a time, on the app's own color, which is the ground of the whole first screen. One large Oki in costume,
   two things of its world, the main sentence with the part of life the app takes care of in a dark label, and the word of the app
-  crossing behind, pale. Text on the color is `on-product`; what has the app's color in a drawing becomes dark there, so it shows.
-  Focus there is dark too: yellow does not show on orange. Five buttons choose the app, always with its name. In Anime a line goes around the
+  crossing behind, pale. Text on the color is `background`; what has the app's color in a drawing becomes dark there, so it shows.
+  Focus there is dark too: yellow does not show on orange, and even less on the yellow of the Forum. Five buttons choose the app, always with its name. In Anime a line goes around the
   chosen one. Everything fits in the first screen of a phone, with the bars of the browser there: the Oki takes the height that is left.
 - **The Okis together:** the five of them, behind one tilted band with a word per app, each on the color of its app.
 - **Rain:** the end of the page. The five Okis stand on the footer, in every mode. In Anime their things fall on them and pile up, once the
@@ -243,7 +252,7 @@ Okin") and the reader is "você".
 
 ## What it inherits from the brand
 From the owner's brand kit, kept outside this repository: the logo, the Oki and its expressions, the colors
-above and both fonts. The name, the logo and the drawings are all rights reserved (ADR 0001). The token
+above and both fonts (the kit still has the old colors of the apps: P-102). The name, the logo and the drawings are all rights reserved (ADR 0001). The token
 names are this site's; one vocabulary for every Okin product is still open (P-004).
 
 ## CSS mapping (Tailwind 4)
@@ -254,6 +263,8 @@ value.
 |---|---|---|
 | `colors.<name>` | `--color-<name>` | `bg-<name>`, `text-<name>`, `stroke-<name>`, `fill-<name>` |
 | `colors.product-<app>` | `--color-product`, set by `[data-app="<app>"]` | `bg-product`, `stroke-product`, `fill-product` |
+| `colors.product-button` | `--color-product-button`: `product`, unless the app sets its own | `bg-product-button` |
+| `colors.on-product` | `--color-on-product`, set again by Tracker and Creators | `text-on-product` |
 | `colors.product-text` | `--color-product-text`, mixed under each `[data-app]` | `text-product-text` |
 | `drawing-light`, `drawing-deep` | `--color-drawing-light`, `--color-drawing-deep`, mixed under each `[data-app]`; `opening.css` has its own | `fill-drawing-light`, `fill-drawing-deep`, `stroke-drawing-deep` |
 | `colors.drawing-shade`, `colors.drawing-line`, `colors.drawing-ink` | `--color-drawing-shade`, `--color-drawing-line`, `--color-drawing-ink` | `fill-drawing-shade`, `stroke-drawing-line`, `fill-drawing-ink`, `stroke-drawing-ink` |
@@ -268,7 +279,7 @@ value.
 | `scene` breakpoint | `--breakpoint-scene` (47.5rem) | `scene:` |
 | `rounded.link` | Tailwind's own | `rounded-lg` |
 | `fontFamily: Unbounded` | `--font-brand` | `font-brand` |
-| `fontFamily: Fredoka` | `--font-sans` | `font-sans` |
+| `fontFamily: Space Grotesk` | `--font-sans` | `font-sans` |
 | `rounded.input` | Tailwind's own | `rounded-2xl` |
 | `rounded.card`, `rounded.section` | Tailwind's own | `rounded-3xl`, `rounded-4xl` |
 | the light of an app | utility `product-light` | `product-light`; `--light-x` moves it to the other side |
@@ -306,3 +317,5 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
   effect of the interface, not like something drawn by hand.
 - What happens once waits until the person can see all of it (2026-12-24, spec 011): the rain started before the person got to the end
   of the page, and most people missed it.
+- Choices in a column apart from the field make a screen look like a form (2026-12-25, spec 005): what belongs to a text is chosen inside it,
+  with a menu that opens where the person is typing. A button does the same thing, for who does not know the shortcut.

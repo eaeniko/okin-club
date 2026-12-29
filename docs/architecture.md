@@ -86,7 +86,8 @@ okin-club/
 ├─ specs/                NNN-<slug>/spec.md + plan.md; _template/, _modules/
 ├─ content/              products.json, roadmap.json, news.json, checked with Zod in the build
 ├─ scripts/              repository checks (constitution, commit message, push guard) and the build in two
-│                        passes (build-site.mjs, docs/system/site.md); prototypes/ tools for the playable pages
+│                        passes (build-site.mjs, docs/system/site.md); link-cover.mjs draws the picture
+│                        of a shared link; prototypes/ tools for the playable pages
 ├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ Playwright
 │                        tests; e2e/plans/ the test plans
 ├─ ASSETS.md             every file somebody else made: where it came from and its license
@@ -207,6 +208,8 @@ for the ok. `scripts/check-constitution.mjs` reads the **first column** of this 
 | Tranquilo | `relaxed` | the mode where a bad day changes nothing | `features/demos/lit/` | `docs/system/products.md` |
 | Folga | `rest` | a day kept for when things go wrong: it holds the streak and costs nothing; "rest day" on the screen in English | `features/demos/lit/` | `docs/system/products.md` |
 | Desafio | `challenge` | the mode where a missed day has a cost, unless a rest covers it | `features/demos/lit/` | `docs/system/products.md` |
+| Anotação | `note` | an idea kept in LIT that is not a task; it can become one | `features/demos/lit/` | `docs/system/products.md` |
+| Pasta | `folder` | a group of notes in LIT; a note is in one or in none | `features/demos/lit/` | `docs/system/products.md` |
 
 "Roadmap" has no row on purpose: the word is the same in both languages, and the check would read the
 English folder `features/roadmap/` as a Portuguese term. It means what comes next for each product, read

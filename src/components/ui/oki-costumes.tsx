@@ -89,7 +89,7 @@ function SpeechBubble() {
         d="M84 0H108A8 8 0 0 1 116 8V20A8 8 0 0 1 108 28H98L89 36V28H84A8 8 0 0 1 76 20V8A8 8 0 0 1 84 0Z"
         className="fill-product"
       />
-      <g className="fill-foreground">
+      <g className="fill-on-product">
         <circle cx="87.5" cy="14" r="2.8" />
         <circle cx="96" cy="14" r="2.8" />
         <circle cx="104.5" cy="14" r="2.8" />

@@ -47,7 +47,7 @@ export function TrackerShowcase({ locale }: Readonly<{ locale: Locale }>) {
               <span
                 className={`rounded-full border px-3 py-1.5 font-semibold ${
                   isSaved
-                    ? "border-product bg-product text-on-product"
+                    ? "border-product-button bg-product-button text-on-product"
                     : "border-brand-outline"
                 }`}
               >

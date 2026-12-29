@@ -1,6 +1,6 @@
 # Brief: Tracker
 
-Updated 2026-12-23 · from specs 002 and 003. Color `#1fc28a`; the Oki wears cinema glasses. **Paused since 2026-11-23** (Skills took
+Updated 2026-12-23 · from specs 002 and 003. Color `#3489dd` (since 2026-12-28); the Oki wears cinema glasses. **Paused since 2026-11-23** (Skills took
 its place).
 
 **In one sentence:** keep everything you read, watch and play, and find it again whenever you want.

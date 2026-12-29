@@ -41,7 +41,7 @@ export function AttributeChoices({
                 onChoose(attribute);
               }}
               autoComplete="off"
-              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full border border-brand-outline transition-colors checked:border-product checked:bg-product checked:forced-selected hover:border-foreground"
+              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full border border-brand-outline transition-colors checked:border-product-button checked:bg-product-button checked:forced-selected hover:border-foreground"
             />
             <span
               id={attribute === chosen ? chosenId : undefined}

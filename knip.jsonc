@@ -3,5 +3,5 @@
   // Next.js resolves "server-only" by itself, so it is imported without being a dependency.
   "ignoreDependencies": ["server-only"],
   // Tools run by hand: how to call each one is at the top of its file.
-  "entry": ["scripts/prototypes/*.mjs"]
+  "entry": ["scripts/prototypes/*.mjs", "scripts/link-cover.mjs"]
 }

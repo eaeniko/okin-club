@@ -58,7 +58,7 @@ function readStyle(target: Element): LabelStyle {
       drawingLine: read("--color-drawing-line"),
     },
     brandFont: read("--font-unbounded"),
-    textFont: read("--font-fredoka"),
+    textFont: read("--font-space-grotesk"),
   };
 }
 

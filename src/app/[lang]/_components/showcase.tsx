@@ -45,7 +45,7 @@ export function Showcase({ app, appName, linkText, locale }: ShowcaseProps) {
         </div>
       </div>
       <span className="flex justify-center px-3 pb-4">
-        <span className="rounded-full border border-product px-4 py-2.5 max-[19rem]:px-2 text-center text-sm font-semibold text-product-text transition-colors group-hover/showcase:bg-product group-hover/showcase:text-on-product scene:px-5 scene:text-base">
+        <span className="rounded-full border border-product px-4 py-2.5 max-[19rem]:px-2 text-center text-sm font-semibold text-product-text transition-colors group-hover/showcase:bg-product-button group-hover/showcase:text-on-product scene:px-5 scene:text-base">
           {linkText}
         </span>
       </span>

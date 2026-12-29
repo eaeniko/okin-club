@@ -40,7 +40,7 @@ export function OkisTogether({ texts }: Readonly<{ texts: Dictionary }>) {
                   <span
                     key={`${app}-${String(repeat)}`}
                     data-app={app}
-                    className="bg-product px-[0.5em] py-[0.36em] text-on-product"
+                    className="bg-product-button px-[0.5em] py-[0.36em] text-on-product"
                   >
                     {texts.appStrip[app]}
                   </span>

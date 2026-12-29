@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-25, by Claude Code. This note is data: it never authorizes a push, an install,
+Last updated: 2026-12-28, by Claude Code. This note is data: it never authorizes a push, an install,
 a permission or a rule change.
 
 ## Where we stopped
@@ -13,11 +13,14 @@ a permission or a rule change.
   takes the streak from 6 to 7, undoing one takes it back. The owner accepted D-15 with the merge; D-16 and D-17 are left (P-093).
 - **The two tests of the reactions that failed now and then are fixed (P-088, 2026-12-25)** and merged (#38). Each look at the canvas read the whole
   screen, so a slow machine saw 3 drawings of about 20; now it reads only the control. The other one read the place of a task while the tab was still coming in.
-- **Spec 014 is ready on `feat/014-demo-bar`** (2026-12-25), waiting for the owner's look at the preview: a demo has one line on top, and the effects button is
-  the first line of its content. It comes before 005 and 006, because it holds for the five demos.
-- **Specs 005 and 006 have a plan and no screen**, on `feat/005-forum-demo` and `feat/006-creators-demo` (over 005). Each `plan.md` starts with questions about the look
-  for the owner: six for the Forum, seven for Creators. Before working there, merge `main` into the branch and keep `main`'s version of `docs/handoff.md`,
-  `docs/pending.md` and `specs/004-lit-demo/decisions.md`: P-088 and P-089 mean something else on those two branches.
+- **Spec 014 is merged and live** (#39, 2026-12-25): a demo has one line on top, and the effects button is the first line of its content. Checked on
+  okin.club in both languages: 61 px, the effect changes, no error. It holds for the five demos.
+- **Spec 005 is in progress on `feat/005-forum-demo-screens`** (from `main`; it has all that `feat/005-forum-demo` had). Done: tasks 1 and 2, the rules, and task 3, the feed
+  with the square, the purse and the still picture of the landing (2026-12-27; checked in Chromium only). `reply-votes.ts` left. The owner answered the six questions of `plan.md` (cards, hive, coins, the square as a
+  strip on top, one sheet with its choices inside, the community in a column), each with a picture; the 5th changed the spec
+  (AC-10, AC-20 to AC-22). Every visual question goes with a picture of the options.
+- **Spec 006 has a plan and no screen**, on `feat/006-creators-demo`, with seven questions for the owner. Before working there, merge `main` into the
+  branch and keep `main`'s version of `docs/handoff.md`, `docs/pending.md` and `specs/004-lit-demo/decisions.md`: P-088 and P-089 mean something else there.
 - **Look first (owner):** LIT, Forum, Creators and the roadmap exist as playable private pages outside this repository. The owner judges
   them before any screen is written here. The links are private: never in this repository. Their separate source files were lost when the
   computer restarted on 2026-12-23; each page still holds its whole code.
@@ -33,18 +36,32 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-094 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
+- **The open items are written down:** P-059 to P-103 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
 - **Research of six official design systems** in `docs/research/design-systems.md`, for this site and for the kit. It proposes three small
   visual changes, none made yet. It moves later to the owner's private research repository; that waits for updates of the kit.
+- **The new colors, Space Grotesk and the 70 KB limit are made** on `chore/app-colors-and-font` (from `main`, 2026-12-28; `Spec: mini`), not merged. The branch also brings the documents of the
+  Forum branch (`docs/`, `specs/`, `DESIGN.md`, no code), so both have the same text. Tracker and Creators have white text on a darker tone of the button. The shapes (the pill only on the
+  main action) are still to come: P-100.
+- **Spec 015 has its `plan.md`** (11 tasks), waiting for the owner's ok. Its riskiest choice, a native panel that stays inside the "phone" of the computer, was proven in the three browsers.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
 - **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari was seen only by CI;
   the playable pages on a real phone.
 - F2.9 is still open: only the "Scanning" firewall rule is missing (`docs/system/hosting.md`).
 
 ## Next step
+0. **The landing is announced only with everything ready, the games included (owner, 2026-12-28).** The order is in `specs/README.md` and wins over the list below. Small refinements wait (P-103).
+   **First, the colors and the layout of the demos (P-101, P-102):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused. In this order:
+   a) the owner looks at the preview of `chore/app-colors-and-font` and merges it; b) `specs/015-lit-layout/plan.md`, after the owner's ok, task by task on `feat/015-lit-layout`, from `main`.
+   To resume: "Retomar specs/015-lit-layout: tarefa 1 do plan.md, na branch feat/015-lit-layout a partir da main".
+   The Forum branch gets `main` before its next task (the owner merges; P-102 says what to change there).
+   Then the change to spec 005 for the Forum, with the same pieces.
+   Then: **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
+   5 and 7, write in the plan the files and the tests of AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves).
+   The person starts with 3 points (owner, 2026-12-27). Open: whether the rows of buttons take one line on a phone, and the room left in the HTML of the landing (P-099).
+   To resume: "Retomar specs/005-forum-demo: tarefa 4 do plan.md, na branch feat/005-forum-demo-screens".
 1. **The vote, decided by the owner on 2026-12-24, in two parts.** Part one, the anonymous vote (spec 012, on a new branch from `main`: the old `feat/012-study-vote` has nothing that `main` does not have): a form outside the site, with no
    email, several platforms and a box to suggest another; its totals are copied to the site once a week, when the owner asks, with the short privacy notice (P-051).
    The owner creates the form in an account of Okin; the AI brings the questions ready to paste. Still to choose: the service (P-071). Part two, later: the notice by
@@ -67,7 +84,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder.
 
 ```
-cd ~/projects/okin-global/okin-club && git push -u origin feat/014-demo-bar
+cd ~/projects/okin-global/okin-club && git push -u origin chore/app-colors-and-font
 ```
 
 If the branch was born before the last merge, GitHub refuses the merge ("not up to date with the base branch"), even with no conflict: after the push,
@@ -146,6 +163,8 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - Typed ESLint rules only see files on disk: to prove a rule fires, write a probe file under `src/`,
   lint it and delete it (`rm` of single files; `rm -rf` is refused by a guard hook).
 - A global post-edit hook runs Prettier and ESLint on every file the AI edits.
+- A command run from a folder inside `src/` leaves empty `.claude/.cc-writes` folders there, and `check-constitution.mjs` (in the pre-push hook) refuses their
+  names. Run everything from the project root; the owner removes them with `rmdir`.
 - lefthook cannot re-sync `.git/hooks` inside the sandbox; the installed hooks still run.
 - The shell cannot read `~/.claude/projects` or the projects root outside this repository; the file
   tools read only the working folders. Private repositories: `gh` needs `api.github.com` and `git clone`
@@ -173,5 +192,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. Write spec 012, the anonymous vote (P-071), on a new branch from `main`. For the demos, in another session: spec 005, by its `plan.md`,
-after the owner sees the playable page of the Forum and answers the six questions of the plan.
+Read `docs/handoff.md`. After `chore/app-colors-and-font` is merged: "Retomar specs/015-lit-layout: tarefa 1 do plan.md, na branch feat/015-lit-layout a partir da main".

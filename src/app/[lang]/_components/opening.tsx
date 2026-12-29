@@ -59,7 +59,7 @@ function Title({ products, texts }: OpeningProps) {
             <span
               key={id}
               data-app={id}
-              className="opening-part opening-word size-fit rounded-[0.34em] bg-on-product px-[0.32em] pt-[0.1em] pb-[0.16em] text-product-text"
+              className="opening-part opening-word size-fit rounded-[0.34em] bg-background px-[0.32em] pt-[0.1em] pb-[0.16em] text-product-text"
             >
               {texts.opening.parts[id]}
             </span>
@@ -117,7 +117,7 @@ function DressedOki({ products }: Pick<OpeningProps, "products">) {
       aria-hidden="true"
       className="relative isolate grid w-[clamp(6.5rem,100svh-32.75rem,min(54cqw,31svh))] justify-self-center scene:w-[min(32cqw,56svh,35rem)]"
     >
-      <div className="opening-shadow absolute -z-1 inset-x-[14%] -bottom-[1%] h-[7%] rounded-[50%] bg-on-product/25" />
+      <div className="opening-shadow absolute -z-1 inset-x-[14%] -bottom-[1%] h-[7%] rounded-[50%] bg-background/25" />
       {products.map(({ id }) => (
         <div key={id} data-app={id} className="opening-part opening-oki">
           <Oki costume={id} className="opening-ink w-full" />
@@ -145,7 +145,7 @@ export function Opening({ products, texts }: OpeningProps) {
     <OpeningTurns
       holdText={texts.opening.hold}
       aria-labelledby={TITLE_ID}
-      className="opening full-bleed relative isolate -mt-8 flex min-h-[min(calc(100svh-3.8rem),62rem)] flex-col overflow-clip text-on-product scene:-mt-12"
+      className="opening full-bleed relative isolate -mt-8 flex min-h-[min(calc(100svh-3.8rem),62rem)] flex-col overflow-clip text-background scene:-mt-12"
     >
       <Backdrop products={products} texts={texts} />
       <div className="page-width grid flex-1 content-evenly items-center gap-x-10 gap-y-3 pt-4 scene:gap-y-5 scene:pt-7 scene:grid-cols-[1.25fr_1fr] scene:content-center">

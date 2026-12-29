@@ -79,7 +79,7 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
   to be `relative`; the second one from 24rem up. `app-section.tsx` keeps their room beside the "Try" button, or on a line of its own where
   it does not fit; from 64rem the room is a margin of the showcase. They fall into place with the scroll (`scroll-motion.css`).
 - The flags of the languages are drawings (`flag.tsx`), because Windows shows an emoji flag as two letters.
-- A new main sentence needs new covers: they are screenshots with the site's fonts and Okis.
+- A new main sentence, Oki or color needs new covers: `node scripts/link-cover.mjs`, with the built site open, draws them from the site itself.
 - **No code runs on a visit.** Inside `src/app/[lang]/` a Next.js image file (`opengraph-image.png`) would
   answer under any first segment and run on each request: images go in `public/` or in `src/app/`.
 

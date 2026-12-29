@@ -1,6 +1,6 @@
 # Brief: Skills
 
-Updated 2026-12-23 · from specs 002 and 003. Color `#ff9a3d`; the Oki wears a graduation cap.
+Updated 2026-12-23 · from specs 002 and 003. Color `#ea8700` (since 2026-12-28); the Oki wears a graduation cap.
 
 **In one sentence:** all your courses, from every platform, on one shelf.
 **For whom:** people with courses spread over several platforms, bought and forgotten.

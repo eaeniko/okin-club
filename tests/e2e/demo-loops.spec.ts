@@ -238,7 +238,8 @@ test(
     await page.clock.install();
     await page.goto(TRACKER_ADDRESS);
     const field = page.getByRole("dialog").getByRole("textbox");
-    await expect(field).toHaveValue(FIRST_EXAMPLE);
+    // The first example is there before the typing is ready, and a clock moved then moves nothing: wait for the next word.
+    await expect(field).toHaveValue("Dune");
 
     await page.clock.runFor(2 * LONG_AFTER_MS);
     await expect(field).toHaveValue(LAST_EXAMPLE);

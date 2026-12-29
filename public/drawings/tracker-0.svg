@@ -88,11 +88,11 @@
 </g>
 <path stroke-width="2" d="M93.5 79.5q4.5 5.3 11.3 0.8M101.8 69.8q0.8 4.5 6 5.3" fill="none" stroke="#cdc7e6"/>
 <path d="M38 82Q100 100 162 82L146 178Q100 194 54 178Z" fill="#f4f1ff"/>
-<path d="M38 82L55.7 86.4L67.1 181.9L54 178ZM73.4 89.3L91.1 90.8L93.4 185.8L80.3 184.5ZM108.9 90.8L126.6 89.3L119.7 184.5L106.6 185.8ZM144.3 86.4L162 82L146 178L132.9 181.9Z" fill="#1fc28a"/>
+<path d="M38 82L55.7 86.4L67.1 181.9L54 178ZM73.4 89.3L91.1 90.8L93.4 185.8L80.3 184.5ZM108.9 90.8L126.6 89.3L119.7 184.5L106.6 185.8ZM144.3 86.4L162 82L146 178L132.9 181.9Z" fill="#3489dd"/>
 <path d="M126.6 89.3L162 82L146 178L119.7 184.5Z" fill="#0a091033"/>
 <path d="M38 82L46 84.2L59.9 179.9L54 178Z" fill="#f4f1ff30"/>
 <path stroke-width="4.5" d="M38 82Q100 100 162 82" fill="none" stroke="#f4f1ff"/>
-<path stroke-width="1.5" opacity=".5" d="M39 88Q100 106 161 88" fill="none" stroke="#177f5e"/>
+<path stroke-width="1.5" opacity=".5" d="M39 88Q100 106 161 88" fill="none" stroke="#255b93"/>
 <circle cx="181.5" cy="43" r="9.8" fill="#cdc7e6"/>
 <g fill="#f4f1ff">
 <circle cx="176.9" cy="34.6" r="6.2"/>

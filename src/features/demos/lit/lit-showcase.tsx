@@ -16,7 +16,7 @@ export function LitShowcase({ locale }: Readonly<{ locale: Locale }>) {
         <span className="flex-auto rounded-xl border border-brand-outline px-3 py-2.5">
           {texts.examples[0]}
         </span>
-        <span className="rounded-xl bg-product px-4 py-2.5 font-semibold text-on-product">
+        <span className="rounded-xl bg-product-button px-4 py-2.5 font-semibold text-on-product">
           {texts.add}
         </span>
       </div>

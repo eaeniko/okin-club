@@ -35,7 +35,7 @@ for (const address of ["/", "/pt"]) {
         .map(({ family }) => family),
     );
     expect(loadedFonts).toEqual(
-      expect.arrayContaining(["Unbounded", "Fredoka"]),
+      expect.arrayContaining(["Unbounded", "Space Grotesk"]),
     );
   });
 }
