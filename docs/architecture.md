@@ -210,6 +210,7 @@ for the ok. `scripts/check-constitution.mjs` reads the **first column** of this 
 | Desafio | `challenge` | the mode where a missed day has a cost, unless a rest covers it | `features/demos/lit/` | `docs/system/products.md` |
 | Anotação | `note` | an idea kept in LIT that is not a task; it can become one | `features/demos/lit/` | `docs/system/products.md` |
 | Pasta | `folder` | a group of notes in LIT; a note is in one or in none | `features/demos/lit/` | `docs/system/products.md` |
+| Raridade | `rarity` | how hard an achievement of LIT is: common, rare or epic; never how many people have it | `features/demos/lit/` | `docs/system/products.md` |
 
 "Roadmap" has no row on purpose: the word is the same in both languages, and the check would read the
 English folder `features/roadmap/` as a Portuguese term. It means what comes next for each product, read

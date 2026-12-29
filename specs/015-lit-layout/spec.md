@@ -37,8 +37,12 @@ task. The computer has the same pieces in more room, with the Oki as a character
   of XP, the streak, the energy, the rest days kept (in Challenge), the week, the four attributes and, in Challenge, "Use a rest day". With one task left the sentence is in the singular.
 - **AC-5 (component):** From it the person changes the free days, the mode (the content of today's Mode screen, inside the same panel, with Back) and the effects
   (the three modes). Hero and Mode are no longer screens of the navigation.
-- **AC-5b (component):** The profile has a row "Achievements" that says how many were earned ("1 of 5", read from the state). It opens the list of today's Achievements screen inside the same panel,
-  with Back. A new achievement keeps its reaction and its message wherever the person is.
+- **AC-5b (component):** The profile has a row "Achievements" that says how many were earned ("1 of 5", read from the state). A press closes the profile and opens the
+  Achievements over the whole screen of the app, with its title, Back (to the profile) and the focus on the title. The navigation stays in view with the screen the person came from still chosen; a press on any of its
+  names, that one too, leaves the Achievements. A new achievement keeps its reaction and its message wherever the person is.
+- **AC-5c (component):** The Achievements are a grid of badges, each with its name, its rarity in words, how to earn it and "Earned" or "Not yet". One not earned has only the outline.
+  The rarity says how hard it is and never how many people have it: Common (First rest, Your way, I know myself), Rare (7 days in a row), Epic (Level 5). The drawing of the badge changes with
+  the rarity too, with no new color.
 - **AC-5a (unit):** Free days: none, one or two days of the week, Saturday and Sunday at the start. A free day with nothing done keeps the streak the same and spends no rest day; with a task
   done, it adds one as any day. The week shows it as "free", in text and not only by color. In Relaxed nothing changes, since a bad day already changes nothing. The sample
   week is on a Friday, so both free days show.
@@ -161,8 +165,10 @@ the negative test.
 - **The options come from the first LIT:** repeat, reminder and subtasks. "When" is only today or tomorrow, so the demo needs no calendar.
 - **The bell shows reminders and nothing else (AI),** so it is not a drawing that does nothing.
 - **The assistant is a screen, and the achievements go inside the profile (owner, 2026-12-29, after seeing the new Today).** Under a note few people would find it. The achievements are about the person,
-  as the level is, so the bar keeps three names, which still fit at 320 px. *Cost:* two taps to the achievements, and a screen for something still planned, so "Planned" is beside its title.
+  as the level is, so the bar keeps three names, which still fit at 320 px. They open over the whole screen and not in the panel, to have room for the badges. *Cost:* two taps to the achievements, and a screen for something still planned, so "Planned" is beside its title.
   It replaces the choice of putting the assistant under the note it reads (AI, 2026-12-28).
+- **The assistant talks as a chat does, but acts on the person's own tasks (P-044).** The screen looks like a conversation. It has no field, because in the preview nothing would answer.
+- **A rarity by difficulty (owner, 2026-12-29).** "Only 3% have it" would be an invented number: the demo has no people. The real LIT can say it one day, with real data.
 - **The effects go inside the profile (AI).** The owner had chosen the top of the content (2026-12-25). *Cost:* two taps (they are in the profile now). Somebody who asked
   the system for less motion still starts in Paused.
 - **A floating button (owner),** against the correction of 2026-12-25 ("what floats never goes over the controls of an app"). AC-9 is the condition, and the
@@ -172,7 +178,7 @@ the negative test.
 - **One continuous bar (owner, 2026-12-28).** The bar in blocks looked like the steps of a tutorial. This also ends "one block is one task" as the reason notes give no XP; they give none because an idea is not something done.
 - **Color with a job (AI; the owner agreed that LIT is not orange).** `DESIGN.md` says one color per app, so the colors of the attributes need an exception there. The new colors of the family are a change of
   their own (P-102), before this one.
-- **"Anotação" → `note` and "Pasta" → `folder` (owner, 2026-12-28):** two new rows in the glossary.
+- **"Anotação" → `note` and "Pasta" → `folder` (owner, 2026-12-28), "Raridade" → `rarity` (owner, 2026-12-29):** new rows in the glossary.
 
 ## Open questions
 None that waits for the owner. To check in the plan: how the panels stay inside the phone shape (a native modal `<dialog>` opens over the whole window), the license file of the chosen font (for `ASSETS.md`), its accents, and the weight of the pages before and after.
