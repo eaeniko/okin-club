@@ -1,35 +1,18 @@
-import type { ReactNode } from "react";
 import { CreateMenu } from "../create-menu";
 import type { DemoProps } from "../demo-registry";
-import { AchievementsTab } from "./achievements-tab";
+import { AssistantScreen } from "./assistant-screen";
 import { CHECK_ICON, NOTES_ICON } from "./lit-icons";
 import type { LitNote } from "./lit-notes";
 import type { LitPanel } from "./lit-panels";
 import type { LitTask } from "./lit-state";
-import { LIT_TEXTS, type LitTab } from "./lit-texts";
+import type { LitTab } from "./lit-texts";
 import { NotesScreen } from "./notes-screen";
 import { NOTES_TEXTS } from "./notes-texts";
-import { ScreenTitle } from "./screen-title";
 import { TodayScreen } from "./today-screen";
 import { TODAY_TEXTS } from "./today-texts";
 import { useLitAct, type LitActOptions } from "./use-lit-act";
 import type { useNoteSaving } from "./use-note-saving";
 import type { useTaskSaving } from "./use-task-saving";
-
-type OtherScreenProps = Readonly<{
-  title: string;
-  create: ReactNode;
-  children: ReactNode;
-}>;
-
-function OtherScreen({ title, create, children }: OtherScreenProps) {
-  return (
-    <div className="flex flex-col gap-4">
-      <ScreenTitle title={title} create={create} />
-      <div className="enter">{children}</div>
-    </div>
-  );
-}
 
 type LitCreateProps = DemoProps &
   Readonly<{ onNewTask: () => void; onNewNote: () => void }>;
@@ -127,11 +110,14 @@ export function LitScreen({
           create={create}
         />
       );
-    case "achievements":
+    case "assistant":
       return (
-        <OtherScreen title={LIT_TEXTS[locale].tabs[tab]} create={create}>
-          <AchievementsTab locale={locale} state={state} />
-        </OtherScreen>
+        <AssistantScreen
+          locale={locale}
+          state={state}
+          onAct={act}
+          create={create}
+        />
       );
   }
 }

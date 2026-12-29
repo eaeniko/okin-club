@@ -35,8 +35,10 @@ type TodayTexts = {
   // "of" is between the pages read and the whole.
   quest: { title: string; name: string; of: string };
   assistant: {
-    title: string;
     planned: string;
+    // Who speaks, told only to a screen reader.
+    person: string;
+    oki: string;
     // What the person would have said.
     sentence: string;
     found: string;
@@ -88,8 +90,9 @@ export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
       of: "of",
     },
     assistant: {
-      title: "Assistant",
       planned: "Planned",
+      person: "You:",
+      oki: "Oki:",
       sentence: "“Today I need to buy fruit and study English.”",
       found: "I found two tasks:",
       tasks: ["Buy fruit", "Study English"],
@@ -136,8 +139,9 @@ export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
       of: "de",
     },
     assistant: {
-      title: "Assistente",
       planned: "Planejado",
+      person: "Você:",
+      oki: "Oki:",
       sentence: "“Hoje eu preciso comprar fruta e estudar inglês.”",
       found: "Entendi duas tarefas:",
       tasks: ["Comprar fruta", "Estudar inglês"],

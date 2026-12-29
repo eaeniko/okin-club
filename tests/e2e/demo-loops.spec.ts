@@ -165,15 +165,12 @@ test(
     await page.keyboard.press("Enter");
     await expect(progress).toContainText("Relaxed");
     await expect(status).toHaveText("Your mode now: Relaxed.");
+    await expect(
+      profile.getByRole("listitem").filter({ hasText: "7 days in a row" }),
+    ).toContainText("Earned");
     await page.keyboard.press("Escape");
     await expect(profile).toHaveCount(0);
     await expect(level).toBeFocused();
-
-    await tabTo(page, dialog.getByRole("tab", { name: "Today" }));
-    await page.keyboard.press("End");
-    await expect(
-      dialog.getByRole("listitem").filter({ hasText: "7 days in a row" }),
-    ).toContainText("Earned");
   },
 );
 

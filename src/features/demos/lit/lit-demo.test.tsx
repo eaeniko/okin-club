@@ -276,7 +276,7 @@ describe("LitDemo", () => {
     expect(search().value).toBe("");
     expect(taskTexts()).toHaveLength(5);
 
-    goTo("Achievements");
+    goTo("Assistant");
     createTask(WATER);
     expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
       "Today",
@@ -493,31 +493,12 @@ describe("spec 015, AC-13: a task that is edited", () => {
   });
 });
 
-describe("the planned assistant", () => {
-  it("spec 004, AC-8, AC-15: both tasks enter the list once, in the attribute the same guess gives", () => {
-    renderLit();
-    const button = screen.getByRole("button", { name: "Add both" });
-
-    fireEvent.click(button);
-    fireEvent.click(button);
-
-    expect(taskTexts().slice(0, 3)).toEqual(["Buy fruit", STUDY, BILL]);
-    expect(taskTexts()).toHaveLength(6);
-    expect(readTask("Buy fruit")).toContain("Vigor");
-    expect(react).toHaveBeenCalledExactlyOnceWith(button, {
-      kind: "save",
-      gain: "+2",
-      message:
-        "Two tasks added: Buy fruit (Vigor) and Study English (Intelligence).",
-    });
-  });
-});
-
 describe("the achievements of an action", () => {
   function readAchievement(name: string) {
-    goTo("Achievements");
-    const text = screen.getByText(name).closest("li")?.textContent ?? "";
-    goTo("Today");
+    openProfile();
+    const list = within(screen.getByRole("list", { name: "Achievements" }));
+    const text = list.getByText(name).closest("li")?.textContent ?? "";
+    closePanel();
     return text.endsWith("Earned");
   }
 
@@ -560,14 +541,14 @@ describe("the screens of LIT", () => {
     {
       locale: "en",
       bar: "LIT screens",
-      names: ["Today", "Notes", "Achievements"],
+      names: ["Today", "Notes", "Assistant"],
       level: /^Level 4/,
       create: "Create",
     },
     {
       locale: "pt",
       bar: "Telas do LIT",
-      names: ["Hoje", "Anotações", "Conquistas"],
+      names: ["Hoje", "Anotações", "Assistente"],
       level: /^Nível 4, 60 de 100 XP\. Abrir seu perfil$/,
       create: "Criar",
     },
@@ -609,7 +590,7 @@ describe("the screens of LIT", () => {
       target: { value: "gym" },
     });
 
-    goTo("Achievements");
+    goTo("Assistant");
     expect(screen.queryByRole("checkbox")).toBeNull();
     goTo("Today");
 
@@ -797,20 +778,18 @@ describe("spec 015: Today", () => {
     expect(live?.textContent).toBe("1 task");
   });
 
-  it("AC-17b: during a search the quest of the week and the assistant are not there", () => {
+  it("AC-17b: during a search the quest of the week is not there", () => {
     renderLit();
-    const readOthers = () =>
-      ["Quest of the week", "Assistant"].map(
-        (name) => screen.queryByRole("heading", { name }) !== null,
-      );
-    expect(readOthers()).toEqual([true, true]);
+    const readQuest = () =>
+      screen.queryByRole("heading", { name: "Quest of the week" }) !== null;
+    expect(readQuest()).toBe(true);
 
     for (const value of ["read", "zebra"]) {
       searchFor(value);
-      expect(readOthers()).toEqual([false, false]);
+      expect(readQuest()).toBe(false);
     }
     searchFor("");
-    expect(readOthers()).toEqual([true, true]);
+    expect(readQuest()).toBe(true);
   });
 
   it("AC-24b: each task has its attribute by name, and one with a time says what it is", () => {

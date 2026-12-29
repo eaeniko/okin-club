@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import type { DemoRootProps } from "../demo-registry";
 import { DemoTabs } from "../demo-tabs";
 import { LitBrand, LitHeader } from "./lit-header";
-import { ACHIEVEMENTS_ICON, NOTES_ICON, TODAY_ICON } from "./lit-icons";
+import { ASSISTANT_ICON, NOTES_ICON, TODAY_ICON } from "./lit-icons";
 import { START_PACE } from "./lit-mode";
 import { LitPanels, type LitPanel } from "./lit-panels";
 import type { LitState } from "./lit-progress";
@@ -20,7 +20,7 @@ import { useTaskSaving } from "./use-task-saving";
 const TAB_ICONS = {
   today: TODAY_ICON,
   notes: NOTES_ICON,
-  achievements: ACHIEVEMENTS_ICON,
+  assistant: ASSISTANT_ICON,
 };
 
 type LitFrameProps = LitStateProps &

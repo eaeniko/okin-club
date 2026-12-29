@@ -49,9 +49,10 @@ export const BRING_BACK_ICON = (
   </LineIcon>
 );
 
-export const ACHIEVEMENTS_ICON = (
+// Something said, with the eyes of the Oki.
+export const ASSISTANT_ICON = (
   <LineIcon>
-    <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4v1a4 4 0 0 0 3.5 4M17 5h3v1a4 4 0 0 1-3.5 4M12 14v4M8 20h8" />
+    <path d="M4 4h16v12h-9l-5 4v-4H4zM9.5 9v2M14.5 9v2" />
   </LineIcon>
 );
 

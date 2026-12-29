@@ -179,3 +179,39 @@ test(
     await expect(findButton(panel, "Keep")).toBeInViewport({ ratio: 1 });
   },
 );
+
+for (const viewport of [PHONE, COMPUTER])
+  test(
+    `spec 015, AC-20: at ${String(viewport.width)} px Add both is drawn and said on the screen of the assistant, once, and Planned is beside the title`,
+    EVERY_BROWSER,
+    async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const dialog = await openLit(page);
+      await dialog.getByRole("tab", { name: "Assistant" }).click();
+      const title = dialog.getByRole("heading", { name: "Assistant" });
+      const planned = dialog.getByText("Planned", { exact: true });
+      const titleBox = await title.boundingBox();
+      const plannedBox = await planned.boundingBox();
+      if (!titleBox || !plannedBox) throw new Error("Not on the screen");
+      const gap = plannedBox.x - titleBox.x - titleBox.width;
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeLessThan(24);
+      await expect(dialog.getByRole("textbox")).toHaveCount(0);
+
+      await findButton(dialog, "Add both").dblclick();
+
+      await expect.poll(() => readCanvasSize(page)).not.toEqual([0, 0]);
+      await expect(dialog.getByRole("status")).toHaveText(
+        "Two tasks added: Buy fruit (Vigor) and Study English (Intelligence).",
+      );
+      await dialog.getByRole("tab", { name: "Today" }).click();
+      await expect(
+        dialog.getByRole("checkbox", { name: "Buy fruit" }),
+      ).toHaveCount(1);
+      await dialog.getByRole("tab", { name: "Assistant" }).click();
+      await expect(findButton(dialog, "They are on your list")).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
+    },
+  );

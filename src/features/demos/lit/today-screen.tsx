@@ -4,12 +4,9 @@ import { foldText } from "../fold-text";
 import { percentOf } from "../percent-of";
 import { ProgressBar } from "../progress-bar";
 import { SearchField } from "../search-field";
-import { guessAttribute } from "./guess-attribute";
 import { readEnergy } from "./lit-progress";
 import { findTasks } from "./lit-search";
 import {
-  addAssistantTasks,
-  hasAssistantTasks,
   readScore,
   readTodayTasks,
   TASK_XP,
@@ -19,7 +16,6 @@ import {
 } from "./lit-state";
 import type { LitTabProps } from "./lit-tab-props";
 import { GIVEN_BACK, LIT_TEXTS } from "./lit-texts";
-import { PlannedAssistant } from "./planned-assistant";
 import { ScreenTitle } from "./screen-title";
 import type { Subtask } from "./task-details";
 import { TaskList } from "./task-list";
@@ -27,8 +23,6 @@ import { TODAY_TEXTS } from "./today-texts";
 import { WeeklyQuest } from "./weekly-quest";
 
 const GAINED = `+${String(TASK_XP)} XP`;
-
-const BOTH_ADDED = "+2";
 
 function useTaskActions({ locale, state, onAct }: LitTabProps) {
   const texts = LIT_TEXTS[locale];
@@ -78,23 +72,7 @@ function useTaskActions({ locale, state, onAct }: LitTabProps) {
     });
   }
 
-  function addBoth(
-    [first, second]: readonly [string, string],
-    button: HTMLButtonElement,
-  ) {
-    const nameWithAttribute = (task: string) =>
-      `${task} (${texts.attributes[guessAttribute(task)]})`;
-    changeTasks(button, addAssistantTasks(tasks, [first, second]), {
-      kind: "save",
-      gain: BOTH_ADDED,
-      message: TODAY_TEXTS[locale].assistant.result(
-        nameWithAttribute(first),
-        nameWithAttribute(second),
-      ),
-    });
-  }
-
-  return { toggle, toggleStep, addBoth };
+  return { toggle, toggleStep };
 }
 
 function readDay(tasks: readonly LitTask[]) {
@@ -126,7 +104,7 @@ export function TodayScreen({
   const { locale, state } = props;
   const { tasks } = state;
   const { count, search } = TODAY_TEXTS[locale];
-  const { toggle, toggleStep, addBoth } = useTaskActions(props);
+  const { toggle, toggleStep } = useTaskActions(props);
   const fieldRef = useRef<HTMLInputElement>(null);
   const { done, total, percent } = readDay(tasks);
   const foundCount = findTasks(tasks, query).length;
@@ -166,17 +144,7 @@ export function TodayScreen({
           onEdit={onEdit}
         />
         {/* During a search only what it found shows. */}
-        {!isSearching && (
-          <>
-            <WeeklyQuest locale={locale} tasks={tasks} />
-            {/* Until the notes come, and it goes under the one it reads. */}
-            <PlannedAssistant
-              locale={locale}
-              isAdded={hasAssistantTasks(tasks)}
-              onAdd={addBoth}
-            />
-          </>
-        )}
+        {!isSearching && <WeeklyQuest locale={locale} tasks={tasks} />}
       </div>
     </div>
   );

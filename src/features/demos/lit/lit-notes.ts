@@ -8,7 +8,7 @@ export const FOLDERS_MAX = 12;
 const SAMPLE_FOLDERS = ["ideas", "home"] as const;
 export type SampleFolderId = (typeof SAMPLE_FOLDERS)[number];
 
-// The newest first. The planned assistant reads the first one.
+// The newest first. The planned assistant shows the same words as the first one, and does not read it.
 const SAMPLE_NOTES = [
   { id: "errands", folderId: null },
   { id: "corner", folderId: "home" },

@@ -618,10 +618,10 @@ test.describe("with a demo open", () => {
     const dialog = await openDemo(page, "/", "LIT");
     const readBackground = (control: Locator) =>
       control.evaluate((element) => getComputedStyle(element).backgroundColor);
-    const achievements = dialog.getByRole("tab", { name: "Achievements" });
+    const notes = dialog.getByRole("tab", { name: "Notes" });
 
-    await achievements.click();
-    expect(await readBackground(achievements)).not.toBe(
+    await notes.click();
+    expect(await readBackground(notes)).not.toBe(
       await readBackground(dialog.getByRole("tab", { name: "Today" })),
     );
 

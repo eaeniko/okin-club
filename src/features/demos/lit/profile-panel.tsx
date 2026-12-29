@@ -1,6 +1,8 @@
 import { EffectsControl } from "@/components/ui/effects-control";
 import { DemoPanel } from "../demo-panel";
 import type { EffectsTexts } from "../demo-registry";
+import { AchievementsTab } from "./achievements-tab";
+import { ACHIEVEMENTS_TEXTS } from "./achievements-texts";
 import { HeroTab } from "./hero-tab";
 import { ModeTab } from "./mode-tab";
 import { ProgressCard } from "./progress-card";
@@ -19,12 +21,18 @@ function Profile({ effectsTexts, ...options }: ProfileProps) {
       <ProgressCard locale={locale} state={state} />
       <HeroTab locale={locale} state={state} onAct={act} />
       <ModeTab locale={locale} state={state} onAct={act} />
+      <div className="flex flex-col gap-4">
+        <h3 className="text-xl font-semibold">
+          {ACHIEVEMENTS_TEXTS[locale].title}
+        </h3>
+        <AchievementsTab locale={locale} state={state} />
+      </div>
       <EffectsControl texts={effectsTexts} />
     </div>
   );
 }
 
-// What the screens Hero and Mode had, and the effects, one under the other, until the profile of spec 015 (task 9 of its plan).
+// What the screens Hero, Mode and Achievements had, and the effects, one under the other, until the profile of spec 015 (task 9 of its plan).
 export function ProfilePanel({
   onClose,
   ...props
