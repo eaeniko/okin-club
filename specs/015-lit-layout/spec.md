@@ -53,7 +53,7 @@ task. The computer has the same pieces in more room, with the Oki as a character
 - **AC-7 (e2e):** At 390 × 844, in both languages, the first task starts at 260 px or less (the strip, the header and the search are above it), and the four sample tasks are whole on
   the first screen.
 - **AC-8 (component):** Tasks are in groups: "To do", "Tomorrow" (only if there is one) and "Done". Above them, "2 of 4 done" and one thin
-  continuous bar. A task done goes to "Done", and the focus stays on its box.
+  continuous bar; with no task for today, "Nothing for today" and no bar. A task done goes to "Done", and the focus stays on its box.
 - **AC-9 (e2e):** The create button always says "+ Create". Below 64rem it floats above the bottom bar, at the right, and never inside it; from 64rem it is beside the title. The content ends
   with free room, so the last row can always scroll clear of both, and neither covers what has the keyboard focus.
 
@@ -72,7 +72,7 @@ task. The computer has the same pieces in more room, with the Oki as a character
   the row, with an icon and a text for a screen reader.
 - **AC-15 (unit):** Subtasks show under the task, each with a box, and give no XP. A task done shows them all done; undone, each one goes back to how
   it was. All of them done does not finish the task.
-- **AC-16 (component):** The panel says "Nothing is saved: it is a demo" near its button.
+- **AC-16 (component):** The panel says "Nothing stays saved: it is a demo" near its button.
 
 **Notes**
 - **AC-17 (component):** The Notes screen lists them, newest first, with three samples. "Keep" creates one: up to 280 characters, line breaks kept, shown
@@ -81,7 +81,7 @@ task. The computer has the same pieces in more room, with the Oki as a character
   name of up to 24 characters; a repeated name (case and accents ignored) opens the one that exists. The panel of a note chooses the folder, and starts with the one open
   in the list. Up to 12 folders. An empty folder says so.
 - **AC-17b (component):** Today and Notes have a search each. It filters while the person types, ignores case and accents, looks at the words of the task and
-  its subtasks, or of the note inside the open folder, says how many it found, and clears with an X or Esc (the first Esc clears, it does not close the demo). It also
+  its subtasks, or of the note inside the open folder, says how many it found, and clears with an X or Esc (the first Esc clears, wherever the focus is on that screen, and does not close the demo). It also
   finds tasks done and notes archived. With nothing found, it says so and offers to clear. "2 of 4 done" never changes with a search.
 - **AC-18 (component):** "Make it a task" opens the panel of a new task with the note's words, cut at the last whole word within 60 characters. Only "Add"
   creates the task, and then the note goes to "Archived". Closing changes nothing.
@@ -91,15 +91,15 @@ task. The computer has the same pieces in more room, with the Oki as a character
   AI, and nothing enters the list without a press. It does not depend on the notes: archiving or editing one changes nothing here.
 - **AC-20a (component):** The Oki invites the person to press one of three ready phrases. A phrase pressed becomes a message of the person, leaves the choices, and the Oki answers at once, by fixed rules:
   1. "Today I need to buy fruit and study English." It offers two tasks, with "Add both".
-  2. "Remind me to pay the internet at 19:00." It offers one task for today with the reminder 19:00, with "Add it".
-  3. "What do I do first?" It names the open task of today with the earliest reminder or, without one, the first of the list; with none open, it says that all is done. It adds nothing.
+  2. "Remind me to pay the internet bill at 19:00." It offers one task for today with the reminder 19:00, with "Add it".
+  3. "What do I do first?" It names the open task of today with the earliest reminder or, without one, the first of the list; with none open, it says that all is done, or that there is nothing for today. It adds nothing.
   Each offer works once. The conversation stays after a change of screen and leaves with the demo. The answer is said to a screen reader, and the focus is never lost.
 - **AC-20b (component):** Under the conversation stands a place to write that is clearly off, with the words "Coming soon: write here". It is a drawing with a text and not a field: it takes no focus, no typing and no press,
   and the text keeps 4.5:1. The sentence that says it is a ready-made example, with no AI, stays in view near it.
 
 **Bell**
 - **AC-21 (component):** It opens a panel with the tasks of today, not done, that have a reminder, by time; one sample task has one. With none, it says
-  so. It says that the demo sends no notice. A dot on the bell, and its name, say how many there are. The clock is never read.
+  so. It says that the demo sends no notifications. A dot on the bell, and its name, say how many there are. The clock is never read.
 
 **Computer**
 - **AC-22 (e2e):** From 64rem the task list is the center: one column, up to 46rem wide, with the search above and the weekly quest as one thin line below. The level is only in

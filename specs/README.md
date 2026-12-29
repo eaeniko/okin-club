@@ -20,7 +20,7 @@ Every change with logic starts from a spec you approved. This file is the **inde
 | 011 | [Reactions with a brush, finer drawings, and a rain that waits](011-landing-refinement/spec.md) | normal | done | 2026-12-24 |
 | 013 | [A security policy for each page](013-policy-per-page/spec.md) | normal | done | 2026-12-24 |
 | 014 | [One line on top of a demo](014-demo-bar/spec.md) | normal | done | 2026-12-25 |
-| 015 | [LIT as a real app on a phone, a livelier one on a computer, and notes](015-lit-layout/spec.md) | normal | in progress | 2026-12-28 |
+| 015 | [LIT as a real app on a phone, a livelier one on a computer, and notes](015-lit-layout/spec.md) | normal | done | 2026-12-28 |
 | 016 | [A short landing in Thai](016-thai-landing/spec.md) | normal | approved, waits for 015 | 2026-12-29 |
 
 Status: **draft** (being written) → **approved** (you approved it, it can be planned) → **in progress**
@@ -33,7 +33,7 @@ split into specs is the AI's choice. One pull request each, in this order; each 
 | | What | Spec | Before the code |
 |---|---|---|---|
 | 1 | New colors of the apps, Space Grotesk on the whole site, and the new limit of the HTML (P-099) | mini (P-102, AC-24 of 015): done, #42 (2026-12-29) | nothing |
-| 2 | LIT, whole: the new look, notes, search, bell, free days, "See it on a phone" | 015, in progress on `feat/015-lit-layout` | nothing |
+| 2 | LIT, whole: the new look, notes, search, bell, free days, "See it on a phone" | 015: made on 2026-12-29, waits for the owner's merge | nothing |
 | 3 | Forum, with the pieces of LIT | 005, approved | its new layout, with pictures (P-101) |
 | 4 | The LIT minigames | 007, draft | approval, with the look of the games |
 | 5 | Creators, with the same pieces | 006, approved | the seven questions of its plan, and its layout |
