@@ -13,6 +13,7 @@ import { LitScreen } from "./lit-screens";
 import { createTasks } from "./lit-state";
 import type { LitStateProps } from "./lit-tab-props";
 import { LIT_TABS, LIT_TEXTS, type LitTab } from "./lit-texts";
+import { OkiCompanion } from "./oki-companion";
 import { useNoteSaving } from "./use-note-saving";
 import { useOpenPanel } from "./use-open-panel";
 import { useRowReaction } from "./use-row-reaction";
@@ -61,6 +62,7 @@ function LitFrame({
         names={tabs}
         icons={TAB_ICONS}
         head={<LitBrand />}
+        foot={<OkiCompanion locale={locale} state={state} />}
         chosen={tab}
         onChoose={onTab}
       >

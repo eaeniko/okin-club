@@ -44,6 +44,18 @@
   scroll-padding-bottom: calc(var(--app-bar-height) + 7.5rem);
 }
 
+/* The room under the tabs, in the menu of a computer. Four lines of small text and some air: with less, nothing is there,
+   because it would be cut or cover a tab. */
+.app-menu-foot {
+  container: app-menu-foot / size;
+}
+
+@container app-menu-foot (height < 6.5rem) {
+  .app-menu-foot > * {
+    display: none;
+  }
+}
+
 /* As page-width (globals.css), measured on the app. */
 .demo-app .page-width {
   padding-inline: clamp(0.75rem, 4cqi, 3rem);

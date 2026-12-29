@@ -1,23 +1,14 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { jumpOki } from "@/lib/effects/oki-jump";
 import { useEffectsMode } from "@/lib/effects/use-effects-mode";
 import { findOkis, followMouse } from "./follow-mouse";
 
-const JUMP_MS = 450;
 const JUMP_GAP_MS = 80;
-const JUMP: Keyframe[] = [
-  { transform: "none", easing: "ease-in" },
-  { transform: "scale(1.08, 0.88)", offset: 0.18, easing: "ease-out" },
-  { transform: "translateY(-32%)", offset: 0.5, easing: "ease-in" },
-  { transform: "scale(1.06, 0.92)", offset: 0.82, easing: "ease-out" },
-  { transform: "none" },
-];
 
 function jump(okis: SVGElement[]) {
-  return okis.map((oki, order) =>
-    oki.animate(JUMP, { duration: JUMP_MS, delay: order * JUMP_GAP_MS }),
-  );
+  return okis.map((oki, order) => jumpOki(oki, order * JUMP_GAP_MS));
 }
 
 type OkiCrewProps = Readonly<{

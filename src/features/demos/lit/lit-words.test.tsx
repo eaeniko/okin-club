@@ -321,7 +321,7 @@ function collectWords({ locale, bad, press: presses, search }: Language) {
   return [...words, ...messages];
 }
 
-// What the Oki says with two tasks left, with one, with none and on a rest day.
+// What the Oki says with two tasks left, with one, with none, with no task at all and on a rest day.
 function collectOkiLines(locale: Locale) {
   const start = createTasks(
     LIT_TEXTS[locale].tasks,
@@ -333,6 +333,7 @@ function collectOkiLines(locale: Locale) {
       tasks,
       pace: START_PACE,
     })),
+    { tasks: [], pace: START_PACE },
     { tasks: start, pace: takeRest(START_PACE) },
   ].map((state) => readOkiLine({ locale, state }));
 }

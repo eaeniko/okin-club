@@ -136,7 +136,10 @@ export function DemoTabs<Tab extends string>({
           ))}
         </div>
         {foot !== undefined && (
-          <div className="mt-auto hidden @5xl/app:block">{foot}</div>
+          // As tall as the room the tabs leave: without enough of it, the foot goes away (demo-frame.css).
+          <div className="app-menu-foot hidden min-h-0 flex-1 flex-col justify-end @5xl/app:flex">
+            {foot}
+          </div>
         )}
       </div>
       {/* In the Tab order, so the keyboard reaches a tab with no button in it. */}
