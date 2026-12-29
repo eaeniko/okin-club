@@ -11,6 +11,8 @@ type WordsFormProps = Readonly<{
   words: string;
   onWords: (words: string) => void;
   limit: number;
+  // Says the limit, once there is no room for another letter.
+  limitText: string;
   // With more than one line, Enter starts another.
   isLong?: boolean;
   // Why nothing was saved.
@@ -33,6 +35,7 @@ export function WordsForm({
   words,
   onWords,
   limit,
+  limitText,
   isLong = false,
   noWords,
   submit,
@@ -43,10 +46,15 @@ export function WordsForm({
   children,
 }: WordsFormProps) {
   const reasonId = useId();
+  const limitId = useId();
   const placeRef = useRef<HTMLFormElement>(null);
   const [isRefused, setIsRefused] = useState(false);
   const isWritten = cleanText(words, limit) !== "";
   const isInvalid = isRefused && !isWritten;
+  const isFull = words.length >= limit;
+  const descriptions = [isInvalid && reasonId, isFull && limitId].filter(
+    Boolean,
+  );
   const field = {
     "data-panel-focus": hasFocus ? "" : undefined,
     "data-words": "",
@@ -58,7 +66,7 @@ export function WordsForm({
     // Some browsers check the spelling online: what is typed here never leaves the page.
     spellCheck: false,
     "aria-invalid": isInvalid,
-    "aria-describedby": isInvalid ? reasonId : undefined,
+    "aria-describedby": descriptions.join(" ") || undefined,
     onChange: ({ target }: Readonly<{ target: { value: string } }>) => {
       onWords(target.value);
     },
@@ -94,6 +102,11 @@ export function WordsForm({
         {isInvalid && (
           <p id={reasonId} className="pt-2 font-medium">
             {noWords}
+          </p>
+        )}
+        {isFull && (
+          <p id={limitId} className="pt-2 text-sm text-muted-foreground">
+            {limitText}
           </p>
         )}
       </div>

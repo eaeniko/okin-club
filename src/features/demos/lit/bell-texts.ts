@@ -15,7 +15,7 @@ export const BELL_TEXTS: Record<Locale, BellTexts> = {
     bell: (reminders) =>
       `Reminders, ${reminders === 0 ? "none" : String(reminders)} for today`,
     none: "No reminders for today",
-    noNotice: "The demo sends no notice: the reminders show only here.",
+    noNotice: "The demo sends no notifications: reminders show only here.",
   },
   pt: {
     title: "Lembretes",

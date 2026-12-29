@@ -1,4 +1,4 @@
-import { cleanText } from "../written-text";
+import { cleanText, keepLines } from "../written-text";
 import { cleanName, TASK_MAX_LENGTH } from "./task-details";
 
 export const NOTE_MAX = 280;
@@ -49,7 +49,7 @@ export function addNote(
   typed: string,
   folderId: string | null,
 ): Notebook {
-  const text = cleanText(typed, NOTE_MAX);
+  const text = keepLines(typed, NOTE_MAX);
   if (text === "") return notebook;
   const note: LitNote = {
     // No note ever leaves, only to the archived ones, so the count never repeats.
@@ -80,7 +80,7 @@ export function editNote(
   typed: string,
   folderId: string | null,
 ) {
-  const text = cleanText(typed, NOTE_MAX);
+  const text = keepLines(typed, NOTE_MAX);
   if (text === "") return notebook;
   return changeNote(notebook, noteId, { text, folderId });
 }

@@ -55,6 +55,7 @@ function TaskForm({
         onEntry({ ...entry, text });
       }}
       limit={TASK_MAX_LENGTH}
+      limitText={texts.mostCharacters(TASK_MAX_LENGTH)}
       noWords={texts.noName}
       submit={isNew ? LIT_TEXTS[locale].add : texts.save}
       notice={texts.nothingSaved}

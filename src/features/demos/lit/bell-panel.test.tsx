@@ -26,7 +26,7 @@ const PAGES = [
     one: "Reminders, 1 for today",
     zero: "Reminders, none for today",
     none: "No reminders for today",
-    notice: "The demo sends no notice: the reminders show only here.",
+    notice: "The demo sends no notifications: reminders show only here.",
     bill: "Pay the electricity bill",
   },
   {

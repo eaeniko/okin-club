@@ -77,7 +77,7 @@ const LANGUAGES = [
       "A note keeps an idea that is not a task yet.",
       "Up to 12 folders.",
       "No reminders for today",
-      "The demo sends no notice",
+      "The demo sends no notifications",
       "It is on your list",
       "Start with",
       "Coming soon: write here",

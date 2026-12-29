@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanText } from "./written-text";
+import { cleanText, keepLines } from "./written-text";
 
 const GREETING = "hello there";
 const FAMILY = "👨‍👩‍👧";
@@ -59,5 +59,19 @@ describe("cleanText", () => {
 
     expect(cleanText("aa👍", 3)).toBe("aa");
     expect(cleanText("aa👍", 4)).toBe("aa👍");
+  });
+});
+
+describe("keepLines", () => {
+  it("spec 015, AC-17: every empty line between two stays, and only the ends are trimmed", () => {
+    expect(keepLines(" \n one\r\n\r\n\n \n  two \n\n", 80)).toBe(
+      "one\n\n\n \n  two",
+    );
+    expect(keepLines(" \n\t\n", 80)).toBe("");
+  });
+
+  it("spec 015: it is cut as the others, with no emoji split and no space left at the end", () => {
+    expect(keepLines(`ab${FAMILY}`, 1 + FAMILY.length)).toBe("ab");
+    expect(keepLines("ab\n\n\nc", 5)).toBe("ab");
   });
 });

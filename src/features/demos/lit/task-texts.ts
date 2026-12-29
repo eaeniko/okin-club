@@ -13,6 +13,8 @@ type TaskTexts = {
   fewerOptions: string;
   save: string;
   nothingSaved: string;
+  // Under a field that takes no more letters.
+  mostCharacters: (most: number) => string;
   options: Record<TaskOption, string>;
   when: Record<TaskDetails["when"], string>;
   noReminder: string;
@@ -38,6 +40,7 @@ export const TASK_TEXTS: Record<Locale, TaskTexts> = {
     fewerOptions: "Fewer options",
     save: "Save",
     nothingSaved: "Nothing is saved: it is a demo",
+    mostCharacters: (most) => `Up to ${String(most)} characters`,
     options: {
       when: "When",
       reminder: "Reminder",
@@ -71,6 +74,7 @@ export const TASK_TEXTS: Record<Locale, TaskTexts> = {
     fewerOptions: "Menos opções",
     save: "Salvar",
     nothingSaved: "Nada fica salvo: é uma demonstração",
+    mostCharacters: (most) => `Até ${String(most)} caracteres`,
     options: {
       when: "Quando",
       reminder: "Lembrete",

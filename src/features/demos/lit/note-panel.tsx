@@ -78,6 +78,7 @@ export function NotePanel({
           words={entry.text}
           onWords={onWords}
           limit={NOTE_MAX}
+          limitText={TASK_TEXTS[locale].mostCharacters(NOTE_MAX)}
           isLong
           noWords={texts.noWords}
           submit={texts.keep}

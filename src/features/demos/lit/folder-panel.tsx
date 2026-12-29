@@ -35,6 +35,7 @@ export function FolderPanel({
         words={name}
         onWords={onName}
         limit={FOLDER_NAME_MAX}
+        limitText={TASK_TEXTS[locale].mostCharacters(FOLDER_NAME_MAX)}
         noWords={texts.noFolderName}
         submit={texts.createFolder}
         notice={TASK_TEXTS[locale].nothingSaved}
