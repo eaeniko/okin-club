@@ -150,6 +150,8 @@
 ### Task 6: the header and Today (AC-1, AC-2, AC-7, AC-8, AC-9, AC-17b, AC-24b)
 - **Files:** `lit/lit-demo.tsx`, `lit/use-lit-act.ts`, `lit/lit-header.tsx`, `lit/level-badge.tsx`, `lit/today-screen.tsx`, `lit/task-list.tsx`, `lit/task-row.tsx`, `lit/attribute-tag.tsx`, `lit/lit-icons.tsx`,
   `lit/weekly-quest.tsx`, `search-field.tsx`, `globals.css`, texts + tests; `tests/e2e/lit-layout.spec.ts`
+- [ ] `DemoTabs` gains `head`, as `foot`: from 64rem the Oki and "LIT" stand at the top of the side menu (`pictures/computer-today.jpg`), and not again in the header (found in task 5)
+- [ ] A change of screen animates only the list: `CreateMenu` floats, and inside something that moves it would float in the wrong place (found in task 5)
 - [ ] Tokens, each 4.5:1 on `card` by the test of task 5: `attribute-intelligence #7CB8FF`, `attribute-vigor #FF7AC0`, `attribute-strength #FF8A7A`, `attribute-focus #FFE066`, `streak #FF9F43`
 - [ ] Component: the level says "Level 4, 60 of 100 XP. Open your profile"; after the third task, "Level 4, 80 of 100 XP..."; undone, 60 again
 - [ ] e2e at 390 × 844, `/` and `/pt`: the first task starts at 260 px or less and the bottom of the fourth is above the bottom bar. At 195 px the name, the level and Close fit, and the streak
