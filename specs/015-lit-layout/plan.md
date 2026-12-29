@@ -222,6 +222,7 @@
 - **Files:** `lit/lit-showcase.tsx`, `tests/e2e/accessibility.spec.ts`, `demos.spec.ts`, `demo-bar.spec.ts`, `reactions.spec.ts`, `reaction-controls.spec.ts`, `weight.spec.ts`; the files that leave
 - [ ] The still picture: the header, "2 of 4 done" and the four tasks, from the starting state, with no field and no control
 - [ ] axe on each screen and with each panel open, at 195, 320, 390 and 1280 px, in both languages, forced colors included; a word of 60 letters and 30 tasks
+- [ ] At 195 px in pt-BR "Automático" does not break in the middle of the word, in the choices of the attribute (found in task 7)
 - [ ] `demo-bar.spec.ts` keeps testing the other four; every reaction control of LIT is in `reaction-controls.spec.ts`
 - [ ] `pnpm lint:dead` finds nothing left of Hero, Mode and the old form
 - [ ] Commits: `feat(demos): the landing shows the new today of lit`, `test(e2e): every screen and panel of lit`
