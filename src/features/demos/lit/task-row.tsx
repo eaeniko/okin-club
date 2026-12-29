@@ -1,50 +1,24 @@
 import { useRef, type ReactNode } from "react";
 import { CheckBox } from "./check-box";
-import { REMINDER_ICON, REPEAT_ICON, SUBTASKS_ICON } from "./lit-icons";
 import { TASK_XP, type LitTask } from "./lit-state";
 import { MarkedText } from "./marked-text";
 import { SubtaskList } from "./subtask-list";
-import { isSubtaskDone, type Subtask } from "./task-details";
-import type { RowTexts } from "./today-texts";
-
-type DetailProps = Readonly<{
-  icon: ReactNode;
-  // Told only to a screen reader, before what shows.
-  label: string;
-  children?: ReactNode;
-}>;
-
-function Detail({ icon, label, children }: DetailProps) {
-  return (
-    <>
-      {" "}
-      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-        <span className="size-4 flex-none">{icon}</span>
-        <span>
-          <span className="sr-only">{label}</span>
-          {children}
-        </span>
-      </span>
-    </>
-  );
-}
+import type { Subtask } from "./task-details";
 
 type TaskRowProps = Readonly<{
   task: LitTask;
-  texts: RowTexts;
   query: string;
   // Before the words of the task, in the name of the button that opens them.
   editText: string;
   onEdit: () => void;
   onToggle: (row: Element) => void;
   onToggleSubtask: (subtask: Subtask, row: Element) => void;
-  // The attribute of the task.
+  // Under the words of the task (task-marks.tsx).
   children: ReactNode;
 }>;
 
 export function TaskRow({
   task,
-  texts,
   query,
   editText,
   onEdit,
@@ -52,12 +26,9 @@ export function TaskRow({
   onToggleSubtask,
   children,
 }: TaskRowProps) {
-  const { text, isDone, reminder, repeat, subtasks } = task;
+  const { text, isDone, subtasks } = task;
   const isToday = task.when === "today";
   const contentRef = useRef<HTMLDivElement>(null);
-  const doneCount = subtasks.filter((subtask) =>
-    isSubtaskDone(task, subtask),
-  ).length;
 
   return (
     <li className="border-b border-border">
@@ -100,22 +71,7 @@ export function TaskRow({
             >
               <MarkedText text={text} query={query} />
             </span>{" "}
-            <span className="mt-1 flex flex-wrap items-start gap-x-4 gap-y-1">
-              {children}
-              {reminder !== null && (
-                <Detail icon={REMINDER_ICON} label={texts.reminder}>
-                  {reminder}
-                </Detail>
-              )}
-              {repeat !== "never" && (
-                <Detail icon={REPEAT_ICON} label={texts.repeats[repeat]} />
-              )}
-              {subtasks.length > 0 && (
-                <Detail icon={SUBTASKS_ICON} label={texts.subtasks}>
-                  {texts.countOf(doneCount, subtasks.length)}
-                </Detail>
-              )}
-            </span>
+            {children}
           </button>
         </div>
         {isToday && !isDone && (

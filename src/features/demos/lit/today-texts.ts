@@ -4,7 +4,7 @@ import type { TaskDetails } from "./task-details";
 // How often a task comes back, when it does.
 type RepeatName = Exclude<TaskDetails["repeat"], "never">;
 
-export type RowTexts = {
+type RowTexts = {
   // Before the time, told only to a screen reader.
   reminder: string;
   repeats: Record<RepeatName, string>;

@@ -1,14 +1,12 @@
 import { useRef, type ReactNode } from "react";
 import type { Reaction } from "@/lib/effects/reaction-kinds";
 import { foldText } from "../fold-text";
-import { percentOf } from "../percent-of";
 import { ProgressBar } from "../progress-bar";
 import { SearchField } from "../search-field";
 import { readEnergy } from "./lit-progress";
 import { findTasks } from "./lit-search";
 import {
   readScore,
-  readTodayTasks,
   TASK_XP,
   toggleSubtask,
   toggleTask,
@@ -19,6 +17,7 @@ import { GIVEN_BACK, LIT_TEXTS } from "./lit-texts";
 import { ScreenTitle } from "./screen-title";
 import type { Subtask } from "./task-details";
 import { TaskList } from "./task-list";
+import { readDay } from "./today-tasks";
 import { TODAY_TEXTS } from "./today-texts";
 import { WeeklyQuest } from "./weekly-quest";
 
@@ -73,16 +72,6 @@ function useTaskActions({ locale, state, onAct }: LitTabProps) {
   }
 
   return { toggle, toggleStep };
-}
-
-function readDay(tasks: readonly LitTask[]) {
-  const today = readTodayTasks(tasks);
-  const done = today.filter(({ isDone }) => isDone).length;
-  return {
-    done,
-    total: today.length,
-    percent: today.length === 0 ? 0 : percentOf(done, today.length),
-  };
 }
 
 type TodayScreenProps = LitTabProps &

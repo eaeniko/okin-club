@@ -21,11 +21,13 @@ type WordsFormProps = Readonly<{
   hasFocus: boolean;
   // Only with something written.
   onSave: () => void;
+  // Between the field and the end of the panel.
+  options?: ReactNode;
   // At the left of the main button.
   children?: ReactNode;
 }>;
 
-// A panel with one text to write: a note, or the name of a folder.
+// The form of a panel with one text to write: the name of a task, a note, or the name of a folder.
 export function WordsForm({
   label,
   words,
@@ -37,6 +39,7 @@ export function WordsForm({
   notice,
   hasFocus,
   onSave,
+  options,
   children,
 }: WordsFormProps) {
   const reasonId = useId();
@@ -94,6 +97,7 @@ export function WordsForm({
           </p>
         )}
       </div>
+      {options}
       <PanelEnd submit={submit} notice={notice}>
         {children}
       </PanelEnd>

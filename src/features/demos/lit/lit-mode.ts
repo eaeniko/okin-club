@@ -19,7 +19,7 @@ export type Pace = Readonly<{
 }>;
 // How a day ended, that it has not ended yet, or that it has not come.
 export type DayState = "done" | "rest" | "open" | "free" | "ahead";
-export type Streak = Readonly<{ days: number; restsKept: number }>;
+type Streak = Readonly<{ days: number; restsKept: number }>;
 
 // What the sample player had before today.
 const EARLIER_STREAK_DAYS = 6;

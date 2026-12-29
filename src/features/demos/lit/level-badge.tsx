@@ -1,24 +1,16 @@
 import { HEXAGON_PATH } from "@/components/ui/character-shapes";
 import { RollingNumber } from "../rolling-number";
 
-type LevelBadgeProps = Readonly<{
-  // Says the level, the XP and what a press does: the drawing is only for the eyes.
-  name: string;
+type LevelProps = Readonly<{
   level: number;
   // Of 100, which is also a whole outline.
   xp: number;
-  onPress: () => void;
 }>;
 
-// The level of the person, inside a hexagon whose outline fills with the XP.
-export function LevelBadge({ name, level, xp, onPress }: LevelBadgeProps) {
+// The level of the person, inside a hexagon whose outline fills with the XP. Its place has a size and is "relative".
+export function LevelDrawing({ level, xp }: LevelProps) {
   return (
-    <button
-      type="button"
-      aria-label={name}
-      onClick={onPress}
-      className="group relative grid size-11 flex-none cursor-pointer place-items-center rounded-xl font-semibold"
-    >
+    <>
       <svg
         aria-hidden="true"
         viewBox="10 10 100 100"
@@ -39,6 +31,26 @@ export function LevelBadge({ name, level, xp, onPress }: LevelBadgeProps) {
       <span className="relative">
         <RollingNumber value={level} />
       </span>
+    </>
+  );
+}
+
+type LevelBadgeProps = LevelProps &
+  Readonly<{
+    // Says the level, the XP and what a press does: the drawing is only for the eyes.
+    name: string;
+    onPress: () => void;
+  }>;
+
+export function LevelBadge({ name, onPress, ...level }: LevelBadgeProps) {
+  return (
+    <button
+      type="button"
+      aria-label={name}
+      onClick={onPress}
+      className="group relative grid size-11 flex-none cursor-pointer place-items-center rounded-xl font-semibold"
+    >
+      <LevelDrawing {...level} />
     </button>
   );
 }

@@ -31,6 +31,38 @@ export function LitBrand() {
   );
 }
 
+export function StreakCount({ locale, state }: LitStateProps) {
+  const texts = LIT_TEXTS[locale];
+  const { days } = readStreak(readToday(state));
+  return (
+    <p className="flex items-center gap-1.5 font-semibold @max-[22rem]/app:hidden">
+      <StreakFlame className="size-5 flex-none fill-streak" />
+      <span className="sr-only">{`${texts.streak}: `}</span>
+      <RollingNumber value={days} />
+      <span className="sr-only">{` ${texts.days}`}</span>
+    </p>
+  );
+}
+
+// Its place is "relative", 44 px on each side.
+export function BellDrawing({ hasDot }: Readonly<{ hasDot: boolean }>) {
+  return (
+    <>
+      <span className="size-6">{BELL_ICON}</span>
+      {hasDot && (
+        <svg
+          data-dot
+          aria-hidden="true"
+          viewBox="0 0 12 12"
+          className="absolute top-2 right-2 size-3 fill-product stroke-background stroke-2"
+        >
+          <circle cx="6" cy="6" r="5" />
+        </svg>
+      )}
+    </>
+  );
+}
+
 type BellProps = Readonly<{
   // Says how many there are: the dot only says that there is one.
   name: string;
@@ -46,17 +78,7 @@ function Bell({ name, hasDot, onPress }: BellProps) {
       onClick={onPress}
       className="relative grid size-11 flex-none cursor-pointer place-items-center rounded-xl transition-colors hover:bg-secondary"
     >
-      <span className="size-6">{BELL_ICON}</span>
-      {hasDot && (
-        <svg
-          data-dot
-          aria-hidden="true"
-          viewBox="0 0 12 12"
-          className="absolute top-2 right-2 size-3 fill-product stroke-background stroke-2"
-        >
-          <circle cx="6" cy="6" r="5" />
-        </svg>
-      )}
+      <BellDrawing hasDot={hasDot} />
     </button>
   );
 }
@@ -72,10 +94,8 @@ export function LitHeader({
   onBell,
   onProfile,
 }: LitHeaderProps) {
-  const texts = LIT_TEXTS[locale];
   const score = readScore(state.tasks);
   const reminders = readReminders(state.tasks).length;
-  const { days } = readStreak(readToday(state));
 
   return (
     <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-1 bg-background shadow-[0.5rem_0_var(--color-background),-0.5rem_0_var(--color-background)] @5xl/app:ml-57 @5xl/app:justify-end">
@@ -83,19 +103,14 @@ export function LitHeader({
         <LitBrand />
       </div>
       <div className="flex items-center gap-2 @max-[19rem]/app:gap-0">
-        <p className="flex items-center gap-1.5 font-semibold @max-[22rem]/app:hidden">
-          <StreakFlame className="size-5 flex-none fill-streak" />
-          <span className="sr-only">{`${texts.streak}: `}</span>
-          <RollingNumber value={days} />
-          <span className="sr-only">{` ${texts.days}`}</span>
-        </p>
+        <StreakCount locale={locale} state={state} />
         <Bell
           name={BELL_TEXTS[locale].bell(reminders)}
           hasDot={reminders > 0}
           onPress={onBell}
         />
         <LevelBadge
-          name={`${texts.score(score)} ${TODAY_TEXTS[locale].openProfile}`}
+          name={`${LIT_TEXTS[locale].score(score)} ${TODAY_TEXTS[locale].openProfile}`}
           level={score.level}
           xp={score.xp}
           onPress={onProfile}

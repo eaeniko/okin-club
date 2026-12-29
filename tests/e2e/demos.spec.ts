@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { demoLink } from "./app-links";
+import { readBrokenWords } from "./broken-words";
 import { chooseMode, effectsButton, expectModeOnButton } from "./effects-panel";
 
 const PAGES = [
@@ -69,6 +70,31 @@ const DEMO_ACTIONS: Record<
   },
 };
 
+const LIT_PICTURES = [
+  {
+    address: "/",
+    count: "2 of 4 done",
+    tasks: [
+      "Pay the electricity bill",
+      "Go to the gym",
+      "Read ten pages",
+      "Run 3 km",
+    ],
+    search: "Search",
+  },
+  {
+    address: "/pt",
+    count: "2 de 4 feitas",
+    tasks: [
+      "Pagar a conta de luz",
+      "Ir à academia",
+      "Ler dez páginas",
+      "Correr 3 km",
+    ],
+    search: "Buscar",
+  },
+];
+
 function demoText(page: Page, name: string) {
   return page
     .getByRole("dialog")
@@ -118,6 +144,32 @@ for (const { address, notice, close, tryLit, showcase } of PAGES) {
     },
   );
 }
+
+for (const { address, count, tasks, search } of LIT_PICTURES)
+  test(`spec 015, AC-26: on ${address} the picture of LIT is the Today that the demo opens with, and only a picture`, async ({
+    page,
+  }) => {
+    await page.goto(address);
+    const picture = page.locator("#lit .scroll-window > div", {
+      has: page.locator("[data-picture-header]"),
+    });
+    const drawn = picture.locator("[data-picture-task]");
+    await expect(drawn).toContainText(tasks);
+    await expect(picture).toContainText(count);
+    await expect(picture).not.toContainText(search);
+    await expect(
+      picture.locator("a, button, input, textarea, select, [tabindex], [role]"),
+    ).toHaveCount(0);
+    for (const width of [195, 320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await readBrokenWords(picture), String(width)).toEqual([]);
+    }
+
+    await picture.click();
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    await expect(dialog.getByText(count, { exact: true })).toBeVisible();
+    await expect(dialog.locator("[data-task]")).toContainText(tasks);
+  });
 
 test(
   "AC-7: Enter opens it, and Esc closes it and gives the focus back",

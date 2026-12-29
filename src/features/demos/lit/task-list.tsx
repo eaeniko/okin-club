@@ -1,46 +1,16 @@
 import { useRef } from "react";
 import { foldText } from "../fold-text";
 import type { DemoProps } from "../demo-registry";
-import { AttributeTag } from "./attribute-tag";
 import { findTasks } from "./lit-search";
 import type { LitTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 import { NothingFound } from "./nothing-found";
 import type { Subtask } from "./task-details";
+import { TaskMarks } from "./task-marks";
 import { TaskRow } from "./task-row";
 import { TASK_TEXTS } from "./task-texts";
+import { groupTasks } from "./today-tasks";
 import { TODAY_TEXTS } from "./today-texts";
-
-type TaskGroup = Readonly<{
-  id: string;
-  title: string;
-  tasks: readonly LitTask[];
-}>;
-
-const isForTomorrow = ({ when }: LitTask) => when === "tomorrow";
-
-function groupTasks(
-  tasks: readonly LitTask[],
-  titles: Readonly<Record<"todo" | "tomorrow" | "done", string>>,
-): readonly TaskGroup[] {
-  return [
-    {
-      id: "todo",
-      title: titles.todo,
-      tasks: tasks.filter((task) => !task.isDone && !isForTomorrow(task)),
-    },
-    {
-      id: "tomorrow",
-      title: titles.tomorrow,
-      tasks: tasks.filter(isForTomorrow),
-    },
-    {
-      id: "done",
-      title: titles.done,
-      tasks: tasks.filter(({ isDone }) => isDone),
-    },
-  ].filter((group) => group.tasks.length > 0);
-}
 
 type TaskListProps = DemoProps &
   Readonly<{
@@ -77,7 +47,6 @@ export function TaskList({
     <TaskRow
       key={task.id}
       task={task}
-      texts={texts.row}
       query={query}
       editText={TASK_TEXTS[locale].edit}
       onEdit={() => {
@@ -91,10 +60,7 @@ export function TaskList({
         onToggleSubtask(task, subtask, row);
       }}
     >
-      <AttributeTag
-        attribute={task.attribute}
-        name={LIT_TEXTS[locale].attributes[task.attribute]}
-      />
+      <TaskMarks locale={locale} task={task} />
     </TaskRow>
   );
 
