@@ -219,7 +219,8 @@
 - [ ] Component: "Add both" and "Add it" work once each, on a double click too; the task of the internet enters with the reminder 19:00 and the bell counts it
 - [ ] Component: no element of the screen has the role of a text field; "Coming soon: write here" takes no focus; "Planned" and "no AI" are in view
 - [ ] e2e: the three phrases with the keyboard only; at 195, 320, 390 and 1280 px, in both languages, it fits and nothing covers the focus
-- [ ] The weight is measured before and after; the limit stays 60 KB
+- [ ] The button of the rest day fits one line at 390 px in English too, with "Not today: use a rest day" (found in task 9)
+- [ ] The weight is measured before and after; the limit stays 60 KB. LIT weighs 57,857 bytes after task 9, and tasks 10 and 11 still come: this one stops at 58,900
 - [ ] Commit: `feat(demos): the assistant of lit answers three ready phrases`
 
 ### Task 10: the computer (AC-22, AC-23, AC-23a)
