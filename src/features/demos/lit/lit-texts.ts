@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/locales";
 import type { Attribute } from "./guess-attribute";
 import type { Mode } from "./lit-mode";
+import type { SampleFolderId, SampleNoteId } from "./lit-notes";
 import {
   LEVEL_XP,
   TASK_XP,
@@ -38,6 +39,8 @@ type LitTexts = {
   tasksTitle: string;
   tasks: Record<SampleTaskId, string>;
   subtasks: Record<SampleSubtaskId, string>;
+  notes: Record<SampleNoteId, string>;
+  folders: Record<SampleFolderId, string>;
   changeAttribute: (task: string) => string;
   score: (score: Score) => string;
   energyNow: (energy: number) => string;
@@ -87,6 +90,13 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       train: "Go to the gym",
     },
     subtasks: { warmUp: "Warm up", weights: "Weights", stretch: "Stretch" },
+    notes: {
+      // What the planned assistant reads: today-texts.ts.
+      errands: "Today I need to buy fruit and study English.",
+      corner: "A reading corner by the window, with the old lamp",
+      cat: "A name for the cat: Pixel",
+    },
+    folders: { ideas: "Ideas", home: "Home" },
     changeAttribute: (task) => `change the attribute of ${task}`,
     score: ({ level, xp }) =>
       `Level ${String(level)}, ${String(xp)} of ${String(LEVEL_XP)} XP.`,
@@ -137,6 +147,12 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       train: "Ir à academia",
     },
     subtasks: { warmUp: "Aquecer", weights: "Pesos", stretch: "Alongar" },
+    notes: {
+      errands: "Hoje eu preciso comprar fruta e estudar inglês.",
+      corner: "Um cantinho de leitura perto da janela, com a luminária antiga",
+      cat: "Nome para o gato: Pixel",
+    },
+    folders: { ideas: "Ideias", home: "Casa" },
     changeAttribute: (task) => `trocar o atributo de ${task}`,
     score: ({ level, xp }) =>
       `Nível ${String(level)}, ${String(xp)} de ${String(LEVEL_XP)} XP.`,
