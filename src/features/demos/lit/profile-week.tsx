@@ -10,7 +10,7 @@ const EMPTY = "fill-none stroke-brand-outline";
 const MARKS: Record<Exclude<DayState, "done">, string> = {
   rest: "fill-product/15 stroke-product",
   // With no line around it: the word needs all the room.
-  free: "fill-secondary stroke-secondary",
+  free: "fill-secondary stroke-secondary forced-colors:fill-[Canvas] forced-colors:stroke-[Canvas]",
   open: EMPTY,
   ahead: EMPTY,
 };

@@ -161,7 +161,7 @@ export function CreateMenu({
           if (isOpen) close();
           else setIsOpen(true);
         }}
-        className="relative flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-product-button px-5 font-semibold text-on-product transition-colors hover:bg-foreground hover:text-background forced-colors:border"
+        className="relative flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-product-button px-5 font-semibold text-on-product transition-colors hover:bg-foreground hover:text-background forced-colors:border forced-colors:border-[color:ButtonText]"
       >
         <svg
           aria-hidden="true"

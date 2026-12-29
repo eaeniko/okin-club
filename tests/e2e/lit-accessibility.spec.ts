@@ -295,13 +295,38 @@ for (const { address } of PAGES)
     }
   });
 
-test("spec 015, AC-9: with the colors of the system, the create button has an edge over what is behind it", async ({
-  page,
-}) => {
-  await page.emulateMedia({ forcedColors: "active" });
-  const dialog = await openLit(page, "/", 390);
-  const create = dialog.locator("[aria-haspopup=menu]");
+for (const colorScheme of ["light", "dark"] as const)
+  test(`spec 015: with the colors of the system, ${colorScheme}, the create button has an edge that shows, and a free day of the week can be read`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active", colorScheme });
+    const dialog = await openLit(page, "/", 390);
+    const create = dialog.locator("[aria-haspopup=menu]");
 
-  await expect(create).toHaveCSS("border-top-width", "1px");
-  await expect(create).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
-});
+    await expect(create).toHaveCSS("border-top-width", "1px");
+    const button = await create.evaluate((element) => {
+      const { borderTopColor, color, backgroundColor } =
+        getComputedStyle(element);
+      return { borderTopColor, color, backgroundColor };
+    });
+    // The one of the text of a button: it always shows over the button and over the page.
+    expect(button.borderTopColor).toBe(button.color);
+    expect(button.borderTopColor).not.toBe(button.backgroundColor);
+
+    const profile = await openProfile(dialog);
+    const free = profile
+      .getByRole("listitem")
+      .filter({ hasText: "Saturday: free" });
+    const mark = await free.locator("path").evaluate((path) => {
+      const probe = document.createElement("span");
+      probe.style.color = "Canvas";
+      path.closest("li")?.append(probe);
+      const canvas = getComputedStyle(probe).color;
+      probe.remove();
+      const word = path.closest("svg")?.nextElementSibling ?? path;
+      const { fill } = getComputedStyle(path);
+      return { fill, canvas, text: getComputedStyle(word).color };
+    });
+    expect(mark.fill).toBe(mark.canvas);
+    expect(mark.fill).not.toBe(mark.text);
+  });
