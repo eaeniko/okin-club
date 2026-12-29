@@ -44,7 +44,7 @@ function openProfile() {
   fireEvent.click(screen.getByRole("button", { name: /Open your profile$/ }));
 }
 
-function closePanel(name = "Your profile") {
+function closePanel(name: string | RegExp = "Your profile") {
   // As the browser does with Esc, the X and Back.
   fireEvent(screen.getByRole("dialog", { name }), new Event("close"));
 }
@@ -59,7 +59,7 @@ function write(text: string) {
   fireEvent.change(field(), { target: { value: text } });
 }
 
-function press(name: string) {
+function press(name: string | RegExp) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
 
@@ -119,7 +119,8 @@ function goTo(tab: string) {
 // The XP of an attribute is in the profile: a look there, and back to the tasks.
 function readAttributeXp(name: string) {
   openProfile();
-  const row = screen.getByText(name, { selector: "dt" }).parentElement;
+  const panel = within(screen.getByRole("dialog"));
+  const row = panel.getByText(name).closest("dt")?.parentElement;
   if (!row) throw new Error(`No ${name}`);
   const xp = within(row).getByText(/^\d+ XP$/).textContent;
   closePanel();
@@ -130,6 +131,10 @@ function readLevel() {
   return screen
     .getByRole("button", { name: /Open your profile$/ })
     .getAttribute("aria-label");
+}
+
+function readStreak() {
+  return screen.getByText("days in a row").nextElementSibling?.textContent;
 }
 
 const LEVEL_4 = "Level 4, 60 of 100 XP. Open your profile";
@@ -496,9 +501,10 @@ describe("spec 015, AC-13: a task that is edited", () => {
 describe("the achievements of an action", () => {
   function readAchievement(name: string) {
     openProfile();
+    press(/^Achievements /);
     const list = within(screen.getByRole("list", { name: "Achievements" }));
     const text = list.getByText(name).closest("li")?.textContent ?? "";
-    closePanel();
+    closePanel("Achievements");
     return text.endsWith("Earned");
   }
 
@@ -509,8 +515,7 @@ describe("the achievements of an action", () => {
     openProfile();
     press("Today didn't work out: use a rest day");
 
-    const progress = screen.getByRole("region", { name: "Your progress" });
-    expect(progress.textContent).toContain("7 days");
+    expect(readStreak()).toBe("7");
     expect(react).toHaveBeenCalledExactlyOnceWith(
       screen.getByRole("button", { name: "Rest day used: 7 days in a row" }),
       {
@@ -606,28 +611,31 @@ describe("the screens of LIT", () => {
   it("spec 004, AC-10, AC-13: Relaxed applies at once, and Challenge only when its season comes", () => {
     renderLit();
     openProfile();
-    const progress = screen.getByRole("region", { name: "Your progress" });
-    expect(progress.textContent).toContain("Rest days kept");
+    expect(screen.getByText("rest day kept")).toBeDefined();
 
+    press(/^Mode /);
     press("Switch now Relaxed");
-    expect(progress.textContent).toContain("Relaxed");
-    expect(progress.textContent).not.toContain("Rest days kept");
+    press("Back");
+    expect(screen.queryByText("rest day kept")).toBeNull();
     expect(
       screen.queryByRole("button", {
         name: "Today didn't work out: use a rest day",
       }),
     ).toBeNull();
+    press("Mode Relaxed");
     press("Switch next season Challenge");
-    expect(progress.textContent).toContain("Relaxed");
+    press("Back");
+    expect(screen.getByRole("button", { name: "Mode Relaxed" })).toBeDefined();
   });
 
   it("spec 015, AC-5: the effects are in the profile", () => {
     renderLit();
     openProfile();
 
+    press("Effects Anime");
     const effects = within(screen.getByRole("group", { name: "Effects" }));
 
-    expect(effects.getAllByRole("radio")).toHaveLength(3);
+    expect(effects.getAllByRole("button")).toHaveLength(3);
   });
 });
 

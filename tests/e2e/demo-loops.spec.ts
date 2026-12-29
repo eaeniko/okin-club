@@ -10,7 +10,6 @@ const SHELF_TITLE = "Your shelf";
 const FIRST_EXAMPLE = "Witcher";
 const LAST_EXAMPLE = "Zelda";
 const WRITTEN = "Walk with <b>Ana</b>";
-const PROGRESS = "Your progress";
 const LONG_AFTER_MS = 10_000;
 
 // Walks with Tab, as a person without a mouse does, until the element has the focus.
@@ -148,26 +147,36 @@ test(
     const level = dialog.getByRole("button", { name: /Open your profile$/ });
     const profile = dialog.getByRole("dialog", { name: "Your profile" });
     const status = profile.getByRole("status");
-    const progress = profile.getByRole("region", { name: PROGRESS });
 
     await tabTo(page, level);
     await page.keyboard.press("Enter");
     await tabTo(page, profile.getByRole("button", { name: /use a rest day$/ }));
     await page.keyboard.press("Enter");
-    await expect(progress).toContainText("7 days");
+    await expect(
+      profile.getByRole("listitem").filter({ hasText: "Friday, today" }),
+    ).toContainText("rest day");
     await expect(status).toHaveText(
       "Rest day used. Streak: 7 days. Rest days kept: 0. Achievement earned: 7 days in a row.",
     );
     await expect(
       profile.getByRole("button", { name: "Rest day used: 7 days in a row" }),
     ).toBeFocused();
-    await tabTo(page, profile.getByRole("button", { name: /^Switch now/ }));
+    await tabTo(page, profile.getByRole("button", { name: /^Mode/ }));
     await page.keyboard.press("Enter");
-    await expect(progress).toContainText("Relaxed");
-    await expect(status).toHaveText("Your mode now: Relaxed.");
+    const mode = dialog.getByRole("dialog", { name: "Mode" });
+    await tabTo(page, mode.getByRole("button", { name: /^Switch now/ }));
+    await page.keyboard.press("Enter");
+    await expect(mode.getByRole("status")).toHaveText(
+      "Your mode now: Relaxed.",
+    );
+    await tabTo(page, mode.getByRole("button", { name: "Back" }));
+    await page.keyboard.press("Enter");
     await expect(
-      profile.getByRole("listitem").filter({ hasText: "7 days in a row" }),
-    ).toContainText("Earned");
+      profile.getByRole("button", { name: "Mode Relaxed" }),
+    ).toBeFocused();
+    await expect(
+      profile.getByRole("button", { name: "Achievements 2 of 5" }),
+    ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(profile).toHaveCount(0);
     await expect(level).toBeFocused();
@@ -182,7 +191,7 @@ const NARROW_PHONES = [
 const REST_BUTTON = /rest day|folga/i;
 
 for (const { address, width } of NARROW_PHONES)
-  test(`spec 004, AC-10: on ${address} at ${String(width)} px, a rest keeps the height of its card, so nothing under it moves`, async ({
+  test(`spec 004, AC-10: on ${address} at ${String(width)} px, a rest keeps its button in its place and as tall as it was, so nothing around it moves`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -194,19 +203,18 @@ for (const { address, width } of NARROW_PHONES)
       await document.fonts.ready;
     });
     const button = profile.getByRole("button", { name: REST_BUTTON });
-    // The height in the layout: the button leans for a moment, and that moves nothing else.
-    const readCardHeight = () =>
-      button.evaluate((element) => {
-        const card = element.closest("section");
-        if (!card) throw new Error("No card");
-        return card.offsetHeight;
-      });
-    const before = await readCardHeight();
+    // In the layout: the button leans for a moment, and that moves nothing else.
+    const readPlace = () =>
+      button.evaluate(({ offsetTop, offsetHeight }: HTMLElement) => ({
+        offsetTop,
+        offsetHeight,
+      }));
+    const before = await readPlace();
 
     await button.click();
 
     await expect(button).toHaveAttribute("aria-disabled", "true");
-    expect(await readCardHeight()).toBe(before);
+    expect(await readPlace()).toEqual(before);
   });
 
 test("AC-10, AC-21: Tracker, with the keyboard: one word finds the book, the game and the series, and saving fills the shelf", async ({

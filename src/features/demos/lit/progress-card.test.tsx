@@ -60,19 +60,4 @@ describe("ProgressCard", () => {
     expect(container.textContent).toContain("80 / 100 XP");
     expect(readStats()[0]).toEqual(["Energy", "3 / 5"]);
   });
-
-  it("AC-10: in Relaxed there are no rests to count", () => {
-    render(
-      <ProgressCard
-        locale="en"
-        state={{ tasks, pace: { ...START_PACE, mode: "relaxed" } }}
-      />,
-    );
-
-    expect(readStats().map(([name]) => name)).toEqual([
-      "Energy",
-      "Streak",
-      "Mode",
-    ]);
-  });
 });

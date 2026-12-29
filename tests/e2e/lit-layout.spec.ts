@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
+  chooseModeInProfile,
   effectsButton,
   expectModeOnButton,
   openProfile,
@@ -271,7 +272,7 @@ test(
   async ({ page }) => {
     const dialog = await openLit(page);
     const profile = await openProfile(dialog);
-    await profile.getByText("Paused", { exact: true }).click();
+    await chooseModeInProfile(profile, "Paused");
 
     await page.keyboard.press("Escape");
     await expect(profile).toHaveCount(0);

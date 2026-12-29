@@ -1,3 +1,6 @@
+// The hexagon of LIT, in a square of 20.
+export const BOX_PATH = "M10 1.5L17.6 5.8V14.2L10 18.5L2.4 14.2V5.8Z";
+
 export function CheckBox({ isChecked }: Readonly<{ isChecked: boolean }>) {
   return (
     <svg
@@ -8,7 +11,7 @@ export function CheckBox({ isChecked }: Readonly<{ isChecked: boolean }>) {
       className="size-full flex-none fill-none"
     >
       <path
-        d="M10 1.5L17.6 5.8V14.2L10 18.5L2.4 14.2V5.8Z"
+        d={BOX_PATH}
         strokeWidth="1.6"
         className={
           isChecked ? "fill-product stroke-product" : "stroke-brand-outline"

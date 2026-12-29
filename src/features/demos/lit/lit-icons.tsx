@@ -113,6 +113,27 @@ export const SUBTASKS_ICON = (
   </LineIcon>
 );
 
+// A cup.
+export const ACHIEVEMENTS_ICON = (
+  <LineIcon>
+    <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H3.5c0 3.5 1.5 5 4 5M17 5h3.5c0 3.5-1.5 5-4 5M12 14v5M8 20h8" />
+  </LineIcon>
+);
+
+// A dial.
+export const MODE_ICON = (
+  <LineIcon>
+    <path d="M5 18a9 9 0 1 1 14 0M12 13l4-4" />
+  </LineIcon>
+);
+
+// A glint.
+export const EFFECTS_ICON = (
+  <LineIcon>
+    <path d="M12 3c.8 5.5 3.5 8.2 9 9-5.5.8-8.2 3.5-9 9-.8-5.5-3.5-8.2-9-9 5.5-.8 8.2-3.5 9-9z" />
+  </LineIcon>
+);
+
 export const ATTRIBUTE_ICONS: Record<Attribute, ReactNode> = {
   // An open book.
   intelligence: (

@@ -66,7 +66,7 @@ export function NotePanel({
               icon: FOLDER_ICON,
             })),
           ]}
-          chosen={entry.folderId}
+          chosen={[entry.folderId]}
           onChoose={(folderId) => {
             onFolder(folderId);
             returnToForm();

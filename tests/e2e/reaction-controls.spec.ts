@@ -127,7 +127,10 @@ const CONTROLS: readonly RealControl[] = [
     name: "the mode that goes down",
     app: "lit",
     find: findButton(/Relaxed$/),
-    prepare: inProfile,
+    async prepare(page) {
+      await inProfile(page);
+      await page.getByRole("button", { name: /^Mode/ }).click();
+    },
     hasNewText: true,
   },
   VOTE_FOR,

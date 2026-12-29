@@ -3,12 +3,12 @@ import { Fragment } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Reaction } from "@/lib/effects/reaction-kinds";
 import type { Locale } from "@/lib/locales";
-import { HeroTab } from "./hero-tab";
 import LitDemo from "./lit-demo";
-import { START_PACE } from "./lit-mode";
+import { START_PACE, takeRest } from "./lit-mode";
 import { LitShowcase } from "./lit-showcase";
 import { createTasks, toggleTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
+import { readOkiLine } from "./oki-line";
 import { SUBTASKS_MAX } from "./task-details";
 
 const { react } = vi.hoisted(() => ({
@@ -66,6 +66,7 @@ const LANGUAGES = [
       "All done!",
       "Today is a rest day.",
       "In Relaxed, a bad day changes nothing",
+      "your free days count again in Challenge",
       "Write something first.",
       "Give the folder a name first.",
       "No notes in this folder",
@@ -95,6 +96,7 @@ const LANGUAGES = [
       "Tudo feito!",
       "Hoje é folga.",
       "No Tranquilo, um dia ruim não muda nada",
+      "seus dias livres voltam a valer no Desafio",
       "Escreva algo primeiro.",
       "Dê um nome à pasta primeiro.",
       "Nenhuma anotação nesta pasta",
@@ -162,6 +164,35 @@ function lookAtTaskPanel(look: () => void) {
   }
 }
 
+// Every button of the test that is there now.
+function pressAll(look: () => void, presses: readonly string[]) {
+  for (const name of presses) {
+    const button = screen.queryByRole("button", { name });
+    if (!button) continue;
+    fireEvent.click(button);
+    look();
+  }
+}
+
+// The profile: what each row opens, and every button of the test that is there.
+function lookAtProfile(look: () => void, presses: readonly string[]) {
+  press(/Open your profile$|seu perfil$/);
+  look();
+  pressAll(look, presses);
+  for (const name of [
+    /^(Achievements|Conquistas) /,
+    /^(Free days|Dias livres) /,
+    /^(Mode|Modo) /,
+    /^(Effects|Efeitos) /,
+  ]) {
+    press(name);
+    look();
+    pressAll(look, presses);
+    press(/^(Back|Voltar)$/);
+  }
+  closePanel();
+}
+
 // The panels of a note and of a folder with their errors, the folders full, and every note archived.
 function lookAtNotes(look: () => void) {
   press(/^(Create|Criar)$/);
@@ -211,7 +242,7 @@ function lookAtNotes(look: () => void) {
 }
 
 // Every screen and panel before and after its actions, and every message told to a screen reader.
-function collectWords({ locale, bad, press, search }: Language) {
+function collectWords({ locale, bad, press: presses, search }: Language) {
   const { container } = render(
     <LitDemo locale={locale} effectsTexts={EFFECTS_TEXTS} />,
   );
@@ -222,17 +253,10 @@ function collectWords({ locale, bad, press, search }: Language) {
   for (const tab of [...tabs, ...tabs]) {
     fireEvent.click(tab);
     look();
-    fireEvent.click(
-      screen.getByRole("button", { name: /Open your profile$|seu perfil$/ }),
-    );
-    look();
-    for (const name of [bad, ...press]) {
-      const button = screen.queryByRole("button", { name });
-      if (!button) continue;
-      fireEvent.click(button);
-      look();
-    }
-    fireEvent(screen.getByRole("dialog"), new Event("close"));
+    // The same from every screen: once in each mode is enough.
+    if (tab === tabs[0]) lookAtProfile(look, [bad, ...presses]);
+    // Only the assistant has one of these on its screen.
+    pressAll(look, presses);
     fireEvent.click(screen.getByRole("button", { name: /^(Create|Criar)$/ }));
     look();
     fireEvent.click(screen.getByRole("menuitem", { name: /task|tarefa/ }));
@@ -268,23 +292,20 @@ function collectWords({ locale, bad, press, search }: Language) {
   return [...words, ...messages];
 }
 
-// What the Oki says with two tasks left, with one and with none.
+// What the Oki says with two tasks left, with one, with none and on a rest day.
 function collectOkiLines(locale: Locale) {
   const start = createTasks(
     LIT_TEXTS[locale].tasks,
     LIT_TEXTS[locale].subtasks,
   );
   const oneLeft = toggleTask(start, "train");
-  return [start, oneLeft, toggleTask(oneLeft, "bills")].map((tasks) => {
-    const { container } = render(
-      <HeroTab
-        locale={locale}
-        state={{ tasks, pace: START_PACE }}
-        onAct={() => undefined}
-      />,
-    );
-    return readTexts(container);
-  });
+  return [
+    ...[start, oneLeft, toggleTask(oneLeft, "bills")].map((tasks) => ({
+      tasks,
+      pace: START_PACE,
+    })),
+    { tasks: start, pace: takeRest(START_PACE) },
+  ].map((state) => readOkiLine({ locale, state }));
 }
 
 beforeEach(() => {

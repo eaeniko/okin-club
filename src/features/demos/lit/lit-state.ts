@@ -215,6 +215,11 @@ function toScore(totalXp: number): Score {
   };
 }
 
+// How many tasks are left to the next level.
+export function countTasksToLevel({ xp }: Score) {
+  return Math.ceil((LEVEL_XP - xp) / TASK_XP);
+}
+
 // Always counted from the tasks, never kept: undoing gives back exactly what completing gave.
 export function readScore(
   tasks: readonly LitTask[],

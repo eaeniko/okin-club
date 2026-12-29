@@ -34,13 +34,23 @@ export async function openProfile(dialog: Locator) {
   return profile;
 }
 
+// The effects of LIT are a row of its profile. One press chooses, and the profile comes back.
+export async function chooseModeInProfile(profile: Locator, mode: string) {
+  const dialog = profile.page().getByRole("dialog", { name: "LIT" });
+  await profile.getByRole("button", { name: /^(?:Effects|Efeitos)/ }).click();
+  await dialog.getByRole("button", { name: mode, exact: true }).click();
+  await expect(
+    profile.getByRole("button", { name: /^(?:Effects|Efeitos)/ }),
+  ).toContainText(mode);
+}
+
 // The modes of an open demo: opened, chosen and closed again, so nothing covers the demo.
 export async function chooseModeInDemo(dialog: Locator, mode: string) {
   const frame = dialog.locator(".demo-app");
   await expect(frame.or(effectsButton(dialog)).first()).toBeVisible();
   if ((await frame.count()) > 0) {
     const profile = await openProfile(dialog);
-    await profile.getByText(mode, { exact: true }).click();
+    await chooseModeInProfile(profile, mode);
     await profile.press("Escape");
     await expect(profile).toHaveCount(0);
     return;

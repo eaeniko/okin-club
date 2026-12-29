@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { chooseMode, START_PACE, type Pace } from "./lit-mode";
 import { createTasks } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
-import { ModeTab } from "./mode-tab";
+import { ModeChoice } from "./mode-choice";
 
 const tasks = createTasks(LIT_TEXTS.en.tasks, LIT_TEXTS.en.subtasks);
 const RELAXED = chooseMode(START_PACE, "relaxed");
@@ -17,7 +17,7 @@ const RESTS_COVER =
 const onAct = vi.fn();
 
 function renderMode(pace: Pace = START_PACE) {
-  render(<ModeTab locale="en" state={{ tasks, pace }} onAct={onAct} />);
+  render(<ModeChoice locale="en" state={{ tasks, pace }} onAct={onAct} />);
 }
 
 function card(name: string) {
@@ -37,7 +37,7 @@ beforeEach(() => {
   onAct.mockClear();
 });
 
-describe("ModeTab", () => {
+describe("ModeChoice", () => {
   it("AC-12: two cards, each with what it asks", () => {
     renderMode();
 

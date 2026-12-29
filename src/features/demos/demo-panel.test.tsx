@@ -24,10 +24,16 @@ type SampleProps = Readonly<{
   onClose?: () => void;
   // What opened the panel goes away while it is open.
   losesOpener?: boolean;
+  isOnlyText?: boolean;
   children?: ReactNode;
 }>;
 
-function Sample({ onClose, losesOpener = false, children }: SampleProps) {
+function Sample({
+  onClose,
+  losesOpener = false,
+  isOnlyText,
+  children,
+}: SampleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [title, setTitle] = useState("Profile");
   const [hasOpener, setHasOpener] = useState(true);
@@ -53,6 +59,7 @@ function Sample({ onClose, losesOpener = false, children }: SampleProps) {
           locale="pt"
           title={title}
           closeText="Fechar"
+          isOnlyText={isOnlyText}
           onClose={() => {
             onClose?.();
             setIsOpen(false);
@@ -214,6 +221,21 @@ describe("DemoPanel", () => {
     );
     expect(screen.queryByRole("button", { name: "Voltar" })).toBeNull();
   });
+
+  it.each([{ isOnlyText: true }, { isOnlyText: false }])(
+    "with nothing to press in it, the keyboard still reaches the content, to scroll it: $isOnlyText",
+    ({ isOnlyText }) => {
+      render(
+        <Sample isOnlyText={isOnlyText}>
+          <p>19:00</p>
+        </Sample>,
+      );
+      openPanel();
+
+      const content = screen.getByText("19:00").parentElement;
+      expect(content?.tabIndex).toBe(isOnlyText ? 0 : -1);
+    },
+  );
 
   it("has reactions of its own: the result is told, and drawn, inside it", () => {
     render(

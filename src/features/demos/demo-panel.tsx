@@ -18,6 +18,8 @@ type DemoPanelProps = Readonly<{
   // The caller takes the panel away.
   onClose: () => void;
   onBack?: () => void;
+  // Nothing in it can be pressed: the content is in the Tab order, or the keyboard could not scroll it.
+  isOnlyText?: boolean;
   // The element with data-panel-focus takes the focus; without one, the title does.
   children: ReactNode;
 }>;
@@ -98,6 +100,7 @@ export function DemoPanel({
   closeText,
   onClose,
   onBack,
+  isOnlyText = false,
   children,
 }: DemoPanelProps) {
   const titleId = useId();
@@ -165,8 +168,12 @@ export function DemoPanel({
           </div>
           <div
             ref={contentRef}
+            // What takes the focus has a name.
+            role={isOnlyText ? "group" : undefined}
+            aria-labelledby={isOnlyText ? titleId : undefined}
+            tabIndex={isOnlyText ? 0 : undefined}
             // Never sideways: Safari counts a button that leans for a moment as wider content.
-            className="min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-2 pb-5"
+            className="min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-2 pb-5 -outline-offset-3"
           >
             {children}
           </div>

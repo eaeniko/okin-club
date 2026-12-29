@@ -13,7 +13,6 @@ import {
 } from "./lit-notes";
 import { LIT_TEXTS } from "./lit-texts";
 import { TASK_MAX_LENGTH } from "./task-details";
-import { TODAY_TEXTS } from "./today-texts";
 
 const NOTEBOOK = createNotebook(LIT_TEXTS.en.notes, LIT_TEXTS.en.folders);
 const NOTEBOOK_PT = createNotebook(LIT_TEXTS.pt.notes, LIT_TEXTS.pt.folders);
@@ -84,15 +83,6 @@ describe("the samples", () => {
         notebook.notes.map(({ text, folderId }) => [text, nameOf(folderId)]),
       ).toEqual(notes);
       expect(notebook.notes.some(({ isArchived }) => isArchived)).toBe(false);
-    },
-  );
-
-  it.each(["en", "pt"] as const)(
-    "spec 015, AC-20: in %s the first one is the sentence the assistant reads",
-    (locale) => {
-      const { sentence } = TODAY_TEXTS[locale].assistant;
-
-      expect(`“${LIT_TEXTS[locale].notes.errands}”`).toBe(sentence);
     },
   );
 });

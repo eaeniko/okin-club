@@ -143,6 +143,14 @@ const TASK_OPTIONS = [
   /^(?:Attribute|Atributo)/,
 ];
 
+const PROFILE = /^(?:Your profile|Seu perfil)$/;
+const PROFILE_ROWS = [
+  /^(?:Achievements|Conquistas)/,
+  /^(?:Free days|Dias livres)/,
+  /^(?:Mode|Modo)/,
+  /^(?:Effects|Efeitos)/,
+];
+
 // A task of 60 letters with no space, the most that one can have, and what opens in LIT.
 const LONG_WORD_LENGTH = 60;
 const SAMPLE_FOLDERS = 2;
@@ -531,9 +539,19 @@ test.describe("with a demo open", () => {
         }
 
         await openProfile(dialog);
-        await dialog.getByRole("button", { name: badDay }).click();
-        await checkFit(dialog, width);
-        await checkAxe(page);
+        await look();
+        for (const name of PROFILE_ROWS) {
+          await dialog.getByRole("button", { name }).click();
+          await expect(
+            dialog.getByRole("dialog", { name: PROFILE }),
+          ).toHaveCount(0);
+          const button = dialog.getByRole("button", { name: badDay });
+          if ((await button.count()) > 0) await button.click();
+          await look();
+          await dialog
+            .getByRole("button", { name: /^(?:Back|Voltar)$/ })
+            .click();
+        }
       });
 
   for (const { address } of LIT_OPENED)
@@ -590,7 +608,8 @@ test.describe("with a demo open", () => {
     page,
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
-    const dialog = await openDemo(page, "/", "LIT");
+    // In LIT the effects are choices like the others of its profile (below).
+    const dialog = await openDemo(page, "/", "Skills");
     const readBackground = (option: string) =>
       dialog
         .getByRole("radio", { name: option })
@@ -606,7 +625,7 @@ test.describe("with a demo open", () => {
       return getComputedStyle(sample).backgroundColor;
     });
 
-    await openProfile(dialog);
+    await effectsButton(dialog).click();
     expect(await readBackground("Paused")).toBe(chosenColor);
     expect(await readBackground("Simple")).not.toBe(chosenColor);
   });
@@ -626,6 +645,7 @@ test.describe("with a demo open", () => {
     );
 
     await openProfile(dialog);
+    await dialog.getByRole("button", { name: /^Mode/ }).click();
     const badDay = dialog.getByRole("button", {
       name: "What if today goes wrong?",
     });

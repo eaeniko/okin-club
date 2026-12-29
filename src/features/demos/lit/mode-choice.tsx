@@ -39,7 +39,7 @@ function readReaction({ locale, pace }: PaceProps): Reaction {
   };
 }
 
-export function ModeTab({ locale, state, onAct }: LitTabProps) {
+export function ModeChoice({ locale, state, onAct }: LitTabProps) {
   const texts = MODE_TEXTS[locale];
   const { pace } = state;
   const [isBadDay, setIsBadDay] = useState(false);
@@ -53,7 +53,7 @@ export function ModeTab({ locale, state, onAct }: LitTabProps) {
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col items-start gap-4">
-        <h3 className="text-xl font-semibold">{texts.title}</h3>
+        <h4 className="text-xl font-semibold">{texts.title}</h4>
         <p className="max-w-140 text-pretty text-muted-foreground">
           {texts.lead}
         </p>
@@ -63,21 +63,21 @@ export function ModeTab({ locale, state, onAct }: LitTabProps) {
           onClick={() => {
             setIsBadDay(!isBadDay);
           }}
-          className="min-h-11 cursor-pointer rounded-full border border-brand-outline px-4 py-2 font-medium transition-colors hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:forced-selected"
+          className="min-h-11 cursor-pointer rounded-xl border border-brand-outline px-4 py-2 font-medium transition-colors hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:forced-selected"
         >
           {texts.badDayQuestion}
         </button>
       </div>
-      <ul className="grid gap-4 @min-[47.5rem]/app:grid-cols-2">
+      <ul className="grid gap-4">
         {MODES.map((mode) => {
           const name = LIT_TEXTS[locale].modes[mode];
           const isCurrent = mode === pace.mode;
           return (
             <li
               key={mode}
-              className={`flex flex-col items-start gap-3 rounded-3xl border bg-card p-4 @min-[47.5rem]/app:p-5 ${isCurrent ? "border-product product-light" : "border-border"}`}
+              className={`flex flex-col items-start gap-3 rounded-3xl border bg-card p-4 ${isCurrent ? "border-product product-light" : "border-border"}`}
             >
-              <h4 className="text-lg font-semibold">{name}</h4>
+              <h5 className="text-lg font-semibold">{name}</h5>
               <p className="text-pretty">{texts.modes[mode].asks}</p>
               {isBadDay && (
                 <p className="enter w-full rounded-2xl bg-secondary px-4 py-3 text-pretty">

@@ -6,7 +6,7 @@ import {
   type Route,
 } from "@playwright/test";
 import { demoLink } from "./app-links";
-import { openProfile } from "./effects-panel";
+import { chooseModeInProfile, openProfile } from "./effects-panel";
 import { waitForLanding, waitForPictures } from "./open-demo";
 import { recordReaction } from "./protected-area";
 
@@ -342,14 +342,13 @@ test(
     expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
 
     const profile = await openProfile(dialog);
-    const modes = profile.getByRole("group", { name: "Effects" });
+    const modes = profile.getByRole("button", { name: /^Effects/ });
     await modes.scrollIntoViewIfNeeded();
     const frame = await readBox(findFrame(dialog));
     const box = await readBox(modes);
     expect(box.x).toBeGreaterThanOrEqual(frame.x);
     expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
-    await modes.getByText("Paused", { exact: true }).click();
-    await expect(modes.getByRole("radio", { name: "Paused" })).toBeChecked();
+    await chooseModeInProfile(profile, "Paused");
   },
 );
 

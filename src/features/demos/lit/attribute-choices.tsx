@@ -31,7 +31,7 @@ export function AttributeChoices({
           icon: ATTRIBUTE_ICONS[attribute],
         })),
       ]}
-      chosen={chosen}
+      chosen={[chosen]}
       onChoose={onChoose}
     />
   );

@@ -47,7 +47,7 @@ describe("spec 015, AC-20: the planned assistant", () => {
       title: TITLE,
       planned: "Planned",
       talk: [
-        "You: “Today I need to buy fruit and study English.”",
+        "You: Today I need to buy fruit and study English.",
         "Oki: I found two tasks: Buy fruit (Vigor) and Study English (Intelligence). Add them?",
       ],
       add: "Add both",
@@ -58,7 +58,7 @@ describe("spec 015, AC-20: the planned assistant", () => {
       title: "Assistente",
       planned: "Planejado",
       talk: [
-        "Você: “Hoje eu preciso comprar fruta e estudar inglês.”",
+        "Você: Hoje eu preciso comprar fruta e estudar inglês.",
         "Oki: Entendi duas tarefas: Comprar fruta (Vigor) e Estudar inglês (Inteligência). Coloco na lista?",
       ],
       add: "Adicionar as duas",

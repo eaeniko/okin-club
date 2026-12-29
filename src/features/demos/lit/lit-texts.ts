@@ -18,19 +18,14 @@ export const GIVEN_BACK = `−${String(TASK_XP)} XP`;
 type LitTexts = {
   tabsLabel: string;
   tabs: Record<LitTab, string>;
-  progressLabel: string;
   level: string;
-  energy: string;
   streak: string;
   // After the number of the streak, which is never one.
   days: string;
-  restsKept: string;
   mode: string;
   modes: Record<Mode, string>;
   attributesTitle: string;
   attributes: Record<Attribute, string>;
-  // What the picture of the landing shows in its field.
-  example: string;
   add: string;
   tasksTitle: string;
   tasks: Record<SampleTaskId, string>;
@@ -54,12 +49,9 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       notes: "Notes",
       assistant: "Assistant",
     },
-    progressLabel: "Your progress",
     level: "Level",
-    energy: "Energy",
     streak: "Streak",
     days: "days",
-    restsKept: "Rest days kept",
     mode: "Mode",
     modes: { relaxed: "Relaxed", challenge: "Challenge" },
     attributesTitle: "Attributes",
@@ -69,7 +61,6 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       vigor: "Vigor",
       focus: "Focus",
     },
-    example: "Study English",
     add: "Add",
     tasksTitle: "Today's tasks",
     tasks: {
@@ -80,7 +71,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     },
     subtasks: { warmUp: "Warm up", weights: "Weights", stretch: "Stretch" },
     notes: {
-      // What the planned assistant reads: today-texts.ts.
+      // What the planned assistant reads: assistant-screen.tsx.
       errands: "Today I need to buy fruit and study English.",
       corner: "A reading corner by the window, with the old lamp",
       cat: "A name for the cat: Pixel",
@@ -104,12 +95,9 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       notes: "Anotações",
       assistant: "Assistente",
     },
-    progressLabel: "Seu progresso",
     level: "Nível",
-    energy: "Energia",
     streak: "Sequência",
     days: "dias",
-    restsKept: "Folgas guardadas",
     mode: "Modo",
     modes: { relaxed: "Tranquilo", challenge: "Desafio" },
     attributesTitle: "Atributos",
@@ -119,7 +107,6 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       vigor: "Vigor",
       focus: "Foco",
     },
-    example: "Estudar inglês",
     add: "Adicionar",
     tasksTitle: "Tarefas de hoje",
     tasks: {

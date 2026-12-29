@@ -1,37 +1,42 @@
 import type { Locale } from "@/lib/locales";
 import type { DayState, WeekDay } from "./lit-mode";
 
-type HeroTexts = {
-  // What the Oki says, by the tasks left today.
-  left: (count: number) => string;
-  oneLeft: string;
-  allDone: string;
-  resting: string;
-  weekTitle: string;
-  // The short name for the eyes, the full one for a screen reader.
+type ProfileTexts = {
+  toNextLevel: (tasksLeft: number, level: number) => string;
+  // Each one under its number.
+  streak: string;
+  energy: string;
+  restsKept: (count: number) => string;
+  week: string;
+  // The short name for the eyes, the full one for a screen reader and for a list.
   days: Record<WeekDay, Readonly<{ short: string; full: string }>>;
   today: string;
   states: Record<DayState, string>;
-  pastRest: string;
   useRest: string;
   restUsed: (days: number) => string;
   // Told to a screen reader, after the rest is used.
   restResult: (days: number, restsKept: number) => string;
-  // Where the rest button was.
+  // In the place of the button, where there is no rest to use.
   doneDay: string;
+  freeDay: string;
   relaxedDay: string;
-  energyTitle: string;
-  energy: string;
+  freeDays: string;
+  noFreeDays: string;
+  freeDaysLead: (most: number) => string;
+  freeDaysInRelaxed: string;
+  // Told to a screen reader.
+  becameFree: (day: string) => string;
+  notFree: (day: string) => string;
 };
 
-export const HERO_TEXTS: Record<Locale, HeroTexts> = {
+export const PROFILE_TEXTS: Record<Locale, ProfileTexts> = {
   en: {
-    left: (count) =>
-      `${String(count)} left. Which one is easiest? Start there.`,
-    oneLeft: "Just one left. No rush.",
-    allDone: "All done!",
-    resting: "Today is a rest day. I'm resting too.",
-    weekTitle: "Your week",
+    toNextLevel: (tasksLeft, level) =>
+      `${String(tasksLeft)} more ${tasksLeft === 1 ? "task" : "tasks"} and you reach ${String(level)}`,
+    streak: "days in a row",
+    energy: "energy",
+    restsKept: (count) => (count === 1 ? "rest day kept" : "rest days kept"),
+    week: "Your week",
     days: {
       monday: { short: "Mon", full: "Monday" },
       tuesday: { short: "Tue", full: "Tuesday" },
@@ -49,23 +54,29 @@ export const HERO_TEXTS: Record<Locale, HeroTexts> = {
       free: "free",
       ahead: "still to come",
     },
-    pastRest: "On Wednesday you used a rest day and the streak went on.",
     useRest: "Today didn't work out: use a rest day",
     restUsed: (days) => `Rest day used: ${String(days)} days in a row`,
     restResult: (days, restsKept) =>
       `Rest day used. Streak: ${String(days)} days. Rest days kept: ${String(restsKept)}.`,
     doneDay: "Today counts for your streak, and your rest day is still kept.",
+    freeDay: "Today is a free day: your streak is safe.",
     relaxedDay: "In Relaxed, a bad day changes nothing: no rest day needed.",
-    energyTitle: "Energy",
-    energy: "Tasks fill your energy. The minigame that spends it is planned.",
+    freeDays: "Free days",
+    noFreeDays: "None",
+    freeDaysLead: (most) =>
+      `Up to ${String(most)} days of the week. With nothing done on them, your streak stays the same. To choose another, take one off first.`,
+    freeDaysInRelaxed:
+      "In Relaxed, a bad day already changes nothing: your free days count again in Challenge.",
+    becameFree: (day) => `${day} is a free day now.`,
+    notFree: (day) => `${day} is not a free day any more.`,
   },
   pt: {
-    left: (count) =>
-      `Faltam ${String(count)}. Qual é a mais fácil? Comece por ela.`,
-    oneLeft: "Só falta uma. Sem pressa.",
-    allDone: "Tudo feito!",
-    resting: "Hoje é folga. Eu também vou descansar.",
-    weekTitle: "Sua semana",
+    toNextLevel: (tasksLeft, level) =>
+      `Mais ${String(tasksLeft)} ${tasksLeft === 1 ? "tarefa" : "tarefas"} e você chega ao ${String(level)}`,
+    streak: "dias seguidos",
+    energy: "energia",
+    restsKept: (count) => (count === 1 ? "folga guardada" : "folgas guardadas"),
+    week: "Sua semana",
     days: {
       monday: { short: "seg", full: "Segunda" },
       tuesday: { short: "ter", full: "Terça" },
@@ -83,15 +94,21 @@ export const HERO_TEXTS: Record<Locale, HeroTexts> = {
       free: "livre",
       ahead: "ainda vai chegar",
     },
-    pastRest: "Na quarta você usou uma folga e a sequência seguiu.",
     useRest: "Hoje não deu: usar folga",
     restUsed: (days) => `Folga usada: ${String(days)} dias seguidos`,
     restResult: (days, restsKept) =>
       `Folga usada hoje. Sequência: ${String(days)} dias. Folgas guardadas: ${String(restsKept)}.`,
     doneDay: "Hoje conta para a sua sequência, e a folga continua guardada.",
+    freeDay: "Hoje é um dia livre: sua sequência está segura.",
     relaxedDay:
       "No Tranquilo, um dia ruim não muda nada: não precisa de folga.",
-    energyTitle: "Energia",
-    energy: "Tarefas enchem sua energia. O minigame que a usa está planejado.",
+    freeDays: "Dias livres",
+    noFreeDays: "Nenhum",
+    freeDaysLead: (most) =>
+      `Até ${String(most)} dias da semana. Sem nada feito neles, sua sequência continua igual. Para escolher outro, tire um antes.`,
+    freeDaysInRelaxed:
+      "No Tranquilo, um dia ruim já não muda nada: seus dias livres voltam a valer no Desafio.",
+    becameFree: (day) => `${day} agora é dia livre.`,
+    notFree: (day) => `${day} não é mais dia livre.`,
   },
 };

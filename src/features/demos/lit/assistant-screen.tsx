@@ -19,7 +19,7 @@ export function AssistantScreen({
   onAct,
   create,
 }: AssistantScreenProps) {
-  const { tabs, attributes } = LIT_TEXTS[locale];
+  const { tabs, attributes, notes } = LIT_TEXTS[locale];
   const texts = TODAY_TEXTS[locale].assistant;
   const [first, second] = texts.tasks;
   const isAdded = hasAssistantTasks(state.tasks);
@@ -49,7 +49,7 @@ export function AssistantScreen({
       <div className="enter flex flex-col gap-6">
         <ul aria-label={tabs.assistant} className="flex flex-col gap-4">
           <li className="ml-8 max-w-md self-end rounded-2xl rounded-br-md bg-secondary px-4 py-3">
-            <span className="sr-only">{texts.person}</span> {texts.sentence}
+            <span className="sr-only">{texts.person}</span> {notes.errands}
           </li>
           <li className="flex items-end gap-2">
             {/* Not in step with the Oki of the header. */}

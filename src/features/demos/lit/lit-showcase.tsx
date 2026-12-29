@@ -5,6 +5,9 @@ import { START_PACE } from "./lit-mode";
 import { createTasks } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 
+// In its field.
+const EXAMPLES = { en: "Study English", pt: "Estudar inglês" };
+
 export function LitShowcase({ locale }: Readonly<{ locale: Locale }>) {
   const texts = LIT_TEXTS[locale];
   const tasks = createTasks(texts.tasks, texts.subtasks);
@@ -14,7 +17,7 @@ export function LitShowcase({ locale }: Readonly<{ locale: Locale }>) {
       <ProgressCard locale={locale} state={{ tasks, pace: START_PACE }} />
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex-auto rounded-xl border border-brand-outline px-3 py-2.5">
-          {texts.example}
+          {EXAMPLES[locale]}
         </span>
         <span className="rounded-xl bg-product-button px-4 py-2.5 font-semibold text-on-product">
           {texts.add}
