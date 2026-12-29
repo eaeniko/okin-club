@@ -166,6 +166,7 @@
 - [ ] Component: the five options in the order of AC-12; each one opens in the place of the list, with Back, and then shows its choice; the attribute goes from "Intelligence · automatic" to "Focus" and back
 - [ ] Component: a tap on a task opens it with "Save" and the options open; a chosen attribute stays when the name changes, an automatic one follows it
 - [ ] Component: only spaces creates nothing, says why (`aria-invalid`, the reason in the description) and keeps the focus; a double click on "Add" creates one
+- [ ] The panel gives each new subtask an id of its own, and offers only the times of `REMINDER_TIMES` (found in task 1)
 - [ ] Every field: `spellCheck={false}`, `autoComplete="off"`. "Nothing is saved: it is a demo" beside the button
 - [ ] After "Add" the panel closes first, and the reaction is drawn on the new row. A task saved for tomorrow is drawn on its row there
 - [ ] e2e: the loop create, edit, finish, with the keyboard only (`@every-browser`)
@@ -186,6 +187,7 @@
 - **Files:** `lit/profile-panel.tsx`, `lit/free-days.tsx`, `lit/mode-choice.tsx`, `lit/bell-panel.tsx`, `lit/hero-week.tsx`, texts + tests; `effects.spec.ts`
 - [ ] Component: "2 more tasks and you reach 5", "1 more task and you reach 5" after one more; the number is `Math.ceil((LEVEL_XP - xp) / TASK_XP)`
 - [ ] Component: in Relaxed the rest days and "Use a rest day" are not there; the four attributes have icon, name, level and bar
+- [ ] Component: with today free, "Use a rest day" is not there; a rest already used today stays used when Friday becomes free (found in task 2)
 - [ ] Component: free days, mode and effects open in the same panel, with Back, and the row then shows the choice. The two modes keep the words the landing compares (`own-pace.test.tsx`)
 - [ ] Component: the bell is named "Reminders, 1 for today" and has a dot; its task done, "Reminders, none for today", no dot, and the panel says there is none; it always says that the demo sends no notice
 - [ ] e2e: the effects changed in the profile hold on the page after the demo closes
@@ -197,6 +199,7 @@
 - [ ] e2e at 1280 × 800: the list is at most 736 px wide, the search above it, Create beside the title, the quest one line below; the level appears once on the screen
 - [ ] e2e: in the phone view at 1280 px the layout is the one of 390 px, and a new task written on one view is on the other
 - [ ] The Oki at the foot of the menu says the line of `readOkiLine`; it jumps once on a task done, in Anime only; in Paused `getAnimations()` of the menu is empty
+- [ ] `readOkiLine` counts only the tasks of today; with none, or on a free day, it does not say "All done!" (found in tasks 1 and 2)
 - [ ] Commit: `feat(demos): lit on a computer, with the oki beside the tasks`
 
 ### Task 11: the landing and the whole (AC-24, AC-26, "What must not break")
