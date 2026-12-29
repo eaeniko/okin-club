@@ -1,14 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { effectsButton, openEffects, openProfile } from "./effects-panel";
-import {
-  addTask,
-  findWords,
-  openNewNote,
-  openNewTask,
-  waitForLanding,
-  waitForReaction,
-} from "./open-demo";
+import { waitForLanding, waitForReaction } from "./open-demo";
 import {
   countFallen,
   goToTheEnd,
@@ -16,23 +8,29 @@ import {
   SETTLED,
   THING_COUNT,
 } from "./rain-floor";
+import {
+  checkAxe,
+  checkFit,
+  DEMO_WIDTHS,
+  MIN_TARGET_HEIGHT,
+  openDemo,
+  readCutTexts,
+  readLowTargets,
+} from "./screen-checks";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
 const LANDINGS = ["/", "/pt"];
 const ADDRESSES = [...LANDINGS, "/roadmap", "/pt/roadmap"];
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // A 390 px phone zoomed to 200%, the narrowest phone, both sides of the width where the header fits in
 // one line, and both sides of the width where a showcase stands beside its text. 640 is a computer of 1280 px zoomed
 // to 200%.
 const WIDTHS = [195, 320, 390, 640, 759, 760, 1023, 1024, 1280];
 const SCREEN_HEIGHT = 640;
-const MIN_TARGET_HEIGHT = 44;
 const PHONE = { width: 390, height: SCREEN_HEIGHT };
 const DESKTOP = { width: 1280, height: SCREEN_HEIGHT };
 
 const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
-const DEMO_WIDTHS = [195, 320, 390, 1280];
 const MOST_TAB_STOPS = 40;
 const IDEAS = [
   "Okin Walk",
@@ -135,40 +133,6 @@ const LEVEL_UPS = [
   },
 ];
 
-// The five options of a task.
-const TASK_OPTIONS = [
-  /^(?:When|Quando)/,
-  /^(?:Reminder|Lembrete)/,
-  /^(?:Repeat|Repetir)/,
-  /^(?:Subtasks|Subtarefas)/,
-  /^(?:Attribute|Atributo)/,
-];
-
-const PROFILE = /^(?:Your profile|Seu perfil)$/;
-const BELL = /^(?:Reminders|Lembretes)/;
-const ACHIEVEMENTS = /^(?:Achievements|Conquistas)/;
-const PROFILE_ROWS = [
-  /^(?:Free days|Dias livres)/,
-  /^(?:Mode|Modo)/,
-  /^(?:Effects|Efeitos)/,
-];
-
-// A task of 60 letters with no space, the most that one can have, and what opens in LIT.
-const LONG_WORD_LENGTH = 60;
-const SAMPLE_FOLDERS = 2;
-const MOST_FOLDERS = 12;
-const LONGEST_TASK = "a".repeat(LONG_WORD_LENGTH);
-const LIT_OPENED = [
-  {
-    address: "/",
-    badDay: "What if today goes wrong?",
-  },
-  {
-    address: "/pt",
-    badDay: "E se hoje der tudo errado?",
-  },
-];
-
 function readFocusedName(focused: Locator) {
   return focused.evaluate((element) => {
     const href = element.getAttribute("href") ?? "";
@@ -206,7 +170,10 @@ function isCovered(focused: Locator) {
     const corners = buttons.map((button) => button.getBoundingClientRect());
     const cornersTop = Math.min(...corners.map(({ top }) => top));
     const headerBottom = header.getBoundingClientRect().bottom;
-    const hasRoom = own.height <= cornersTop - headerBottom;
+    // The height at rest: a showcase that is still coming in is smaller.
+    const height =
+      element instanceof HTMLElement ? element.offsetHeight : own.height;
+    const hasRoom = height <= cornersTop - headerBottom;
     if (!hasRoom) return own.bottom < headerBottom;
     return (
       own.top < headerBottom ||
@@ -218,46 +185,6 @@ function isCovered(focused: Locator) {
       )
     );
   });
-}
-
-// A box that hides what does not fit would pass the check of the sideways scroll with its text cut. The words
-// that cross the page are only a drawing, cut by the edges of the screen on purpose.
-// <main> hides nothing: from 1240 px on, the opening goes past its margins to the edges of the screen. All inside it is looked at.
-function readCutTexts(elements: Locator) {
-  return elements.evaluateAll((all) =>
-    all
-      .filter(
-        (element) =>
-          element instanceof HTMLElement &&
-          !element.closest("noscript") &&
-          !element.matches(
-            "main, .sr-only, legend, input, :has(> .scroll-strip), .opening-color, .together, .together-band",
-          ) &&
-          element.textContent !== "" &&
-          // One pixel wide: a text only for a screen reader.
-          element.clientWidth > 1 &&
-          element.scrollWidth > element.clientWidth + 1,
-      )
-      .map((element) => `${element.tagName}: ${element.textContent}`),
-  );
-}
-
-function readLowTargets(targets: Locator) {
-  return targets.evaluateAll(
-    (all, minHeight) =>
-      all
-        .filter((target) => target.getBoundingClientRect().height < minHeight)
-        .map((target) => `${target.tagName}: ${target.textContent}`),
-    MIN_TARGET_HEIGHT,
-  );
-}
-
-async function openDemo(page: Page, address: string, app: string) {
-  await page.goto(`${address}#try-${app.toLowerCase()}`);
-  const dialog = page.getByRole("dialog", { name: app });
-  // Only a demo that is already there has titles of its own.
-  await expect(dialog.getByRole("heading", { level: 3 }).first()).toBeVisible();
-  return dialog;
 }
 
 // Runs the check on the first screen of a demo and on each of the others, if it has them.
@@ -278,46 +205,11 @@ async function checkEachScreen(dialog: Locator, check: () => Promise<void>) {
   }
 }
 
-async function checkAxe(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(WCAG_TAGS)
-    .analyze();
-
-  expect(violations).toEqual([]);
-}
-
-async function checkFit(dialog: Locator, width: number) {
-  const rightmost = await dialog.locator("*").evaluateAll((elements) =>
-    Math.max(
-      ...elements
-        // What is only said has no line to break.
-        .filter(
-          (element) =>
-            !element.closest("[role=status], [popovertarget] > span"),
-        )
-        .map((element) => element.getBoundingClientRect().right),
-    ),
-  );
-  expect(rightmost).toBeLessThanOrEqual(width);
-  expect(await readCutTexts(dialog.locator("*"))).toEqual([]);
-  expect(
-    await readLowTargets(
-      dialog.locator(
-        "button:visible, label:has(input):visible, input[type=text]:visible",
-      ),
-    ),
-  ).toEqual([]);
-}
-
 for (const address of ADDRESSES) {
   test(`AC-20: axe finds no violation on ${address}`, async ({ page }) => {
     await page.goto(address);
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(WCAG_TAGS)
-      .analyze();
-
-    expect(violations).toEqual([]);
+    await checkAxe(page);
   });
 
   for (const width of WIDTHS) {
@@ -390,11 +282,7 @@ for (const address of LANDINGS)
       .poll(async () => countFallen(await readRain(page)), SETTLED)
       .toBe(THING_COUNT);
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(WCAG_TAGS)
-      .analyze();
-
-    expect(violations).toEqual([]);
+    await checkAxe(page);
   });
 
 // A new level, the largest reaction: what it leaves on the screen, in Anime.
@@ -410,11 +298,7 @@ for (const { address, tasks, result } of LEVEL_UPS)
       );
     await expect(dialog.getByRole("status")).toContainText(result);
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(WCAG_TAGS)
-      .analyze();
-
-    expect(violations).toEqual([]);
+    await checkAxe(page);
   });
 
 test("AC-21: the keyboard of a phone makes the page smaller instead of covering it, and the zoom stays free", async ({
@@ -496,155 +380,6 @@ test.describe("with a demo open", () => {
         }
       });
     }
-
-  for (const { address, badDay } of LIT_OPENED)
-    for (const width of DEMO_WIDTHS)
-      test(`spec 004, AC-3, AC-12, spec 015, AC-10 to AC-13: LIT on ${address} at ${String(width)} px with all it can open: axe, and it fits`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: SCREEN_HEIGHT });
-        const dialog = await openDemo(page, address, "LIT");
-        await page.evaluate(() => document.fonts.ready);
-        const panel = await openNewTask(dialog);
-        const field = dialog.getByRole("dialog").getByRole("textbox");
-        const look = async () => {
-          await checkFit(dialog, width);
-          await checkAxe(page);
-        };
-        await field.press("Enter");
-        await expect(field).toHaveAttribute("aria-invalid", "true");
-        await look();
-        await field.fill(LONGEST_TASK);
-        await panel.getByRole("button", { name: /^(?:More|Mais)/ }).click();
-        await look();
-        for (const name of TASK_OPTIONS) {
-          await panel.getByRole("button", { name }).click();
-          await expect(panel).toHaveCount(0);
-          await look();
-          await dialog
-            .getByRole("button", { name: /^(?:Back|Voltar)$/ })
-            .click();
-        }
-        await field.press("Enter");
-        await expect(panel).toHaveCount(0);
-        await look();
-        await findWords(dialog, LONGEST_TASK).click();
-        await expect(field).toHaveValue(LONGEST_TASK);
-        await look();
-
-        await page.keyboard.press("Escape");
-        const search = dialog.getByRole("textbox");
-        for (const query of ["aaa", "zebra"]) {
-          await search.fill(query);
-          await checkFit(dialog, width);
-          await checkAxe(page);
-        }
-
-        const profile = await openProfile(dialog);
-        await look();
-        for (const name of PROFILE_ROWS) {
-          await dialog.getByRole("button", { name }).click();
-          await expect(
-            dialog.getByRole("dialog", { name: PROFILE }),
-          ).toHaveCount(0);
-          const button = dialog.getByRole("button", { name: badDay });
-          if ((await button.count()) > 0) await button.click();
-          await look();
-          await dialog
-            .getByRole("button", { name: /^(?:Back|Voltar)$/ })
-            .click();
-        }
-        await profile.press("Escape");
-        await dialog.getByRole("button", { name: BELL }).click();
-        await look();
-        await dialog.getByRole("dialog", { name: BELL }).press("Escape");
-        await openProfile(dialog);
-        await dialog.getByRole("button", { name: ACHIEVEMENTS }).click();
-        await expect(
-          dialog.getByRole("heading", { name: ACHIEVEMENTS }),
-        ).toBeFocused();
-        await look();
-      });
-
-  for (const { address } of LIT_OPENED)
-    for (const width of DEMO_WIDTHS)
-      test(`spec 015, AC-17 to AC-19: the notes of LIT on ${address} at ${String(width)} px with all they can open: axe, and they fit`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: SCREEN_HEIGHT });
-        const dialog = await openDemo(page, address, "LIT");
-        await page.evaluate(() => document.fonts.ready);
-        const look = async () => {
-          await checkFit(dialog, width);
-          await checkAxe(page);
-        };
-        const press = (name: RegExp) =>
-          dialog.getByRole("button", { name }).first().click();
-        const field = dialog.getByRole("dialog").getByRole("textbox");
-        await dialog.getByRole("tab").nth(1).click();
-
-        const panel = await openNewNote(dialog);
-        await press(/^(?:Keep|Guardar)$/);
-        await expect(field).toHaveAttribute("aria-invalid", "true");
-        await look();
-        await field.fill(`${"w".repeat(LONG_WORD_LENGTH)}\n\n1`);
-        await press(/^(?:Folder|Pasta): /);
-        await look();
-        await press(/^(?:Back|Voltar)$/);
-        await press(/^(?:Keep|Guardar)$/);
-        await expect(panel).toHaveCount(0);
-        await look();
-
-        for (let count = SAMPLE_FOLDERS; count < MOST_FOLDERS; count += 1) {
-          await press(/^(?:New folder|Nova pasta)$/);
-          if (count === SAMPLE_FOLDERS) await look();
-          await field.fill(`${String(count)}${"W".repeat(LONG_WORD_LENGTH)}`);
-          await field.press("Enter");
-          await expect(field).toHaveCount(0);
-        }
-        await expect(dialog.getByText(/^(?:Up to|Até) 12/)).toBeVisible();
-        await look();
-        await press(/^(?:All|Todas)$/);
-        for (let left = 4; left > 0; left -= 1)
-          await press(/^(?:Archive|Arquivar) /);
-        await press(/^(?:Archived|Arquivadas)/);
-        await look();
-        const search = dialog.getByRole("textbox");
-        for (const query of ["w", "zebra"]) {
-          await search.fill(query);
-          await look();
-        }
-      });
-
-  for (const { address } of LIT_OPENED)
-    for (const width of DEMO_WIDTHS)
-      test(`spec 015, AC-20a: the assistant of LIT on ${address} at ${String(width)} px after each answer, one with a word of 60 letters: axe, and it fits`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: SCREEN_HEIGHT });
-        const dialog = await openDemo(page, address, "LIT");
-        await page.evaluate(() => document.fonts.ready);
-        await dialog
-          .getByRole("checkbox", { name: /electricity|conta de luz/ })
-          .click();
-        await addTask(dialog, LONGEST_TASK);
-        await dialog.getByRole("tab").last().click();
-        const choices = dialog.getByRole("tabpanel").getByRole("group");
-
-        for (let left = 3; left > 0; left -= 1) {
-          await choices.getByRole("button").last().click();
-          await expect(choices.getByRole("button")).toHaveCount(left - 1);
-          await checkFit(dialog, width);
-          await checkAxe(page);
-        }
-        await expect(dialog.getByRole("listitem")).toContainText([
-          LONGEST_TASK,
-        ]);
-        const offers = dialog.getByRole("listitem").getByRole("button");
-        for (const offer of await offers.all()) await offer.click();
-        await checkFit(dialog, width);
-        await checkAxe(page);
-      });
 
   test("AC-21: with the colors of the system, the chosen effect still stands out", async ({
     page,

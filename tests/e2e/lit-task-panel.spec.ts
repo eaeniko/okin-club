@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { readBrokenWords } from "./broken-words";
 import {
   addTask,
   findWords,
@@ -172,6 +173,31 @@ for (const viewport of [PHONE, COMPUTER])
       expect(row.y).toBeGreaterThanOrEqual(level.bottom);
     },
   );
+
+for (const { address } of TASKS)
+  test(`spec 015, AC-12: at 195 px on ${address} no word breaks in the choices of the attribute, and all fit`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 195, height: 640 });
+    const dialog = await openLit(page, address);
+    await findWords(dialog, "").first().click();
+    await dialog
+      .getByRole("button", { name: /^(?:Attribute|Atributo)/ })
+      .click();
+    // The longest one is the chosen one, which has a mark at its end.
+    const automatic = dialog.getByRole("button", { name: /^Autom/ });
+    await expect(automatic).toHaveAttribute("aria-pressed", "true");
+
+    const choices = dialog.getByRole("group", {
+      name: /^(?:Attribute|Atributo)/,
+    });
+    expect(await readBrokenWords(choices)).toEqual([]);
+    for (const choice of await choices.getByRole("button").all()) {
+      const { x, right } = await readBox(choice);
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(195);
+    }
+  });
 
 test(
   "spec 015, AC-14: a task for tomorrow is drawn on its row there, clear of what floats, and has no box",

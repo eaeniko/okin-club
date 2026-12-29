@@ -133,6 +133,32 @@ const CONTROLS: readonly RealControl[] = [
     },
     hasNewText: true,
   },
+  {
+    name: "a subtask",
+    app: "lit",
+    find: (page) => page.getByRole("checkbox", { name: "Weights" }),
+    controlSelector: TASK,
+  },
+  {
+    name: "a free day taken off",
+    app: "lit",
+    find: findButton("Saturday"),
+    async prepare(page) {
+      await inProfile(page);
+      await page.getByRole("button", { name: /^Free days/ }).click();
+    },
+  },
+  {
+    name: "what the assistant offers",
+    app: "lit",
+    find: findButton(/^(?:Add both|They are on your list)/),
+    async prepare(page) {
+      await page.getByRole("tab", { name: "Assistant" }).click();
+      await page.getByRole("button", { name: /buy fruit/ }).click();
+      await waitForEntrance(page.getByRole("tabpanel"));
+    },
+    hasNewText: true,
+  },
   VOTE_FOR,
   {
     ...VOTE_FOR,
@@ -150,6 +176,48 @@ const CONTROLS: readonly RealControl[] = [
     app: "creators",
     find: findButton("My desk setup tour"),
     hasNewText: true,
+  },
+];
+
+// What is pressed is gone, or in a panel: the answer is somewhere else on the screen.
+const archiveFirst = (dialog: Locator) =>
+  dialog
+    .getByRole("button", { name: /^Archive / })
+    .first()
+    .click();
+const ANSWERS_ELSEWHERE: readonly Readonly<{
+  name: string;
+  prepare: (page: Page, dialog: Locator) => Promise<void>;
+  findPlace: (dialog: Locator) => Locator;
+  act: (dialog: Locator) => Promise<void>;
+}>[] = [
+  {
+    name: "a note archived",
+    // With one there already, the group is on the screen before the press.
+    prepare: (page, dialog) =>
+      waitForReaction(page, () => archiveFirst(dialog)),
+    findPlace: (dialog) => dialog.locator("[data-archived]"),
+    act: archiveFirst,
+  },
+  {
+    name: "a note corrected",
+    async prepare(_page, dialog) {
+      await findWords(dialog, "").first().click();
+      await dialog.getByRole("dialog").getByRole("textbox").fill("Buy bread");
+    },
+    findPlace: (dialog) => dialog.locator("[data-note]").first(),
+    act: (dialog) => dialog.getByRole("button", { name: "Keep" }).click(),
+  },
+  {
+    name: "a folder that exists, asked for again",
+    async prepare(_page, dialog) {
+      await dialog.getByRole("button", { name: "New folder" }).click();
+      await dialog.getByRole("dialog").getByRole("textbox").fill("ideas");
+    },
+    findPlace: (dialog) =>
+      dialog.locator("[data-folder]").filter({ hasText: "Ideas" }),
+    act: (dialog) =>
+      dialog.getByRole("dialog").getByRole("textbox").press("Enter"),
   },
 ];
 
@@ -263,6 +331,33 @@ for (const { viewport, details } of SCREENS)
         },
       );
     }
+
+    for (const { name, prepare, findPlace, act } of ANSWERS_ELSEWHERE)
+      test(
+        `spec 015, AC-17 to AC-19: ${name} answers in its place, no drawing covers it and nothing gets wider`,
+        details,
+        async ({ page }) => {
+          const pictures = waitForPictures(page, "lit");
+          await page.goto("/#try-lit");
+          const dialog = page.getByRole("dialog", { name: "LIT" });
+          await dialog.getByRole("tab", { name: "Notes" }).click();
+          await waitForLanding(page);
+          await pictures;
+          await prepare(page, dialog);
+          const place = findPlace(dialog);
+          await place.scrollIntoViewIfNeeded();
+
+          const { drawings, frames } = await recordReaction(place, {
+            isAfterPanel: true,
+            act: () => act(dialog),
+          });
+
+          expect(drawings.length).toBeGreaterThan(0);
+          expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
+          expect(frames.filter(({ onControl }) => onControl > 0)).toEqual([]);
+          expect(Math.max(...frames.map(({ overflow }) => overflow))).toBe(0);
+        },
+      );
 
     test(
       "spec 015, AC-13: what was saved in a panel reacts on its row once the panel is gone, no drawing covers it and nothing gets wider",
