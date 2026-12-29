@@ -10,6 +10,8 @@ const COMPUTER = { width: 1280, height: 1000 };
 const LOW_COMPUTER = { width: 1280, height: 600 };
 const SOLID = "rgb(20, 18, 31)";
 const PLACE_OF_APP = ".demo-app";
+const OPEN_PANEL = "Open a panel";
+const NEW_TASK = "New task";
 
 async function readBox(place: Locator) {
   const box = await place.boundingBox();
@@ -23,11 +25,11 @@ function waitForMotion(place: Locator) {
   );
 }
 
-async function openPanel(page: Page, opener = "Open a panel") {
+async function openPanel(page: Page, opener = OPEN_PANEL) {
   await page.getByRole("button", { name: opener }).click();
-  const panel = page.getByRole("dialog", { name: "New task" });
+  const panel = page.getByRole("dialog", { name: NEW_TASK });
   await expect(panel).toBeVisible();
-  const surface = panel.locator(".glass");
+  const surface = panel.locator(".panel-surface");
   await waitForMotion(surface);
   return { panel, surface };
 }
@@ -156,7 +158,7 @@ test(
     await expect(panel).toHaveCount(0);
     await expectStillOpen(page, dialog);
     await expect(
-      dialog.getByRole("button", { name: "Open a panel" }),
+      dialog.getByRole("button", { name: OPEN_PANEL }),
     ).toBeFocused();
 
     await page.keyboard.press("Escape");
@@ -301,3 +303,261 @@ test("spec 015, AC-24a: in a browser that does not blur, the panel is solid", as
     backdropFilter: "none",
   });
 });
+
+const findMenu = (dialog: Locator) =>
+  dialog.locator(".glass", { has: dialog.page().getByRole("tablist") });
+// On a phone it is called "Close" while its menu is open.
+const findCreate = (dialog: Locator) => dialog.locator("[aria-haspopup=menu]");
+const findNotes = (dialog: Locator) =>
+  dialog.getByRole("tab", { name: "Notes" });
+const findScroller = (dialog: Locator) =>
+  dialog.getByRole("group", { name: "Sample", exact: true });
+
+function scrollToTheEnd(dialog: Locator) {
+  return findScroller(dialog).evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+    return element.scrollTop;
+  });
+}
+
+for (const view of ["phone", "phone view"])
+  test(
+    `spec 015, AC-6, AC-9: on a ${view} the bar floats at the bottom of the app, and Create over it, at the right`,
+    EVERY_BROWSER,
+    async ({ page }) => {
+      await page.setViewportSize(view === "phone" ? PHONE : COMPUTER);
+      const dialog = await openSampleApp(page);
+      if (view !== "phone") await seeOnPhone(dialog);
+      const app = await readBox(dialog.locator(PLACE_OF_APP));
+      const menu = findMenu(dialog);
+      const create = findCreate(dialog);
+
+      const bar = await readBox(menu);
+      const button = await readBox(create);
+      expect(bar.x - app.x).toBeCloseTo(12, 0);
+      expect(app.x + app.width - bar.x - bar.width).toBeCloseTo(12, 0);
+      expect(app.y + app.height - bar.y - bar.height).toBeCloseTo(12, 0);
+      expect(app.x + app.width - button.x - button.width).toBeCloseTo(12, 0);
+      expect(button.y + button.height).toBeLessThan(bar.y);
+      await expect(menu.getByRole("button")).toHaveCount(0);
+      for (const tab of await menu.getByRole("tab").all()) {
+        const { width, height } = await readBox(tab);
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+      }
+
+      expect(await scrollToTheEnd(dialog)).toBeGreaterThan(0);
+      await waitFrames(page, 2);
+      expect(await readBox(menu)).toEqual(bar);
+      expect(await readBox(create)).toEqual(button);
+      const last = await readBox(dialog.getByText(/^Line 40/));
+      expect(last.y + last.height).toBeLessThanOrEqual(button.y);
+
+      // A screen with nothing to scroll.
+      await findNotes(dialog).click();
+      expect(await readBox(menu)).toEqual(bar);
+      expect(await readBox(create)).toEqual(button);
+    },
+  );
+
+test(
+  "spec 015, AC-6, AC-9: on a computer the menu is at the left, whole, and Create beside the title",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.setViewportSize(COMPUTER);
+    const dialog = await openSampleApp(page);
+    const app = await readBox(dialog.locator(PLACE_OF_APP));
+    const menu = findMenu(dialog);
+
+    const column = await readBox(menu);
+    expect(column.x).toBe(16);
+    expect(column.y - app.y).toBeCloseTo(16, 0);
+    expect(app.y + app.height - column.y - column.height).toBeCloseTo(16, 0);
+    const title = await readBox(dialog.getByRole("heading", { name: "Today" }));
+    const create = await readBox(findCreate(dialog));
+    expect(title.x).toBeGreaterThanOrEqual(column.x + column.width + 16);
+    expect(create.x).toBeGreaterThan(title.x + title.width);
+    expect(create.y + create.height / 2).toBeCloseTo(
+      title.y + title.height / 2,
+      0,
+    );
+    await expect(menu.getByText("Two left.")).toBeVisible();
+
+    await scrollToTheEnd(dialog);
+    await waitFrames(page, 2);
+    expect(await readBox(menu)).toEqual(column);
+    await expect(dialog.getByText(/^Line 40/)).toBeInViewport({ ratio: 1 });
+  },
+);
+
+test(
+  "spec 015, AC-6: the arrows, Home and End choose the screen in both looks",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    for (const viewport of [PHONE, COMPUTER]) {
+      await page.setViewportSize(viewport);
+      const dialog = await openSampleApp(page);
+      const tab = (name: string) => dialog.getByRole("tab", { name });
+      await tab("Today").focus();
+
+      for (const [key, name] of [
+        ["ArrowRight", "Notes"],
+        ["ArrowDown", "Achievements"],
+        ["ArrowRight", "Today"],
+        ["ArrowUp", "Achievements"],
+        ["ArrowLeft", "Notes"],
+        ["Home", "Today"],
+        ["End", "Achievements"],
+      ] as const) {
+        await page.keyboard.press(key);
+        await expect(tab(name)).toBeFocused();
+        await expect(tab(name)).toHaveAttribute("aria-selected", "true");
+        await expect(
+          dialog.getByRole("heading", { level: 3, name }),
+        ).toBeVisible();
+      }
+      await page.goto("about:blank");
+    }
+  },
+);
+
+for (const width of [195, 320, 390])
+  test(`spec 015, AC-6: at ${String(width)} px every screen has its place in the bar and no name goes past it`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 640 });
+    const dialog = await openSampleApp(page);
+
+    for (const tab of await dialog.getByRole("tab").all()) {
+      const { isWhole, name } = await tab.evaluate((element) => ({
+        isWhole: element.scrollWidth <= element.clientWidth,
+        name: element.textContent,
+      }));
+      expect(isWhole, name).toBe(true);
+    }
+    await findCreate(dialog).click();
+    const menu = await readBox(dialog.getByRole("menu"));
+    expect(menu.x).toBeGreaterThanOrEqual(0);
+    expect(menu.x + menu.width).toBeLessThanOrEqual(width);
+  });
+
+for (const viewport of [PHONE, COMPUTER])
+  test(
+    `spec 015, AC-10: at ${String(viewport.width)} px the menu of Create works with the keyboard, and each item opens its panel`,
+    EVERY_BROWSER,
+    async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const dialog = await openSampleApp(page);
+      const create = findCreate(dialog);
+      const menu = dialog.getByRole("menu", { name: "Create" });
+      const item = (name: string) => menu.getByRole("menuitem", { name });
+      await create.focus();
+
+      await page.keyboard.press("Enter");
+      await expect(item(NEW_TASK)).toBeFocused();
+      await page.keyboard.press("ArrowDown");
+      await expect(item("New note")).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(menu).toHaveCount(0);
+      await expectStillOpen(page, dialog);
+      await expect(create).toBeFocused();
+
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("End");
+      await page.keyboard.press("Enter");
+      const panel = page.getByRole("dialog", { name: NEW_TASK });
+      await expect(panel.getByRole("textbox")).toBeFocused();
+      await expect(menu).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(panel).toHaveCount(0);
+      await expectStillOpen(page, dialog);
+      await expect(create).toBeFocused();
+    },
+  );
+
+for (const viewport of [PHONE, COMPUTER])
+  test(
+    `spec 015, AC-10: at ${String(viewport.width)} px a press outside the menu of Create closes only the menu`,
+    EVERY_BROWSER,
+    async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const dialog = await openSampleApp(page);
+      const create = findCreate(dialog);
+      const menu = dialog.getByRole("menu");
+      const outside = [
+        closeOfStrip(dialog),
+        findNotes(dialog),
+        dialog.getByRole("button", { name: OPEN_PANEL }),
+      ];
+
+      for (const place of outside) {
+        await create.click();
+        await expect(menu).toBeVisible();
+        await expect(create).toHaveText(
+          viewport === PHONE ? "Close" : "Create",
+          { useInnerText: true },
+        );
+        const box = await readBox(menu);
+        const button = await readBox(create);
+        // Next to the button, over it on a phone and under it on a computer.
+        const gap =
+          viewport === PHONE
+            ? button.y - box.y - box.height
+            : box.y - button.y - button.height;
+        expect(gap).toBeCloseTo(8, 0);
+
+        await pressPlace(page, place);
+
+        await expect(menu).toHaveCount(0);
+        await expectStillOpen(page, dialog);
+        await expect(create).toBeFocused();
+        await expect(page.getByRole("dialog", { name: NEW_TASK })).toHaveCount(
+          0,
+        );
+        await expect(
+          dialog.getByRole("tab", { name: "Today" }),
+        ).toHaveAttribute("aria-selected", "true");
+      }
+    },
+  );
+
+for (const viewport of [PHONE, COMPUTER])
+  test(`spec 015, AC-24a: at ${String(viewport.width)} px the navigation and the menu of Create are glass, and solid with more contrast`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const dialog = await openSampleApp(page);
+    await findCreate(dialog).click();
+
+    for (const surface of [findMenu(dialog), dialog.getByRole("menu")]) {
+      await page.emulateMedia({ contrast: null });
+      expect((await readGlass(surface)).backdropFilter).toBe("blur(16px)");
+      await page.emulateMedia({ contrast: "more" });
+      expect(await readGlass(surface)).toEqual({
+        backgroundColor: SOLID,
+        backdropFilter: "none",
+      });
+    }
+  });
+
+test(
+  "spec 015, AC-9: on a phone, what gets the focus never stops under the bar or under Create",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    const dialog = await openSampleApp(page);
+    const create = await readBox(findCreate(dialog));
+    const mark = (line: number) =>
+      dialog.getByRole("button", {
+        name: `Mark Line ${String(line)}`,
+        exact: true,
+      });
+    await dialog.getByRole("button", { name: "Open and leave" }).focus();
+
+    for (let line = 1; line <= 20; line += 1) {
+      await page.keyboard.press("Tab");
+      await expect(mark(line)).toBeFocused();
+      const { y, height } = await readBox(mark(line));
+      expect(y + height).toBeLessThanOrEqual(create.y);
+    }
+  },
+);

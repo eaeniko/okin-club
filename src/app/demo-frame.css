@@ -22,6 +22,7 @@
   --app-top: var(--strip-height);
   --app-bottom: 0px;
   --app-radius: 0px;
+  --app-bar-height: 4rem;
 
   position: absolute;
   top: var(--app-top);
@@ -30,6 +31,14 @@
   width: var(--app-width);
   /* The layout of the app follows its own width and not the one of the window. */
   container: app / inline-size;
+  /* What is "fixed" inside the app has its place in the app, in every browser: the bar and the create button float at its
+     bottom while the content scrolls. */
+  contain: layout;
+}
+
+/* What gets the focus never stops under the bar or the create button, which float over the end of the scroll. */
+.demo-app:has(.app-menu) > * {
+  scroll-padding-bottom: calc(var(--app-bar-height) + 5.25rem);
 }
 
 /* As page-width (globals.css), measured on the app. */
@@ -86,6 +95,10 @@
 }
 
 @container app (width >= 64rem) {
+  .demo-app:has(.app-menu) > * {
+    scroll-padding-bottom: 1rem;
+  }
+
   .demo-panel[open] {
     padding-bottom: 0.5rem;
     justify-content: center;
