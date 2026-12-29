@@ -116,6 +116,16 @@ describe("today", () => {
     expect(findNewAchievements(almost, postponed)).toEqual(["sevenDays"]);
   });
 
+  it("spec 015, AC-14: with every task moved to tomorrow, today is open and earns nothing", () => {
+    const later = write("Later", { when: "tomorrow" });
+    const empty = withTasks(
+      TASKS.reduce((tasks, { id }) => editTask(tasks, id, later), TASKS),
+    );
+
+    expect(readToday(empty)).toBe("open");
+    expect(findNewAchievements(START, empty)).toEqual([]);
+  });
+
   it("spec 015, AC-14: a new task for tomorrow changes no number of today", () => {
     const later = write("Walk", { when: "tomorrow" });
     const tasks = addTask(TASKS, later);

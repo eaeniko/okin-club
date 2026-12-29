@@ -38,9 +38,13 @@ export function readEnergy(tasks: readonly LitTask[]) {
 }
 
 // Counted, like everything else: a task undone, or a new one, opens the day again.
+// A day with no task of its own is open too, or moving them all to tomorrow would earn it.
 export function readToday({ tasks, pace }: LitState): DayState {
   if (pace.isRestToday) return "rest";
-  return readTodayTasks(tasks).every(({ isDone }) => isDone) ? "done" : "open";
+  const todayTasks = readTodayTasks(tasks);
+  const isFinished =
+    todayTasks.length > 0 && todayTasks.every(({ isDone }) => isDone);
+  return isFinished ? "done" : "open";
 }
 
 export function readAchievements(
