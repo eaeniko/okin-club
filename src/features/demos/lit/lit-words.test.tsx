@@ -50,8 +50,12 @@ const LANGUAGES = [
     bad: "What if today goes wrong?",
     search: "Search tasks",
     press: [
+      "Today I need to buy fruit and study English.",
+      "Remind me to pay the internet at 19:00.",
+      "What do I do first?",
       "Add both",
-      "Today didn't work out: use a rest day",
+      "Add it",
+      "Not today: use a rest day",
       "Switch now Relaxed",
       "Switch next season Challenge",
     ],
@@ -74,6 +78,9 @@ const LANGUAGES = [
       "Up to 12 folders.",
       "No reminders for today",
       "The demo sends no notice",
+      "It is on your list",
+      "Start with",
+      "Coming soon: write here",
     ],
     noAi: "with no AI on this page",
     ai: /\bAI\b/g,
@@ -83,7 +90,11 @@ const LANGUAGES = [
     bad: "E se hoje der tudo errado?",
     search: "Buscar tarefa",
     press: [
+      "Hoje eu preciso comprar fruta e estudar inglês.",
+      "Me lembre de pagar a internet às 19:00.",
+      "O que eu faço primeiro?",
       "Adicionar as duas",
+      "Adicionar",
       "Hoje não deu: usar folga",
       "Mudar agora Tranquilo",
       "Mudar na próxima temporada Desafio",
@@ -106,6 +117,9 @@ const LANGUAGES = [
       "Até 12 pastas.",
       "Nenhum lembrete para hoje",
       "A demonstração não envia avisos",
+      "Entrou na sua lista",
+      "Comece por",
+      "Em breve: escreva aqui",
     ],
     noAi: "sem IA nesta página",
     ai: /\bIA\b/g,
@@ -346,7 +360,7 @@ describe.each(LANGUAGES)("the words of LIT in $locale", (language) => {
       ...collectWords(language),
       ...collectOkiLines(language.locale),
     ];
-    // All five were pressed: the words after them were read too.
+    // All of them were pressed: the words after them were read too.
     expect(react.mock.calls.length).toBeGreaterThan(language.press.length);
 
     for (const text of new Set(words)) {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Fragment } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Locale } from "@/lib/locales";
@@ -17,12 +17,23 @@ const EFFECTS_TEXTS = {
   paused: "Paused",
 };
 const TITLE = "Assistant";
-const ADDED = "They are on your list";
+const INVITE = "Pick a phrase to see an example.";
+const ERRANDS = "Today I need to buy fruit and study English.";
+const INTERNET = "Remind me to pay the internet at 19:00.";
+const FIRST = "What do I do first?";
+const PAY = "Pay the internet";
+const BILL = "Pay the electricity bill";
+const GYM = "Go to the gym";
+// The second click of a double one.
+const SECOND_CLICK = { detail: 2 };
 
 const goTo = (name: string) => {
   fireEvent.click(screen.getByRole("tab", { name }));
 };
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const press = (name: string | RegExp) => {
+  fireEvent.click(button(name));
+};
 
 function renderAssistant(locale: Locale = "en", title = TITLE) {
   const view = render(<LitDemo locale={locale} effectsTexts={EFFECTS_TEXTS} />);
@@ -35,50 +46,100 @@ const taskTexts = () =>
     .getAllByRole("checkbox")
     .filter((box) => !box.closest("li li"))
     .map((box) => box.getAttribute("aria-label"));
+const finish = (name: string) => {
+  fireEvent.click(screen.getByRole("checkbox", { name }));
+};
+const readTalk = () =>
+  within(screen.getByRole("list"))
+    .getAllByRole("listitem")
+    .map(({ textContent }) => textContent);
+const readChoices = (name = INVITE) =>
+  within(screen.getByRole("group", { name }))
+    .getAllByRole("button")
+    .map(({ textContent }) => textContent);
+
+function writeTask(text: string) {
+  press("Create");
+  fireEvent.click(screen.getByRole("menuitem", { name: "New task" }));
+  fireEvent.change(screen.getByLabelText("What do you want to do?"), {
+    target: { value: text },
+  });
+  press("Add");
+}
 
 beforeEach(() => {
   react.mockClear();
+  // jsdom draws nothing, so it has nowhere to scroll to, and it has no modal dialogs.
+  Element.prototype.scrollIntoView = () => undefined;
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
 });
 
-describe("spec 015, AC-20: the planned assistant", () => {
-  it.each([
-    {
-      locale: "en",
-      title: TITLE,
-      planned: "Planned",
-      talk: [
-        "You: Today I need to buy fruit and study English.",
-        "Oki: I found two tasks: Buy fruit (Vigor) and Study English (Intelligence). Add them?",
+const LANGUAGES = [
+  {
+    locale: "en",
+    title: TITLE,
+    planned: "Planned",
+    invite: INVITE,
+    answers: [
+      [
+        ERRANDS,
+        "I found two tasks: Buy fruit (Vigor) and Study English (Intelligence). Add them?",
       ],
-      add: "Add both",
-      note: "A ready-made example, with no AI on this page. The idea: it only suggests, and nothing enters your list until you confirm.",
-    },
-    {
-      locale: "pt",
-      title: "Assistente",
-      planned: "Planejado",
-      talk: [
-        "Você: Hoje eu preciso comprar fruta e estudar inglês.",
-        "Oki: Entendi duas tarefas: Comprar fruta (Vigor) e Estudar inglês (Inteligência). Coloco na lista?",
+      [
+        INTERNET,
+        "I found one task for today: Pay the internet (Focus), with a reminder at 19:00. Add it?",
       ],
-      add: "Adicionar as duas",
-      note: "Exemplo pronto, sem IA nesta página. A ideia: ela só sugere, e nada entra na lista sem você confirmar.",
-    },
-  ] as const)(
-    "in $locale it is a talk, marked as planned beside its title, with no field, and says that there is no AI here",
-    ({ locale, title, planned, talk, add, note }) => {
+      [FIRST, "Start with Pay the electricity bill: its reminder is at 19:00."],
+    ],
+    you: "You:",
+    offers: ["Add both", "Add it"],
+    soon: "Coming soon: write here",
+    note: "A ready-made example, with no AI on this page. The idea: it only suggests, and nothing enters your list until you confirm.",
+  },
+  {
+    locale: "pt",
+    title: "Assistente",
+    planned: "Planejado",
+    invite: "Escolha uma frase para ver um exemplo.",
+    answers: [
+      [
+        "Hoje eu preciso comprar fruta e estudar inglês.",
+        "Entendi duas tarefas: Comprar fruta (Vigor) e Estudar inglês (Inteligência). Coloco na lista?",
+      ],
+      [
+        "Me lembre de pagar a internet às 19:00.",
+        "Entendi uma tarefa para hoje: Pagar a internet (Foco), com lembrete às 19:00. Coloco na lista?",
+      ],
+      [
+        "O que eu faço primeiro?",
+        "Comece por Pagar a conta de luz: o lembrete é às 19:00.",
+      ],
+    ],
+    you: "Você:",
+    offers: ["Adicionar as duas", "Adicionar"],
+    soon: "Em breve: escreva aqui",
+    note: "Exemplo pronto, sem IA nesta página. A ideia: ela só sugere, e nada entra na lista sem você confirmar.",
+  },
+] as const;
+
+describe("spec 015, AC-20, AC-20b: the planned assistant", () => {
+  it.each(LANGUAGES)(
+    "in $locale it starts with an invitation and three phrases, marked as planned, with a place to write that is only a drawing",
+    ({ locale, title, planned, invite, answers, soon, note }) => {
       const { container } = renderAssistant(locale, title);
 
       const heading = screen.getByRole("heading", { level: 3, name: title });
       expect(heading.nextElementSibling?.textContent).toBe(planned);
-      const lines = screen
-        .getAllByRole("listitem")
-        .map(({ textContent }) => textContent);
-      expect(lines).toHaveLength(2);
-      for (const [index, line] of talk.entries())
-        expect(lines[index]).toContain(line);
+      expect(readTalk()).toEqual([`Oki: ${invite}`]);
+      expect(readChoices(invite)).toEqual(answers.map(([phrase]) => phrase));
       expect(screen.getByText(note)).toBeDefined();
-      expect(button(add)).toBeDefined();
+      const place = screen.getByText(soon);
+      expect(place.closest("[role], [tabindex], button, label")).toBe(
+        screen.getByRole("tabpanel"),
+      );
+      expect(screen.queryByRole("textbox")).toBeNull();
       expect(
         container.querySelector("input, textarea, [contenteditable]"),
       ).toBeNull();
@@ -88,52 +149,205 @@ describe("spec 015, AC-20: the planned assistant", () => {
   it("is no longer in Today", () => {
     render(<LitDemo locale="en" effectsTexts={EFFECTS_TEXTS} />);
 
-    expect(screen.queryByRole("button", { name: "Add both" })).toBeNull();
+    expect(screen.queryByText(INVITE)).toBeNull();
     expect(screen.queryByRole("heading", { name: TITLE })).toBeNull();
   });
+});
 
+describe("spec 015, AC-20a: the three phrases", () => {
+  it.each(LANGUAGES)(
+    "in $locale a phrase pressed becomes a message, leaves the choices and is answered at once, with the focus on the answer",
+    ({ locale, title, invite, answers, you, offers }) => {
+      renderAssistant(locale, title);
+      const talk = [`Oki: ${invite}`];
+
+      for (const [index, [phrase, answer]] of answers.entries()) {
+        press(phrase);
+
+        const offer = offers[index] ?? "";
+        talk.push(`${you} ${phrase}`, `Oki: ${answer}${offer}`);
+        expect(readTalk()).toEqual(talk);
+        expect(document.activeElement?.textContent).toBe(`Oki: ${answer}`);
+        const left = answers.slice(index + 1).map(([name]) => name);
+        if (left.length > 0) expect(readChoices(invite)).toEqual(left);
+        else expect(screen.queryByRole("group")).toBeNull();
+      }
+      // The focus says the answer: a message too would say it twice.
+      expect(react).not.toHaveBeenCalled();
+    },
+  );
+
+  it("the rest of a double click does not press the phrase that comes to the same place", () => {
+    renderAssistant();
+
+    press(ERRANDS);
+    fireEvent.click(button(INTERNET), SECOND_CLICK);
+
+    expect(readChoices()).toEqual([INTERNET, FIRST]);
+  });
+
+  it("the conversation, in the order of the presses, is there after another screen, and does not take the focus again", () => {
+    renderAssistant();
+    press(FIRST);
+    press(ERRANDS);
+    const before = readTalk();
+
+    goTo("Today");
+    goTo(TITLE);
+
+    expect(before).toHaveLength(5);
+    expect(readTalk()).toEqual(before);
+    expect(readChoices()).toEqual([INTERNET]);
+    expect(screen.getByRole("tabpanel").contains(document.activeElement)).toBe(
+      false,
+    );
+  });
+
+  it("does not depend on the notes: without the one with the same words, nothing changes here", () => {
+    renderAssistant();
+    const readScreen = () => screen.getByRole("tabpanel").textContent;
+    const before = readScreen();
+
+    goTo("Notes");
+    press(/^Archive Today I need/);
+    goTo(TITLE);
+
+    expect(readScreen()).toBe(before);
+  });
+});
+
+describe("spec 015, AC-20a: what is offered", () => {
   it("Add both puts the two in the list once, answers on the button, and stays used after another screen", () => {
     renderAssistant();
+    press(ERRANDS);
     const add = button("Add both");
 
     fireEvent.click(add);
+    fireEvent.click(add, SECOND_CLICK);
     fireEvent.click(add);
 
+    expect(add.textContent).toBe("They are on your list");
     expect(screen.getByRole("tab", { selected: true }).textContent).toBe(TITLE);
     expect(react).toHaveBeenCalledExactlyOnceWith(add, {
       kind: "save",
       gain: "+2",
       message:
-        "Two tasks added: Buy fruit (Vigor) and Study English (Intelligence).",
+        "Task added to Vigor: Buy fruit. Task added to Intelligence: Study English.",
     });
     goTo("Today");
     expect(taskTexts().slice(0, 3)).toEqual([
       "Buy fruit",
       "Study English",
-      "Pay the electricity bill",
+      BILL,
     ]);
     expect(taskTexts()).toHaveLength(6);
-    const fruit = screen.getByRole("checkbox", { name: "Buy fruit" });
-    expect(fruit.closest("li")?.textContent).toContain("Vigor");
+    finish("Buy fruit");
     goTo(TITLE);
-    expect(button(ADDED).getAttribute("aria-disabled")).toBe("true");
-    fireEvent.click(button(ADDED));
-    expect(react).toHaveBeenCalledOnce();
+    const used = button("They are on your list");
+    expect(used.getAttribute("aria-disabled")).toBe("true");
+    react.mockClear();
+    fireEvent.click(used);
+    expect(react).not.toHaveBeenCalled();
   });
 
-  it("does not depend on the notes: without the one it reads, nothing changes here", () => {
-    const { container } = renderAssistant();
-    const readScreen = () =>
-      container.querySelector("[role=tabpanel]")?.textContent;
-    const before = readScreen();
+  it("Add it puts the internet in the list once, for today at 19:00, and the bell counts it", () => {
+    renderAssistant();
+    press(INTERNET);
+    expect(button("Reminders, 1 for today")).toBeDefined();
+    const add = button("Add it");
 
-    goTo("Notes");
-    fireEvent.click(button(/^Archive Today I need/));
-    goTo(TITLE);
+    fireEvent.click(add);
+    fireEvent.click(add, SECOND_CLICK);
+    fireEvent.click(add);
 
-    expect(readScreen()).toBe(before);
-    fireEvent.click(button("Add both"));
+    expect(add.textContent).toBe("It is on your list");
+    expect(react).toHaveBeenCalledExactlyOnceWith(add, {
+      kind: "save",
+      gain: "+1",
+      message: "Task added to Focus: Pay the internet.",
+    });
+    expect(button("Reminders, 2 for today")).toBeDefined();
     goTo("Today");
-    expect(taskTexts()).toHaveLength(6);
+    expect(taskTexts()).toHaveLength(5);
+    const row = screen.getByRole("checkbox", { name: PAY }).closest("li");
+    expect(row?.textContent).toContain("19:00");
   });
+
+  it("one offer accepted leaves the other one waiting, and so does the same task written by the person", () => {
+    renderAssistant();
+    writeTask(PAY);
+    goTo(TITLE);
+    press(INTERNET);
+    press(ERRANDS);
+
+    press("Add both");
+
+    expect(button("Add it").getAttribute("aria-disabled")).toBe("false");
+    press("Add it");
+    goTo("Today");
+    expect(taskTexts().filter((text) => text === PAY)).toHaveLength(2);
+  });
+});
+
+describe("spec 015, AC-20a: what do I do first?", () => {
+  const readAnswer = () => readTalk().at(-1);
+
+  it("with no reminder left names the first of the list, and keeps its answer when that task is finished", () => {
+    renderAssistant();
+    goTo("Today");
+    finish(BILL);
+    goTo(TITLE);
+    press(FIRST);
+    const answer = `Oki: Start with ${GYM}: it is the first on your list.`;
+    expect(readAnswer()).toBe(answer);
+
+    goTo("Today");
+    finish(GYM);
+    goTo(TITLE);
+
+    expect(readAnswer()).toBe(answer);
+  });
+
+  it("a task of the person is named as it was typed, never as markup", () => {
+    const { container } = renderAssistant();
+    goTo("Today");
+    finish(BILL);
+    writeTask("<b>hi</b>");
+    goTo(TITLE);
+
+    press(FIRST);
+
+    expect(readAnswer()).toContain("Start with <b>hi</b>:");
+    expect(container.querySelector("b")).toBeNull();
+  });
+
+  it.each([
+    {
+      locale: "en",
+      tabs: ["Today", TITLE],
+      tasks: [BILL, GYM],
+      phrase: FIRST,
+      answer: "Oki: All done: nothing left for today.",
+    },
+    {
+      locale: "pt",
+      tabs: ["Hoje", "Assistente"],
+      tasks: ["Pagar a conta de luz", "Ir à academia"],
+      phrase: "O que eu faço primeiro?",
+      answer: "Oki: Tudo feito: não falta nada para hoje.",
+    },
+  ] as const)(
+    "in $locale, with every task done it says so and offers nothing",
+    ({ locale, tabs: [today, title], tasks, phrase, answer }) => {
+      renderAssistant(locale, title);
+      goTo(today);
+      for (const task of tasks) finish(task);
+      goTo(title);
+
+      press(phrase);
+
+      expect(readAnswer()).toBe(answer);
+      expect(within(screen.getByRole("list")).queryByRole("button")).toBeNull();
+    },
+  );
 });

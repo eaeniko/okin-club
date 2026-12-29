@@ -54,7 +54,7 @@ export const PROFILE_TEXTS: Record<Locale, ProfileTexts> = {
       free: "free",
       ahead: "still to come",
     },
-    useRest: "Today didn't work out: use a rest day",
+    useRest: "Not today: use a rest day",
     restUsed: (days) => `Rest day used: ${String(days)} days in a row`,
     restResult: (days, restsKept) =>
       `Rest day used. Streak: ${String(days)} days. Rest days kept: ${String(restsKept)}.`,

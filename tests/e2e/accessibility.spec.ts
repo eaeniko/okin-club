@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { effectsButton, openEffects, openProfile } from "./effects-panel";
 import {
+  addTask,
   findWords,
   openNewNote,
   openNewTask,
@@ -613,6 +614,36 @@ test.describe("with a demo open", () => {
           await search.fill(query);
           await look();
         }
+      });
+
+  for (const { address } of LIT_OPENED)
+    for (const width of DEMO_WIDTHS)
+      test(`spec 015, AC-20a: the assistant of LIT on ${address} at ${String(width)} px after each answer, one with a word of 60 letters: axe, and it fits`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: SCREEN_HEIGHT });
+        const dialog = await openDemo(page, address, "LIT");
+        await page.evaluate(() => document.fonts.ready);
+        await dialog
+          .getByRole("checkbox", { name: /electricity|conta de luz/ })
+          .click();
+        await addTask(dialog, LONGEST_TASK);
+        await dialog.getByRole("tab").last().click();
+        const choices = dialog.getByRole("tabpanel").getByRole("group");
+
+        for (let left = 3; left > 0; left -= 1) {
+          await choices.getByRole("button").last().click();
+          await expect(choices.getByRole("button")).toHaveCount(left - 1);
+          await checkFit(dialog, width);
+          await checkAxe(page);
+        }
+        await expect(dialog.getByRole("listitem")).toContainText([
+          LONGEST_TASK,
+        ]);
+        const offers = dialog.getByRole("listitem").getByRole("button");
+        for (const offer of await offers.all()) await offer.click();
+        await checkFit(dialog, width);
+        await checkAxe(page);
       });
 
   test("AC-21: with the colors of the system, the chosen effect still stands out", async ({

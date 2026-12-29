@@ -183,12 +183,80 @@ test(
   },
 );
 
-// The text of the button takes two lines before the rest in the first one, and after it in the second.
+test(
+  "spec 015, AC-20a: LIT, with the keyboard: the three phrases of the assistant, and what two of them offer",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.goto("/#try-lit");
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    const find = (name: string) => dialog.getByRole("button", { name });
+    const status = dialog.getByRole("status");
+    await tabTo(page, dialog.getByRole("tab", { name: "Today" }));
+    await page.keyboard.press("End");
+
+    await tabTo(page, find("Remind me to pay the internet at 19:00."));
+    await page.keyboard.press("Enter");
+    await expect(dialog.locator("li p:focus")).toContainText(
+      "Pay the internet (Focus), with a reminder at 19:00.",
+    );
+    await expect(status).toHaveText("");
+    await page.keyboard.press("Tab");
+    await expect(find("Add it")).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(find("It is on your list")).toBeFocused();
+    await expect(status).toHaveText("Task added to Focus: Pay the internet.");
+    await expect(find("Reminders, 2 for today")).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    await expect(
+      find("Today I need to buy fruit and study English."),
+    ).toBeFocused();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Tab");
+    await expect(find("Add both")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(find("They are on your list")).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(dialog.locator("li p:focus")).toHaveText(
+      "Oki: Start with Pay the internet: its reminder is at 19:00.",
+    );
+  },
+);
+
+const REST_BUTTON = /rest day|folga/i;
+
+for (const address of ["/#try-lit", "/pt#try-lit"])
+  test(`spec 015: on ${address} at 390 px the button of the rest day fits one line`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(address);
+    const profile = await openProfile(
+      page.getByRole("dialog", { name: "LIT" }),
+    );
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    const lines = await profile
+      .getByRole("button", { name: REST_BUTTON })
+      .locator("span")
+      .evaluate((label) => {
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return range.getClientRects().length;
+      });
+
+    expect(lines).toBe(1);
+  });
+
+// The text of the button takes one line before the rest, and two after it.
 const NARROW_PHONES = [
-  { address: "/#try-lit", width: 360 },
+  { address: "/#try-lit", width: 320 },
   { address: "/pt#try-lit", width: 320 },
 ];
-const REST_BUTTON = /rest day|folga/i;
 
 for (const { address, width } of NARROW_PHONES)
   test(`spec 004, AC-10: on ${address} at ${String(width)} px, a rest keeps its button in its place and as tall as it was, so nothing around it moves`, async ({

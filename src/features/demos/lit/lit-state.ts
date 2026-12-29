@@ -102,20 +102,19 @@ export function addTask(
   return [task, ...tasks];
 }
 
-export function hasAssistantTasks(tasks: readonly LitTask[]) {
-  return tasks.some(({ origin }) => origin === "assistant");
-}
-
-// Once only: no task ever leaves the list, so the ones already in it say that they were added.
 export function addAssistantTasks(
   tasks: readonly LitTask[],
   texts: readonly string[],
+  reminder: string | null,
 ) {
-  if (hasAssistantTasks(tasks)) return tasks;
   // Each new task goes first, so the last one enters before the others.
   return texts.reduceRight(
     (list, text) =>
-      addTask(list, { ...NO_DETAILS, text, attribute: null }, "assistant"),
+      addTask(
+        list,
+        { ...NO_DETAILS, text, reminder, attribute: null },
+        "assistant",
+      ),
     tasks,
   );
 }

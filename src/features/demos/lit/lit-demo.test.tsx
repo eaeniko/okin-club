@@ -513,7 +513,7 @@ describe("the achievements of an action", () => {
     expect(readAchievement(SEVEN_DAYS)).toBe(false);
 
     openProfile();
-    press("Today didn't work out: use a rest day");
+    press("Not today: use a rest day");
 
     expect(readStreak()).toBe("7");
     expect(react).toHaveBeenCalledExactlyOnceWith(
@@ -619,7 +619,7 @@ describe("the screens of LIT", () => {
     expect(screen.queryByText("rest day kept")).toBeNull();
     expect(
       screen.queryByRole("button", {
-        name: "Today didn't work out: use a rest day",
+        name: "Not today: use a rest day",
       }),
     ).toBeNull();
     press("Mode Relaxed");

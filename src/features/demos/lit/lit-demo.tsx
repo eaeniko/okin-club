@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { DemoRootProps } from "../demo-registry";
 import { DemoTabs } from "../demo-tabs";
+import type { Talk } from "./assistant-replies";
 import { LitBrand, LitHeader } from "./lit-header";
 import { ASSISTANT_ICON, NOTES_ICON, TODAY_ICON } from "./lit-icons";
 import { START_PACE } from "./lit-mode";
@@ -77,6 +78,7 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
     tasks: createTasks(LIT_TEXTS[locale].tasks, LIT_TEXTS[locale].subtasks),
     pace: START_PACE,
   }));
+  const [talk, setTalk] = useState<Talk>([]);
   const placeRef = useRef<HTMLDivElement>(null);
   const options = { locale, state, onState: setState };
   const { panel, changePanel, endClick, dropRestOfDoubleClick } =
@@ -130,6 +132,12 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
           screen={isInAchievements ? "achievements" : tab}
           tasks={tasks}
           notes={notes}
+          talk={talk}
+          onTalk={(next) => {
+            // Another phrase comes to the place of the one pressed.
+            endClick();
+            setTalk(next);
+          }}
           onPanel={changePanel}
           onProfile={() => {
             setIsInAchievements(false);

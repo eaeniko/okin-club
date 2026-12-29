@@ -226,7 +226,7 @@ describe("spec 015, AC-5b: the way to the achievements", () => {
     render(<LitDemo locale="en" effectsTexts={EFFECTS_TEXTS} />);
     press(/^Level 4/);
 
-    press("Today didn't work out: use a rest day");
+    press("Not today: use a rest day");
 
     expect(button("Achievements 2 of 5")).toBeDefined();
   });

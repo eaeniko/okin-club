@@ -30,6 +30,7 @@ async function openNotes(page: Page) {
   return dialog;
 }
 
+const CREATE = "[aria-haspopup=menu]";
 const findButton = (dialog: Locator, name: string | RegExp) =>
   dialog.getByRole("button", { name });
 const findWords = (dialog: Locator, text: string) =>
@@ -79,7 +80,7 @@ test(
     const panel = dialog.getByRole("dialog");
     const archived = findButton(dialog, /^Archived/);
 
-    await dialog.locator("[aria-haspopup=menu]").focus();
+    await dialog.locator(CREATE).focus();
     await page.keyboard.press("Enter");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
@@ -90,7 +91,7 @@ test(
     await findButton(panel, "Keep").press("Enter");
     await expect(panel).toHaveCount(0);
     await expect(status).toHaveText("Note kept: Draw a map of the garden.");
-    await expect(dialog.locator("[aria-haspopup=menu]")).toBeFocused();
+    await expect(dialog.locator(CREATE)).toBeFocused();
     expect(await findWords(dialog, DRAW).innerText()).toContain(
       "Draw a map\nof the garden",
     );
@@ -182,7 +183,7 @@ test(
 
 for (const viewport of [PHONE, COMPUTER])
   test(
-    `spec 015, AC-20: at ${String(viewport.width)} px Add both is drawn and said on the screen of the assistant, once, and Planned is beside the title`,
+    `spec 015, AC-20: at ${String(viewport.width)} px an offer is drawn and said on the screen of the assistant, once, and Planned is beside the title`,
     EVERY_BROWSER,
     async ({ page }) => {
       await page.setViewportSize(viewport);
@@ -198,11 +199,12 @@ for (const viewport of [PHONE, COMPUTER])
       expect(gap).toBeLessThan(24);
       await expect(dialog.getByRole("textbox")).toHaveCount(0);
 
+      await findButton(dialog, ERRANDS).click();
       await findButton(dialog, "Add both").dblclick();
 
       await expect.poll(() => readCanvasSize(page)).not.toEqual([0, 0]);
       await expect(dialog.getByRole("status")).toHaveText(
-        "Two tasks added: Buy fruit (Vigor) and Study English (Intelligence).",
+        "Task added to Vigor: Buy fruit. Task added to Intelligence: Study English.",
       );
       await dialog.getByRole("tab", { name: "Today" }).click();
       await expect(
@@ -215,3 +217,66 @@ for (const viewport of [PHONE, COMPUTER])
       );
     },
   );
+
+// Whole, under the header and over what floats.
+async function expectInTheClear(
+  dialog: Locator,
+  place: Locator,
+  isPhone: boolean,
+) {
+  const readBox = async (place: Locator) => {
+    const box = await place.boundingBox();
+    if (!box) throw new Error("Not on the screen");
+    return { top: box.y, bottom: box.y + box.height };
+  };
+  const name = (await place.textContent()) ?? "";
+  const { top, bottom } = await readBox(place);
+  const level = dialog.getByRole("button", { name: /^(?:Level|Nível) / });
+  expect(top, name).toBeGreaterThanOrEqual((await readBox(level)).bottom);
+  if (isPhone)
+    expect(bottom, name).toBeLessThanOrEqual(
+      (await readBox(dialog.locator(CREATE))).top,
+    );
+  else await expect(place).toBeInViewport({ ratio: 1 });
+}
+
+for (const { address, phoneView } of [
+  { address: "/", phoneView: "See it on a phone" },
+  { address: "/pt", phoneView: "Ver no celular" },
+])
+  for (const { name, viewport, isPhone = true } of [
+    { name: "at 195 px", viewport: { width: 195, height: 640 } },
+    { name: "at 320 px", viewport: { width: 320, height: 640 } },
+    { name: "at 390 px", viewport: PHONE },
+    { name: "at 1280 px", viewport: COMPUTER, isPhone: false },
+    { name: "in the phone view", viewport: COMPUTER },
+  ])
+    test(
+      `spec 015, AC-20a: on ${address} ${name} every answer of the assistant takes the focus, whole and clear of what floats, and so does its button`,
+      EVERY_BROWSER,
+      async ({ page }) => {
+        await page.setViewportSize(viewport);
+        const dialog = await openLit(page, address);
+        if (isPhone && viewport === COMPUTER)
+          await dialog.getByText(phoneView).click();
+        await dialog.getByRole("tab").last().click();
+        const choices = dialog.getByRole("tabpanel").getByRole("group");
+        const answer = dialog.getByRole("listitem").last();
+        const offers = dialog.getByRole("listitem").getByRole("button");
+
+        for (let left = 3; left > 0; left -= 1) {
+          await expect(choices.getByRole("button")).toHaveCount(left);
+          await choices.getByRole("button").first().press("Enter");
+          await expect(answer.locator("p")).toBeFocused();
+          await expectInTheClear(dialog, answer, isPhone);
+          // The last phrase only asks.
+          if (left === 1) continue;
+          await page.keyboard.press("Tab");
+          await expect(offers.last()).toBeFocused();
+          await expectInTheClear(dialog, offers.last(), isPhone);
+          await page.keyboard.press("Enter");
+          await expect(offers.last()).toBeFocused();
+        }
+        await expect(choices).toHaveCount(0);
+      },
+    );

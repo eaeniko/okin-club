@@ -25,7 +25,7 @@ const TITLE = "Your profile";
 const STREAK = "days in a row";
 const ENERGY = "energy";
 const SEVEN_DAYS = "7 days in a row";
-const REST = "Today didn't work out: use a rest day";
+const REST = "Not today: use a rest day";
 const REST_USED = "Rest day used: 7 days in a row";
 const RELAXED_LINE =
   "In Relaxed, a bad day changes nothing: no rest day needed.";

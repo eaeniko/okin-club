@@ -1,78 +1,97 @@
-import type { ReactNode } from "react";
-import { Oki } from "@/components/ui/oki";
-import { ActionButton } from "../action-button";
-import { guessAttribute } from "./guess-attribute";
-import { addAssistantTasks, hasAssistantTasks } from "./lit-state";
-import type { LitTabProps } from "./lit-tab-props";
+import { Fragment, useState, type ReactNode } from "react";
+import {
+  AnswerWords,
+  OfferButton,
+  OkiMessage,
+  type TalkProps,
+} from "./assistant-answer";
+import { askPhrase, PHRASES } from "./assistant-replies";
+import { ASSISTANT_TEXTS } from "./assistant-texts";
 import { LIT_TEXTS } from "./lit-texts";
 import { ScreenTitle } from "./screen-title";
-import { TODAY_TEXTS } from "./today-texts";
 
-const BOTH_ADDED = "+2";
+// A message of the person, said or still to choose.
+const OWN_MESSAGE =
+  "ml-[12cqi] max-w-md self-end rounded-2xl rounded-br-md px-4";
 
-type AssistantScreenProps = LitTabProps & Readonly<{ create: ReactNode }>;
-
-// A fixed example of what is planned, as a talk: no field, no microphone and no model behind it (P-044).
+// Ready answers to ready phrases, as a talk: no field, no microphone and no model behind it (P-044).
 export function AssistantScreen({
-  locale,
-  state,
-  onAct,
   create,
-}: AssistantScreenProps) {
-  const { tabs, attributes, notes } = LIT_TEXTS[locale];
-  const texts = TODAY_TEXTS[locale].assistant;
-  const [first, second] = texts.tasks;
-  const isAdded = hasAssistantTasks(state.tasks);
-  const nameAttribute = (task: string) =>
-    `(${attributes[guessAttribute(task)]})`;
-
-  function addBoth(button: HTMLButtonElement) {
-    const tasks = addAssistantTasks(state.tasks, texts.tasks);
-    onAct(
-      button,
-      { ...state, tasks },
-      {
-        kind: "save",
-        gain: BOTH_ADDED,
-        message: texts.result(
-          `${first} ${nameAttribute(first)}`,
-          `${second} ${nameAttribute(second)}`,
-        ),
-      },
-    );
-  }
+  ...props
+}: TalkProps & Readonly<{ create: ReactNode }>) {
+  const { locale, state, talk, onTalk } = props;
+  const texts = ASSISTANT_TEXTS[locale];
+  const title = LIT_TEXTS[locale].tabs.assistant;
+  // The answers from before the screen opened are not new.
+  const [earlier] = useState(talk.length);
+  const choices = PHRASES.filter((id) =>
+    talk.every(({ phrase }) => phrase !== id),
+  );
 
   return (
     <div className="flex flex-col gap-4">
-      <ScreenTitle title={tabs.assistant} tag={texts.planned} create={create} />
+      <ScreenTitle title={title} tag={texts.planned} create={create} />
       {/* Only this moves when the screen changes: the create button would float in the wrong place. */}
-      <div className="enter flex flex-col gap-6">
-        <ul aria-label={tabs.assistant} className="flex flex-col gap-4">
-          <li className="ml-8 max-w-md self-end rounded-2xl rounded-br-md bg-secondary px-4 py-3">
-            <span className="sr-only">{texts.person}</span> {notes.errands}
-          </li>
-          <li className="flex items-end gap-2">
-            {/* Not in step with the Oki of the header. */}
-            <Oki
-              costume="lit"
-              className="w-10 flex-none @max-[19rem]/app:hidden [--oki-blink:4.7s]! [--oki-breath:2.5s]!"
-            />
-            <div className="flex max-w-md min-w-0 flex-col items-start gap-3 rounded-2xl rounded-bl-md bg-card px-4 py-3">
-              <p>
-                <span className="sr-only">{texts.oki}</span> {texts.found}{" "}
-                <strong className="font-semibold">{first}</strong>
-                {` ${nameAttribute(first)} ${texts.and} `}
-                <strong className="font-semibold">{second}</strong>
-                {` ${nameAttribute(second)}. ${texts.question}`}
-              </p>
-              <ActionButton
-                label={isAdded ? texts.added : texts.add}
-                isOver={isAdded}
-                onAct={addBoth}
-              />
-            </div>
-          </li>
+      <div className="enter flex flex-col gap-4">
+        <ul aria-label={title} className="flex flex-col gap-4">
+          <OkiMessage locale={locale} isNewest={talk.length === 0}>
+            {texts.invite}
+          </OkiMessage>
+          {talk.map((turn, index) => {
+            const { phrase, isAdded } = turn;
+            const isNew = index >= earlier;
+            return (
+              <Fragment key={phrase}>
+                <li
+                  className={`${isNew ? "enter" : ""} bg-secondary py-3 ${OWN_MESSAGE}`}
+                >
+                  <span className="sr-only">{texts.person}</span>{" "}
+                  {texts.phrases[phrase]}
+                </li>
+                <OkiMessage
+                  locale={locale}
+                  isNewest={index === talk.length - 1}
+                  isNew={isNew}
+                  offer={
+                    phrase !== "first" && (
+                      <OfferButton
+                        {...props}
+                        phrase={phrase}
+                        isAdded={isAdded}
+                      />
+                    )
+                  }
+                >
+                  <AnswerWords locale={locale} turn={turn} />
+                </OkiMessage>
+              </Fragment>
+            );
+          })}
         </ul>
+        {choices.length > 0 && (
+          <div
+            role="group"
+            aria-label={texts.invite}
+            className="flex flex-col gap-2"
+          >
+            {choices.map((phrase) => (
+              <button
+                key={phrase}
+                type="button"
+                onClick={() => {
+                  onTalk(askPhrase(talk, phrase, state.tasks));
+                }}
+                className={`min-h-11 cursor-pointer border border-brand-outline py-2 text-left font-medium transition-colors hover:bg-secondary ${OWN_MESSAGE}`}
+              >
+                {texts.phrases[phrase]}
+              </button>
+            ))}
+          </div>
+        )}
+        {/* Only a drawing of the place to write that is to come. */}
+        <p className="cursor-default rounded-2xl border border-dashed border-brand-outline px-4 py-3 text-muted-foreground">
+          {texts.soon}
+        </p>
         <p className="max-w-140 text-sm text-pretty text-muted-foreground">
           {texts.note}
         </p>

@@ -1,6 +1,7 @@
 import { CreateMenu } from "../create-menu";
 import type { DemoProps } from "../demo-registry";
 import { AchievementsScreen } from "./achievements-screen";
+import type { TalkProps } from "./assistant-answer";
 import { AssistantScreen } from "./assistant-screen";
 import { CHECK_ICON, NOTES_ICON } from "./lit-icons";
 import type { LitNote } from "./lit-notes";
@@ -38,6 +39,7 @@ function LitCreate({ locale, onNewTask, onNewNote }: LitCreateProps) {
 }
 
 type LitScreenProps = LitActOptions &
+  Pick<TalkProps, "talk" | "onTalk"> &
   Readonly<{
     screen: LitTab | "achievements";
     tasks: ReturnType<typeof useTaskSaving>;
@@ -52,6 +54,8 @@ export function LitScreen({
   screen,
   tasks,
   notes,
+  talk,
+  onTalk,
   onPanel,
   onProfile,
   ...options
@@ -129,6 +133,8 @@ export function LitScreen({
           locale={locale}
           state={state}
           onAct={act}
+          talk={talk}
+          onTalk={onTalk}
           create={create}
         />
       );

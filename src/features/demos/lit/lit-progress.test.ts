@@ -283,7 +283,7 @@ describe("achievements", () => {
   it("AC-11: a task of your own gives its achievement once; the assistant's tasks do not", () => {
     const own = withTasks(addTask(TASKS, write("Walk")));
     const second = withTasks(addTask(own.tasks, write("Study")));
-    const suggested = withTasks(addAssistantTasks(TASKS, ["Buy fruit"]));
+    const suggested = withTasks(addAssistantTasks(TASKS, ["Buy fruit"], null));
 
     expect(findNewAchievements(START, own)).toEqual(["ownTask"]);
     expect(findNewAchievements(own, second)).toEqual([]);

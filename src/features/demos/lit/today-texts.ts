@@ -34,22 +34,6 @@ type TodayTexts = {
   row: RowTexts;
   // "of" is between the pages read and the whole.
   quest: { title: string; name: string; of: string };
-  assistant: {
-    planned: string;
-    // Who speaks, told only to a screen reader.
-    person: string;
-    oki: string;
-    found: string;
-    // Each one goes to the attribute that the guess gives, as if the person had written it.
-    tasks: readonly [string, string];
-    and: string;
-    question: string;
-    add: string;
-    added: string;
-    note: string;
-    // Told to a screen reader, with the two tasks and their attributes.
-    result: (first: string, second: string) => string;
-  };
 };
 
 export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
@@ -87,19 +71,6 @@ export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
       name: "Read 100 pages",
       of: "of",
     },
-    assistant: {
-      planned: "Planned",
-      person: "You:",
-      oki: "Oki:",
-      found: "I found two tasks:",
-      tasks: ["Buy fruit", "Study English"],
-      and: "and",
-      question: "Add them?",
-      add: "Add both",
-      added: "They are on your list",
-      note: "A ready-made example, with no AI on this page. The idea: it only suggests, and nothing enters your list until you confirm.",
-      result: (first, second) => `Two tasks added: ${first} and ${second}.`,
-    },
   },
   pt: {
     openProfile: "Abrir seu perfil",
@@ -134,20 +105,6 @@ export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
       title: "Missão da semana",
       name: "Ler 100 páginas",
       of: "de",
-    },
-    assistant: {
-      planned: "Planejado",
-      person: "Você:",
-      oki: "Oki:",
-      found: "Entendi duas tarefas:",
-      tasks: ["Comprar fruta", "Estudar inglês"],
-      and: "e",
-      question: "Coloco na lista?",
-      add: "Adicionar as duas",
-      added: "Entraram na sua lista",
-      note: "Exemplo pronto, sem IA nesta página. A ideia: ela só sugere, e nada entra na lista sem você confirmar.",
-      result: (first, second) =>
-        `Duas tarefas adicionadas: ${first} e ${second}.`,
     },
   },
 };

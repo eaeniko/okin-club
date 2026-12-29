@@ -71,7 +71,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     },
     subtasks: { warmUp: "Warm up", weights: "Weights", stretch: "Stretch" },
     notes: {
-      // What the planned assistant reads: assistant-screen.tsx.
+      // A phrase of the planned assistant too: assistant-texts.ts.
       errands: "Today I need to buy fruit and study English.",
       corner: "A reading corner by the window, with the old lamp",
       cat: "A name for the cat: Pixel",

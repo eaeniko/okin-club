@@ -5,7 +5,6 @@ import {
   addTask,
   createTasks,
   editTask,
-  hasAssistantTasks,
   readScore,
   readTaskEntry,
   toggleSubtask,
@@ -162,7 +161,7 @@ describe("lit state", () => {
   ])(
     "spec 004, AC-8: the assistant's $texts come first, in its order, open and guessed",
     ({ texts }) => {
-      const added = addAssistantTasks(TASKS, texts);
+      const added = addAssistantTasks(TASKS, texts, null);
 
       expect(
         added.slice(0, 2).map(({ text, attribute, isDone }) => ({
@@ -179,22 +178,16 @@ describe("lit state", () => {
     },
   );
 
-  it("spec 004, AC-8: the assistant's tasks enter once, even after they are done or corrected", () => {
-    const once = addAssistantTasks(TASKS, SUGGESTED);
-    const { id } = lastAdded(once);
-    const worked = choose(toggleTask(once, id), id, "focus");
+  it("spec 015, AC-20a: a task of the assistant can have a reminder, and is for today", () => {
+    const [task] = addAssistantTasks(TASKS, ["Pay the internet"], "19:00");
 
-    expect(hasAssistantTasks(TASKS)).toBe(false);
-    expect(hasAssistantTasks(once)).toBe(true);
-    expect(addAssistantTasks(once, SUGGESTED)).toBe(once);
-    expect(addAssistantTasks(worked, SUGGESTED)).toBe(worked);
-  });
-
-  it("spec 004, AC-8: the same words typed by the person do not count as the assistant's", () => {
-    const typed = addTask(TASKS, write("Buy fruit"));
-
-    expect(hasAssistantTasks(typed)).toBe(false);
-    expect(addAssistantTasks(typed, ["Buy fruit"])).toHaveLength(6);
+    expect(task).toMatchObject({
+      text: "Pay the internet",
+      attribute: "focus",
+      when: "today",
+      reminder: "19:00",
+      origin: "assistant",
+    });
   });
 });
 
