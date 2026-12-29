@@ -87,8 +87,15 @@ task. The computer has the same pieces in more room, with the Oki as a character
   creates the task, and then the note goes to "Archived". Closing changes nothing.
 - **AC-19 (component):** "Archive" moves a note to a closed group, "Archived", and "Bring back" returns it. With no note, the screen says what a note is
   for and offers Create. Notes give no XP.
-- **AC-20 (component):** The planned assistant is a screen of its own, with the rules of spec 004, AC-8: marked "Planned" beside the title, one fixed
-  example, no AI, "Add both" works once, and nothing enters the list without a press. It has no field and no microphone. It does not depend on the notes: archiving or editing one changes nothing here.
+- **AC-20 (component):** The planned assistant is a screen of its own, with the rules of spec 004, AC-8, except its single example: marked "Planned" beside the title, no
+  AI, and nothing enters the list without a press. It does not depend on the notes: archiving or editing one changes nothing here.
+- **AC-20a (component):** The Oki invites the person to press one of three ready phrases. A phrase pressed becomes a message of the person, leaves the choices, and the Oki answers at once, by fixed rules:
+  1. "Today I need to buy fruit and study English." It offers two tasks, with "Add both".
+  2. "Remind me to pay the internet at 19:00." It offers one task for today with the reminder 19:00, with "Add it".
+  3. "What do I do first?" It names the open task of today with the earliest reminder or, without one, the first of the list; with none open, it says that all is done. It adds nothing.
+  Each offer works once. The conversation stays after a change of screen and leaves with the demo. The answer is said to a screen reader, and the focus is never lost.
+- **AC-20b (component):** Under the conversation stands a place to write that is clearly off, with the words "Coming soon: write here". It is a drawing with a text and not a field: it takes no focus, no typing and no press,
+  and the text keeps 4.5:1. The sentence that says it is a ready-made example, with no AI, stays in view near it.
 
 **Bell**
 - **AC-21 (component):** It opens a panel with the tasks of today, not done, that have a reminder, by time; one sample task has one. With none, it says
@@ -167,7 +174,9 @@ the negative test.
 - **The assistant is a screen, and the achievements go inside the profile (owner, 2026-12-29, after seeing the new Today).** Under a note few people would find it. The achievements are about the person,
   as the level is, so the bar keeps three names, which still fit at 320 px. They open over the whole screen and not in the panel, to have room for the badges. *Cost:* two taps to the achievements, and a screen for something still planned, so "Planned" is beside its title.
   It replaces the choice of putting the assistant under the note it reads (AI, 2026-12-28).
-- **The assistant talks as a chat does, but acts on the person's own tasks (P-044).** The screen looks like a conversation. It has no field, because in the preview nothing would answer.
+- **The assistant talks as a chat does, but acts on the person's own tasks (P-044).** The screen looks like a conversation. Seen without a field it looked unfinished (owner, 2026-12-29),
+  so it has the place of the field, off, and three ready phrases that do answer. A field that works with simple rules was refused: it would fail on other words, and the person would blame the AI.
+  A real model is a project of its own (P-044).
 - **A rarity by difficulty (owner, 2026-12-29).** "Only 3% have it" would be an invented number: the demo has no people. The real LIT can say it one day, with real data.
 - **The effects go inside the profile (AI).** The owner had chosen the top of the content (2026-12-25). *Cost:* two taps (they are in the profile now). Somebody who asked
   the system for less motion still starts in Paused.

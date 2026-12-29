@@ -212,6 +212,16 @@
 - [ ] e2e: "Use a rest day" is announced and drawn over the panel (decision 3)
 - [ ] Commits: `feat(demos): the profile of lit, behind its level`, `feat(demos): the achievements of lit, with a rarity each`, `feat(demos): the reminders of lit`
 
+### Task 9b: the assistant answers three ready phrases (AC-20, AC-20a, AC-20b; owner, 2026-12-29)
+- **Files:** `lit/assistant-screen.tsx`, `lit/assistant-replies.ts`, `lit/assistant-texts.ts`, `lit/lit-state.ts`, `lit/lit-demo.tsx`, texts + tests; `demo-loops.spec.ts`, `lit-notes.spec.ts`
+- [ ] Unit: the answer to each phrase from the tasks of the moment; "What do I do first?" with a reminder, without one, with only tomorrow's left, and with all done
+- [ ] Component: a phrase pressed becomes a message, leaves the choices and is answered; the focus lands on the answer or on its button; the conversation is there after a change of screen
+- [ ] Component: "Add both" and "Add it" work once each, on a double click too; the task of the internet enters with the reminder 19:00 and the bell counts it
+- [ ] Component: no element of the screen has the role of a text field; "Coming soon: write here" takes no focus; "Planned" and "no AI" are in view
+- [ ] e2e: the three phrases with the keyboard only; at 195, 320, 390 and 1280 px, in both languages, it fits and nothing covers the focus
+- [ ] The weight is measured before and after; the limit stays 60 KB
+- [ ] Commit: `feat(demos): the assistant of lit answers three ready phrases`
+
 ### Task 10: the computer (AC-22, AC-23, AC-23a)
 - **Files:** `lit/lit-demo.tsx`, `lit/today-screen.tsx`, `lit/oki-companion.tsx`, `demo-frame.css`, `motion.css` + tests; `tests/e2e/lit-layout.spec.ts`
 - [ ] e2e at 1280 × 800: the list is at most 736 px wide, the search above it, Create beside the title, the quest one line below; the level appears once on the screen
