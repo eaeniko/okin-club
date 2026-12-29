@@ -45,6 +45,28 @@ function measureContrast(first: string, second: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+// One color over another, as the browser mixes them.
+function layColor(over: string, under: string, amount: number) {
+  const [first = [], second = []] = [over, under].map((color) =>
+    [1, 3, 5].map((start) =>
+      Number.parseInt(color.slice(start, start + 2), 16),
+    ),
+  );
+  const channels = first.map((channel, index) =>
+    Math.round(channel * amount + (second[index] ?? 0) * (1 - amount))
+      .toString(16)
+      .padStart(2, "0"),
+  );
+  return `#${channels.join("")}`;
+}
+
+function readGlassAmount() {
+  const glass = CSS.slice(CSS.indexOf("@utility glass {"));
+  const [, percent] =
+    /var\(--color-card\) (\d+)%,\s*transparent/.exec(glass) ?? [];
+  return Number(percent) / 100;
+}
+
 describe("the colors of the apps", () => {
   it.each(APP_IDS)("the text on a button of %s can be read", (app) => {
     expect(
@@ -61,4 +83,20 @@ describe("the colors of the apps", () => {
       measureContrast(readColor(app, "background"), readColor(app, "product")),
     ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
   });
+
+  // Behind a glass surface there can be anything of the app: its lightest color is the one of the text.
+  it.each(["foreground", "muted-foreground", "product"])(
+    "spec 015, AC-24a: %s can be read on glass, with the lightest thing behind it",
+    (token) => {
+      const glass = layColor(
+        readColor("lit", "card"),
+        readColor("lit", "foreground"),
+        readGlassAmount(),
+      );
+
+      expect(
+        measureContrast(readColor("lit", token), glass),
+      ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    },
+  );
 });
