@@ -8,6 +8,7 @@
 - **Pictures:** `pictures/`, in this folder. They rule the look; this file rules the behavior. `phone-create-and-profile`, `computer-create` and `computer-phone-view` still show
   the bar in blocks and the old blue. `phone-create-and-notes`, `phone-search-and-progress` and
   `computer-create-menu` are from the round before: they hold for notes, folders, search and the open menu, not for the top, the bar, the button or the colors.
+  Every picture was drawn before 2026-12-29: where the navigation shows Achievements, it is now the Assistant (AC-6).
 
 ## Modules applied
 - [x] Front end and UX: `specs/_modules/front-ux.md`
@@ -36,12 +37,14 @@ task. The computer has the same pieces in more room, with the Oki as a character
   of XP, the streak, the energy, the rest days kept (in Challenge), the week, the four attributes and, in Challenge, "Use a rest day". With one task left the sentence is in the singular.
 - **AC-5 (component):** From it the person changes the free days, the mode (the content of today's Mode screen, inside the same panel, with Back) and the effects
   (the three modes). Hero and Mode are no longer screens of the navigation.
+- **AC-5b (component):** The profile has a row "Achievements" that says how many were earned ("1 of 5", read from the state). It opens the list of today's Achievements screen inside the same panel,
+  with Back. A new achievement keeps its reaction and its message wherever the person is.
 - **AC-5a (unit):** Free days: none, one or two days of the week, Saturday and Sunday at the start. A free day with nothing done keeps the streak the same and spends no rest day; with a task
   done, it adds one as any day. The week shows it as "free", in text and not only by color. In Relaxed nothing changes, since a bad day already changes nothing. The sample
   week is on a Friday, so both free days show.
 
 **Navigation and Today**
-- **AC-6 (e2e):** Three screens: Today, Notes, Achievements. Below 64rem they are a bar that floats at the bottom, always in view, only with screens and never with an action; from 64rem,
+- **AC-6 (e2e):** Three screens: Today, Notes, Assistant. Below 64rem they are a bar that floats at the bottom, always in view, only with screens and never with an action; from 64rem,
   a menu at the left. It is one tab list: arrows in both directions, Home and End choose, and a change of screen loses nothing.
 - **AC-7 (e2e):** At 390 × 844, in both languages, the first task starts at 260 px or less (the strip, the header and the search are above it), and the four sample tasks are whole on
   the first screen.
@@ -80,8 +83,8 @@ task. The computer has the same pieces in more room, with the Oki as a character
   creates the task, and then the note goes to "Archived". Closing changes nothing.
 - **AC-19 (component):** "Archive" moves a note to a closed group, "Archived", and "Bring back" returns it. With no note, the screen says what a note is
   for and offers Create. Notes give no XP.
-- **AC-20 (component):** The planned assistant stands under the sample note it reads, with the rules of spec 004, AC-8: marked "Planned", one fixed
-  example, no AI, "Add both" works once, and nothing enters the list without a press. It goes away with that note.
+- **AC-20 (component):** The planned assistant is a screen of its own, with the rules of spec 004, AC-8: marked "Planned" beside the title, one fixed
+  example, no AI, "Add both" works once, and nothing enters the list without a press. It has no field and no microphone. It does not depend on the notes: archiving or editing one changes nothing here.
 
 **Bell**
 - **AC-21 (component):** It opens a panel with the tasks of today, not done, that have a reminder, by time; one sample task has one. With none, it says
@@ -157,7 +160,9 @@ the negative test.
 - **A note gives no XP (AI).** In the first LIT archiving gave a little. Here an idea is not something done.
 - **The options come from the first LIT:** repeat, reminder and subtasks. "When" is only today or tomorrow, so the demo needs no calendar.
 - **The bell shows reminders and nothing else (AI),** so it is not a drawing that does nothing.
-- **The assistant moves from Today to the note it reads (AI).** It makes more sense there and gives the first screen back.
+- **The assistant is a screen, and the achievements go inside the profile (owner, 2026-12-29, after seeing the new Today).** Under a note few people would find it. The achievements are about the person,
+  as the level is, so the bar keeps three names, which still fit at 320 px. *Cost:* two taps to the achievements, and a screen for something still planned, so "Planned" is beside its title.
+  It replaces the choice of putting the assistant under the note it reads (AI, 2026-12-28).
 - **The effects go inside the profile (AI).** The owner had chosen the top of the content (2026-12-25). *Cost:* two taps (they are in the profile now). Somebody who asked
   the system for less motion still starts in Paused.
 - **A floating button (owner),** against the correction of 2026-12-25 ("what floats never goes over the controls of an app"). AC-9 is the condition, and the

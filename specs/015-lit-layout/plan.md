@@ -50,7 +50,8 @@
 | `lit/today-screen.tsx`, `lit/task-list.tsx`, `lit/task-row.tsx` | Today |
 | `lit/task-panel.tsx`, `lit/task-options.tsx` | create and edit a task; "More options" |
 | `lit/notes-screen.tsx`, `lit/note-row.tsx`, `lit/note-panel.tsx`, `lit/folder-row.tsx` | Notes |
-| `lit/profile-panel.tsx`, `lit/free-days.tsx`, `lit/bell-panel.tsx` | the profile; the bell |
+| `lit/assistant-screen.tsx` | the planned assistant, a screen of its own |
+| `lit/profile-panel.tsx`, `lit/free-days.tsx`, `lit/bell-panel.tsx` | the profile, with the achievements; the bell |
 | `lit/attribute-tag.tsx` | the icon, the name and the color of an attribute |
 
 **Leave:** `today-tab.tsx`, `hero-tab.tsx`, `task-form.tsx`, `attribute-picker.tsx`, with their tests. `mode-tab.tsx` becomes `mode-choice.tsx` (same content, inside the profile);
@@ -178,23 +179,27 @@
 - [ ] The position of AC-7 has only 4 px to spare: nothing above the list grows (found in task 6)
 - [ ] Commit: `feat(demos): one panel to create and edit a task of lit`
 
-### Task 8: the notes (AC-17 to AC-20)
-- **Files:** `lit/notes-screen.tsx`, `lit/note-row.tsx`, `lit/note-panel.tsx`, `lit/folder-row.tsx`, `lit/planned-assistant.tsx`, texts + tests; `demo-privacy.spec.ts`
+### Task 8: the notes and the assistant (AC-6, AC-17 to AC-20)
+- **Files:** `lit/notes-screen.tsx`, `lit/note-row.tsx`, `lit/note-panel.tsx`, `lit/folder-row.tsx`, `lit/assistant-screen.tsx`, `lit/planned-assistant.tsx`, `lit/lit-demo.tsx`, `lit/lit-icons.tsx`, texts + tests; `demo-privacy.spec.ts`
 - [ ] Component: `<b>hi</b>` appears literally and the page has no new `b` element; line breaks show
 - [ ] Component: "Make it a task" opens the task panel with the cut words; closing leaves the note where it was; "Add" archives it. The note remembered for this is forgotten on closing,
   so a later new task archives nothing
 - [ ] Component: "Archived" is closed at first; "Bring back" returns the note to its folder; an empty folder and a list with no note each say so, the second with Create
 - [ ] Component: a new note starts in the open folder; a repeated folder name opens the one that exists; at 12 folders the "+" says why it is off
-- [ ] Component: the assistant is under its note, "Add both" works once and leaves with the note when it is archived, or edited (its example would no longer match)
+- [ ] Component: the navigation is Today, Notes, Assistant; the assistant leaves Today. "Planned" is beside its title, there is no field, "Add both" works once and stays used after a change of screen,
+  and archiving the sample note changes nothing there
+- [ ] Until task 9, the achievements are one more part of the temporary profile, so nothing is lost between the two commits
+- [ ] e2e: the three names fit the bar at 195 and 320 px, in both languages
 - [ ] e2e: what was typed in a note and in a folder is in no storage, address or request
-- [ ] Commit: `feat(demos): notes of lit, in folders, that can become a task`
+- [ ] Commits: `feat(demos): notes of lit, in folders, that can become a task`, `feat(demos): the assistant of lit on a screen of its own`
 
-### Task 9: the profile and the bell (AC-4, AC-5, AC-21)
-- **Files:** `lit/profile-panel.tsx`, `lit/free-days.tsx`, `lit/mode-choice.tsx`, `lit/bell-panel.tsx`, `lit/hero-week.tsx`, texts + tests; `effects.spec.ts`
+### Task 9: the profile and the bell (AC-4, AC-5, AC-5b, AC-21)
+- **Files:** `lit/profile-panel.tsx`, `lit/free-days.tsx`, `lit/mode-choice.tsx`, `lit/achievements-list.tsx` (the old `achievements-tab.tsx`), `lit/bell-panel.tsx`, `lit/hero-week.tsx`, texts + tests; `effects.spec.ts`
 - [ ] Component: "2 more tasks and you reach 5", "1 more task and you reach 5" after one more; the number is `Math.ceil((LEVEL_XP - xp) / TASK_XP)`
 - [ ] Component: in Relaxed the rest days and "Use a rest day" are not there; the four attributes have icon, name, level and bar
 - [ ] Component: with today free, "Use a rest day" is not there; a rest already used today stays used when Friday becomes free (found in task 2)
 - [ ] Component: free days, mode and effects open in the same panel, with Back, and the row then shows the choice. The two modes keep the words the landing compares (`own-pace.test.tsx`)
+- [ ] Component: "Achievements" is a row of the profile with "1 of 5" from the state; it opens the list in the same panel, with Back, and one more earned makes the row say so
 - [ ] Component: the bell is named "Reminders, 1 for today" and has a dot; its task done, "Reminders, none for today", no dot, and the panel says there is none; it always says that the demo sends no notice
 - [ ] e2e: the effects changed in the profile hold on the page after the demo closes
 - [ ] e2e: "Use a rest day" is announced and drawn over the panel (decision 3)
