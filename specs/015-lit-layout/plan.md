@@ -1,7 +1,8 @@
 # Plan 015: LIT as a real app on a phone, a livelier one on a computer, and notes
 
 - **Spec:** `specs/015-lit-layout/spec.md` (approved on 2026-12-28)
-- **Branch:** `feat/015-lit-layout`, from `main`, after the pull request of P-102 (new colors, Space Grotesk, 70 KB of HTML) is merged
+- **Plan approved** by the owner on 2026-12-28, with three choices confirmed: a task of tomorrow has no box, an open panel closes before the demo, and a solid surface on the phone if the glass is slow
+- **Branch:** `feat/015-lit-layout`, from `main` after #42 (new colors, Space Grotesk, 70 KB of HTML)
 - **How it is done:** one task at a time, each one by the `implementer` agent, then a look at its screens before the next. Phone first, computer after
 - **Goal:** the tasks come first, one button creates a task or a note, and the person's numbers wait behind the level
 - **Approach:** the rules are pure functions, written before any screen (tasks 1 to 3). Then the frame every app will use (strip, panel, navigation; tasks 4 and 5), then the
