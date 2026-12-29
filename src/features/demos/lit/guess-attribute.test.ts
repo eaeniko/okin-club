@@ -11,6 +11,9 @@ describe("guessAttribute", () => {
     ["Lift weights", "strength"],
     ["Pagar a conta de luz", "focus"],
     ["Tidy the desk", "focus"],
+    // The name an offer of the assistant had, and the one it has.
+    ["Pay the internet", "focus"],
+    ["Pay the internet bill", "focus"],
   ])("AC-11: %j → %s", (text, attribute) => {
     expect(guessAttribute(text)).toBe(attribute);
   });

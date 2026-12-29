@@ -194,17 +194,19 @@ test(
     await tabTo(page, dialog.getByRole("tab", { name: "Today" }));
     await page.keyboard.press("End");
 
-    await tabTo(page, find("Remind me to pay the internet at 19:00."));
+    await tabTo(page, find("Remind me to pay the internet bill at 19:00."));
     await page.keyboard.press("Enter");
     await expect(dialog.locator("li p:focus")).toContainText(
-      "Pay the internet (Focus), with a reminder at 19:00.",
+      "Pay the internet bill (Focus), with a reminder at 19:00.",
     );
     await expect(status).toHaveText("");
     await page.keyboard.press("Tab");
     await expect(find("Add it")).toBeFocused();
     await page.keyboard.press("Space");
     await expect(find("It is on your list")).toBeFocused();
-    await expect(status).toHaveText("Task added to Focus: Pay the internet.");
+    await expect(status).toHaveText(
+      "Task added to Focus: Pay the internet bill.",
+    );
     await expect(find("Reminders, 2 for today")).toBeVisible();
 
     await page.keyboard.press("Tab");
@@ -220,7 +222,7 @@ test(
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await expect(dialog.locator("li p:focus")).toHaveText(
-      "Oki: Start with Pay the internet: its reminder is at 19:00.",
+      "Oki: Start with Pay the internet bill: its reminder is at 19:00.",
     );
   },
 );

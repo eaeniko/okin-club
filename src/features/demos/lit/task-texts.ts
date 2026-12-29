@@ -39,7 +39,7 @@ export const TASK_TEXTS: Record<Locale, TaskTexts> = {
     moreOptions: "More options",
     fewerOptions: "Fewer options",
     save: "Save",
-    nothingSaved: "Nothing is saved: it is a demo",
+    nothingSaved: "Nothing stays saved: it is a demo",
     mostCharacters: (most) => `Up to ${String(most)} characters`,
     options: {
       when: "When",

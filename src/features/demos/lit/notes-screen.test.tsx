@@ -181,7 +181,7 @@ describe("spec 015, AC-17: the notes", () => {
     expect(field(NOTE_FIELD).maxLength).toBe(280);
     expect(field(NOTE_FIELD).getAttribute("spellcheck")).toBe("false");
     expect(field(NOTE_FIELD).getAttribute("autocomplete")).toBe("off");
-    expect(screen.getByText("Nothing is saved: it is a demo")).toBeDefined();
+    expect(screen.getByText("Nothing stays saved: it is a demo")).toBeDefined();
     write(NOTE_FIELD, "Draw a map\nof the garden");
     press("Keep");
 

@@ -19,10 +19,10 @@ const EFFECTS_TEXTS = {
 const TITLE = "Assistant";
 const INVITE = "Pick a phrase to see an example.";
 const ERRANDS = "Today I need to buy fruit and study English.";
-const INTERNET = "Remind me to pay the internet at 19:00.";
+const INTERNET = "Remind me to pay the internet bill at 19:00.";
 const FIRST = "What do I do first?";
 const FIRST_PT = "O que eu faço primeiro?";
-const PAY = "Pay the internet";
+const PAY = "Pay the internet bill";
 const BILL = "Pay the electricity bill";
 const GYM = "Go to the gym";
 // The second click of a double one.
@@ -90,7 +90,7 @@ const LANGUAGES = [
       ],
       [
         INTERNET,
-        "I found one task for today: Pay the internet (Focus), with a reminder at 19:00. Add it?",
+        "I found one task for today: Pay the internet bill (Focus), with a reminder at 19:00. Add it?",
       ],
       [FIRST, "Start with Pay the electricity bill: its reminder is at 19:00."],
     ],
@@ -262,7 +262,7 @@ describe("spec 015, AC-20a: what is offered", () => {
     expect(react).toHaveBeenCalledExactlyOnceWith(add, {
       kind: "save",
       gain: "+1",
-      message: "Task added to Focus: Pay the internet.",
+      message: "Task added to Focus: Pay the internet bill.",
     });
     expect(button("Reminders, 2 for today")).toBeDefined();
     goTo("Today");

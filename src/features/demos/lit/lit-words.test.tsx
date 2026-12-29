@@ -51,7 +51,7 @@ const LANGUAGES = [
     search: "Search tasks",
     press: [
       "Today I need to buy fruit and study English.",
-      "Remind me to pay the internet at 19:00.",
+      "Remind me to pay the internet bill at 19:00.",
       "What do I do first?",
       "Add both",
       "Add it",

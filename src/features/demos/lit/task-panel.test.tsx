@@ -20,7 +20,7 @@ const WORDS = {
     add: "Add",
     more: MORE,
     fewer: "Fewer options",
-    notice: "Nothing is saved: it is a demo",
+    notice: "Nothing stays saved: it is a demo",
     noName: "Give the task a name first.",
     rows: [
       "When Today",

@@ -43,7 +43,7 @@ export const ASSISTANT_TEXTS: Record<Locale, AssistantTexts> = {
     invite: "Pick a phrase to see an example.",
     phrases: {
       errands: LIT_TEXTS.en.notes.errands,
-      internet: `Remind me to pay the internet at ${INTERNET_REMINDER}.`,
+      internet: `Remind me to pay the internet bill at ${INTERNET_REMINDER}.`,
       first: "What do I do first?",
     },
     offers: {
@@ -56,7 +56,7 @@ export const ASSISTANT_TEXTS: Record<Locale, AssistantTexts> = {
       },
       internet: {
         found: "I found one task for today:",
-        tasks: ["Pay the internet"],
+        tasks: ["Pay the internet bill"],
         question: `, with a reminder at ${INTERNET_REMINDER}. Add it?`,
         add: "Add it",
         added: "It is on your list",

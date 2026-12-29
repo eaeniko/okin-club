@@ -179,10 +179,10 @@ describe("lit state", () => {
   );
 
   it("spec 015, AC-20a: a task of the assistant can have a reminder, and is for today", () => {
-    const [task] = addAssistantTasks(TASKS, ["Pay the internet"], "19:00");
+    const [task] = addAssistantTasks(TASKS, ["Pay the internet bill"], "19:00");
 
     expect(task).toMatchObject({
-      text: "Pay the internet",
+      text: "Pay the internet bill",
       attribute: "focus",
       when: "today",
       reminder: "19:00",
