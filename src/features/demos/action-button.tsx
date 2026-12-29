@@ -34,7 +34,7 @@ export function ActionButton({
       className={`relative min-h-11 rounded-full border border-transparent px-5 font-semibold transition-colors ${
         isOver
           ? "cursor-default bg-secondary text-muted-foreground forced-colors:text-[GrayText]"
-          : "cursor-pointer bg-product text-on-product hover:bg-foreground"
+          : "cursor-pointer bg-product-button text-on-product hover:bg-foreground hover:text-background"
       }`}
     >
       <span

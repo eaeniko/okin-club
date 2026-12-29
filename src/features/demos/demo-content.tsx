@@ -135,7 +135,7 @@ export function DemoContent({
             <button
               type="button"
               onClick={tryAgain}
-              className="min-h-12 cursor-pointer rounded-full bg-product px-6 font-semibold text-on-product transition-colors hover:bg-foreground"
+              className="min-h-12 cursor-pointer rounded-full bg-product-button px-6 font-semibold text-on-product transition-colors hover:bg-foreground hover:text-background"
             >
               {texts.tryAgain}
             </button>

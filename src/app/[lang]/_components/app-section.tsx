@@ -41,7 +41,7 @@ export function AppSection({ product, locale, texts }: AppSectionProps) {
         <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
           <a
             href={`#try-${id}`}
-            className="inline-flex min-h-12 items-center press rounded-full bg-product px-6 font-semibold text-on-product transition-colors hover:bg-foreground"
+            className="inline-flex min-h-12 items-center press rounded-full bg-product-button px-6 font-semibold text-on-product transition-colors hover:bg-foreground hover:text-background"
           >
             {texts.tryApp.replace("{app}", name)}
           </a>

@@ -96,7 +96,7 @@ export function AttributePicker({
                 onClick={() => {
                   choose(attribute);
                 }}
-                className="relative min-h-11 cursor-pointer rounded-full border border-brand-outline px-3 text-sm font-semibold hover:border-foreground aria-pressed:border-product aria-pressed:bg-product aria-pressed:text-on-product aria-pressed:forced-selected"
+                className="relative min-h-11 cursor-pointer rounded-full border border-brand-outline px-3 text-sm font-semibold hover:border-foreground aria-pressed:border-product-button aria-pressed:bg-product-button aria-pressed:text-on-product aria-pressed:forced-selected"
               >
                 {texts.attributes[attribute]}
               </button>

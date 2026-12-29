@@ -96,7 +96,7 @@ export function ReplyCard({
           }}
           className={`relative min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold transition-colors ${
             isHelpful
-              ? "border-product bg-product text-on-product"
+              ? "border-product-button bg-product-button text-on-product"
               : "border-brand-outline hover:border-foreground"
           }`}
         >

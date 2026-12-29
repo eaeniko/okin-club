@@ -1,6 +1,6 @@
 # Brief: Creators
 
-Updated 2026-12-22 · from specs 002 and 006 and the first prototype ("very cute", owner). Color `#ff4fa3`; the Oki wears headphones.
+Updated 2026-12-22 · from specs 002 and 006 and the first prototype ("very cute", owner). Color `#ec22a1` (since 2026-12-28); the Oki wears headphones.
 
 **In one sentence:** one place for a creator's live and recorded work, where the audience takes part.
 **For whom:** people who stream or publish videos, alone or with a small team.
