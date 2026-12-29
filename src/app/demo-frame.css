@@ -1,0 +1,56 @@
+/* A demo with the strip of the site over it (src/features/demos/demo-strip.tsx) and the frame its app lives in. */
+.framed-demo {
+  --strip-height: 2.75rem;
+
+  /* The breakpoint "lg": from here the strip has the switch, 44 px high. */
+  @media (width >= 64rem) {
+    --strip-height: 3.25rem;
+  }
+}
+
+.demo-strip {
+  height: var(--strip-height);
+  /* The line under it. A border would take 1 px of the height, and Close needs all of it. */
+  box-shadow: inset 0 -1px var(--color-border);
+}
+
+/* The distances from the app to the window. A panel is a dialog of its own, which the browser places over the whole window:
+   it inherits these four, and so it stays inside the app in both views. */
+.demo-app {
+  --app-left: 0px;
+  --app-width: 100%;
+  --app-top: var(--strip-height);
+  --app-bottom: 0px;
+
+  position: absolute;
+  top: var(--app-top);
+  bottom: var(--app-bottom);
+  left: var(--app-left);
+  width: var(--app-width);
+  /* The layout of the app follows its own width and not the one of the window. */
+  container: app / inline-size;
+}
+
+/* As page-width (globals.css), measured on the app. */
+.demo-app .page-width {
+  padding-inline: clamp(0.75rem, 4cqi, 3rem);
+}
+
+/* "See it on a phone". A window that got too narrow for the switch is a phone already. */
+@media (width >= 64rem) {
+  .demo-app[data-view="phone"] {
+    --phone-width: 390px;
+    --phone-room: calc(100dvh - var(--strip-height));
+    --phone-height: min(844px, var(--phone-room) - 2rem);
+    --app-left: calc(50vw - var(--phone-width) / 2);
+    --app-width: var(--phone-width);
+    --app-bottom: calc((var(--phone-room) - var(--phone-height)) / 2);
+    --app-top: calc(var(--strip-height) + var(--app-bottom));
+
+    overflow: clip;
+    border-radius: 2.5rem;
+    /* Around the shape and not inside it: the app keeps the whole 390 px. */
+    outline: 1px solid var(--color-brand-outline);
+    outline-offset: 0.5rem;
+  }
+}

@@ -13,7 +13,7 @@ export function WeeklyQuest({ locale, tasks }: WeeklyQuestProps) {
   const pagesRead = readQuestPages(tasks);
 
   return (
-    <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 scene:p-5">
+    <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 @min-[47.5rem]/app:p-5">
       <h3 className="text-xl font-semibold">{title}</h3>
       <p className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span>{name}</span>

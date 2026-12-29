@@ -1,9 +1,17 @@
-import type { ComponentType } from "react";
+import type { ComponentProps, ComponentType } from "react";
+import type { EffectsButton } from "@/components/ui/effects-button";
 import type { AppId } from "@/lib/app-ids";
 import type { Locale } from "@/lib/locales";
 
 export type DemoProps = Readonly<{ locale: Locale }>;
-export type DemoComponent = ComponentType<DemoProps>;
+export type EffectsTexts = ComponentProps<typeof EffectsButton>["texts"];
+// What the stage gives to a demo. Its parts, and a demo that does not show the effects, need only DemoProps.
+export type DemoRootProps = DemoProps &
+  Readonly<{ effectsTexts: EffectsTexts }>;
+export type DemoComponent = ComponentType<DemoRootProps>;
+
+// These have the strip of the site and a frame of their own (demo-strip.tsx, demo-frame.css); the others, the bar.
+export const APPS_WITH_FRAME: readonly AppId[] = ["lit"];
 
 // Plain imports instead of a lazy component: a download that fails can be shown and tried again.
 export const DEMO_LOADERS: Record<

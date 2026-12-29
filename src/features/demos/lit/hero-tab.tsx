@@ -32,7 +32,7 @@ function EnergyCard({ locale, tasks }: TasksProps) {
   const energy = readEnergy(tasks);
 
   return (
-    <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 scene:p-5">
+    <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 @min-[47.5rem]/app:p-5">
       <h3 className="text-xl font-semibold">{texts.energyTitle}</h3>
       {/* The header says the number. */}
       <div aria-hidden="true" className="flex gap-2">
@@ -55,7 +55,7 @@ function Attributes({ locale, tasks }: TasksProps) {
   return (
     <section className="flex flex-col gap-4">
       <h3 className="text-xl font-semibold">{texts.attributesTitle}</h3>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 max-[19rem]:grid-cols-1 scene:gap-x-6">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 max-[19rem]:grid-cols-1 @min-[47.5rem]/app:gap-x-6">
         {ATTRIBUTES.map((id) => (
           <div key={id} className="flex flex-col gap-1">
             <dt className="font-semibold">{texts.attributes[id]}</dt>
@@ -90,10 +90,10 @@ export function HeroTab({ locale, state, onAct }: LitTabProps) {
   }
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[2fr_3fr] lg:gap-12">
+    <div className="grid items-start gap-8 @5xl/app:grid-cols-[2fr_3fr] @5xl/app:gap-12">
       <div className="flex min-w-0 flex-col gap-4">
-        <section className="flex flex-col items-center gap-4 rounded-3xl border border-border bg-card p-4 text-center product-light scene:p-5">
-          <Oki costume="lit" className="mt-3 w-36 scene:w-44" />
+        <section className="flex flex-col items-center gap-4 rounded-3xl border border-border bg-card p-4 text-center product-light @min-[47.5rem]/app:p-5">
+          <Oki costume="lit" className="mt-3 w-36 @min-[47.5rem]/app:w-44" />
           {/* The room of two lines: a shorter one does not move the button under the finger. */}
           <p className="flex min-h-14 items-center text-lg font-semibold text-balance">
             {readOkiLine({ locale, state })}

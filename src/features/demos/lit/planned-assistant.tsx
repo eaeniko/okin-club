@@ -25,7 +25,7 @@ export function PlannedAssistant({
   const [first, second] = texts.tasks;
 
   return (
-    <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4 scene:p-5">
+    <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4 @min-[47.5rem]/app:p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h3 className="text-xl font-semibold">{texts.title}</h3>
         <span className="rounded-full bg-secondary px-3 py-1 text-sm font-medium">

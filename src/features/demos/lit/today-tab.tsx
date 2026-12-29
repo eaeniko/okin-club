@@ -111,7 +111,7 @@ export function TodayTab({
   }
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[3fr_2fr] lg:gap-12">
+    <div className="grid items-start gap-8 @5xl/app:grid-cols-[3fr_2fr] @5xl/app:gap-12">
       <div className="flex min-w-0 flex-col gap-8">
         <TaskForm locale={locale} draft={draft} onDraft={onDraft} onAdd={add} />
         <TaskList

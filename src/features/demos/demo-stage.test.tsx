@@ -1,6 +1,12 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEMO_LOADERS } from "./demo-registry";
+import type { AppId } from "@/lib/app-ids";
+import {
+  APPS_WITH_FRAME,
+  DEMO_LOADERS,
+  type DemoRootProps,
+} from "./demo-registry";
 import { DemoStage } from "./demo-stage";
 
 const APP_NAMES = {
@@ -17,6 +23,13 @@ const TEXTS = {
   loading: "Loading the demo…",
   failed: "The demo did not load.",
   tryAgain: "Try again",
+  strip: {
+    notice: "Preview: the final version will likely change",
+    longNotice:
+      "This is a preview. The final version may change, and probably will.",
+    view: "View",
+    views: { computer: "Computer", phone: "See it on a phone" },
+  },
 };
 const EFFECTS_TEXTS = {
   label: "Effects",
@@ -172,5 +185,100 @@ describe("DemoStage", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByText(LIT_CONTENT)).toBeNull();
+  });
+
+  describe("spec 015: the frame of LIT", () => {
+    const FIELD = "What you typed";
+    const INNER = "A panel of the app";
+    let mounts = 0;
+
+    function DemoWithPanel({ effectsTexts }: DemoRootProps) {
+      useEffect(() => {
+        mounts += 1;
+      }, []);
+      return (
+        <>
+          <p>{`Mode: ${effectsTexts.paused}`}</p>
+          <input aria-label={FIELD} />
+          <dialog open aria-label={INNER} />
+        </>
+      );
+    }
+
+    async function openWithPanel(app: AppId) {
+      mounts = 0;
+      vi.spyOn(DEMO_LOADERS, app).mockResolvedValue({ default: DemoWithPanel });
+      renderStage();
+      changeAddress(`#try-${app}`);
+      return screen.findByRole<HTMLInputElement>("textbox", { name: FIELD });
+    }
+
+    function closeEvent(name: string) {
+      fireEvent(screen.getByRole("dialog", { name }), new Event("close"));
+    }
+
+    it("only LIT has it", () => {
+      expect(APPS_WITH_FRAME).toEqual(["lit"]);
+    });
+
+    it("AC-23a: the switch keeps the demo as it is, never mounted again", async () => {
+      const field = await openWithPanel("lit");
+      fireEvent.change(field, { target: { value: "Study" } });
+      const frame = field.closest(".demo-app");
+      expect(frame?.getAttribute("data-view")).toBe("computer");
+      const views = screen.getByRole("group", { name: "View" });
+
+      fireEvent.click(
+        within(views).getByRole("radio", { name: "See it on a phone" }),
+      );
+
+      expect(frame?.getAttribute("data-view")).toBe("phone");
+      expect(screen.getByRole("textbox", { name: FIELD })).toBe(field);
+      expect(field.value).toBe("Study");
+      expect(mounts).toBe(1);
+    });
+
+    it("AC-23a: the canvas of the reactions is outside the frame, which could change its place", async () => {
+      const field = await openWithPanel("lit");
+      const canvas = document.querySelector("canvas");
+
+      expect(field.closest(".demo-app")).not.toBeNull();
+      expect(canvas?.closest("dialog")).toBe(
+        screen.getByRole("dialog", { name: "LIT" }),
+      );
+      expect(canvas?.closest(".demo-app")).toBeNull();
+    });
+
+    it("the demo gets the texts of the effects", async () => {
+      await openWithPanel("lit");
+
+      expect(screen.getByText("Mode: Paused")).toBeDefined();
+    });
+
+    it.each(["lit", "forum"] as const)(
+      "in %s, closing a dialog inside the demo does not close the demo",
+      async (app) => {
+        await openWithPanel(app);
+
+        closeEvent(INNER);
+        expect(window.location.hash).toBe(`#try-${app}`);
+        expect(
+          screen.getByRole("dialog", { name: APP_NAMES[app] }),
+        ).toBeDefined();
+
+        closeEvent(APP_NAMES[app]);
+        expect(window.location.hash).toBe("");
+        expect(screen.queryByRole("dialog")).toBeNull();
+      },
+    );
+
+    it("the other apps keep their bar, with no strip, no switch and no frame", async () => {
+      const field = await openWithPanel("forum");
+
+      expect(screen.queryByRole("radio", { name: "Computer" })).toBeNull();
+      expect(screen.queryByText(TEXTS.strip.notice)).toBeNull();
+      expect(field.closest(".demo-app")).toBeNull();
+      expect(screen.getByText("Close").tagName).toBe("BUTTON");
+    });
   });
 });

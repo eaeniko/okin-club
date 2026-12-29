@@ -40,7 +40,7 @@ export function AchievementsTab({ locale, state }: LitStateProps) {
       <h3 className="text-xl font-semibold">{texts.title}</h3>
       <ul
         aria-label={texts.title}
-        className="grid gap-3 scene:grid-cols-2 lg:grid-cols-3"
+        className="grid gap-3 @min-[47.5rem]/app:grid-cols-2 @5xl/app:grid-cols-3"
       >
         {ACHIEVEMENTS.map((id) => {
           const hint = texts.hints[id];

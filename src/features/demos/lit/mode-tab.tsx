@@ -68,14 +68,14 @@ export function ModeTab({ locale, state, onAct }: LitTabProps) {
           {texts.badDayQuestion}
         </button>
       </div>
-      <ul className="grid gap-4 scene:grid-cols-2">
+      <ul className="grid gap-4 @min-[47.5rem]/app:grid-cols-2">
         {MODES.map((mode) => {
           const name = LIT_TEXTS[locale].modes[mode];
           const isCurrent = mode === pace.mode;
           return (
             <li
               key={mode}
-              className={`flex flex-col items-start gap-3 rounded-3xl border bg-card p-4 scene:p-5 ${isCurrent ? "border-product product-light" : "border-border"}`}
+              className={`flex flex-col items-start gap-3 rounded-3xl border bg-card p-4 @min-[47.5rem]/app:p-5 ${isCurrent ? "border-product product-light" : "border-border"}`}
             >
               <h4 className="text-lg font-semibold">{name}</h4>
               <p className="text-pretty">{texts.modes[mode].asks}</p>

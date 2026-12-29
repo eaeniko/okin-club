@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { LANGUAGE_TAGS, LOCALES } from "@/lib/locales";
 import "../globals.css";
 import "../motion.css";
+import "../demo-frame.css";
 import "../scroll-motion.css";
 import "../opening.css";
 import "../together.css";
