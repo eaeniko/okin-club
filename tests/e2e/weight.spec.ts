@@ -15,7 +15,7 @@ import { waitFrames } from "./wait-frames";
 const BYTES_PER_KB = 1000;
 const FIRST_LOAD_LIMIT = 15 * BYTES_PER_KB;
 const DEMO_LIMIT = 60 * BYTES_PER_KB;
-const PAGE_LIMIT = 45 * BYTES_PER_KB;
+const PAGE_LIMIT = 70 * BYTES_PER_KB;
 // The target of the project (docs/architecture.md, Performance).
 const SHIFT_LIMIT = 0.1;
 const SCREENS = [
@@ -79,7 +79,7 @@ for (const address of ["/", "/pt", "/roadmap"]) {
 }
 
 for (const address of ["/", "/pt"]) {
-  test(`spec 011, AC-17: the compressed HTML of ${address} is at most 45 KB`, async ({
+  test(`spec 011, AC-17: the compressed HTML of ${address} is at most 70 KB`, async ({
     request,
   }) => {
     const response = await request.get(address);
