@@ -4,7 +4,7 @@ import { createTasks, toggleTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 import { WeeklyQuest } from "./weekly-quest";
 
-const tasks = createTasks(LIT_TEXTS.en.tasks);
+const tasks = createTasks(LIT_TEXTS.en.tasks, LIT_TEXTS.en.subtasks);
 
 describe("WeeklyQuest", () => {
   it.each([

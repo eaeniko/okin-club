@@ -2,8 +2,9 @@ import { useId, useRef, useState } from "react";
 import type { DemoProps } from "../demo-registry";
 import { AttributeChoices } from "./attribute-choices";
 import { guessAttribute, type Attribute } from "./guess-attribute";
-import { TASK_MAX_LENGTH } from "./lit-state";
+import type { TaskEntry } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
+import { NO_DETAILS, TASK_MAX_LENGTH } from "./task-details";
 
 // The task being written and the attribute the person chose for it, if any.
 export type TaskDraft = Readonly<{
@@ -17,11 +18,7 @@ type TaskFormProps = DemoProps &
     // Kept by the demo, so another tab does not lose it.
     draft: TaskDraft;
     onDraft: (draft: TaskDraft) => void;
-    onAdd: (
-      text: string,
-      attribute: Attribute,
-      button: HTMLButtonElement,
-    ) => void;
+    onAdd: (entry: TaskEntry, button: HTMLButtonElement) => void;
   }>;
 
 export function TaskForm({ locale, draft, onDraft, onAdd }: TaskFormProps) {
@@ -49,7 +46,7 @@ export function TaskForm({ locale, draft, onDraft, onAdd }: TaskFormProps) {
       onSubmit={(event) => {
         event.preventDefault();
         if (isBlank || !addRef.current) return;
-        onAdd(text, attribute, addRef.current);
+        onAdd({ ...NO_DETAILS, text, attribute: correction }, addRef.current);
         startTask("");
         // Enter on a choice adds the task too, and the choices leave with it: the focus needs a place.
         if (document.activeElement?.matches("[type=radio]"))

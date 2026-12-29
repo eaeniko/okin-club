@@ -13,7 +13,7 @@ const onToggle = vi.fn();
 const onSetAttribute = vi.fn();
 
 function renderList() {
-  const tasks = createTasks(LIT_TEXTS.en.tasks);
+  const tasks = createTasks(LIT_TEXTS.en.tasks, LIT_TEXTS.en.subtasks);
   render(
     <TaskList
       locale="en"

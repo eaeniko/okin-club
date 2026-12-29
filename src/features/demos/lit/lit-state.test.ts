@@ -4,26 +4,44 @@ import {
   addAssistantTasks,
   addTask,
   createTasks,
+  editTask,
   hasAssistantTasks,
   readScore,
   setAttribute,
   toggleTask,
   type LitTask,
+  type TaskEntry,
 } from "./lit-state";
+import { LIT_TEXTS } from "./lit-texts";
+import { NO_DETAILS } from "./task-details";
 
-const TASKS = createTasks({
-  read: "Read ten pages",
-  run: "Run 3 km",
-  bills: "Pay the bill",
-  train: "Go to the gym",
-});
+const TASKS = createTasks(
+  {
+    read: "Read ten pages",
+    run: "Run 3 km",
+    bills: "Pay the bill",
+    train: "Go to the gym",
+  },
+  LIT_TEXTS.en.subtasks,
+);
 
 const NEW_TASK = "Study English";
+const RUN = "Run 3 km";
 const SUGGESTED = ["Buy fruit", NEW_TASK];
+
+function write(text: string, details: Partial<TaskEntry> = {}): TaskEntry {
+  return { ...NO_DETAILS, text, attribute: null, ...details };
+}
 
 function lastAdded(tasks: readonly LitTask[]) {
   const [task] = tasks;
   if (!task) throw new Error("No task");
+  return task;
+}
+
+function findTask(tasks: readonly LitTask[], taskId: string) {
+  const task = tasks.find(({ id }) => id === taskId);
+  if (!task) throw new Error(`No ${taskId}`);
   return task;
 }
 
@@ -90,17 +108,21 @@ describe("lit state", () => {
 
       expect(once).toEqual(
         TASKS.map((task) =>
-          task.id === "run" ? { ...task, attribute } : task,
+          task.id === "run"
+            ? { ...task, attribute, isAttributeChosen: true }
+            : task,
         ),
       );
       expect(setAttribute(once, "run", attribute)).toEqual(once);
-      expect(setAttribute(once, "run", "vigor")).toEqual(TASKS);
+      expect(readScore(setAttribute(once, "run", "vigor"))).toEqual(
+        readScore(TASKS),
+      );
     },
   );
 
   it("AC-10: a new task comes first, open, with its guessed attribute and its own id", () => {
-    const one = addTask(TASKS, NEW_TASK);
-    const two = addTask(one, NEW_TASK);
+    const one = addTask(TASKS, write(NEW_TASK));
+    const two = addTask(one, write(NEW_TASK));
 
     expect(lastAdded(one)).toMatchObject({
       text: NEW_TASK,
@@ -112,15 +134,17 @@ describe("lit state", () => {
   });
 
   it.each(["", "   ", "\t\n"])("AC-10: %j adds nothing", (text) => {
-    expect(addTask(TASKS, text)).toBe(TASKS);
+    expect(addTask(TASKS, write(text))).toBe(TASKS);
   });
 
   it("AC-10: a text has at most 60 characters", () => {
-    expect(lastAdded(addTask(TASKS, "x".repeat(80))).text).toHaveLength(60);
+    expect(lastAdded(addTask(TASKS, write("x".repeat(80)))).text).toHaveLength(
+      60,
+    );
   });
 
   it.each(["<b>oi</b>", "🎮"])("AC-10: %j stays as typed", (text) => {
-    expect(lastAdded(addTask(TASKS, ` ${text} `)).text).toBe(text);
+    expect(lastAdded(addTask(TASKS, write(` ${text} `))).text).toBe(text);
   });
 
   it.each([
@@ -158,9 +182,120 @@ describe("lit state", () => {
   });
 
   it("spec 004, AC-8: the same words typed by the person do not count as the assistant's", () => {
-    const typed = addTask(TASKS, "Buy fruit");
+    const typed = addTask(TASKS, write("Buy fruit"));
 
     expect(hasAssistantTasks(typed)).toBe(false);
     expect(addAssistantTasks(typed, ["Buy fruit"])).toHaveLength(6);
+  });
+});
+
+describe("the words of a task", () => {
+  it.each(["a\nb", "a\r\nb", "a\rb", "a\u2028b"])(
+    "spec 015: %j becomes one line, new or edited",
+    (text) => {
+      expect(lastAdded(addTask(TASKS, write(text))).text).toBe("a b");
+      expect(findTask(editTask(TASKS, "run", write(text)), "run").text).toBe(
+        "a b",
+      );
+    },
+  );
+
+  it("spec 015: the cut at 60 never splits an emoji, new or edited", () => {
+    const letters = "a".repeat(57);
+    const typed = write(`${letters}👨‍👩‍👧`);
+
+    expect(lastAdded(addTask(TASKS, typed)).text).toBe(letters);
+    expect(findTask(editTask(TASKS, "run", typed), "run").text).toBe(letters);
+  });
+});
+
+describe("a task with its details", () => {
+  const details = {
+    when: "tomorrow",
+    reminder: "08:00",
+    repeat: "weekly",
+    subtasks: [{ id: "shoes", text: "Find the shoes", isDone: false }],
+  } as const;
+
+  it("spec 015, AC-12: a new one keeps them, and says if the person chose the attribute", () => {
+    const guessed = lastAdded(addTask(TASKS, write("Walk", details)));
+    const chosen = lastAdded(
+      addTask(TASKS, write("Walk", { attribute: "focus" })),
+    );
+
+    expect(guessed).toMatchObject({
+      ...details,
+      attribute: "vigor",
+      isAttributeChosen: false,
+    });
+    expect(chosen).toMatchObject({
+      attribute: "focus",
+      isAttributeChosen: true,
+    });
+  });
+
+  it("spec 015, AC-13: an edited one keeps its place, its id and its state, and the others do not change", () => {
+    const entry = write("Run 5 km", { reminder: "08:00", repeat: "weekly" });
+    const edited = editTask(TASKS, "run", entry);
+
+    expect(edited).toEqual(
+      TASKS.map((task) =>
+        task.id === "run"
+          ? {
+              ...task,
+              text: "Run 5 km",
+              reminder: "08:00",
+              repeat: "weekly",
+            }
+          : task,
+      ),
+    );
+  });
+
+  it("spec 015, AC-13: an automatic attribute is guessed again from the new words, a chosen one stays", () => {
+    const automatic = editTask(TASKS, "run", write(NEW_TASK));
+    const chosen = editTask(
+      TASKS,
+      "run",
+      write(NEW_TASK, { attribute: "strength" }),
+    );
+    const automaticAgain = editTask(chosen, "run", write(NEW_TASK));
+
+    expect(findTask(automatic, "run")).toMatchObject({
+      attribute: "intelligence",
+      isAttributeChosen: false,
+    });
+    expect(findTask(chosen, "run")).toMatchObject({
+      attribute: "strength",
+      isAttributeChosen: true,
+    });
+    expect(automaticAgain).toEqual(automatic);
+  });
+
+  it.each(["", "  \n "])(
+    "spec 015: %j as the new name changes nothing",
+    (text) => {
+      expect(editTask(TASKS, "run", write(text))).toBe(TASKS);
+    },
+  );
+
+  it("spec 015, AC-14: a done task moved to tomorrow opens again, and stays open back in today", () => {
+    const later = editTask(TASKS, "run", write(RUN, { when: "tomorrow" }));
+    const back = editTask(later, "run", write(RUN));
+
+    expect(findTask(later, "run")).toMatchObject({
+      when: "tomorrow",
+      isDone: false,
+    });
+    expect(findTask(back, "run")).toMatchObject({
+      when: "today",
+      isDone: false,
+    });
+  });
+
+  it("spec 015, AC-14: a task of tomorrow cannot be finished today", () => {
+    const later = addTask(TASKS, write("Walk", { when: "tomorrow" }));
+
+    expect(toggleTask(later, lastAdded(later).id)).toEqual(later);
   });
 });

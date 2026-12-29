@@ -5,7 +5,7 @@ import { START_PACE, takeRest } from "./lit-mode";
 import { createTasks, toggleTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 
-const tasks = createTasks(LIT_TEXTS.en.tasks);
+const tasks = createTasks(LIT_TEXTS.en.tasks, LIT_TEXTS.en.subtasks);
 
 // Each number as a pair: its name and what a screen reader reads after it.
 function readStats() {
@@ -35,7 +35,7 @@ describe("LitHeader", () => {
       <LitHeader
         locale="pt"
         state={{
-          tasks: createTasks(LIT_TEXTS.pt.tasks),
+          tasks: createTasks(LIT_TEXTS.pt.tasks, LIT_TEXTS.pt.subtasks),
           pace: takeRest(START_PACE),
         }}
       />,

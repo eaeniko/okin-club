@@ -47,7 +47,7 @@ export default function LitDemo({ locale }: DemoProps) {
   const [tab, setTab] = useState<LitTab>("today");
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [state, setState] = useState<LitState>(() => ({
-    tasks: createTasks(texts.tasks),
+    tasks: createTasks(texts.tasks, texts.subtasks),
     pace: START_PACE,
   }));
 

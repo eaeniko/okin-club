@@ -1,5 +1,10 @@
 import { readStreak, type DayState, type Pace } from "./lit-mode";
-import { readScore, type LitTask, type SampleTaskId } from "./lit-state";
+import {
+  readScore,
+  readTodayTasks,
+  type LitTask,
+  type SampleTaskId,
+} from "./lit-state";
 
 export const ENERGY_MAX = 5;
 // The level after the one the demo starts at.
@@ -35,7 +40,7 @@ export function readEnergy(tasks: readonly LitTask[]) {
 // Counted, like everything else: a task undone, or a new one, opens the day again.
 export function readToday({ tasks, pace }: LitState): DayState {
   if (pace.isRestToday) return "rest";
-  return tasks.every(({ isDone }) => isDone) ? "done" : "open";
+  return readTodayTasks(tasks).every(({ isDone }) => isDone) ? "done" : "open";
 }
 
 export function readAchievements(
@@ -48,7 +53,8 @@ export function readAchievements(
     sevenDays: readStreak(readToday(state)).days >= STREAK_GOAL_DAYS,
     ownTask: tasks.some(({ origin }) => origin === "person"),
     selfKnowledge: tasks.some(
-      ({ attribute, firstAttribute }) => attribute !== firstAttribute,
+      ({ attribute, firstAttribute, isAttributeChosen }) =>
+        isAttributeChosen && attribute !== firstAttribute,
     ),
     nextLevel: readScore(tasks).level >= GOAL_LEVEL,
   };

@@ -10,6 +10,7 @@ import {
   TASK_XP,
   toggleTask,
   type LitTask,
+  type TaskEntry,
 } from "./lit-state";
 import type { LitTabProps } from "./lit-tab-props";
 import { LIT_TEXTS } from "./lit-texts";
@@ -45,8 +46,8 @@ export function TodayTab({
     onAct(target, { ...state, tasks: next }, reaction);
   }
 
-  function add(typed: string, chosen: Attribute, button: HTMLButtonElement) {
-    const next = addTask(tasks, typed, chosen);
+  function add(entry: TaskEntry, button: HTMLButtonElement) {
+    const next = addTask(tasks, entry);
     const [added] = next;
     if (next === tasks || !added) return;
     const attribute = texts.attributes[added.attribute];

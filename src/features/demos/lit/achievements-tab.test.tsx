@@ -5,9 +5,10 @@ import { START_PACE, takeRest } from "./lit-mode";
 import type { LitState } from "./lit-progress";
 import { addTask, createTasks, setAttribute, toggleTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
+import { NO_DETAILS } from "./task-details";
 
 const START: LitState = {
-  tasks: createTasks(LIT_TEXTS.en.tasks),
+  tasks: createTasks(LIT_TEXTS.en.tasks, LIT_TEXTS.en.subtasks),
   pace: START_PACE,
 };
 
@@ -37,7 +38,11 @@ describe("AchievementsTab", () => {
   });
 
   it("AC-11: all of them, counted from the state", () => {
-    const own = addTask(START.tasks, "Draw");
+    const own = addTask(START.tasks, {
+      ...NO_DETAILS,
+      text: "Draw",
+      attribute: null,
+    });
     const changed = setAttribute(own, "run", "focus");
     const tasks = toggleTask(toggleTask(changed, "train"), "bills");
     render(

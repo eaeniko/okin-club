@@ -5,7 +5,7 @@ import { chooseMode, START_PACE, takeRest, type Pace } from "./lit-mode";
 import { createTasks, toggleTask, type LitTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 
-const tasks = createTasks(LIT_TEXTS.en.tasks);
+const tasks = createTasks(LIT_TEXTS.en.tasks, LIT_TEXTS.en.subtasks);
 const oneLeft = toggleTask(tasks, "train");
 const noneLeft = toggleTask(oneLeft, "bills");
 const RESTED = takeRest(START_PACE);

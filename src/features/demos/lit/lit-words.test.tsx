@@ -122,7 +122,10 @@ function collectWords({ locale, bad, press }: (typeof LANGUAGES)[number]) {
 
 // What the Oki says with two tasks left, with one and with none.
 function collectOkiLines(locale: Locale) {
-  const start = createTasks(LIT_TEXTS[locale].tasks);
+  const start = createTasks(
+    LIT_TEXTS[locale].tasks,
+    LIT_TEXTS[locale].subtasks,
+  );
   const oneLeft = toggleTask(start, "train");
   return [start, oneLeft, toggleTask(oneLeft, "bills")].map((tasks) => {
     const { container } = render(

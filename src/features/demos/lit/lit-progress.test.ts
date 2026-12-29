@@ -11,18 +11,30 @@ import {
   addAssistantTasks,
   addTask,
   createTasks,
+  editTask,
+  readScore,
   setAttribute,
   toggleTask,
   type LitTask,
+  type TaskEntry,
 } from "./lit-state";
+import { LIT_TEXTS } from "./lit-texts";
+import { NO_DETAILS } from "./task-details";
 
-const TASKS = createTasks({
-  read: "Read ten pages",
-  run: "Run 3 km",
-  bills: "Pay the bill",
-  train: "Go to the gym",
-});
+const TASKS = createTasks(
+  {
+    read: "Read ten pages",
+    run: "Run 3 km",
+    bills: "Pay the bill",
+    train: "Go to the gym",
+  },
+  LIT_TEXTS.en.subtasks,
+);
 const START = { tasks: TASKS, pace: START_PACE };
+
+function write(text: string, details: Partial<TaskEntry> = {}): TaskEntry {
+  return { ...NO_DETAILS, text, attribute: null, ...details };
+}
 
 function withTasks(tasks: readonly LitTask[]) {
   return { ...START, tasks };
@@ -54,10 +66,12 @@ describe("energy", () => {
 
   it("AC-7: it goes from 0 to 5 and never over", () => {
     const open = TASKS.map((task) => ({ ...task, isDone: false }));
-    const six = addTask(addTask(TASKS, "Walk"), "Study").map((task) => ({
-      ...task,
-      isDone: true,
-    }));
+    const six = addTask(addTask(TASKS, write("Walk")), write("Study")).map(
+      (task) => ({
+        ...task,
+        isDone: true,
+      }),
+    );
 
     expect(readEnergy(open)).toBe(0);
     expect(readEnergy(six)).toBe(5);
@@ -74,7 +88,9 @@ describe("today", () => {
     expect(readToday(withTasks(toggleTask(finished.tasks, "run")))).toBe(
       "open",
     );
-    expect(readToday(withTasks(addTask(finished.tasks, "Walk")))).toBe("open");
+    expect(readToday(withTasks(addTask(finished.tasks, write("Walk"))))).toBe(
+      "open",
+    );
   });
 
   it("AC-10: a rest already used stays used", () => {
@@ -85,6 +101,38 @@ describe("today", () => {
     const pace = chooseMode(START_PACE, "relaxed");
 
     expect(readAchievements({ ...finished, pace }).sevenDays).toBe(true);
+  });
+
+  it("spec 015, AC-14: with only tomorrow's task left open, today is done and the streak goes up", () => {
+    const later = write("Walk", { when: "tomorrow" });
+    const added = withTasks(addTask(finished.tasks, later));
+    const almost = withTasks(toggleTask(TASKS, "train"));
+    const bill = write("Pay the bill", { when: "tomorrow" });
+    const postponed = withTasks(editTask(almost.tasks, "bills", bill));
+
+    expect(readToday(added)).toBe("done");
+    expect(readToday(almost)).toBe("open");
+    expect(readToday(postponed)).toBe("done");
+    expect(findNewAchievements(almost, postponed)).toEqual(["sevenDays"]);
+  });
+
+  it("spec 015, AC-14: a new task for tomorrow changes no number of today", () => {
+    const later = write("Walk", { when: "tomorrow" });
+    const tasks = addTask(TASKS, later);
+
+    expect(readToday(withTasks(tasks))).toBe("open");
+    expect(readEnergy(tasks)).toBe(readEnergy(TASKS));
+    expect(readQuestPages(tasks)).toBe(readQuestPages(TASKS));
+    expect(readScore(tasks)).toEqual(readScore(TASKS));
+  });
+
+  it("spec 015, AC-14: a done task moved to tomorrow gives back its energy, its XP and its pages", () => {
+    const later = write("Read ten pages", { when: "tomorrow" });
+    const moved = editTask(TASKS, "read", later);
+
+    expect(readEnergy(moved)).toBe(1);
+    expect(readQuestPages(moved)).toBe(50);
+    expect(readScore(moved)).toEqual(readScore(toggleTask(TASKS, "read")));
   });
 });
 
@@ -110,8 +158,8 @@ describe("achievements", () => {
   });
 
   it("AC-11: a task of your own gives its achievement once; the assistant's tasks do not", () => {
-    const own = withTasks(addTask(TASKS, "Walk"));
-    const second = withTasks(addTask(own.tasks, "Study"));
+    const own = withTasks(addTask(TASKS, write("Walk")));
+    const second = withTasks(addTask(own.tasks, write("Study")));
     const suggested = withTasks(addAssistantTasks(TASKS, ["Buy fruit"]));
 
     expect(findNewAchievements(START, own)).toEqual(["ownTask"]);
@@ -127,6 +175,20 @@ describe("achievements", () => {
     expect(findNewAchievements(START, changed)).toEqual(["selfKnowledge"]);
     expect(findNewAchievements(START, same)).toEqual([]);
     expect(readAchievements(undone)).toEqual(readAchievements(START));
+  });
+
+  it("spec 015, AC-13: only an attribute the person chose gives I know myself, not a new guess", () => {
+    const renamed = withTasks(editTask(TASKS, "run", write("Study")));
+    const chosen = withTasks(
+      editTask(TASKS, "run", write("Run 3 km", { attribute: "focus" })),
+    );
+    const same = withTasks(
+      editTask(TASKS, "run", write("Run 3 km", { attribute: "vigor" })),
+    );
+
+    expect(findNewAchievements(START, renamed)).toEqual([]);
+    expect(findNewAchievements(START, chosen)).toEqual(["selfKnowledge"]);
+    expect(findNewAchievements(START, same)).toEqual([]);
   });
 
   it("AC-11: the next level gives its achievement, and undoing the task takes both back", () => {

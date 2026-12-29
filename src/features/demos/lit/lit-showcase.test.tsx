@@ -17,7 +17,10 @@ describe.each([
       <LitHeader
         locale={locale}
         state={{
-          tasks: createTasks(LIT_TEXTS[locale].tasks),
+          tasks: createTasks(
+            LIT_TEXTS[locale].tasks,
+            LIT_TEXTS[locale].subtasks,
+          ),
           pace: START_PACE,
         }}
       />,

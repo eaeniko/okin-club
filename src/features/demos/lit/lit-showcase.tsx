@@ -7,7 +7,7 @@ import { LIT_TEXTS } from "./lit-texts";
 
 export function LitShowcase({ locale }: Readonly<{ locale: Locale }>) {
   const texts = LIT_TEXTS[locale];
-  const tasks = createTasks(texts.tasks);
+  const tasks = createTasks(texts.tasks, texts.subtasks);
 
   return (
     <div className="flex flex-col gap-4">

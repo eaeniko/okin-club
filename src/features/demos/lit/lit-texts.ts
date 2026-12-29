@@ -1,7 +1,13 @@
 import type { Locale } from "@/lib/locales";
 import type { Attribute } from "./guess-attribute";
 import type { Mode } from "./lit-mode";
-import { LEVEL_XP, TASK_XP, type SampleTaskId, type Score } from "./lit-state";
+import {
+  LEVEL_XP,
+  TASK_XP,
+  type SampleSubtaskId,
+  type SampleTaskId,
+  type Score,
+} from "./lit-state";
 
 export const LIT_TABS = ["today", "hero", "achievements", "mode"] as const;
 export type LitTab = (typeof LIT_TABS)[number];
@@ -31,6 +37,7 @@ type LitTexts = {
   guessHint: string;
   tasksTitle: string;
   tasks: Record<SampleTaskId, string>;
+  subtasks: Record<SampleSubtaskId, string>;
   changeAttribute: (task: string) => string;
   score: (score: Score) => string;
   energyNow: (energy: number) => string;
@@ -79,6 +86,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       bills: "Pay the electricity bill",
       train: "Go to the gym",
     },
+    subtasks: { warmUp: "Warm up", weights: "Weights", stretch: "Stretch" },
     changeAttribute: (task) => `change the attribute of ${task}`,
     score: ({ level, xp }) =>
       `Level ${String(level)}, ${String(xp)} of ${String(LEVEL_XP)} XP.`,
@@ -128,6 +136,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       bills: "Pagar a conta de luz",
       train: "Ir à academia",
     },
+    subtasks: { warmUp: "Aquecer", weights: "Pesos", stretch: "Alongar" },
     changeAttribute: (task) => `trocar o atributo de ${task}`,
     score: ({ level, xp }) =>
       `Nível ${String(level)}, ${String(xp)} de ${String(LEVEL_XP)} XP.`,

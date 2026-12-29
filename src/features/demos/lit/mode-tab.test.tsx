@@ -5,7 +5,7 @@ import { createTasks } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 import { ModeTab } from "./mode-tab";
 
-const tasks = createTasks(LIT_TEXTS.en.tasks);
+const tasks = createTasks(LIT_TEXTS.en.tasks, LIT_TEXTS.en.subtasks);
 const RELAXED = chooseMode(START_PACE, "relaxed");
 const MARKED = chooseMode(RELAXED, "challenge");
 const BAD_DAY = "What if today goes wrong?";
