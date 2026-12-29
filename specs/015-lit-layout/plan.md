@@ -206,6 +206,8 @@
 - [ ] Component: each badge has its name, "Common", "Rare" or "Epic" ("Comum", "Rara", "Épica"), how to earn it, and "Earned" or "Not yet"; no percentage and no number of people
 - [ ] e2e: the grid fits at 195, 320, 390 and 1280 px, in both languages, and in the phone view
 - [ ] Component: the bell is named "Reminders, 1 for today" and has a dot; its task done, "Reminders, none for today", no dot, and the panel says there is none; it always says that the demo sends no notice
+- [ ] The sentence of the assistant loses its quotation marks: it now stands in the bubble of a conversation (found in task 8)
+- [ ] LIT weighs 55,680 of 60,000 bytes after task 8: measured after each commit here, and what the old Hero, Mode and progress card leave behind goes with them
 - [ ] e2e: the effects changed in the profile hold on the page after the demo closes
 - [ ] e2e: "Use a rest day" is announced and drawn over the panel (decision 3)
 - [ ] Commits: `feat(demos): the profile of lit, behind its level`, `feat(demos): the achievements of lit, with a rarity each`, `feat(demos): the reminders of lit`
