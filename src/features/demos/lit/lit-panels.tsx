@@ -7,13 +7,15 @@ import type { LitActOptions } from "./use-lit-act";
 import type { useNoteSaving } from "./use-note-saving";
 import type { useTaskSaving } from "./use-task-saving";
 
-export type LitPanel = "profile" | "task" | "note" | "folder";
+export type LitPanel =
+  "profile" | "profileFromAchievements" | "task" | "note" | "folder";
 
 type LitPanelsProps = LitActOptions &
   Readonly<{
     // The open one: never two at the same time.
     panel: LitPanel | null;
     onClose: () => void;
+    onAchievements: () => void;
     tasks: ReturnType<typeof useTaskSaving>;
     notes: ReturnType<typeof useNoteSaving>;
     effectsTexts: EffectsTexts;
@@ -22,6 +24,7 @@ type LitPanelsProps = LitActOptions &
 export function LitPanels({
   panel,
   onClose,
+  onAchievements,
   tasks,
   notes,
   effectsTexts,
@@ -32,11 +35,14 @@ export function LitPanels({
   const { note, folder } = notes;
   switch (panel) {
     case "profile":
+    case "profileFromAchievements":
       return (
         <ProfilePanel
           {...options}
           effectsTexts={effectsTexts}
           onClose={onClose}
+          onAchievements={onAchievements}
+          isFromAchievements={panel === "profileFromAchievements"}
         />
       );
     case "task":

@@ -62,6 +62,8 @@ function LitFrame({
 
 export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
   const [tab, setTab] = useState<LitTab>("today");
+  // Over the screen of the tab, which stays chosen.
+  const [isInAchievements, setIsInAchievements] = useState(false);
   const [state, setState] = useState<LitState>(() => ({
     tasks: createTasks(LIT_TEXTS[locale].tasks, LIT_TEXTS[locale].subtasks),
     pace: START_PACE,
@@ -76,11 +78,16 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
     changePanel(null);
   }
 
+  function openTab(chosen: LitTab) {
+    setTab(chosen);
+    setIsInAchievements(false);
+  }
+
   const notes = useNoteSaving({
     locale,
     onSaved: () => {
       closePanel();
-      setTab("notes");
+      openTab("notes");
     },
     onMoved: endClick,
     answerOnRow,
@@ -89,7 +96,7 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
     ...options,
     onSaved: () => {
       closePanel();
-      setTab("today");
+      openTab("today");
     },
     onNoteUsed: notes.notes.toggleArchived,
     answerOnRow,
@@ -106,23 +113,31 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
         locale={locale}
         state={state}
         tab={tab}
-        onTab={setTab}
+        onTab={openTab}
         onProfile={() => {
           changePanel("profile");
         }}
       >
         <LitScreen
           {...options}
-          tab={tab}
+          screen={isInAchievements ? "achievements" : tab}
           tasks={tasks}
           notes={notes}
           onPanel={changePanel}
+          onProfile={() => {
+            setIsInAchievements(false);
+            changePanel("profileFromAchievements");
+          }}
         />
       </LitFrame>
       <LitPanels
         {...options}
         panel={panel}
         onClose={closePanel}
+        onAchievements={() => {
+          closePanel();
+          setIsInAchievements(true);
+        }}
         tasks={tasks}
         notes={notes}
         effectsTexts={effectsTexts}

@@ -144,8 +144,8 @@ const TASK_OPTIONS = [
 ];
 
 const PROFILE = /^(?:Your profile|Seu perfil)$/;
+const ACHIEVEMENTS = /^(?:Achievements|Conquistas)/;
 const PROFILE_ROWS = [
-  /^(?:Achievements|Conquistas)/,
   /^(?:Free days|Dias livres)/,
   /^(?:Mode|Modo)/,
   /^(?:Effects|Efeitos)/,
@@ -552,6 +552,11 @@ test.describe("with a demo open", () => {
             .getByRole("button", { name: /^(?:Back|Voltar)$/ })
             .click();
         }
+        await dialog.getByRole("button", { name: ACHIEVEMENTS }).click();
+        await expect(
+          dialog.getByRole("heading", { name: ACHIEVEMENTS }),
+        ).toBeFocused();
+        await look();
       });
 
   for (const { address } of LIT_OPENED)

@@ -44,7 +44,7 @@ function openProfile() {
   fireEvent.click(screen.getByRole("button", { name: /Open your profile$/ }));
 }
 
-function closePanel(name: string | RegExp = "Your profile") {
+function closePanel(name = "Your profile") {
   // As the browser does with Esc, the X and Back.
   fireEvent(screen.getByRole("dialog", { name }), new Event("close"));
 }
@@ -504,7 +504,7 @@ describe("the achievements of an action", () => {
     press(/^Achievements /);
     const list = within(screen.getByRole("list", { name: "Achievements" }));
     const text = list.getByText(name).closest("li")?.textContent ?? "";
-    closePanel("Achievements");
+    goTo("Today");
     return text.endsWith("Earned");
   }
 

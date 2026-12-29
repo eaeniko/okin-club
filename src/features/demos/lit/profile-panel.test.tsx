@@ -49,6 +49,8 @@ function Harness({
       onState={setState}
       effectsTexts={EFFECTS_TEXTS}
       onClose={() => undefined}
+      onAchievements={() => undefined}
+      isFromAchievements={false}
     />
   );
 }

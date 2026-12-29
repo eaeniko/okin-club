@@ -3,7 +3,6 @@ import { EFFECTS_MODES, type EffectsMode } from "@/lib/effects/effects-mode";
 import { useEffectsMode } from "@/lib/effects/use-effects-mode";
 import { DemoPanel } from "../demo-panel";
 import type { EffectsTexts } from "../demo-registry";
-import { AchievementsTab } from "./achievements-tab";
 import { ACHIEVEMENTS_TEXTS } from "./achievements-texts";
 import { FreeDays, nameFreeDays } from "./free-days";
 import {
@@ -12,7 +11,7 @@ import {
   MODE_ICON,
   WHEN_ICON,
 } from "./lit-icons";
-import { readAchievements } from "./lit-progress";
+import { ACHIEVEMENTS, countAchievements } from "./lit-progress";
 import { LIT_TEXTS } from "./lit-texts";
 import { ModeChoice } from "./mode-choice";
 import { OptionChoices } from "./option-choices";
@@ -22,7 +21,8 @@ import { PROFILE_TEXTS } from "./profile-texts";
 import { TODAY_TEXTS } from "./today-texts";
 import { useLitAct, type LitActOptions } from "./use-lit-act";
 
-type ProfileRow = "achievements" | "freeDays" | "mode" | "effects";
+type ProfilePage = "freeDays" | "mode" | "effects";
+type ProfileRow = ProfilePage | "achievements";
 type EffectsState = Readonly<{
   effects: EffectsMode;
   onEffects: (mode: EffectsMode) => void;
@@ -35,15 +35,14 @@ function readRows(
   effects: EffectsMode,
 ) {
   const { mode, modes } = LIT_TEXTS[locale];
-  const earned = Object.values(readAchievements(state));
   return [
     {
       row: "achievements",
       icon: ACHIEVEMENTS_ICON,
       name: ACHIEVEMENTS_TEXTS[locale].title,
       value: TODAY_TEXTS[locale].row.countOf(
-        earned.filter(Boolean).length,
-        earned.length,
+        countAchievements(state),
+        ACHIEVEMENTS.length,
       ),
     },
     {
@@ -71,7 +70,7 @@ type ProfilePagesProps = ProfileProps &
   EffectsState &
   Readonly<{
     // With none, the person and the rows.
-    page: ProfileRow | null;
+    page: ProfilePage | null;
     lastRow: ProfileRow | null;
     onOpen: (row: ProfileRow) => void;
     onBack: () => void;
@@ -90,8 +89,6 @@ function ProfilePages({
   const { locale, state, effectsTexts } = props;
   const parts = { locale, state, onAct: useLitAct(props) };
   switch (page) {
-    case "achievements":
-      return <AchievementsTab locale={locale} state={state} />;
     case "freeDays":
       return <FreeDays {...parts} />;
     case "mode":
@@ -137,12 +134,23 @@ function ProfilePages({
 // About the person, behind the level. What a row opens takes the place of the first page, never over it.
 export function ProfilePanel({
   onClose,
+  onAchievements,
+  isFromAchievements,
   ...props
-}: ProfileProps & Readonly<{ onClose: () => void }>) {
+}: ProfileProps &
+  Readonly<{
+    onClose: () => void;
+    // They have a screen of their own: the caller takes the panel away.
+    onAchievements: () => void;
+    // Opened again from that screen: the focus goes to its row.
+    isFromAchievements: boolean;
+  }>) {
   const { profile, close } = TODAY_TEXTS[props.locale];
   const [effects, setEffects] = useEffectsMode();
-  const [page, setPage] = useState<ProfileRow | null>(null);
-  const [lastRow, setLastRow] = useState<ProfileRow | null>(null);
+  const [page, setPage] = useState<ProfilePage | null>(null);
+  const [lastRow, setLastRow] = useState<ProfileRow | null>(
+    isFromAchievements ? "achievements" : null,
+  );
   const title = readRows(props, effects).find(({ row }) => row === page)?.name;
 
   function goBack() {
@@ -157,7 +165,6 @@ export function ProfilePanel({
       closeText={close}
       onClose={onClose}
       onBack={page ? goBack : undefined}
-      isOnlyText={page === "achievements"}
     >
       <ProfilePages
         {...props}
@@ -166,6 +173,10 @@ export function ProfilePanel({
         page={page}
         lastRow={lastRow}
         onOpen={(row) => {
+          if (row === "achievements") {
+            onAchievements();
+            return;
+          }
           setPage(row);
           setLastRow(row);
         }}

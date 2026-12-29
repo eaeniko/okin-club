@@ -180,7 +180,6 @@ function lookAtProfile(look: () => void, presses: readonly string[]) {
   look();
   pressAll(look, presses);
   for (const name of [
-    /^(Achievements|Conquistas) /,
     /^(Free days|Dias livres) /,
     /^(Mode|Modo) /,
     /^(Effects|Efeitos) /,
@@ -190,6 +189,9 @@ function lookAtProfile(look: () => void, presses: readonly string[]) {
     pressAll(look, presses);
     press(/^(Back|Voltar)$/);
   }
+  press(/^(Achievements|Conquistas) /);
+  look();
+  press(/^(Back to|Voltar ao) /);
   closePanel();
 }
 

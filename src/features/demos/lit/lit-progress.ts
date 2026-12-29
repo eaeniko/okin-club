@@ -24,14 +24,9 @@ export const QUEST_PAGES = 100;
 const EARLIER_PAGES = 50;
 const STREAK_GOAL_DAYS = 7;
 
-export const ACHIEVEMENTS = [
-  "firstRest",
-  "sevenDays",
-  "ownTask",
-  "selfKnowledge",
-  "nextLevel",
-] as const;
-export type Achievement = (typeof ACHIEVEMENTS)[number];
+// By how hard they are to earn, and never by how many people have them.
+export const RARITIES = ["common", "rare", "epic"] as const;
+export type Rarity = (typeof RARITIES)[number];
 
 const PAST_DAYS = [
   { day: "monday", state: "done" },
@@ -81,21 +76,51 @@ export function readWeek(
   ];
 }
 
-export function readAchievements(
-  state: LitState,
-): Readonly<Record<Achievement, boolean>> {
-  const { tasks } = state;
-  return {
-    // The sample player rested earlier this week.
-    firstRest: true,
-    sevenDays: readStreak(readToday(state)).days >= STREAK_GOAL_DAYS,
-    ownTask: tasks.some(({ origin }) => origin === "person"),
-    selfKnowledge: tasks.some(
-      ({ attribute, firstAttribute, isAttributeChosen }) =>
-        isAttributeChosen && attribute !== firstAttribute,
-    ),
-    nextLevel: readScore(tasks).level >= GOAL_LEVEL,
-  };
+type AchievementRule = Readonly<{
+  rarity: Rarity;
+  isEarned: (state: LitState) => boolean;
+}>;
+
+const RULES = {
+  // The sample player rested earlier this week.
+  firstRest: { rarity: "common", isEarned: () => true },
+  sevenDays: {
+    rarity: "rare",
+    isEarned: (state) => readStreak(readToday(state)).days >= STREAK_GOAL_DAYS,
+  },
+  ownTask: {
+    rarity: "common",
+    isEarned: ({ tasks }) => tasks.some(({ origin }) => origin === "person"),
+  },
+  selfKnowledge: {
+    rarity: "common",
+    isEarned: ({ tasks }) =>
+      tasks.some(
+        ({ attribute, firstAttribute, isAttributeChosen }) =>
+          isAttributeChosen && attribute !== firstAttribute,
+      ),
+  },
+  nextLevel: {
+    rarity: "epic",
+    isEarned: ({ tasks }) => readScore(tasks).level >= GOAL_LEVEL,
+  },
+} as const satisfies Record<string, AchievementRule>;
+export type Achievement = keyof typeof RULES;
+// The biggest is the last one.
+export const ACHIEVEMENTS = Object.keys(RULES) as readonly Achievement[];
+
+export function readRarity(achievement: Achievement): Rarity {
+  return RULES[achievement].rarity;
+}
+
+export function readAchievements(state: LitState) {
+  return Object.fromEntries(
+    ACHIEVEMENTS.map((name) => [name, RULES[name].isEarned(state)]),
+  ) as Readonly<Record<Achievement, boolean>>;
+}
+
+export function countAchievements(state: LitState) {
+  return Object.values(readAchievements(state)).filter(Boolean).length;
 }
 
 // What one action earned, for its result message.

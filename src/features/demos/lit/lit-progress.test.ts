@@ -8,12 +8,15 @@ import {
   type WeekDay,
 } from "./lit-mode";
 import {
+  ACHIEVEMENTS,
   findNewAchievements,
   readAchievements,
   readEnergy,
   readQuestPages,
   readToday,
   readWeek,
+  RARITIES,
+  readRarity,
   type LitState,
 } from "./lit-progress";
 import {
@@ -246,6 +249,17 @@ describe("free days", () => {
 });
 
 describe("achievements", () => {
+  it("spec 015, AC-5c: each one has a rarity, by how hard it is", () => {
+    expect(RARITIES).toEqual(["common", "rare", "epic"]);
+    expect(ACHIEVEMENTS.map((id) => [id, readRarity(id)])).toEqual([
+      ["firstRest", "common"],
+      ["sevenDays", "rare"],
+      ["ownTask", "common"],
+      ["selfKnowledge", "common"],
+      ["nextLevel", "epic"],
+    ]);
+  });
+
   it("AC-11: only the first rest is earned at the start", () => {
     expect(readAchievements(START)).toEqual({
       firstRest: true,

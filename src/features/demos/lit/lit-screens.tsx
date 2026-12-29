@@ -1,5 +1,6 @@
 import { CreateMenu } from "../create-menu";
 import type { DemoProps } from "../demo-registry";
+import { AchievementsScreen } from "./achievements-screen";
 import { AssistantScreen } from "./assistant-screen";
 import { CHECK_ICON, NOTES_ICON } from "./lit-icons";
 import type { LitNote } from "./lit-notes";
@@ -38,18 +39,21 @@ function LitCreate({ locale, onNewTask, onNewNote }: LitCreateProps) {
 
 type LitScreenProps = LitActOptions &
   Readonly<{
-    tab: LitTab;
+    screen: LitTab | "achievements";
     tasks: ReturnType<typeof useTaskSaving>;
     notes: ReturnType<typeof useNoteSaving>;
     onPanel: (panel: LitPanel) => void;
+    // From the achievements to the profile they were opened from.
+    onProfile: () => void;
   }>;
 
 // The chosen screen. What it shows is kept by the demo, so a change of screen loses nothing.
 export function LitScreen({
-  tab,
+  screen,
   tasks,
   notes,
   onPanel,
+  onProfile,
   ...options
 }: LitScreenProps) {
   const { locale, state } = options;
@@ -77,7 +81,7 @@ export function LitScreen({
     />
   );
 
-  switch (tab) {
+  switch (screen) {
     case "today":
       return (
         <TodayScreen
@@ -107,6 +111,15 @@ export function LitScreen({
             onPanel("task");
           }}
           onToggleArchived={notes.toggleArchived}
+          create={create}
+        />
+      );
+    case "achievements":
+      return (
+        <AchievementsScreen
+          locale={locale}
+          state={state}
+          onBack={onProfile}
           create={create}
         />
       );
