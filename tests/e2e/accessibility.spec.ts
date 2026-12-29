@@ -18,14 +18,14 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // A 390 px phone zoomed to 200%, the narrowest phone, both sides of the width where the header fits in
 // one line, and both sides of the width where a showcase stands beside its text. 640 is a computer of 1280 px zoomed
 // to 200%.
-const WIDTHS = [195, 320, 640, 759, 760, 1023, 1024];
+const WIDTHS = [195, 320, 390, 640, 759, 760, 1023, 1024, 1280];
 const SCREEN_HEIGHT = 640;
 const MIN_TARGET_HEIGHT = 44;
 const PHONE = { width: 390, height: SCREEN_HEIGHT };
 const DESKTOP = { width: 1280, height: SCREEN_HEIGHT };
 
 const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
-const DEMO_WIDTHS = [195, 320];
+const DEMO_WIDTHS = [195, 320, 390, 1280];
 const MOST_TAB_STOPS = 40;
 const IDEAS = [
   "Okin Walk",
@@ -202,6 +202,7 @@ function isCovered(focused: Locator) {
 
 // A box that hides what does not fit would pass the check of the sideways scroll with its text cut. The words
 // that cross the page are only a drawing, cut by the edges of the screen on purpose.
+// <main> hides nothing: from 1240 px on, the opening goes past its margins to the edges of the screen. All inside it is looked at.
 function readCutTexts(elements: Locator) {
   return elements.evaluateAll((all) =>
     all
@@ -210,7 +211,7 @@ function readCutTexts(elements: Locator) {
           element instanceof HTMLElement &&
           !element.closest("noscript") &&
           !element.matches(
-            ".sr-only, legend, input, :has(> .scroll-strip), .opening-color, .together, .together-band",
+            "main, .sr-only, legend, input, :has(> .scroll-strip), .opening-color, .together, .together-band",
           ) &&
           element.textContent !== "" &&
           // One pixel wide: a text only for a screen reader.

@@ -68,7 +68,7 @@
 /* Inline: next/font sets these variables on <html>, with the fallback font already in them. */
 @theme inline {
   --font-brand: var(--font-unbounded), system-ui, sans-serif;
-  --font-sans: var(--font-fredoka), system-ui, sans-serif;
+  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
 }
 
 /* One width and one side margin for the header, the page and the footer. */
