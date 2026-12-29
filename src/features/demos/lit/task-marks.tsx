@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
 import type { DemoProps } from "../demo-registry";
 import { AttributeTag } from "./attribute-tag";
-import { REMINDER_ICON, REPEAT_ICON, SUBTASKS_ICON } from "./lit-icons";
+import {
+  REMINDER_ICON,
+  REPEAT_ICON,
+  SUBTASKS_ICON,
+  WHEN_ICON,
+} from "./lit-icons";
 import type { LitTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 import { isSubtaskDone } from "./task-details";
@@ -10,7 +15,7 @@ import { TODAY_TEXTS } from "./today-texts";
 type DetailProps = Readonly<{
   icon: ReactNode;
   // Told only to a screen reader, before what shows.
-  label: string;
+  label?: string;
   children?: ReactNode;
 }>;
 
@@ -21,7 +26,7 @@ function Detail({ icon, label, children }: DetailProps) {
       <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
         <span className="size-4 flex-none">{icon}</span>
         <span>
-          <span className="sr-only">{label}</span>
+          {label !== undefined && <span className="sr-only">{label}</span>}
           {children}
         </span>
       </span>
@@ -29,13 +34,21 @@ function Detail({ icon, label, children }: DetailProps) {
   );
 }
 
+type TaskMarksProps = DemoProps &
+  Readonly<{
+    task: LitTask;
+    // A search has no group for tomorrow, so each task of it says so.
+    isSearching?: boolean;
+  }>;
+
 // Under the words of a task: its attribute, and the details it has.
 export function TaskMarks({
   locale,
   task,
-}: DemoProps & Readonly<{ task: LitTask }>) {
-  const { attribute, reminder, repeat, subtasks } = task;
-  const texts = TODAY_TEXTS[locale].row;
+  isSearching = false,
+}: TaskMarksProps) {
+  const { attribute, when, reminder, repeat, subtasks } = task;
+  const { groups, row: texts } = TODAY_TEXTS[locale];
   const doneCount = subtasks.filter((subtask) =>
     isSubtaskDone(task, subtask),
   ).length;
@@ -46,6 +59,9 @@ export function TaskMarks({
         attribute={attribute}
         name={LIT_TEXTS[locale].attributes[attribute]}
       />
+      {isSearching && when === "tomorrow" && (
+        <Detail icon={WHEN_ICON}>{groups.tomorrow}</Detail>
+      )}
       {reminder !== null && (
         <Detail icon={REMINDER_ICON} label={texts.reminder}>
           {reminder}

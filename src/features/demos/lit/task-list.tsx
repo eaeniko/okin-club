@@ -43,9 +43,10 @@ export function TaskList({
   const groups = isSearching
     ? [{ id: "found", title: texts.search.found(found.length), tasks: found }]
     : shown;
-  const readRow = (task: LitTask) => (
+  const readRow = (task: LitTask, title?: string) => (
     <TaskRow
       key={task.id}
+      title={title}
       task={task}
       query={query}
       editText={TASK_TEXTS[locale].edit}
@@ -60,7 +61,7 @@ export function TaskList({
         onToggleSubtask(task, subtask, row);
       }}
     >
-      <TaskMarks locale={locale} task={task} />
+      <TaskMarks locale={locale} task={task} isSearching={isSearching} />
     </TaskRow>
   );
 
@@ -78,14 +79,11 @@ export function TaskList({
       }}
       className="flex flex-col"
     >
-      {groups.flatMap(({ id, title, tasks: rows }) => [
-        <li key={`title-${id}`} className="pt-5 first:pt-0">
-          <h4 className="text-sm font-semibold text-muted-foreground">
-            {title}
-          </h4>
-        </li>,
-        ...rows.map(readRow),
-      ])}
+      {groups.flatMap(({ title, tasks: rows }) =>
+        rows.map((task, index) =>
+          readRow(task, index === 0 ? title : undefined),
+        ),
+      )}
     </ul>
   );
 }

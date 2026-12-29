@@ -13,7 +13,7 @@ const PHONE_VIEW = "See it on a phone";
 const PAGES = [
   {
     address: "/",
-    list: "Today's tasks",
+    list: "Your tasks",
     tasks: ["Pay the electricity bill", "Go to the gym"],
     phoneView: PHONE_VIEW,
     lines: [
@@ -24,7 +24,7 @@ const PAGES = [
   },
   {
     address: "/pt",
-    list: "Tarefas de hoje",
+    list: "Suas tarefas",
     tasks: ["Pagar a conta de luz", "Ir à academia"],
     phoneView: "Ver no celular",
     lines: [

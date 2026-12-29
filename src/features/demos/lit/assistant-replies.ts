@@ -13,6 +13,7 @@ export type Turn = Readonly<{
   phrase: Phrase;
   // As it was at that moment: an answer already given does not change.
   firstTask: LitTask | undefined;
+  hasTasksToday: boolean;
   // The tasks it offered are on the list.
   isAdded: boolean;
 }>;
@@ -32,7 +33,15 @@ export function askPhrase(
   phrase: Phrase,
   tasks: readonly LitTask[],
 ): Talk {
-  return [...talk, { phrase, firstTask: findFirstTask(tasks), isAdded: false }];
+  return [
+    ...talk,
+    {
+      phrase,
+      firstTask: findFirstTask(tasks),
+      hasTasksToday: readTodayTasks(tasks).length > 0,
+      isAdded: false,
+    },
+  ];
 }
 
 export function acceptOffer(talk: Talk, phrase: OfferPhrase): Talk {

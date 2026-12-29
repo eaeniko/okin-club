@@ -79,6 +79,8 @@ export function useFolderWriting(locale: Locale, notes: NotesState) {
     const say = notebook === notes.notebook ? folderExists : folderCreated;
     notes.setNotebook(notebook);
     notes.setFolderId(folder.id);
+    // It could hide what is in the folder.
+    notes.setQuery("");
     setName("");
     return {
       folderId: folder.id,

@@ -147,6 +147,8 @@ export function DemoContent({
         if (currentTarget.scrollTop > EFFECTS_BUTTON_TOP_PX)
           document.getElementById(effectsPanelId)?.hidePopover();
       }}
+      // An app with more than one screen finds here what scrolls (lit/use-open-screen.ts).
+      data-demo-scroller
       // Named, because Try again leaves the focus here.
       role="group"
       aria-labelledby={titleId}

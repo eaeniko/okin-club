@@ -209,6 +209,14 @@ describe("spec 015, AC-17: the notes", () => {
     expect(container.querySelector("b")).toBeNull();
   });
 
+  it("keeps the empty lines the person left between two", () => {
+    renderNotes();
+
+    keepNote("milk\n\n\n\nbread\n \n\ntea\n\n");
+
+    expect(readNotes()[0]).toBe("milk\n\n\n\nbread\n \n\ntea");
+  });
+
   it("with only spaces keeps nothing, says why and keeps the focus", () => {
     renderNotes();
     create(NEW_NOTE);
@@ -322,6 +330,22 @@ describe("spec 015, AC-17a: the folders", () => {
       message: "Folder created: Trips.",
     });
   });
+
+  it.each(["Trips", HOME])(
+    "%s, new or not, opens with the search cleared, which could hide what is in it",
+    (name) => {
+      renderNotes();
+      write(SEARCH, "zebra");
+
+      createFolder(name);
+
+      expect(field(SEARCH).value).toBe("");
+      expect(
+        screen.queryByRole("heading", { name: "Nothing found" }),
+      ).toBeNull();
+      expect(readOpenFolder()).toBe(name);
+    },
+  );
 
   it("a name that exists opens that one and creates nothing", () => {
     renderNotes();
@@ -481,6 +505,40 @@ describe("spec 015, AC-17b: the search of the notes", () => {
     expect(fireEvent.keyDown(field(SEARCH), { key: "Escape" })).toBe(false);
     expect(readNotes()).toHaveLength(3);
     expect(fireEvent.keyDown(field(SEARCH), { key: "Escape" })).toBe(true);
+  });
+
+  it("Esc on a result clears it, and the focus stays on the note, also with the archived ones open", () => {
+    renderNotes();
+    archive(CORNER);
+    press(/^Archived/);
+    for (const [text, query] of [
+      [CAT, CAT_QUERY],
+      [CORNER, "lamp"],
+      [ERRANDS, "a"],
+    ] as const) {
+      write(SEARCH, query);
+      const words = findRow(text);
+      words.focus();
+
+      expect(fireEvent.keyDown(words, { key: "Escape" })).toBe(false);
+
+      expect(readNotes()).toHaveLength(3);
+      expect(findRow(text)).toBe(words);
+      expect(document.activeElement).toBe(words);
+    }
+  });
+
+  it("Esc on an archived result that goes back to its closed group gives the focus to the field", () => {
+    renderNotes();
+    archive(CAT);
+    write(SEARCH, CAT_QUERY);
+    const words = findRow(CAT);
+    words.focus();
+
+    fireEvent.keyDown(words, { key: "Escape" });
+
+    expect(readNotes()).toHaveLength(2);
+    expect(document.activeElement).toBe(field(SEARCH));
   });
 
   it("the search of Today is another one", () => {

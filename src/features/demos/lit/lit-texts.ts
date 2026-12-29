@@ -62,7 +62,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       focus: "Focus",
     },
     add: "Add",
-    tasksTitle: "Today's tasks",
+    tasksTitle: "Your tasks",
     tasks: {
       read: "Read ten pages",
       run: "Run 3 km",
@@ -108,7 +108,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
       focus: "Foco",
     },
     add: "Adicionar",
-    tasksTitle: "Tarefas de hoje",
+    tasksTitle: "Suas tarefas",
     tasks: {
       read: "Ler dez páginas",
       run: "Correr 3 km",

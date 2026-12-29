@@ -110,43 +110,42 @@ function NoteList({
     // One list for the archived ones too: a note that changes group is moved, never made again, so the focus and the drawing
     // of its reaction go with it.
     <ul aria-label={texts.listTitle} className="flex flex-col">
-      {isSearching ? (
-        <>
-          <li>
-            <h4 className="text-sm font-semibold text-muted-foreground">
-              {texts.count(found.length)}
-            </h4>
-          </li>
-          {found.map(readRow)}
-        </>
-      ) : (
-        [
-          ...found.filter(({ isArchived }) => !isArchived).map(readRow),
-          archived.length > 0 && (
-            <li key="archived" className="pt-3">
-              <h4>
-                <button
-                  type="button"
-                  data-archived
-                  aria-expanded={isArchivedOpen}
-                  onClick={() => {
-                    setIsArchivedOpen(!isArchivedOpen);
-                  }}
-                  className="relative -ml-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary"
-                >
-                  {`${texts.archived} (${String(archived.length)})`}
-                  <span
-                    className={`size-3.5 flex-none ${isArchivedOpen ? "-rotate-90" : "rotate-90"}`}
-                  >
-                    {CHEVRON_ICON}
-                  </span>
-                </button>
+      {/* Two arrays: a note keeps its row, and the focus on it, when the search is cleared. */}
+      {isSearching
+        ? [
+            <li key="found">
+              <h4 className="text-sm font-semibold text-muted-foreground">
+                {texts.count(found.length)}
               </h4>
-            </li>
-          ),
-          ...(isArchivedOpen ? archived.map(readRow) : []),
-        ]
-      )}
+            </li>,
+            ...found.map(readRow),
+          ]
+        : [
+            ...found.filter(({ isArchived }) => !isArchived).map(readRow),
+            archived.length > 0 && (
+              <li key="archived" className="pt-3">
+                <h4>
+                  <button
+                    type="button"
+                    data-archived
+                    aria-expanded={isArchivedOpen}
+                    onClick={() => {
+                      setIsArchivedOpen(!isArchivedOpen);
+                    }}
+                    className="relative -ml-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary"
+                  >
+                    {`${texts.archived} (${String(archived.length)})`}
+                    <span
+                      className={`size-3.5 flex-none ${isArchivedOpen ? "-rotate-90" : "rotate-90"}`}
+                    >
+                      {CHEVRON_ICON}
+                    </span>
+                  </button>
+                </h4>
+              </li>
+            ),
+            ...(isArchivedOpen ? archived.map(readRow) : []),
+          ]}
     </ul>
   );
 }

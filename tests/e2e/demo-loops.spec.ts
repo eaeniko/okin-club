@@ -53,7 +53,7 @@ test(
   async ({ page }) => {
     await page.goto("/#try-lit");
     const dialog = page.getByRole("dialog", { name: "LIT" });
-    const list = dialog.getByRole("list", { name: "Today's tasks" });
+    const list = dialog.getByRole("list", { name: "Your tasks" });
     const task = list.locator("> li").filter({ hasText: WRITTEN });
     const box = task.getByRole("checkbox");
     const words = task.getByRole("button");

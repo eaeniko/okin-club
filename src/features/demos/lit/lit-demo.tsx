@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { DemoRootProps } from "../demo-registry";
 import { DemoTabs } from "../demo-tabs";
+import { ACHIEVEMENTS_TEXTS } from "./achievements-texts";
 import type { Talk } from "./assistant-replies";
 import { LitBrand, LitHeader } from "./lit-header";
 import { ASSISTANT_ICON, NOTES_ICON, TODAY_ICON } from "./lit-icons";
@@ -16,6 +17,7 @@ import { LIT_TABS, LIT_TEXTS, type LitTab } from "./lit-texts";
 import { OkiCompanion } from "./oki-companion";
 import { useNoteSaving } from "./use-note-saving";
 import { useOpenPanel } from "./use-open-panel";
+import { useOpenScreen, type LitScreenName } from "./use-open-screen";
 import { useRowReaction } from "./use-row-reaction";
 import { useTaskSaving } from "./use-task-saving";
 
@@ -32,6 +34,7 @@ const TAB_ICONS = {
 type LitFrameProps = LitStateProps &
   Readonly<{
     tab: LitTab;
+    screen: LitScreenName;
     onTab: (tab: LitTab) => void;
     onPanel: (panel: LitPanel) => void;
     children: ReactNode;
@@ -42,6 +45,7 @@ function LitFrame({
   locale,
   state,
   tab,
+  screen,
   onTab,
   onPanel,
   children,
@@ -69,6 +73,11 @@ function LitFrame({
         foot={<OkiCompanion locale={locale} state={state} />}
         chosen={tab}
         onChoose={onTab}
+        panelLabel={
+          screen === "achievements"
+            ? ACHIEVEMENTS_TEXTS[locale].title
+            : undefined
+        }
       >
         <div className="mx-auto w-full max-w-184 pt-1">{children}</div>
       </DemoTabs>
@@ -77,15 +86,13 @@ function LitFrame({
 }
 
 export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
-  const [tab, setTab] = useState<LitTab>("today");
-  // Over the screen of the tab, which stays chosen.
-  const [isInAchievements, setIsInAchievements] = useState(false);
   const [state, setState] = useState<LitState>(() => ({
     tasks: createTasks(LIT_TEXTS[locale].tasks, LIT_TEXTS[locale].subtasks),
     pace: START_PACE,
   }));
   const [talk, setTalk] = useState<Talk>([]);
   const placeRef = useRef<HTMLDivElement>(null);
+  const { tab, screen, showScreen, pressTab } = useOpenScreen(placeRef);
   const options = { locale, state, onState: setState };
   const { panel, changePanel, endClick, dropRestOfDoubleClick } =
     useOpenPanel<LitPanel>();
@@ -95,16 +102,11 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
     changePanel(null);
   }
 
-  function openTab(chosen: LitTab) {
-    setTab(chosen);
-    setIsInAchievements(false);
-  }
-
   const notes = useNoteSaving({
     locale,
     onSaved: () => {
       closePanel();
-      openTab("notes");
+      showScreen("notes");
     },
     onMoved: endClick,
     answerOnRow,
@@ -113,7 +115,7 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
     ...options,
     onSaved: () => {
       closePanel();
-      openTab("today");
+      showScreen("today");
     },
     onNoteUsed: notes.notes.toggleArchived,
     answerOnRow,
@@ -130,12 +132,13 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
         locale={locale}
         state={state}
         tab={tab}
-        onTab={openTab}
+        screen={screen}
+        onTab={pressTab}
         onPanel={changePanel}
       >
         <LitScreen
           {...options}
-          screen={isInAchievements ? "achievements" : tab}
+          screen={screen}
           tasks={tasks}
           notes={notes}
           talk={talk}
@@ -146,7 +149,7 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
           }}
           onPanel={changePanel}
           onProfile={() => {
-            setIsInAchievements(false);
+            showScreen(tab);
             changePanel("profileFromAchievements");
           }}
         />
@@ -157,7 +160,7 @@ export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
         onClose={closePanel}
         onAchievements={() => {
           closePanel();
-          setIsInAchievements(true);
+          showScreen("achievements");
         }}
         tasks={tasks}
         notes={notes}

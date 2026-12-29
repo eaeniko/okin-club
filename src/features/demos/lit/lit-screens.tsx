@@ -7,13 +7,13 @@ import { CHECK_ICON, NOTES_ICON } from "./lit-icons";
 import type { LitNote } from "./lit-notes";
 import type { LitPanel } from "./lit-panels";
 import type { LitTask } from "./lit-state";
-import type { LitTab } from "./lit-texts";
 import { NotesScreen } from "./notes-screen";
 import { NOTES_TEXTS } from "./notes-texts";
 import { TodayScreen } from "./today-screen";
 import { TODAY_TEXTS } from "./today-texts";
 import { useLitAct, type LitActOptions } from "./use-lit-act";
 import type { useNoteSaving } from "./use-note-saving";
+import type { LitScreenName } from "./use-open-screen";
 import type { useTaskSaving } from "./use-task-saving";
 
 type LitCreateProps = DemoProps &
@@ -41,7 +41,7 @@ function LitCreate({ locale, onNewTask, onNewNote }: LitCreateProps) {
 type LitScreenProps = LitActOptions &
   Pick<TalkProps, "talk" | "onTalk"> &
   Readonly<{
-    screen: LitTab | "achievements";
+    screen: LitScreenName;
     tasks: ReturnType<typeof useTaskSaving>;
     notes: ReturnType<typeof useNoteSaving>;
     onPanel: (panel: LitPanel) => void;
@@ -132,7 +132,11 @@ export function LitScreen({
         <AssistantScreen
           locale={locale}
           state={state}
-          onAct={act}
+          onAct={(...action) => {
+            act(...action);
+            // It only adds tasks: a search left in Today could hide them.
+            tasks.setQuery("");
+          }}
           talk={talk}
           onTalk={onTalk}
           create={create}

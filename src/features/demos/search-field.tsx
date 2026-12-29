@@ -1,6 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
+import { useEscapeToClear } from "./use-escape-to-clear";
 import { useSettledText } from "./use-settled-text";
 
 const QUERY_MAX_LENGTH = 60;
@@ -28,6 +29,13 @@ export function SearchField({
   fieldRef,
 }: SearchFieldProps) {
   const settledFound = useSettledText(found, QUIET_MS);
+  useEscapeToClear({
+    isOn: query !== "",
+    onClear: () => {
+      onQuery("");
+    },
+    fieldRef,
+  });
 
   return (
     <search className="relative block">
@@ -54,12 +62,6 @@ export function SearchField({
         enterKeyHint="search"
         onChange={({ target }) => {
           onQuery(target.value);
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || query === "") return;
-          // The browser would close the whole demo with the same key.
-          event.preventDefault();
-          onQuery("");
         }}
         className={`min-h-11 w-full rounded-xl border border-brand-outline bg-card pl-11 placeholder:text-muted-foreground placeholder:opacity-100 @max-[19rem]/app:pl-8 ${query === "" ? "pr-3 @max-[19rem]/app:pr-1" : "pr-12"}`}
       />

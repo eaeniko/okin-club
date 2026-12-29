@@ -74,11 +74,11 @@ const nameAttribute = (locale: Locale, task: string) =>
 
 export function AnswerWords({
   locale,
-  turn: { phrase, firstTask },
+  turn: { phrase, firstTask, hasTasksToday },
 }: DemoProps & Readonly<{ turn: Turn }>) {
-  const { offers, start, why, allDone } = ASSISTANT_TEXTS[locale];
+  const { offers, start, why, allDone, noTasks } = ASSISTANT_TEXTS[locale];
   if (phrase === "first") {
-    if (!firstTask) return <>{allDone}</>;
+    if (!firstTask) return <>{hasTasksToday ? allDone : noTasks}</>;
     return (
       <>
         {start} <strong className="font-semibold">{firstTask.text}</strong>:{" "}

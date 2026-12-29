@@ -639,15 +639,14 @@ describe("the screens of LIT", () => {
   });
 });
 
+// The tasks of the screen, each after the title of its group when it is the first one there.
 function readList() {
-  return within(screen.getByRole("list", { name: "Today's tasks" }))
-    .getAllByRole("listitem")
-    .filter((item) => !item.closest("li li"))
-    .map(
-      (item) =>
-        item.querySelector("h4")?.textContent ??
-        item.querySelector("button span:nth-child(2)")?.textContent,
-    );
+  const list = screen.getByRole("list", { name: "Your tasks" });
+  return [...list.children].flatMap((row) =>
+    ["h4", "button span:nth-child(2)"].flatMap(
+      (part) => row.querySelector(part)?.textContent ?? [],
+    ),
+  );
 }
 
 describe("spec 015: Today", () => {
@@ -808,6 +807,234 @@ describe("spec 015: Today", () => {
     expect(bill?.textContent).toContain("Reminder: 19:00");
     expect(taskBox(GYM).closest("li")?.textContent).toContain(
       "Subtasks: 1 of 3",
+    );
+  });
+
+  it("AC-17b: in a search, a task of tomorrow says so on its row; without one, the title of its group does", () => {
+    renderLit();
+    createTask(STUDY, [["When", "Tomorrow"]]);
+    const readRowOf = (text: string) =>
+      screen.getByRole("button", { name: new RegExp(`^Edit ${text}`) })
+        .textContent;
+    expect(readRowOf(STUDY)).not.toContain("Tomorrow");
+
+    searchFor("e");
+    expect(readRowOf(STUDY)).toContain("Tomorrow");
+    expect(readRowOf(BILL)).not.toContain("Tomorrow");
+  });
+
+  it("the list is of the person and not only of today, and only the tasks count in it", () => {
+    renderLit();
+    const list = within(screen.getByRole("list", { name: "Your tasks" }));
+    const readTitles = () =>
+      list
+        .getAllByRole("listitem")
+        .filter((item) => !item.closest("li li"))
+        .map((item) => item.querySelector("h4")?.textContent);
+
+    expect(readTitles()).toEqual(["To do", undefined, "Done", undefined]);
+    expect(list.getAllByRole("heading", { level: 4 })).toHaveLength(2);
+    searchFor("read");
+    expect(readTitles()).toEqual(["1 task"]);
+  });
+});
+
+describe("spec 015, AC-17b: Esc anywhere on Today", () => {
+  const search = () =>
+    screen.getByRole<HTMLInputElement>("textbox", { name: SEARCH });
+  const pressEsc = (place: Element) =>
+    fireEvent.keyDown(place, { key: "Escape" });
+
+  beforeEach(() => {
+    renderLit();
+    fireEvent.change(search(), { target: { value: "read" } });
+  });
+
+  it("on a result clears the search, keeps the demo and leaves the focus there; the next one is the demo's", () => {
+    const box = taskBox(READ);
+    box.focus();
+
+    expect(pressEsc(box)).toBe(false);
+
+    expect(search().value).toBe("");
+    expect(taskTexts()).toHaveLength(4);
+    expect(document.activeElement).toBe(box);
+    expect(pressEsc(box)).toBe(true);
+  });
+
+  it.each([
+    ["the title", () => screen.getByRole("heading", { name: "Today" })],
+    ["the navigation", () => screen.getByRole("tab", { name: "Today" })],
+    ["the header", () => screen.getByRole("button", { name: /^Reminders/ })],
+    ["nothing at all", () => document.body],
+  ])("on %s clears it too, once", (_, find) => {
+    expect(pressEsc(find())).toBe(false);
+    expect(search().value).toBe("");
+    expect(pressEsc(find())).toBe(true);
+  });
+
+  it.each(["Clear", "Clear the search"])(
+    "on %s, which goes away with the search, gives the focus to the field",
+    (name) => {
+      fireEvent.change(search(), { target: { value: "zebra" } });
+      const button = screen.getByRole("button", { name });
+      button.focus();
+
+      expect(pressEsc(button)).toBe(false);
+
+      expect(document.activeElement).toBe(search());
+    },
+  );
+
+  it("an open menu takes its own Esc first", () => {
+    press("Create");
+
+    expect(pressEsc(screen.getAllByRole("menuitem")[0] ?? document.body)).toBe(
+      false,
+    );
+
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(search().value).toBe("read");
+  });
+
+  it("under an open panel the Esc is the panel's, wherever the focus is", () => {
+    openTask(READ);
+
+    for (const place of [field(), document.body])
+      expect(pressEsc(place)).toBe(true);
+
+    expect(search().value).toBe("read");
+  });
+
+  it("the Esc that ends a word in a Japanese or Chinese keyboard is not an answer", () => {
+    expect(
+      fireEvent.keyDown(search(), { key: "Escape", isComposing: true }),
+    ).toBe(true);
+    expect(search().value).toBe("read");
+  });
+
+  it("a search left in Today does not take the Esc of another screen", () => {
+    goTo("Assistant");
+
+    expect(pressEsc(screen.getByRole("tab", { name: "Assistant" }))).toBe(true);
+    goTo("Today");
+    expect(search().value).toBe("read");
+  });
+});
+
+describe("spec 015: a day with no task", () => {
+  it.each([
+    {
+      locale: "en",
+      names: [BILL, GYM, READ, RUN],
+      edit: ["Edit", "When", "Tomorrow", "Save"],
+      note: "Nothing for today",
+      count: /of 0 done/,
+    },
+    {
+      locale: "pt",
+      names: [
+        "Pagar a conta de luz",
+        "Ir à academia",
+        "Ler dez páginas",
+        "Correr 3 km",
+      ],
+      edit: ["Editar", "Quando", "Amanhã", "Salvar"],
+      note: "Nada para hoje",
+      count: /de 0 feitas/,
+    },
+  ] as const)(
+    "in $locale it says so, with no count and no bar",
+    ({ locale, names, edit: [edit, when, tomorrow, save], note, count }) => {
+      const { container } = renderLit(locale);
+      const countBars = () => container.querySelectorAll(".springy-bar").length;
+      const before = countBars();
+
+      for (const name of names) {
+        press(new RegExp(`^${edit} ${name}`));
+        choose(when, tomorrow);
+        press(save);
+      }
+
+      expect(screen.getByText(note)).toBeDefined();
+      expect(screen.queryByText(count)).toBeNull();
+      expect(countBars()).toBe(before - 1);
+    },
+  );
+});
+
+describe("spec 015: where a screen starts", () => {
+  const FAR_DOWN = 300;
+
+  function renderInScroller() {
+    const { container } = render(
+      <div data-demo-scroller>
+        <LitDemo locale="en" effectsTexts={EFFECTS_TEXTS} />
+      </div>,
+    );
+    const scroller = container.querySelector("[data-demo-scroller]");
+    if (!scroller) throw new Error("No scroller");
+    scroller.scrollTop = FAR_DOWN;
+    return scroller;
+  }
+
+  it("another screen starts at its top", () => {
+    const scroller = renderInScroller();
+
+    goTo("Notes");
+    expect(scroller.scrollTop).toBe(0);
+  });
+
+  it("so do the achievements, and the screen under them", () => {
+    const scroller = renderInScroller();
+    openProfile();
+    press(/^Achievements/);
+    expect(scroller.scrollTop).toBe(0);
+
+    scroller.scrollTop = FAR_DOWN;
+    press("Back to your profile");
+    expect(scroller.scrollTop).toBe(0);
+  });
+
+  it("the name of the open screen goes back to its top, and the focus stays where it is", () => {
+    const scroller = renderInScroller();
+    const box = taskBox(READ);
+    box.focus();
+
+    goTo("Today");
+
+    expect(scroller.scrollTop).toBe(0);
+    expect(document.activeElement).toBe(box);
+  });
+
+  it("a task saved on its own screen does not send it to the top, and one saved from another does; both rows are scrolled to", () => {
+    const scroller = renderInScroller();
+    openTask(READ);
+    press("Save");
+    expect(scroller.scrollTop).toBe(FAR_DOWN);
+    waitForAnswer();
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+
+    goTo("Notes");
+    scroller.scrollTop = FAR_DOWN;
+    createTask(STUDY);
+    expect(scroller.scrollTop).toBe(0);
+    waitForAnswer();
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
+  it("the content of the achievements has their name, and the screen under them stays chosen", () => {
+    renderLit();
+    expect(screen.getByRole("tabpanel", { name: "Today" })).toBeDefined();
+
+    openProfile();
+    press(/^Achievements/);
+
+    expect(
+      screen.getByRole("tabpanel", { name: "Achievements" }),
+    ).toBeDefined();
+    expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
+      "Today",
     );
   });
 });

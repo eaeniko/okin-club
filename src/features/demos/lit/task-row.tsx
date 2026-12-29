@@ -6,6 +6,8 @@ import { SubtaskList } from "./subtask-list";
 import type { Subtask } from "./task-details";
 
 type TaskRowProps = Readonly<{
+  // The name of the group, on the first task of it: with a row of its own it would count as one more task of the list.
+  title?: string;
   task: LitTask;
   query: string;
   // Before the words of the task, in the name of the button that opens them.
@@ -18,6 +20,7 @@ type TaskRowProps = Readonly<{
 }>;
 
 export function TaskRow({
+  title,
   task,
   query,
   editText,
@@ -31,7 +34,12 @@ export function TaskRow({
   const contentRef = useRef<HTMLDivElement>(null);
 
   return (
-    <li className="border-b border-border">
+    <li className="group/task border-b border-border">
+      {title !== undefined && (
+        <h4 className="pt-5 text-sm font-semibold text-muted-foreground group-first/task:pt-0">
+          {title}
+        </h4>
+      )}
       <div className="flex items-center gap-3">
         {/* The reaction is drawn around all of this, so it never covers a word of the task. */}
         <div

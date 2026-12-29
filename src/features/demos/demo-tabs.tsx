@@ -18,6 +18,8 @@ type DemoTabsProps<Tab extends string> = Readonly<{
   foot?: ReactNode;
   chosen: Tab;
   onChoose: (tab: Tab) => void;
+  // The name of the content, when it is not the one of the chosen tab.
+  panelLabel?: string;
   // The content of the chosen tab.
   children: ReactNode;
 }>;
@@ -78,6 +80,7 @@ export function DemoTabs<Tab extends string>({
   foot,
   chosen,
   onChoose,
+  panelLabel,
   children,
 }: DemoTabsProps<Tab>) {
   const id = useId();
@@ -146,7 +149,10 @@ export function DemoTabs<Tab extends string>({
       <div
         role="tabpanel"
         id={panelId}
-        aria-labelledby={`${id}-tab-${chosen}`}
+        aria-label={panelLabel}
+        aria-labelledby={
+          panelLabel === undefined ? `${id}-tab-${chosen}` : undefined
+        }
         tabIndex={0}
         className={classes.panel}
       >

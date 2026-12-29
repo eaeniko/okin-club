@@ -28,6 +28,8 @@ type AssistantTexts = {
   start: string;
   why: (reminder: string | null) => string;
   allDone: string;
+  // With no task for today, nothing was done either.
+  noTasks: string;
   // In the drawing of a place to write.
   soon: string;
   note: string;
@@ -66,6 +68,7 @@ export const ASSISTANT_TEXTS: Record<Locale, AssistantTexts> = {
         ? "it is the first on your list."
         : `its reminder is at ${reminder}.`,
     allDone: "All done: nothing left for today.",
+    noTasks: "There is nothing for today. Do only what you want to.",
     soon: "Coming soon: write here",
     note: "A ready-made example, with no AI on this page. The idea: it only suggests, and nothing enters your list until you confirm.",
   },
@@ -101,6 +104,7 @@ export const ASSISTANT_TEXTS: Record<Locale, AssistantTexts> = {
         ? "é a primeira da sua lista."
         : `o lembrete é às ${reminder}.`,
     allDone: "Tudo feito: não falta nada para hoje.",
+    noTasks: "Não há nada para hoje. Faça só o que quiser.",
     soon: "Em breve: escreva aqui",
     note: "Exemplo pronto, sem IA nesta página. A ideia: ela só sugere, e nada entra na lista sem você confirmar.",
   },

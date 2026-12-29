@@ -23,6 +23,8 @@ type TodayTexts = {
   close: string;
   newTask: string;
   count: (done: number, total: number) => string;
+  // In the place of the count, with every task on another day.
+  noTasks: string;
   groups: Record<"todo" | "tomorrow" | "done", string>;
   search: {
     label: string;
@@ -44,6 +46,7 @@ export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
     close: "Close",
     newTask: "New task",
     count: (done, total) => `${String(done)} of ${String(total)} done`,
+    noTasks: "Nothing for today",
     groups: { todo: "To do", tomorrow: "Tomorrow", done: "Done" },
     search: {
       label: "Search tasks",
@@ -79,6 +82,7 @@ export const TODAY_TEXTS: Record<Locale, TodayTexts> = {
     close: "Fechar",
     newTask: "Nova tarefa",
     count: (done, total) => `${String(done)} de ${String(total)} feitas`,
+    noTasks: "Nada para hoje",
     groups: { todo: "Para fazer", tomorrow: "Amanhã", done: "Feitas" },
     search: {
       label: "Buscar tarefa",

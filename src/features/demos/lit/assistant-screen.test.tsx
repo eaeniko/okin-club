@@ -21,6 +21,7 @@ const INVITE = "Pick a phrase to see an example.";
 const ERRANDS = "Today I need to buy fruit and study English.";
 const INTERNET = "Remind me to pay the internet at 19:00.";
 const FIRST = "What do I do first?";
+const FIRST_PT = "O que eu faço primeiro?";
 const PAY = "Pay the internet";
 const BILL = "Pay the electricity bill";
 const GYM = "Go to the gym";
@@ -112,10 +113,7 @@ const LANGUAGES = [
         "Me lembre de pagar a internet às 19:00.",
         "Entendi uma tarefa para hoje: Pagar a internet (Foco), com lembrete às 19:00. Coloco na lista?",
       ],
-      [
-        "O que eu faço primeiro?",
-        "Comece por Pagar a conta de luz: o lembrete é às 19:00.",
-      ],
+      [FIRST_PT, "Comece por Pagar a conta de luz: o lembrete é às 19:00."],
     ],
     you: "Você:",
     offers: ["Adicionar as duas", "Adicionar"],
@@ -289,6 +287,23 @@ describe("spec 015, AC-20a: what is offered", () => {
   });
 });
 
+describe("spec 015: an offer accepted with a search on in Today", () => {
+  it("clears it: the new tasks are in view there", () => {
+    renderAssistant();
+    goTo("Today");
+    const search = () =>
+      screen.getByRole<HTMLInputElement>("textbox", { name: "Search tasks" });
+    fireEvent.change(search(), { target: { value: "gym" } });
+    goTo(TITLE);
+    press(ERRANDS);
+    press("Add both");
+    goTo("Today");
+
+    expect(search().value).toBe("");
+    expect(taskTexts()).toContain("Buy fruit");
+  });
+});
+
 describe("spec 015, AC-20a: what do I do first?", () => {
   const readAnswer = () => readTalk().at(-1);
 
@@ -333,7 +348,7 @@ describe("spec 015, AC-20a: what do I do first?", () => {
       locale: "pt",
       tabs: ["Hoje", "Assistente"],
       tasks: ["Pagar a conta de luz", "Ir à academia"],
-      phrase: "O que eu faço primeiro?",
+      phrase: FIRST_PT,
       answer: "Oki: Tudo feito: não falta nada para hoje.",
     },
   ] as const)(
@@ -348,6 +363,54 @@ describe("spec 015, AC-20a: what do I do first?", () => {
 
       expect(readAnswer()).toBe(answer);
       expect(within(screen.getByRole("list")).queryByRole("button")).toBeNull();
+    },
+  );
+
+  it.each([
+    {
+      locale: "en",
+      tabs: ["Today", TITLE],
+      names: [BILL, GYM, "Read ten pages", "Run 3 km"],
+      edit: ["Edit", "When", "Tomorrow", "Save"],
+      phrase: FIRST,
+      answer: "Oki: There is nothing for today. Do only what you want to.",
+    },
+    {
+      locale: "pt",
+      tabs: ["Hoje", "Assistente"],
+      names: [
+        "Pagar a conta de luz",
+        "Ir à academia",
+        "Ler dez páginas",
+        "Correr 3 km",
+      ],
+      edit: ["Editar", "Quando", "Amanhã", "Salvar"],
+      phrase: FIRST_PT,
+      answer: "Oki: Não há nada para hoje. Faça só o que quiser.",
+    },
+  ] as const)(
+    "in $locale, with every task moved to tomorrow it does not say that all is done, and keeps that answer when one comes back",
+    ({ locale, tabs, names, edit, phrase, answer }) => {
+      const [today, title] = tabs;
+      const [open, when, tomorrow, save] = edit;
+      renderAssistant(locale, title);
+      goTo(today);
+      const move = (name: string, day: string) => {
+        press(new RegExp(`^${open} ${name}`));
+        press(new RegExp(`^${when} `));
+        press(day);
+        press(save);
+      };
+      for (const name of names) move(name, tomorrow);
+      goTo(title);
+      press(phrase);
+      expect(readAnswer()).toBe(answer);
+
+      goTo(today);
+      move(names[0], today);
+      finish(names[0]);
+      goTo(title);
+      expect(readAnswer()).toBe(answer);
     },
   );
 });

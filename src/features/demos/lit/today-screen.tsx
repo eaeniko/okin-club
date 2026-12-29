@@ -92,11 +92,12 @@ export function TodayScreen({
 }: TodayScreenProps) {
   const { locale, state } = props;
   const { tasks } = state;
-  const { count, search } = TODAY_TEXTS[locale];
+  const { count, noTasks, search } = TODAY_TEXTS[locale];
   const { toggle, toggleStep } = useTaskActions(props);
   const fieldRef = useRef<HTMLInputElement>(null);
   const { done, total, percent } = readDay(tasks);
   const foundCount = findTasks(tasks, query).length;
+  const hasTasksToday = total > 0;
   const isSearching = foldText(query) !== "";
   const found = foundCount === 0 ? search.nothing : search.found(foundCount);
 
@@ -104,12 +105,14 @@ export function TodayScreen({
     <div className="flex flex-col gap-3">
       <ScreenTitle
         title={LIT_TEXTS[locale].tabs.today}
-        note={count(done, total)}
+        note={hasTasksToday ? count(done, total) : noTasks}
         create={create}
       />
-      <div className="*:h-1.5">
-        <ProgressBar percent={percent} />
-      </div>
+      {hasTasksToday && (
+        <div className="*:h-1.5">
+          <ProgressBar percent={percent} />
+        </div>
+      )}
       <SearchField
         label={search.label}
         clearText={search.clear}

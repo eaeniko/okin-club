@@ -18,13 +18,13 @@ const MOST_TAB_STOPS = 40;
 const PAGES = [
   {
     address: "/",
-    list: "Today's tasks",
+    list: "Your tasks",
     last: "Run 3 km",
     bill: "Pay the electricity bill",
   },
   {
     address: "/pt",
-    list: "Tarefas de hoje",
+    list: "Suas tarefas",
     last: "Correr 3 km",
     bill: "Pagar a conta de luz",
   },
@@ -58,7 +58,7 @@ const findLevel = (dialog: Locator) =>
 const findStreak = (dialog: Locator) =>
   dialog.getByText(/^(?:Streak|Sequência): $/).locator("..");
 const findTask = (dialog: Locator, name: string) =>
-  dialog.locator("ul > li", {
+  dialog.locator("[data-task]", {
     has: dialog.page().getByRole("checkbox", { name, exact: true }),
   });
 const findScroller = (dialog: Locator) => dialog.locator(".demo-app > *");
@@ -79,7 +79,7 @@ for (const { address, list, last, bill } of PAGES) {
       const dialog = await openLit(page, address);
       const tasks = dialog
         .getByRole("list", { name: list })
-        .locator("> li:has(input)");
+        .locator("[data-task]");
 
       await expect(tasks).toHaveCount(4);
       const first = await readBox(tasks.first());
@@ -227,6 +227,63 @@ test(
 
     await search.press("Escape");
     await expect(dialog).toHaveCount(0);
+  },
+);
+
+for (const { screen, search, query, result } of [
+  {
+    screen: "Today",
+    search: "Search tasks",
+    query: "read",
+    result: "Read ten pages",
+  },
+  {
+    screen: "Notes",
+    search: "Search notes",
+    query: "cat",
+    result: "A name for the cat: Pixel",
+  },
+])
+  test(
+    `spec 015, AC-17b: on a result of ${screen}, the first Esc clears the search and keeps the demo and the focus, and the next one closes it`,
+    EVERY_BROWSER,
+    async ({ page }) => {
+      const dialog = await openLit(page);
+      await dialog.getByRole("tab", { name: screen }).click();
+      const field = dialog.getByRole("textbox", { name: search });
+      await field.fill(query);
+      const words = dialog
+        .getByRole("listitem")
+        .getByRole("button", { name: result })
+        .first();
+      await expect(dialog.getByRole("heading", { name: /^1 / })).toBeVisible();
+      await words.focus();
+
+      await page.keyboard.press("Escape");
+      await expect(field).toHaveValue("");
+      await waitFrames(page, 20);
+      await expect(dialog).toBeVisible();
+      await expect(words).toBeFocused();
+
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+    },
+  );
+
+test(
+  "spec 015: each screen starts at its top, and so does the open one with a press on its name",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    const dialog = await openLit(page);
+    const readTop = () =>
+      findScroller(dialog).evaluate((element) => element.scrollTop);
+
+    for (const name of ["Notes", "Today", "Today"]) {
+      expect(await scrollToTheEnd(dialog)).toBeGreaterThan(0);
+      await dialog.getByRole("tab", { name }).click();
+      await expect.poll(readTop).toBe(0);
+    }
   },
 );
 
