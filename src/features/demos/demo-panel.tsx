@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { ReactionLayer } from "@/components/ui/reaction-layer";
 import type { AppId } from "@/lib/app-ids";
 import type { Locale } from "@/lib/locales";
+import { useKeyboardLift } from "./use-keyboard-lift";
 
 const BACK_TEXTS: Record<Locale, string> = { en: "Back", pt: "Voltar" };
 
@@ -107,6 +108,7 @@ export function DemoPanel({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  useKeyboardLift(dialogRef);
 
   useEffect(() => {
     const dialog = dialogRef.current;

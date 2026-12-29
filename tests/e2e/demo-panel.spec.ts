@@ -11,6 +11,7 @@ const LOW_COMPUTER = { width: 1280, height: 600 };
 const SOLID = "rgb(20, 18, 31)";
 const PLACE_OF_APP = ".demo-app";
 const OPEN_PANEL = "Open a panel";
+const OPEN_TALL_PANEL = "Open a tall panel";
 const NEW_TASK = "New task";
 
 async function readBox(place: Locator) {
@@ -109,7 +110,7 @@ for (const viewport of [COMPUTER, LOW_COMPUTER])
       await seeOnPhone(dialog);
       const app = await readBox(dialog.locator(PLACE_OF_APP));
 
-      const { panel, surface } = await openPanel(page, "Open a tall panel");
+      const { panel, surface } = await openPanel(page, OPEN_TALL_PANEL);
 
       expect(await readBox(panel)).toEqual(app);
       const box = await readBox(surface);
@@ -118,6 +119,58 @@ for (const viewport of [COMPUTER, LOW_COMPUTER])
       expect(box.y).toBeGreaterThan(app.y);
       expect(box.y + box.height).toBeCloseTo(app.y + app.height, 1);
       await expect(panel).toHaveCSS("border-radius", "40px");
+    },
+  );
+
+// As Safari on an iPhone: the page keeps its size, and only the part of it that shows gets smaller. No browser here has a
+// keyboard that does it.
+async function fakeKeyboard(page: Page) {
+  await page.addInitScript(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    let hidden = 0;
+    Object.defineProperty(viewport, "height", {
+      get: () => window.innerHeight - hidden,
+    });
+    window.addEventListener("fake-keyboard", (event) => {
+      hidden = Number((event as CustomEvent).detail);
+      viewport.dispatchEvent(new Event("resize"));
+    });
+  });
+  return (height: number) =>
+    page.evaluate((detail) => {
+      window.dispatchEvent(new CustomEvent("fake-keyboard", { detail }));
+    }, height);
+}
+
+for (const { place, viewport, button } of [
+  { place: "a phone", viewport: PHONE, button: OPEN_PANEL },
+  { place: "a phone", viewport: PHONE, button: OPEN_TALL_PANEL },
+  { place: "the phone view", viewport: LOW_COMPUTER, button: OPEN_PANEL },
+])
+  test(
+    `spec 015: on ${place}, "${button}" keeps the end of the panel over a keyboard that only covers the page`,
+    EVERY_BROWSER,
+    async ({ page }) => {
+      const KEYBOARD = 250;
+      const setKeyboard = await fakeKeyboard(page);
+      await page.setViewportSize(viewport);
+      const dialog = await openSampleApp(page);
+      if (viewport !== PHONE) await seeOnPhone(dialog);
+      const app = await readBox(dialog.locator(PLACE_OF_APP));
+      const { surface } = await openPanel(page, button);
+      const before = await readBox(surface);
+      const readEnd = async () => {
+        const { y, height } = await readBox(surface);
+        return y + height;
+      };
+
+      await setKeyboard(KEYBOARD);
+      expect(await readEnd()).toBeCloseTo(viewport.height - KEYBOARD, 0);
+      expect((await readBox(surface)).y).toBeGreaterThan(app.y);
+
+      await setKeyboard(0);
+      expect(await readBox(surface)).toEqual(before);
     },
   );
 
@@ -130,7 +183,7 @@ for (const viewport of [PHONE, LOW_COMPUTER])
       const dialog = await openSampleApp(page);
       const app = await readBox(dialog.locator(PLACE_OF_APP));
 
-      const { panel } = await openPanel(page, "Open a tall panel");
+      const { panel } = await openPanel(page, OPEN_TALL_PANEL);
       const last = panel.getByText("Line 40");
       await last.scrollIntoViewIfNeeded();
 

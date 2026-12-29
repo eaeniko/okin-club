@@ -88,7 +88,8 @@
   position: fixed;
   top: var(--app-top);
   right: auto;
-  bottom: var(--app-bottom);
+  /* Over the keyboard of a phone that only covers the page (use-keyboard-lift.ts). */
+  bottom: calc(var(--app-bottom) + var(--panel-lift, 0px));
   left: var(--app-left);
   width: var(--app-width);
   height: auto;

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useReaction } from "@/components/ui/reaction-layer";
 import { DemoPanel } from "./demo-panel";
 
@@ -257,5 +257,120 @@ describe("DemoPanel", () => {
     const canvas = dialog.querySelector("canvas");
     expect(canvas).not.toBeNull();
     expect(canvas?.closest(".glass")).toBeNull();
+  });
+});
+
+// What a browser says of the part of the window that shows. An iPhone makes only this smaller when its keyboard opens.
+class FakeViewport extends EventTarget {
+  height = 844;
+  offsetTop = 0;
+  scale = 1;
+
+  change(next: Partial<Pick<FakeViewport, "height" | "offsetTop" | "scale">>) {
+    Object.assign(this, next);
+    this.dispatchEvent(new Event("offsetTop" in next ? "scroll" : "resize"));
+  }
+}
+
+describe("spec 015: the keyboard of a phone that covers the end of the panel", () => {
+  const APP_BOTTOM = 844;
+  let viewport: FakeViewport;
+  let appBottom: number;
+
+  const readLift = (dialog: HTMLElement) =>
+    dialog.style.getPropertyValue("--panel-lift");
+
+  beforeEach(() => {
+    viewport = new FakeViewport();
+    appBottom = APP_BOTTOM;
+    vi.stubGlobal("visualViewport", viewport);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function getBox(this: Element) {
+        const isApp = this.matches(".demo-app");
+        return new DOMRect(0, 0, 390, isApp ? appBottom : 0);
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("lifts it by what is hidden, follows the page that moves under it, and comes down", () => {
+    render(<Sample />);
+    const dialog = openPanel();
+    expect(readLift(dialog)).toBe("");
+
+    viewport.change({ height: 508 });
+    expect(readLift(dialog)).toBe("336px");
+    viewport.change({ offsetTop: 100 });
+    expect(readLift(dialog)).toBe("236px");
+    viewport.change({ offsetTop: 0, height: 844 });
+    expect(readLift(dialog)).toBe("");
+  });
+
+  it("with the keyboard already open, starts over it", () => {
+    viewport.height = 508;
+    render(<Sample />);
+
+    expect(readLift(openPanel())).toBe("336px");
+  });
+
+  it("where the page gets smaller with the keyboard, as in Android, nothing changes", () => {
+    render(<Sample />);
+    const dialog = openPanel();
+
+    appBottom = 508;
+    viewport.change({ height: 508 });
+
+    expect(readLift(dialog)).toBe("");
+  });
+
+  it("zoomed with the fingers, nothing changes, and a lift from before leaves", () => {
+    render(<Sample />);
+    const dialog = openPanel();
+    viewport.change({ height: 508 });
+
+    viewport.change({ height: 400, scale: 2 });
+
+    expect(readLift(dialog)).toBe("");
+  });
+
+  it("inside the shape of a phone, over the end of the window, only what covers the shape counts", () => {
+    appBottom = 800;
+    render(<Sample />);
+    const dialog = openPanel();
+    expect(readLift(dialog)).toBe("");
+
+    viewport.change({ height: 820 });
+    expect(readLift(dialog)).toBe("");
+    viewport.change({ height: 700 });
+    expect(readLift(dialog)).toBe("100px");
+  });
+
+  it("listens only while a panel is open", () => {
+    const listens = vi.spyOn(viewport, "addEventListener");
+    const leaves = vi.spyOn(viewport, "removeEventListener");
+    render(<Sample />);
+    expect(listens).not.toHaveBeenCalled();
+    openPanel();
+    expect(listens.mock.calls.map(([type]) => type)).toEqual([
+      "resize",
+      "scroll",
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+
+    expect(
+      leaves.mock.calls.map(([type, listener]) => [type, listener]),
+    ).toEqual(listens.mock.calls.map(([type, listener]) => [type, listener]));
+  });
+
+  it("a browser that does not tell it opens the panel all the same", () => {
+    vi.stubGlobal("visualViewport", null);
+    render(<Sample />);
+
+    expect(readLift(openPanel())).toBe("");
   });
 });
