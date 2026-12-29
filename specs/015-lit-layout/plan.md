@@ -172,6 +172,10 @@
 - [ ] Every field: `spellCheck={false}`, `autoComplete="off"`. "Nothing is saved: it is a demo" beside the button
 - [ ] After "Add" the panel closes first, and the reaction is drawn on the new row. A task saved for tomorrow is drawn on its row there
 - [ ] e2e: the loop create, edit, finish, with the keyboard only (`@every-browser`)
+- [ ] A task added during a search clears the search, or the new row could be hidden by it (found in task 6)
+- [ ] During a search only what it found shows: the quest of the week and the assistant leave until it is cleared (`pictures/phone-search-and-progress.jpg`; found in task 6)
+- [ ] The attribute on a row is only an icon and a word: `AttributePicker` and its arrow leave, and the words of the task open the panel. The box alone finishes it
+- [ ] The position of AC-7 has only 4 px to spare: nothing above the list grows (found in task 6)
 - [ ] Commit: `feat(demos): one panel to create and edit a task of lit`
 
 ### Task 8: the notes (AC-17 to AC-20)
