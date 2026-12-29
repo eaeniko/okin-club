@@ -170,7 +170,7 @@ test(
     await expect(level).toBeFocused();
 
     await tabTo(page, dialog.getByRole("tab", { name: "Today" }));
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("End");
     await expect(
       dialog.getByRole("listitem").filter({ hasText: "7 days in a row" }),
     ).toContainText("Earned");

@@ -10,7 +10,7 @@ import {
   type Score,
 } from "./lit-state";
 
-export const LIT_TABS = ["today", "achievements"] as const;
+export const LIT_TABS = ["today", "notes", "achievements"] as const;
 export type LitTab = (typeof LIT_TABS)[number];
 
 export const GIVEN_BACK = `−${String(TASK_XP)} XP`;
@@ -51,6 +51,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     tabsLabel: "LIT screens",
     tabs: {
       today: "Today",
+      notes: "Notes",
       achievements: "Achievements",
     },
     progressLabel: "Your progress",
@@ -100,6 +101,7 @@ export const LIT_TEXTS: Record<Locale, LitTexts> = {
     tabsLabel: "Telas do LIT",
     tabs: {
       today: "Hoje",
+      notes: "Anotações",
       achievements: "Conquistas",
     },
     progressLabel: "Seu progresso",

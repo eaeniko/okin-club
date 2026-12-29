@@ -23,6 +23,32 @@ export const TODAY_ICON = (
   </LineIcon>
 );
 
+// A pencil.
+export const NOTES_ICON = (
+  <LineIcon>
+    <path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7L17 10.5" />
+  </LineIcon>
+);
+
+export const FOLDER_ICON = (
+  <LineIcon>
+    <path d="M3 5h6l2.5 3H21v11H3z" />
+  </LineIcon>
+);
+
+// A box with its lid.
+export const ARCHIVE_ICON = (
+  <LineIcon>
+    <path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4" />
+  </LineIcon>
+);
+
+export const BRING_BACK_ICON = (
+  <LineIcon>
+    <path d="M9 15l-5-5 5-5M4 10h10a5 5 0 0 1 0 10h-3" />
+  </LineIcon>
+);
+
 export const ACHIEVEMENTS_ICON = (
   <LineIcon>
     <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4v1a4 4 0 0 0 3.5 4M17 5h3v1a4 4 0 0 1-3.5 4M12 14v4M8 20h8" />

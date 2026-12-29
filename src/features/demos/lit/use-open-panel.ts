@@ -6,8 +6,12 @@ export function useOpenPanel<Panel extends string>() {
   const [panel, setPanel] = useState<Panel | null>(null);
   const hasChanged = useRef(false);
 
-  const changePanel = (next: Panel | null) => {
+  // For what else puts something new under the pointer.
+  const endClick = () => {
     hasChanged.current = true;
+  };
+  const changePanel = (next: Panel | null) => {
+    endClick();
     setPanel(next);
   };
   // On the press too, or it would take the focus from where the panel left it.
@@ -18,5 +22,5 @@ export function useOpenPanel<Panel extends string>() {
     event.stopPropagation();
   };
 
-  return { panel, changePanel, dropRestOfDoubleClick };
+  return { panel, changePanel, endClick, dropRestOfDoubleClick };
 }

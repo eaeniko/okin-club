@@ -42,6 +42,16 @@ export async function openNewTask(dialog: Locator) {
   return panel;
 }
 
+// The panel of LIT that writes a note, from the same button.
+export async function openNewNote(dialog: Locator) {
+  await dialog.locator("[aria-haspopup=menu]").click();
+  const name = /^(?:New note|Nova anotação)$/;
+  await dialog.getByRole("menuitem", { name }).click();
+  const panel = dialog.getByRole("dialog", { name });
+  await expect(panel.getByRole("textbox")).toBeFocused();
+  return panel;
+}
+
 const FIRST_DRAWING_MS = 5000;
 
 // Until its drawing is gone. The page looks for it by itself, from before the action: a small one is over in 650 ms, and a look

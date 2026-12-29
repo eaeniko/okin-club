@@ -5,6 +5,7 @@ import { AttributeTag } from "./attribute-tag";
 import { findTasks } from "./lit-search";
 import type { LitTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
+import { NothingFound } from "./nothing-found";
 import type { Subtask } from "./task-details";
 import { TaskRow } from "./task-row";
 import { TASK_TEXTS } from "./task-texts";
@@ -67,18 +68,7 @@ export function TaskList({
   const found = shown.flatMap((group) => group.tasks);
 
   if (found.length === 0 && isSearching)
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <h4 className="font-semibold">{texts.search.nothing}</h4>
-        <button
-          type="button"
-          onClick={onClearQuery}
-          className="relative min-h-11 cursor-pointer rounded-xl bg-secondary px-4 font-medium transition-colors hover:bg-foreground hover:text-background"
-        >
-          {texts.search.clearAll}
-        </button>
-      </div>
-    );
+    return <NothingFound locale={locale} onClear={onClearQuery} />;
 
   const groups = isSearching
     ? [{ id: "found", title: texts.search.found(found.length), tasks: found }]

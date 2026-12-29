@@ -4,6 +4,7 @@ import type { DemoProps } from "../demo-registry";
 import { CHEVRON_ICON } from "./lit-icons";
 import type { TaskEntry } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
+import { PanelEnd } from "./panel-end";
 import {
   cleanName,
   cleanSubtasks,
@@ -102,37 +103,27 @@ function TaskForm({
           />
         )}
       </div>
-      {/* Always in view, also over the keyboard of a phone: a panel too tall for the screen scrolls behind it. Inside the
-          line around the glass, which is 1 px. */}
-      <div className="sticky -bottom-4.75 -mx-4.75 mt-2 -mb-4.75 bg-card px-4.75 pt-2 pb-4 @5xl/app:rounded-b-3xl">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <button
-            type="button"
-            aria-expanded={hasOptionsOpen}
-            aria-controls={optionsId}
-            onClick={() => {
-              onOptions(!hasOptionsOpen);
-            }}
-            className="-ml-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 font-medium transition-colors hover:bg-foreground/10"
+      <PanelEnd
+        submit={isNew ? LIT_TEXTS[locale].add : texts.save}
+        notice={texts.nothingSaved}
+      >
+        <button
+          type="button"
+          aria-expanded={hasOptionsOpen}
+          aria-controls={optionsId}
+          onClick={() => {
+            onOptions(!hasOptionsOpen);
+          }}
+          className="-ml-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 font-medium transition-colors hover:bg-foreground/10"
+        >
+          {hasOptionsOpen ? texts.fewerOptions : texts.moreOptions}
+          <span
+            className={`size-4 flex-none ${hasOptionsOpen ? "-rotate-90" : "rotate-90"}`}
           >
-            {hasOptionsOpen ? texts.fewerOptions : texts.moreOptions}
-            <span
-              className={`size-4 flex-none ${hasOptionsOpen ? "-rotate-90" : "rotate-90"}`}
-            >
-              {CHEVRON_ICON}
-            </span>
-          </button>
-          <button
-            type="submit"
-            className="ml-auto min-h-12 cursor-pointer rounded-full border border-transparent bg-product-button px-6 font-semibold text-on-product transition-colors hover:bg-foreground hover:text-background"
-          >
-            {isNew ? LIT_TEXTS[locale].add : texts.save}
-          </button>
-        </div>
-        <p className="pt-2 text-right text-sm text-muted-foreground">
-          {texts.nothingSaved}
-        </p>
-      </div>
+            {CHEVRON_ICON}
+          </span>
+        </button>
+      </PanelEnd>
     </form>
   );
 }

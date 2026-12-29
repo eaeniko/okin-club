@@ -3,21 +3,24 @@ import type { Locale } from "@/lib/locales";
 import { readEnergy } from "./lit-progress";
 import { readScore, type LitTask } from "./lit-state";
 import { GIVEN_BACK, LIT_TEXTS } from "./lit-texts";
+import { NOTES_TEXTS } from "./notes-texts";
 import { TASK_TEXTS } from "./task-texts";
 
 export function describeNewTask(
   locale: Locale,
   { text, attribute, when }: LitTask,
+  wasNote: boolean,
 ): Reaction {
   const texts = LIT_TEXTS[locale];
   const name = texts.attributes[attribute];
+  const added =
+    when === "today"
+      ? texts.added(text, name)
+      : TASK_TEXTS[locale].addedForTomorrow(text);
   return {
     kind: "save",
     gain: name,
-    message:
-      when === "today"
-        ? texts.added(text, name)
-        : TASK_TEXTS[locale].addedForTomorrow(text),
+    message: wasNote ? `${added} ${NOTES_TEXTS[locale].becameTask}` : added,
   };
 }
 

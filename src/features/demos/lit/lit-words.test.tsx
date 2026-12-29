@@ -66,6 +66,11 @@ const LANGUAGES = [
       "All done!",
       "Today is a rest day.",
       "In Relaxed, a bad day changes nothing",
+      "Write something first.",
+      "Give the folder a name first.",
+      "No notes in this folder",
+      "A note keeps an idea that is not a task yet.",
+      "Up to 12 folders.",
     ],
     noAi: "with no AI on this page",
     ai: /\bAI\b/g,
@@ -90,6 +95,11 @@ const LANGUAGES = [
       "Tudo feito!",
       "Hoje é folga.",
       "No Tranquilo, um dia ruim não muda nada",
+      "Escreva algo primeiro.",
+      "Dê um nome à pasta primeiro.",
+      "Nenhuma anotação nesta pasta",
+      "Uma anotação guarda uma ideia que ainda não é tarefa.",
+      "Até 12 pastas.",
     ],
     noAi: "sem IA nesta página",
     ai: /\bIA\b/g,
@@ -112,14 +122,18 @@ const EFFECTS_TEXTS = {
   paused: "Paused",
 };
 
+const press = (name: RegExp) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+};
+const closePanel = () => {
+  fireEvent(screen.getByRole("dialog"), new Event("close"));
+};
+
 const SUBTASKS_ROW = /^(Subtasks|Subtarefas) /;
 const ADD_SUBTASK = /^(Add a subtask|Adicionar subtarefa)$/;
 
 // The panel of a task: its error, and each option open.
 function lookAtTaskPanel(look: () => void) {
-  const press = (name: RegExp) => {
-    fireEvent.click(screen.getByRole("button", { name }));
-  };
   const more = screen.queryByRole("button", { name: /^(More|Mais) / });
   if (more) fireEvent.click(more);
   press(/^(Add|Adicionar)$/);
@@ -148,6 +162,54 @@ function lookAtTaskPanel(look: () => void) {
   }
 }
 
+// The panels of a note and of a folder with their errors, the folders full, and every note archived.
+function lookAtNotes(look: () => void) {
+  press(/^(Create|Criar)$/);
+  fireEvent.click(screen.getByRole("menuitem", { name: /note|anotação/ }));
+  look();
+  press(/^(Keep|Guardar)$/);
+  look();
+  press(/^(Folder|Pasta): /);
+  look();
+  closePanel();
+  while (!screen.queryByText(/^(Up to 12 folders|Até 12 pastas)\.$/)) {
+    press(/^(New folder|Nova pasta)$/);
+    press(/^(Create folder|Criar pasta)$/);
+    look();
+    const folders = screen.getAllByRole("button", { pressed: false });
+    const name = /^(Name of the folder|Nome da pasta)$/;
+    fireEvent.change(screen.getByRole("textbox", { name }), {
+      target: { value: `x${String(folders.length)}` },
+    });
+    press(/^(Create folder|Criar pasta)$/);
+    look();
+  }
+  press(/^(All|Todas)$/);
+  for (;;) {
+    const [archive] = screen.queryAllByRole("button", {
+      name: /^(Archive|Arquivar) /,
+    });
+    if (!archive) break;
+    fireEvent.click(archive);
+    act(() => {
+      vi.runAllTimers();
+    });
+  }
+  const closed = screen.queryByRole("button", {
+    name: /^(Archived|Arquivadas) /,
+    expanded: false,
+  });
+  if (closed) fireEvent.click(closed);
+  look();
+  const [back] = screen.getAllByRole("button", {
+    name: /^(Bring back|Trazer de volta)/,
+  });
+  if (back) fireEvent.click(back);
+  act(() => {
+    vi.runAllTimers();
+  });
+}
+
 // Every screen and panel before and after its actions, and every message told to a screen reader.
 function collectWords({ locale, bad, press, search }: Language) {
   const { container } = render(
@@ -173,7 +235,7 @@ function collectWords({ locale, bad, press, search }: Language) {
     fireEvent(screen.getByRole("dialog"), new Event("close"));
     fireEvent.click(screen.getByRole("button", { name: /^(Create|Criar)$/ }));
     look();
-    fireEvent.click(screen.getByRole("menuitem"));
+    fireEvent.click(screen.getByRole("menuitem", { name: /task|tarefa/ }));
     look();
     lookAtTaskPanel(look);
     fireEvent(screen.getByRole("dialog"), new Event("close"));
@@ -182,6 +244,11 @@ function collectWords({ locale, bad, press, search }: Language) {
       name: /^(Edit|Editar) /,
     });
     if (!words) continue;
+    const listSearch = screen.queryByRole("textbox", { name: search });
+    if (!listSearch) {
+      lookAtNotes(look);
+      continue;
+    }
     fireEvent.click(words);
     look();
     fireEvent.click(screen.getByRole("button", { name: /^(Save|Salvar)$/ }));

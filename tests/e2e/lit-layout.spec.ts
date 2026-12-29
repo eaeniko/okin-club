@@ -237,7 +237,7 @@ test(
       });
     const before = await readCreate();
 
-    for (const name of ["Achievements", "Today"]) {
+    for (const name of ["Notes", "Today"]) {
       await dialog.getByRole("tab", { name }).click();
       for (let frame = 0; frame < 5; frame += 1) {
         expect(await readCreate()).toEqual(before);

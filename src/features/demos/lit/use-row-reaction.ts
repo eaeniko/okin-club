@@ -6,9 +6,14 @@ import type { Reaction } from "@/lib/effects/reaction-kinds";
 // it, so the result comes a moment later.
 const AFTER_PANEL_MS = 100;
 
-type RowReaction = Readonly<{ taskId: string; reaction: Reaction }>;
+type RowReaction = Readonly<{
+  // A selector: the element may not be there yet, or may move.
+  place: string;
+  reaction: Reaction;
+  isStill: boolean;
+}>;
 
-// What was saved in a panel answers on its row, once the panel is gone and the row is on the screen.
+// What was saved in a panel, or went to another part of the list, answers on its row, once the row is on the screen.
 export function useRowReaction(placeRef: RefObject<HTMLElement | null>) {
   const react = useReaction();
   const [saved, setSaved] = useState<RowReaction | null>(null);
@@ -16,11 +21,9 @@ export function useRowReaction(placeRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!saved) return;
     const timer = setTimeout(() => {
-      const row = placeRef.current?.querySelector(
-        `[data-task="${saved.taskId}"]`,
-      );
+      const row = placeRef.current?.querySelector(saved.place);
       if (!row) return;
-      row.scrollIntoView({ block: "nearest" });
+      if (!saved.isStill) row.scrollIntoView({ block: "nearest" });
       react(row, saved.reaction);
     }, AFTER_PANEL_MS);
     return () => {
@@ -28,7 +31,8 @@ export function useRowReaction(placeRef: RefObject<HTMLElement | null>) {
     };
   }, [placeRef, react, saved]);
 
-  return (taskId: string, reaction: Reaction) => {
-    setSaved({ taskId, reaction });
+  // Still: the screen does not scroll to it.
+  return (place: string, reaction: Reaction, isStill = false) => {
+    setSaved({ place, reaction, isStill });
   };
 }

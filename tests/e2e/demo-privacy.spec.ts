@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openNewTask } from "./open-demo";
+import { openNewNote, openNewTask } from "./open-demo";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -78,6 +78,40 @@ test(
     await expect(dialog.getByRole("status")).toContainText(MARKER);
     await expectNothingLeft(page, seen);
     await reopen(page, "lit");
+    await expect(search).toHaveValue("");
+    await expect(page.getByText(MARKER)).toHaveCount(0);
+    await expectNothingLeft(page, seen);
+  },
+);
+
+test(
+  "spec 015, AC-17: a note and a folder of LIT are sent nowhere, kept nowhere and gone when the demo opens again",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    const seen = watchPage(page);
+    await page.goto("/#try-lit");
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    const notes = dialog.getByRole("tab", { name: "Notes" });
+    const search = dialog.getByRole("textbox", { name: "Search notes" });
+
+    await notes.click();
+    await dialog.getByRole("button", { name: "New folder" }).click();
+    const folder = dialog.getByRole("dialog", { name: "New folder" });
+    await folder.getByRole("textbox").pressSequentially(MARKER);
+    await page.keyboard.press("Enter");
+    await expect(
+      dialog.getByRole("button", { name: MARKER, pressed: true }),
+    ).toBeVisible();
+    await expect(dialog.getByRole("status")).toContainText(MARKER);
+    const note = await openNewNote(dialog);
+    await note.getByRole("textbox").pressSequentially(`${MARKER} again`);
+    await note.getByRole("button", { name: "Keep" }).click();
+    await search.pressSequentially(MARKER);
+    await dialog.getByRole("button", { name: /^Archive / }).click();
+    await expect(dialog.getByRole("status")).toContainText("again: archived");
+    await expectNothingLeft(page, seen);
+    await reopen(page, "lit");
+    await notes.click();
     await expect(search).toHaveValue("");
     await expect(page.getByText(MARKER)).toHaveCount(0);
     await expectNothingLeft(page, seen);

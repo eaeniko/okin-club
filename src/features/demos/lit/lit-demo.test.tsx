@@ -560,14 +560,14 @@ describe("the screens of LIT", () => {
     {
       locale: "en",
       bar: "LIT screens",
-      names: ["Today", "Achievements"],
+      names: ["Today", "Notes", "Achievements"],
       level: /^Level 4/,
       create: "Create",
     },
     {
       locale: "pt",
       bar: "Telas do LIT",
-      names: ["Hoje", "Conquistas"],
+      names: ["Hoje", "Anotações", "Conquistas"],
       level: /^Nível 4, 60 de 100 XP\. Abrir seu perfil$/,
       create: "Criar",
     },

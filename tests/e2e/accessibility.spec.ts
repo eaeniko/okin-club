@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { effectsButton, openEffects, openProfile } from "./effects-panel";
 import {
   findWords,
+  openNewNote,
   openNewTask,
   waitForLanding,
   waitForReaction,
@@ -143,7 +144,10 @@ const TASK_OPTIONS = [
 ];
 
 // A task of 60 letters with no space, the most that one can have, and what opens in LIT.
-const LONGEST_TASK = "a".repeat(60);
+const LONG_WORD_LENGTH = 60;
+const SAMPLE_FOLDERS = 2;
+const MOST_FOLDERS = 12;
+const LONGEST_TASK = "a".repeat(LONG_WORD_LENGTH);
 const LIT_OPENED = [
   {
     address: "/",
@@ -530,6 +534,56 @@ test.describe("with a demo open", () => {
         await dialog.getByRole("button", { name: badDay }).click();
         await checkFit(dialog, width);
         await checkAxe(page);
+      });
+
+  for (const { address } of LIT_OPENED)
+    for (const width of DEMO_WIDTHS)
+      test(`spec 015, AC-17 to AC-19: the notes of LIT on ${address} at ${String(width)} px with all they can open: axe, and they fit`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: SCREEN_HEIGHT });
+        const dialog = await openDemo(page, address, "LIT");
+        await page.evaluate(() => document.fonts.ready);
+        const look = async () => {
+          await checkFit(dialog, width);
+          await checkAxe(page);
+        };
+        const press = (name: RegExp) =>
+          dialog.getByRole("button", { name }).first().click();
+        const field = dialog.getByRole("dialog").getByRole("textbox");
+        await dialog.getByRole("tab").nth(1).click();
+
+        const panel = await openNewNote(dialog);
+        await press(/^(?:Keep|Guardar)$/);
+        await expect(field).toHaveAttribute("aria-invalid", "true");
+        await look();
+        await field.fill(`${"w".repeat(LONG_WORD_LENGTH)}\n\n1`);
+        await press(/^(?:Folder|Pasta): /);
+        await look();
+        await press(/^(?:Back|Voltar)$/);
+        await press(/^(?:Keep|Guardar)$/);
+        await expect(panel).toHaveCount(0);
+        await look();
+
+        for (let count = SAMPLE_FOLDERS; count < MOST_FOLDERS; count += 1) {
+          await press(/^(?:New folder|Nova pasta)$/);
+          if (count === SAMPLE_FOLDERS) await look();
+          await field.fill(`${String(count)}${"W".repeat(LONG_WORD_LENGTH)}`);
+          await field.press("Enter");
+          await expect(field).toHaveCount(0);
+        }
+        await expect(dialog.getByText(/^(?:Up to|Até) 12/)).toBeVisible();
+        await look();
+        await press(/^(?:All|Todas)$/);
+        for (let left = 4; left > 0; left -= 1)
+          await press(/^(?:Archive|Arquivar) /);
+        await press(/^(?:Archived|Arquivadas)/);
+        await look();
+        const search = dialog.getByRole("textbox");
+        for (const query of ["w", "zebra"]) {
+          await search.fill(query);
+          await look();
+        }
       });
 
   test("AC-21: with the colors of the system, the chosen effect still stands out", async ({

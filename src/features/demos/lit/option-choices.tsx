@@ -13,8 +13,8 @@ type OptionChoicesProps<Value> = Readonly<{
   onChoose: (value: Value) => void;
 }>;
 
-// The choices of one option of a task. A press chooses and leaves, so they are buttons: the arrows of a radio button would
-// choose, and leave, at the first step.
+// The choices of one option of a task, or of a note. A press chooses and leaves, so they are buttons: the arrows of a radio
+// button would choose, and leave, at the first step.
 export function OptionChoices<Value extends string | null>({
   label,
   choices,
@@ -27,7 +27,8 @@ export function OptionChoices<Value extends string | null>({
         const isChosen = value === chosen;
         return (
           <button
-            key={name}
+            // Not the name: a folder may have the one of another choice.
+            key={String(value)}
             type="button"
             aria-pressed={isChosen}
             data-panel-focus={isChosen ? "" : undefined}

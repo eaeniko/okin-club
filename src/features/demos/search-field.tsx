@@ -35,7 +35,7 @@ export function SearchField({
         aria-hidden="true"
         viewBox="0 0 20 20"
         strokeLinecap="round"
-        className="pointer-events-none absolute top-3 left-3.5 size-5 fill-none stroke-current stroke-[1.8] text-muted-foreground"
+        className="pointer-events-none absolute top-3 left-3.5 size-5 @max-[19rem]/app:left-2 fill-none stroke-current stroke-[1.8] text-muted-foreground"
       >
         <circle cx="8.5" cy="8.5" r="5.5" />
         <path d="M13 13L17.5 17.5" />
@@ -61,7 +61,7 @@ export function SearchField({
           event.preventDefault();
           onQuery("");
         }}
-        className={`min-h-11 w-full rounded-xl border border-brand-outline bg-card pl-11 placeholder:text-muted-foreground placeholder:opacity-100 ${query === "" ? "pr-3" : "pr-12"}`}
+        className={`min-h-11 w-full rounded-xl border border-brand-outline bg-card pl-11 placeholder:text-muted-foreground placeholder:opacity-100 @max-[19rem]/app:pl-8 ${query === "" ? "pr-3 @max-[19rem]/app:pr-1" : "pr-12"}`}
       />
       {query !== "" && (
         <button
