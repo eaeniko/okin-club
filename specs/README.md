@@ -31,8 +31,8 @@ split into specs is the AI's choice. One pull request each, in this order; each 
 
 | | What | Spec | Before the code |
 |---|---|---|---|
-| 1 | New colors of the apps, Space Grotesk on the whole site, and the new limit of the HTML (P-099) | mini (P-102, AC-24 of 015) | nothing |
-| 2 | LIT, whole: the new look, notes, search, bell, free days, "See it on a phone" | 015, approved | `plan.md` |
+| 1 | New colors of the apps, Space Grotesk on the whole site, and the new limit of the HTML (P-099) | mini (P-102, AC-24 of 015): made on 2026-12-28, waits for the owner's merge | nothing |
+| 2 | LIT, whole: the new look, notes, search, bell, free days, "See it on a phone" | 015, approved, with its `plan.md` | number 1 merged |
 | 3 | Forum, with the pieces of LIT | 005, approved | its new layout, with pictures (P-101) |
 | 4 | The LIT minigames | 007, draft | approval, with the look of the games |
 | 5 | Creators, with the same pieces | 006, approved | the seven questions of its plan, and its layout |

@@ -42,8 +42,10 @@ a permission or a rule change.
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
 - **Research of six official design systems** in `docs/research/design-systems.md`, for this site and for the kit. It proposes three small
   visual changes, none made yet. It moves later to the owner's private research repository; that waits for updates of the kit.
-- **A change of look comes soon (owner, 2026-12-28, P-100):** the pill only on the main action, rectangles with round corners on the rest, and Space Grotesk
-  in the place of Fredoka (it comes with spec 015). Research and decision in `docs/research/rounded-corners-and-fonts.md`. The site has not changed yet.
+- **The new colors, Space Grotesk and the 70 KB limit are made** on `chore/app-colors-and-font` (from `main`, 2026-12-28; `Spec: mini`), not merged. The branch also brings the documents of the
+  Forum branch (`docs/`, `specs/`, `DESIGN.md`, no code), so both have the same text. Tracker and Creators have white text on a darker tone of the button. The shapes (the pill only on the
+  main action) are still to come: P-100.
+- **Spec 015 has its `plan.md`** (11 tasks), waiting for the owner's ok. Its riskiest choice, a native panel that stays inside the "phone" of the computer, was proven in the three browsers.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
 - **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari was seen only by CI;
   the playable pages on a real phone.
@@ -52,9 +54,9 @@ a permission or a rule change.
 ## Next step
 0. **The landing is announced only with everything ready, the games included (owner, 2026-12-28).** The order is in `specs/README.md` and wins over the list below. Small refinements wait (P-103).
    **First, the colors and the layout of the demos (P-101, P-102):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused. In this order:
-   a) the new colors of the five apps (P-102, decided: LIT green), a pull request of its own, `Spec: mini`; b) `specs/015-lit-layout/spec.md`, approved on 2026-12-28 with its pictures: its `plan.md`, then the code, on
-   `feat/015-lit-layout`. Both start from `main`. The docs commits of 2026-12-28 are on `feat/005-forum-demo-screens`, mixed with code of the Forum: decide first how they get to `main`.
-   To resume: "Retomar P-102: as cores novas dos apps, a fonte Space Grotesk e o limite do HTML (P-099), e depois o plan.md da specs/015-lit-layout".
+   a) the owner looks at the preview of `chore/app-colors-and-font` and merges it; b) `specs/015-lit-layout/plan.md`, after the owner's ok, task by task on `feat/015-lit-layout`, from `main`.
+   To resume: "Retomar specs/015-lit-layout: tarefa 1 do plan.md, na branch feat/015-lit-layout a partir da main".
+   The Forum branch gets `main` before its next task (the owner merges; P-102 says what to change there).
    Then the change to spec 005 for the Forum, with the same pieces.
    Then: **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
    5 and 7, write in the plan the files and the tests of AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves).
@@ -82,7 +84,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder.
 
 ```
-cd ~/projects/okin-global/okin-club && git push -u origin feat/014-demo-bar
+cd ~/projects/okin-global/okin-club && git push -u origin chore/app-colors-and-font
 ```
 
 If the branch was born before the last merge, GitHub refuses the merge ("not up to date with the base branch"), even with no conflict: after the push,
@@ -190,5 +192,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. Write spec 012, the anonymous vote (P-071), on a new branch from `main`. For the demos, in another session: spec 005, by its `plan.md`,
-after the owner sees the playable page of the Forum and answers the six questions of the plan.
+Read `docs/handoff.md`. After `chore/app-colors-and-font` is merged: "Retomar specs/015-lit-layout: tarefa 1 do plan.md, na branch feat/015-lit-layout a partir da main".
