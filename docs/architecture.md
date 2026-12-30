@@ -88,7 +88,7 @@ okin-club/
 ├─ scripts/              repository checks (constitution, commit message, push guard) and the build in two
 │                        passes (build-site.mjs, docs/system/site.md); link-cover.mjs draws the picture
 │                        of a shared link; prototypes/ tools for the playable pages
-├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ Playwright
+├─ tests/                setup-dom.ts (Vitest setup for components), starts-with.ts; e2e/ Playwright
 │                        tests; e2e/plans/ the test plans
 ├─ ASSETS.md             every file somebody else made: where it came from and its license
 ├─ public/               files served as they are: ads.txt (AdSense authorization of the domain),

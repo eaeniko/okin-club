@@ -1,8 +1,16 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+  type ByRoleOptions,
+} from "@testing-library/react";
 import { Fragment } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Locale } from "@/lib/locales";
 import LitDemo from "./lit-demo";
+import { startsWith } from "../../../../tests/starts-with";
 
 const { react } = vi.hoisted(() => ({ react: vi.fn() }));
 vi.mock("@/components/ui/reaction-layer", () => ({
@@ -59,21 +67,21 @@ function write(text: string) {
   fireEvent.change(field(), { target: { value: text } });
 }
 
-function press(name: string | RegExp) {
+function press(name: ByRoleOptions["name"]) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
 
 // Its words, and nothing else, open a task.
 function openTask(name: string) {
   fireEvent.click(
-    screen.getByRole("button", { name: new RegExp(`^Edit ${name}`) }),
+    screen.getByRole("button", { name: startsWith(`Edit ${name}`) }),
   );
 }
 
 // An option of the open panel, and the one of its choices.
 function choose(option: string, choice: string) {
   fireEvent.click(
-    screen.getByRole("button", { name: new RegExp(`^${option} `) }),
+    screen.getByRole("button", { name: startsWith(`${option} `) }),
   );
   press(choice);
 }
@@ -814,7 +822,7 @@ describe("spec 015: Today", () => {
     renderLit();
     createTask(STUDY, [["When", "Tomorrow"]]);
     const readRowOf = (text: string) =>
-      screen.getByRole("button", { name: new RegExp(`^Edit ${text}`) })
+      screen.getByRole("button", { name: startsWith(`Edit ${text}`) })
         .textContent;
     expect(readRowOf(STUDY)).not.toContain("Tomorrow");
 
@@ -951,7 +959,7 @@ describe("spec 015: a day with no task", () => {
       const before = countBars();
 
       for (const name of names) {
-        press(new RegExp(`^${edit} ${name}`));
+        press(startsWith(`${edit} ${name}`));
         choose(when, tomorrow);
         press(save);
       }

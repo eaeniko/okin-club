@@ -1,8 +1,15 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+  type ByRoleOptions,
+} from "@testing-library/react";
 import { Fragment } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Locale } from "@/lib/locales";
 import LitDemo from "./lit-demo";
+import { startsWith } from "../../../../tests/starts-with";
 
 const { react } = vi.hoisted(() => ({ react: vi.fn() }));
 vi.mock("@/components/ui/reaction-layer", () => ({
@@ -31,8 +38,9 @@ const SECOND_CLICK = { detail: 2 };
 const goTo = (name: string) => {
   fireEvent.click(screen.getByRole("tab", { name }));
 };
-const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const press = (name: string | RegExp) => {
+const button = (name: ByRoleOptions["name"]) =>
+  screen.getByRole("button", { name });
+const press = (name: ByRoleOptions["name"]) => {
   fireEvent.click(button(name));
 };
 
@@ -396,8 +404,8 @@ describe("spec 015, AC-20a: what do I do first?", () => {
       renderAssistant(locale, title);
       goTo(today);
       const move = (name: string, day: string) => {
-        press(new RegExp(`^${open} ${name}`));
-        press(new RegExp(`^${when} `));
+        press(startsWith(`${open} ${name}`));
+        press(startsWith(`${when} `));
         press(day);
         press(save);
       };

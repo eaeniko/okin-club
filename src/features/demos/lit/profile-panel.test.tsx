@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+  type ByRoleOptions,
+} from "@testing-library/react";
 import { Fragment, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Locale } from "@/lib/locales";
@@ -7,6 +13,7 @@ import type { LitState } from "./lit-progress";
 import { createTasks, toggleTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
 import { ProfilePanel } from "./profile-panel";
+import { startsWith } from "../../../../tests/starts-with";
 
 const { react } = vi.hoisted(() => ({ react: vi.fn() }));
 vi.mock("@/components/ui/reaction-layer", () => ({
@@ -62,8 +69,9 @@ function renderProfile(start: Partial<LitState> = {}, locale: Locale = "en") {
 }
 
 const panel = () => screen.getByRole("dialog");
-const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const press = (name: string | RegExp) => {
+const button = (name: ByRoleOptions["name"]) =>
+  screen.getByRole("button", { name });
+const press = (name: ByRoleOptions["name"]) => {
   fireEvent.click(button(name));
 };
 const readTitle = () => panel().querySelector("h3")?.textContent;
@@ -283,7 +291,7 @@ describe("a rest day", () => {
 describe("spec 015, AC-5: the rows of the profile", () => {
   const readRows = () =>
     ["Achievements", "Free days", "Mode", "Effects"].map(
-      (name) => button(new RegExp(`^${name} `)).textContent,
+      (name) => button(startsWith(`${name} `)).textContent,
     );
 
   it("say what is chosen", () => {
@@ -311,14 +319,14 @@ describe("spec 015, AC-5: the rows of the profile", () => {
       renderProfile();
       expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
 
-      press(new RegExp(`^${name} `));
+      press(startsWith(`${name} `));
 
       expect(readTitle()).toBe(name);
       expect(screen.getAllByRole("dialog")).toHaveLength(1);
       expect(panel().contains(document.activeElement)).toBe(true);
       press("Back");
       expect(readTitle()).toBe(TITLE);
-      expect(document.activeElement).toBe(button(new RegExp(`^${name} `)));
+      expect(document.activeElement).toBe(button(startsWith(`${name} `)));
     },
   );
 

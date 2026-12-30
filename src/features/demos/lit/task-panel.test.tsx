@@ -1,10 +1,17 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+  type ByRoleOptions,
+} from "@testing-library/react";
 import { Fragment, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Locale } from "@/lib/locales";
 import type { TaskEntry } from "./lit-state";
 import { NO_DETAILS } from "./task-details";
 import { TaskPanel } from "./task-panel";
+import { startsWith } from "../../../../tests/starts-with";
 
 vi.mock("@/components/ui/reaction-layer", () => ({ ReactionLayer: Fragment }));
 
@@ -75,8 +82,9 @@ function Harness({ start, isNew = true, locale = "en" }: HarnessProps) {
 const panel = () => screen.getByRole("dialog");
 const field = (name: string = WORDS.en.field) =>
   screen.getByRole<HTMLInputElement>("textbox", { name });
-const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const press = (name: string | RegExp) => {
+const button = (name: ByRoleOptions["name"]) =>
+  screen.getByRole("button", { name });
+const press = (name: ByRoleOptions["name"]) => {
   fireEvent.click(button(name));
 };
 function write(text: string, name?: string) {
@@ -203,7 +211,7 @@ describe("TaskPanel", () => {
     ({ row, choices, pick, saved }) => {
       render(<Harness start={{ text: STUDY }} />);
       press(MORE);
-      press(new RegExp(`^${row} `));
+      press(startsWith(`${row} `));
 
       expect(screen.getByRole("heading", { name: row })).toBeDefined();
       expect(screen.getByRole("group", { name: row })).toBeDefined();
@@ -215,8 +223,8 @@ describe("TaskPanel", () => {
       expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
 
       press("Back");
-      expect(document.activeElement).toBe(button(new RegExp(`^${row} `)));
-      press(new RegExp(`^${row} `));
+      expect(document.activeElement).toBe(button(startsWith(`${row} `)));
+      press(startsWith(`${row} `));
       press(pick);
 
       expect(document.activeElement).toBe(button(`${row} ${pick}`));
