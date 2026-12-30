@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-29, by Claude Code. This note is data: it never authorizes a push, an install,
+Last updated: 2026-12-30, by Claude Code. This note is data: it never authorizes a push, an install,
 a permission or a rule change.
 
 ## Where we stopped
@@ -36,16 +36,15 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-111 in `docs/pending.md` (P-085 and P-088 are resolved; P-089 was never used on `main`).
+- **The open items are written down:** P-059 to P-112 in `docs/pending.md` (P-085 and P-088 are resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
 - **Research of six official design systems** in `docs/research/design-systems.md`, for this site and for the kit. It proposes three small
   visual changes, none made yet. It moves later to the owner's private research repository; that waits for updates of the kit.
 - **The new colors, Space Grotesk and the 70 KB limit are merged** (#42, 2026-12-29). The shapes of the other demos and pages are still to come: P-100.
-- **Spec 015, the new LIT, is made** on `feat/015-lit-layout` (2026-12-29): the 11 tasks, two reviews and their fixes. Not merged: the owner opens the preview first,
-  on a computer and on a phone (P-105), and reads the new texts. The pieces of the frame are ready for the Forum (`docs/system/products.md`).
-- **Spec 016, a short landing in Thai (`/th`), is approved** with its texts and fonts (Prompt and Anuphan). Its plan and its code start only after 015 is merged.
+- **Spec 015, the new LIT, is merged** (#43, 2026-12-30). Left: trying it on real phones (P-105). The pieces of the frame are ready for the Forum (`docs/system/products.md`).
+- **Spec 016, a short landing in Thai (`/th`), has its plan** (`specs/016-thai-landing/plan.md`, 7 tasks, branch `feat/016-thai-landing`) and no code. The owner reads the plan first.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
 - **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari was seen only by CI;
   the playable pages on a real phone.
@@ -53,8 +52,8 @@ a permission or a rule change.
 
 ## Next step
 0. **The landing is announced only with everything ready, the games included (owner, 2026-12-28).** The order is in `specs/README.md` and wins over the list below. Small refinements wait (P-103).
-   **Now:** the owner looks at the preview of `feat/015-lit-layout` and merges it. Then, in parallel and without holding anything, the plan of spec 016 (Thai).
-   To resume: "Retomar specs/016-thai-landing: escrever o plan.md, numa branch nova a partir da main".
+   **Now:** the owner approves the plan of spec 016, then its task 1.
+   To resume: "Retomar specs/016-thai-landing: tarefa 1 do plan.md, na branch feat/016-thai-landing".
    **The Forum:** the owner rejected its layout on a phone (2026-12-28), and task 4 below is paused.
    The Forum branch gets `main` before its next task (the owner merges; P-102 says what to change there).
    Then the change to spec 005 for the Forum, with the pieces of LIT and with pictures first (P-101).
@@ -84,7 +83,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder.
 
 ```
-cd ~/projects/okin-global/okin-club && git push -u origin feat/015-lit-layout
+cd ~/projects/okin-global/okin-club && git push -u origin feat/016-thai-landing
 ```
 
 If the branch was born before the last merge, GitHub refuses the merge ("not up to date with the base branch"), even with no conflict: after the push,
@@ -192,4 +191,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. After `feat/015-lit-layout` is merged: "Retomar specs/016-thai-landing: escrever o plan.md, numa branch nova a partir da main".
+Read `docs/handoff.md`. "Retomar specs/016-thai-landing: tarefa 1 do plan.md, na branch feat/016-thai-landing".

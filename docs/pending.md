@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-111
+Last number used: P-112
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -119,6 +119,7 @@ Last number used: P-111
 | P-109 | In Firefox, going back with the keyboard, the top of a task button (70 px high) can stop up to 4 px under the header of LIT: only its air, no word. The room in `scroll-padding-top` counts a control of 44 px | Flaw | no | 2026-12-29, CI of spec 015 | `src/app/demo-frame.css` | with the next change to LIT |
 | P-110 | The end-to-end tests take 22 of the 25 minutes of the check `ci`; the limit went to 40. Idea: split them over two or three machines, keeping the required check's name | Work | no | 2026-12-29, CI of spec 015 | `.github/workflows/ci.yml` | before the Forum gets its new layout |
 | P-111 | The limit of 60 KB for the code of a demo: the owner thinks it can go up, to something like 1 MB (2026-12-29). LIT uses 39.6 KB today. Not decided | Pending decision | no | 2026-12-29, session | `tests/e2e/weight.spec.ts`, `docs/system/products.md` | before the next demo that needs more |
+| P-112 | An invite to the Discord made only for `/th`, that never expires: the count of its uses is the sign that the page works (spec 016). Only the owner can create it, in the settings of the server. Until then the page uses the invite of the site, and the count says nothing | Work | no | 2026-12-30, plan of spec 016 | `src/app/th/links.ts` | before the post in the groups |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |

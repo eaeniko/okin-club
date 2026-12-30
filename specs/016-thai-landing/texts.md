@@ -60,6 +60,42 @@
 | Notice at the top | This page was translated with AI, and I don't speak Thai. Did you find something strange? Tell me and I'll fix it. | หน้านี้แปลด้วย AI และผู้สร้างพูดภาษาไทยไม่ได้ ถ้าเจอคำที่ฟังดูแปลก บอกได้เลย จะรีบแก้ให้ |
 | Beside each demo button | The demo is in English. | เดโมเป็นภาษาอังกฤษ |
 
+## Short texts, added with the plan (2026-12-30)
+Also a draft by AI, read by no Thai speaker. Most are only heard with a screen reader.
+
+| Where | English | Thai (draft) |
+|---|---|---|
+| Title of the page | Okin: everyday life as a game you control | Okin: ชีวิตประจำวันในแบบเกมที่คุณควบคุมเอง |
+| Description of the page | Okin turns everyday life into a game you control. Five apps in the making: try a demo of each one. | Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง ห้าแอปที่กำลังสร้าง ลองเดโมของแต่ละแอปได้เลย |
+| Shared picture, description | Okin turns everyday life into a game you control. Five white Okis, each one dressed for its app. | Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง Oki สีขาวห้าตัว แต่ละตัวแต่งตัวตามแอปของตัวเอง |
+| Notice, name | About this translation | เกี่ยวกับคำแปลของหน้านี้ |
+| Notice, link | Tell me on Discord | บอกใน Discord |
+| Header, name | Site | เว็บไซต์ |
+| Opening, group | Choose an app | เลือกแอป |
+| Opening, after "Learn more" | about {app} | เกี่ยวกับ {app} |
+| Opening, button | Stop changing the app | หยุดสลับแอป |
+| State | Available | พร้อมใช้งาน |
+| Picture of an app | Open the {app} demo | เปิดเดโมของ {app} |
+| Without JavaScript | The demos need JavaScript. Everything else on this page works without it. | เดโมต้องใช้ JavaScript ส่วนอื่น ๆ ของหน้านี้ใช้งานได้โดยไม่ต้องใช้ |
+| Back to the top | Back to the top | กลับขึ้นด้านบน |
+| Effects | Effects · Anime · Simple · Paused | เอฟเฟกต์ · อนิเมะ · เรียบง่าย · หยุดชั่วคราว |
+| Footer, links | Okin links | ลิงก์ของ Okin |
+| Footer, author | Made by | สร้างโดย |
+| Footer, rights | © {year} Okin. Name, logo, texts and drawings: all rights reserved. | © {year} Okin สงวนลิขสิทธิ์ชื่อ โลโก้ ข้อความ และภาพวาดทั้งหมด |
+| Footer, code | The code is open. | โค้ดเปิดให้ทุกคนดูได้ |
+| Footer, support (not shown yet) | Support on {service}. | สนับสนุนผ่าน {service} |
+| Footer, support (not shown yet) | It unlocks nothing in the apps. | การสนับสนุนไม่ได้ปลดล็อกอะไรในแอป |
+
+The principles, cut in title and text:
+
+| | Title | Text |
+|---|---|---|
+| 1 | หยุดพักได้ทุกเมื่อ | ปุ่มเดียวปิดทุกอย่างที่เป็นเกม |
+| 2 | ซ่อนตัวเลขได้ | เอา XP เลเวล และอันดับออกจากหน้าจอ แอปก็ยังใช้งานได้ตามปกติ |
+| 3 | จัดอันดับเฉพาะเมื่อคุณต้องการ | ไม่มีใครถูกจับลงแข่งโดยไม่ได้ขอ |
+| 4 | พักได้โดยไม่ต้องรู้สึกผิด | วันแย่ ๆ เป็นเรื่องปกติ และคุณเลือกเองว่าจะให้มีผลแค่ไหน |
+| 5 | AI ช่วย คุณเป็นคนเล่น | AI แนะนำได้ แต่คุณเป็นคนตัดสินใจ |
+
 ## Out, so nothing is translated twice
 - Every text inside a demo: LIT (015), Forum (005), Creators (006), Skills and Tracker (number 6 of the order).
 - The still picture of each app, and "At your own pace", which uses the words of LIT.
