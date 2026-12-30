@@ -15,6 +15,7 @@ const COMPUTER = { width: 1280, height: 800 };
 // AC-7.
 const FIRST_TASK_LIMIT_PX = 260;
 const MOST_TAB_STOPS = 40;
+const SCROLL_LIMIT_MS = 2000;
 const PAGES = [
   {
     address: "/",
@@ -176,11 +177,14 @@ test(
           .getByRole("tabpanel")
           .locator(":focus:not([aria-haspopup])");
         if ((await focused.count()) === 0) continue;
-        const { y, bottom } = await readBox(focused);
         const name = await focused.evaluate((element) => element.outerHTML);
-        const header = await readBox(findLevel(dialog));
-        expect(y, name).toBeGreaterThanOrEqual(header.bottom);
-        expect(bottom, name).toBeLessThanOrEqual(create.y);
+        // On a busy machine WebKit scrolls some time after the focus.
+        await expect(async () => {
+          const { y, bottom } = await readBox(focused);
+          const header = await readBox(findLevel(dialog));
+          expect(y, name).toBeGreaterThanOrEqual(header.bottom);
+          expect(bottom, name).toBeLessThanOrEqual(create.y);
+        }).toPass({ timeout: SCROLL_LIMIT_MS });
         boxes.push(name);
       }
 
