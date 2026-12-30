@@ -51,7 +51,16 @@
     "close": "Fechar",
     "loading": "Carregando a demonstração…",
     "failed": "A demonstração não carregou. Confira sua conexão. Se não resolver, recarregue a página.",
-    "tryAgain": "Tentar de novo"
+    "tryAgain": "Tentar de novo",
+    "strip": {
+      "notice": "Prévia: a versão final deve mudar",
+      "longNotice": "Isto é uma prévia. A versão final pode mudar, e provavelmente vai.",
+      "view": "Visualização",
+      "views": {
+        "computer": "Computador",
+        "phone": "Ver no celular"
+      }
+    }
   },
   "appStrip": {
     "skills": "Estude",

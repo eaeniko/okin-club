@@ -21,7 +21,8 @@ test("the section of each app on the landing has the light of the app behind it"
   expect(await countLit(sections)).toBe(APP_COUNT);
 });
 
-for (const app of ["LIT", "Forum", "Creators"])
+// LIT has it in its profile (spec 015).
+for (const app of ["Forum", "Creators"])
   test(`the ${app} demo has the light of the app behind one card`, async ({
     page,
   }) => {

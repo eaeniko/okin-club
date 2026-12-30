@@ -51,7 +51,16 @@
     "close": "Close",
     "loading": "Loading the demo…",
     "failed": "The demo did not load. Check your connection. If that does not help, reload the page.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "strip": {
+      "notice": "Preview: the final version will likely change",
+      "longNotice": "This is a preview. The final version may change, and probably will.",
+      "view": "View",
+      "views": {
+        "computer": "Computer",
+        "phone": "See it on a phone"
+      }
+    }
   },
   "appStrip": {
     "skills": "Study",

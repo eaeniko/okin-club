@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { chooseMode, readStreak, START_PACE, takeRest } from "./lit-mode";
+import {
+  chooseMode,
+  FREE_DAYS_MAX,
+  readStreak,
+  START_PACE,
+  takeRest,
+  TODAY,
+  toggleFreeDay,
+} from "./lit-mode";
 
 const RELAXED = chooseMode(START_PACE, "relaxed");
 
@@ -9,6 +17,7 @@ describe("lit mode", () => {
       mode: "challenge",
       isChallengeNext: false,
       isRestToday: false,
+      freeDays: ["saturday", "sunday"],
     });
     expect(readStreak("open")).toEqual({ days: 6, restsKept: 1 });
   });
@@ -35,11 +44,7 @@ describe("lit mode", () => {
   });
 
   it("AC-13: going down applies at once and keeps the rest already taken", () => {
-    expect(RELAXED).toEqual({
-      mode: "relaxed",
-      isChallengeNext: false,
-      isRestToday: false,
-    });
+    expect(RELAXED).toEqual({ ...START_PACE, mode: "relaxed" });
     const rested = chooseMode(takeRest(START_PACE), "relaxed");
     expect(rested.mode).toBe("relaxed");
     expect(rested.isRestToday).toBe(true);
@@ -57,5 +62,34 @@ describe("lit mode", () => {
 
     expect(chooseMode(START_PACE, "challenge")).toBe(START_PACE);
     expect(chooseMode(marked, "relaxed")).toBe(marked);
+  });
+});
+
+describe("free days", () => {
+  const oneFree = toggleFreeDay(START_PACE, "saturday");
+  const fridayFree = toggleFreeDay(oneFree, TODAY);
+
+  it("spec 015, AC-5a: a day chosen twice leaves, down to none", () => {
+    expect(oneFree.freeDays).toEqual(["sunday"]);
+    expect(toggleFreeDay(oneFree, "sunday").freeDays).toEqual([]);
+  });
+
+  it("spec 015, AC-5a: another day takes the place of one that left", () => {
+    expect(fridayFree.freeDays).toEqual(["sunday", "friday"]);
+  });
+
+  it("spec 015, AC-5a: a third day is refused", () => {
+    expect(START_PACE.freeDays).toHaveLength(FREE_DAYS_MAX);
+    expect(toggleFreeDay(START_PACE, TODAY)).toBe(START_PACE);
+  });
+
+  it("spec 015, AC-5a: a free day keeps the streak and the rests as they were", () => {
+    expect(readStreak("free")).toEqual({ days: 6, restsKept: 1 });
+    expect(readStreak("ahead")).toEqual({ days: 6, restsKept: 1 });
+  });
+
+  it("spec 015, AC-5a: on a free day there is no rest to take", () => {
+    expect(fridayFree.freeDays).toContain(TODAY);
+    expect(takeRest(fridayFree)).toBe(fridayFree);
   });
 });

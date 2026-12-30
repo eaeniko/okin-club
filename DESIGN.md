@@ -33,6 +33,12 @@ colors:
   product-button-creators: "#CF1689"
   on-product: "#0A0910"        # text on product-button; foreground in Tracker and Creators
   # product-text: 60% product, 40% foreground. The product color as text on a dark background.
+  # LIT only, on dark: one for each attribute, always with its icon and its name, and the streak. Never on a control.
+  attribute-intelligence: "#7CB8FF"
+  attribute-vigor: "#FF7AC0"
+  attribute-strength: "#FF8A7A"
+  attribute-focus: "#FFE066"
+  streak: "#FF9F43"
   # drawing-light, drawing-deep: the light and the dark tone of the product color inside a drawing ("Colors").
   # primary: to decide with the landing (its main action)
   # success, warning, danger: to decide with the first form
@@ -97,6 +103,8 @@ only on its button, its costume, its light and its two drawings, on what is draw
 across the page, on its reactions, on its dots in the rain and on the picture of the bad day (LIT). `ring`
 is the brand's own strong color and marks the keyboard focus.
 
+- **The exception of LIT** (spec 015, AC-24b): each of its four attributes has its own color (`attribute-*`), always beside its icon and its name, and
+  the streak is orange (`streak`). `product` stays only for what acts or advances: buttons, a task done, bars, the level.
 - `product` comes from the closest `data-app` attribute (`skills`, `lit`, `tracker`, `forum`, `creators`): a
   component never names an app's color.
 - **Why these five** (2026-12-28, `docs/research/color-of-each-app.md`): each one has a reason that fits its app, in the file header above, and any two of them
@@ -150,28 +158,44 @@ The brand is flat: no gradient and no shadow on the logo, the Oki or a button. T
 page and not from the brand: a soft light in the app's color behind its own card or section, and a shadow under
 a demo that is open over the page.
 
+**Glass** (`glass` in `globals.css`): a see-through blurred `card`, only on what floats over an app: the bottom bar, the side menu, the create menu and the
+panels. Never on a task, a note or anything else of the content. It turns solid when the system asks for less transparency or more contrast, and in a
+browser without blur. The text over it keeps 4.5:1 with any content behind.
+
 ## Shapes
 The hexagon with soft corners is the character; a dashed, empty hexagon is something that does not exist yet
-(an idea). Buttons are pills.
+(an idea). Buttons are pills. In LIT the pill is only on the main action of each screen or panel, and every other control is a rectangle with round
+corners (spec 015, AC-25); the rest of the site follows later (P-100).
 
 ## Components
 - **Button (secondary):** 48px high, pill, `secondary` background, the site's name as text. Hover: lighter
   text or background; focus: a 3px `ring` outline.
 - **Button (product):** the same, with `product-button` behind and `on-product` as text.
-- **Input:** two sizes, both with the `card` background and round corners of 1rem. A field inside a form (LIT) is
-  48px high, with text of 16px and a `brand-outline` border. The search that is the main action of its screen
+- **Input:** two sizes, both with the `card` background and round corners of 1rem. The field of a panel (LIT) is
+  56px high, with text of 18px and a `brand-outline` border; the search over a list, 44px and 16px. The search that is the main action of its screen
   (Tracker) is 56px high, with text of 18px, the magnifying glass inside and a `product` border. Text is never
   smaller than 16px: below it, an iPhone zooms in. Focus: the 3px `ring` outline of every control, with the border as
   it is.
 - **Effects control:** three radio buttons in a `secondary` pill, 44px high; the chosen one is `foreground`
   with dark text. On a page it opens from one small button at the bottom left corner, which names the current mode;
-  the footer leaves room for it. In a demo the same button is the first line of the content, at the right, and leaves with the scroll.
+  the footer leaves room for it. In a demo the same button is the first line of the content, at the right, and leaves with the scroll; in LIT the three modes are in the profile.
 - **Back to the top:** a round link of 44px at the bottom right corner, there only after the first screen.
 - **The two corner buttons** float over any color: their focus is the yellow line with a dark one on each side. Below 19rem the effects button
   shows only its icon, so the two never touch.
 - **Picture:** a photo of the theme of a course or a title, never an official cover, poster or logo. CC0 only, with a line
   in `ASSETS.md`. Text over it is white on black at 75%.
-- **Choice buttons:** the screens of a demo, or a filter: pills with a `brand-outline` border, the chosen one
+- **An app inside a demo** (LIT, spec 015; the Forum comes next). What each piece looks like:
+  - **Strip:** the site's own line, 44px high (52px from 64rem), with a notice and Close. Always in view, over the app and its panels. From 64rem it has the
+    switch "Computer" and "See it on a phone".
+  - **Header:** the Oki and the name at the left; the streak, the bell and the level at the right. The level is a hexagon whose outline fills with the XP.
+  - **Navigation:** a bar of glass that floats at the bottom, only with screens and never with an action; from 64rem, a menu at the left, with a small Oki
+    at its foot. Below 19rem the bar shows only its icons.
+  - **Create button:** the one pill of the screen. It floats over the bar at the right, and from 64rem it stands beside the title.
+  - **Panel:** glass over a dark page, from the bottom on a phone, a window in the middle from 64rem. A title, Close and, on an inner page, Back. One at a
+    time: what it offers opens as a page of the same panel.
+  - **Badge:** a hexagon with an icon; the rarer the achievement, the more lines around it. One not earned has only the outline. The rarity is always written, and
+    says how hard it is, never how many people have it.
+- **Choice buttons:** the screens of a demo without a frame of its own, or a filter: pills with a `brand-outline` border, the chosen one
   `foreground` with dark text.
 - **Oki in costume:** the same white body for every app; only the costume and the eyes change. Skills: graduation
   cap; LIT: a bolt and focused eyes; Tracker: cinema glasses; Forum: speech bubble; Creators: headphones and
@@ -266,6 +290,8 @@ value.
 | `colors.product-button` | `--color-product-button`: `product`, unless the app sets its own | `bg-product-button` |
 | `colors.on-product` | `--color-on-product`, set again by Tracker and Creators | `text-on-product` |
 | `colors.product-text` | `--color-product-text`, mixed under each `[data-app]` | `text-product-text` |
+| `colors.attribute-<name>`, `colors.streak` | `--color-attribute-<name>`, `--color-streak` | `text-attribute-<name>`, `fill-streak` |
+| glass | utility `glass`; the surface needs a position | `glass` |
 | `drawing-light`, `drawing-deep` | `--color-drawing-light`, `--color-drawing-deep`, mixed under each `[data-app]`; `opening.css` has its own | `fill-drawing-light`, `fill-drawing-deep`, `stroke-drawing-deep` |
 | `colors.drawing-shade`, `colors.drawing-line`, `colors.drawing-ink` | `--color-drawing-shade`, `--color-drawing-line`, `--color-drawing-ink` | `fill-drawing-shade`, `stroke-drawing-line`, `fill-drawing-ink`, `stroke-drawing-ink` |
 | `typography.caption` | `--text-xs` (0.75rem) | `text-xs` |
@@ -296,7 +322,12 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
 - A bar floating over the page covered the cards on a phone (2026-12-21). What floats is one small button at the corner,
   closed until someone asks: the header stays free for the pages (2026-12-22, replaces "controls stay in the header").
 - A bar full of controls on top of an app confuses (2026-12-25, spec 014): a demo has one line, with its name and Close. What floats never goes
-  over the controls of an app, so in a demo the effects button is part of the content.
+  over the controls of an app, so in a demo the effects button is part of the content. **One exception** (owner, 2026-12-28, spec 015): the bar and the create
+  button of LIT, because a phone app is used with the thumb. The condition: the content ends with free room, so every row scrolls clear of both, and
+  neither covers what has the keyboard focus.
+- A chat without a place to write looks unfinished (2026-12-29, spec 015): the planned assistant shows the place, clearly off ("Coming soon"), and ready
+  phrases that do answer.
+- Prizes need room (2026-12-29, spec 015): the achievements have a whole screen, with badges, and are not a list inside a panel.
 - Motion that takes its time looks slow, not calm: 12 drawings a second and 1.5 s reactions were too much (2026-12-22).
 - Cards with only text and color look like a prototype: a course or a title has a picture (2026-12-22).
 - One card after another makes a page look blocked, even when each card is good (2026-12-23, spec 009): the five apps keep

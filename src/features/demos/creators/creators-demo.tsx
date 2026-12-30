@@ -16,6 +16,10 @@ import {
 import { CREATORS_TEXTS } from "./creators-texts";
 import { VideoBoard } from "./video-board";
 
+// What the stage needs around the demo, in the same download (demo-registry.ts).
+export { ReactionLayer } from "@/components/ui/reaction-layer";
+export { DemoLanding } from "../demo-landing";
+
 export default function CreatorsDemo({ locale }: DemoProps) {
   const texts = CREATORS_TEXTS[locale];
   const react = useReaction();

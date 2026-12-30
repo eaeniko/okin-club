@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { openProfile } from "./effects-panel";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -8,7 +9,7 @@ const SHELF_TITLE = "Your shelf";
 // On the screen when the demo opens.
 const FIRST_EXAMPLE = "Witcher";
 const LAST_EXAMPLE = "Zelda";
-const PROGRESS = "Your progress";
+const WRITTEN = "Walk with <b>Ana</b>";
 const LONG_AFTER_MS = 10_000;
 
 // Walks with Tab, as a person without a mouse does, until the element has the focus.
@@ -46,130 +47,244 @@ test("AC-10, AC-21: Skills, with the keyboard: a lesson finishes a course and un
   );
 });
 
-test("AC-10, AC-21: LIT, with the keyboard: a written task is corrected, completed and undone", async ({
-  page,
-}) => {
-  await page.goto("/#try-lit");
-  const dialog = page.getByRole("dialog", { name: "LIT" });
-  const task = dialog.getByRole("listitem").first();
-  const status = dialog.getByRole("status");
-  const progress = dialog.getByRole("region", { name: PROGRESS });
-
-  await tabTo(page, dialog.getByRole("textbox"));
-  await page.keyboard.type("Walk with <b>Ana</b>");
-  const choices = dialog.getByRole("group", { name: "Goes to" });
-  await expect(choices.getByRole("radio", { name: "Vigor" })).toBeChecked();
-  await tabTo(page, choices.getByRole("radio", { name: "Vigor" }));
-  await page.keyboard.press("ArrowLeft");
-  await expect(
-    choices.getByRole("radio", { name: "Intelligence" }),
-  ).toBeChecked();
-  await page.keyboard.press("Enter");
-  await expect(task).toContainText("Walk with <b>Ana</b>");
-  await expect(dialog.getByRole("textbox")).toHaveValue("");
-  await expect(dialog.getByRole("textbox")).toBeFocused();
-
-  await tabTo(page, task.getByRole("button"));
-  await page.keyboard.press("Enter");
-  const attributes = dialog.getByRole("group", {
-    name: "Not this one? Pick the right one:",
-  });
-  await page.keyboard.press("Escape");
-  await expect(attributes).toHaveCount(0);
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press("Enter");
-  await tabTo(page, attributes.getByRole("button", { name: "Vigor" }));
-  await page.keyboard.press("Enter");
-  await expect(status).toHaveText(
-    "Walk with <b>Ana</b>: now in Vigor. Achievement earned: I know myself.",
-  );
-  await expect(task.getByRole("button", { name: /^Vigor/ })).toBeFocused();
-
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Space");
-  await expect(task.getByRole("checkbox")).toBeChecked();
-  await expect(progress).toContainText("80 / 100 XP");
-
-  await page.keyboard.press("Space");
-  await expect(task.getByRole("checkbox")).not.toBeChecked();
-  await expect(progress).toContainText("60 / 100 XP");
-  await expect(status).toHaveText(
-    "Walk with <b>Ana</b>: open again, −20 XP in Vigor. Level 4, 60 of 100 XP. Energy: 2.",
-  );
-});
-
 test(
-  "spec 004, AC-3, AC-10 to AC-13: LIT, with the keyboard: the arrows walk its tabs, a rest earns an achievement and the mode goes down",
+  "spec 015, AC-10 to AC-13: LIT, with the keyboard: a task is created, corrected, finished and undone",
   EVERY_BROWSER,
   async ({ page }) => {
     await page.goto("/#try-lit");
     const dialog = page.getByRole("dialog", { name: "LIT" });
+    const list = dialog.getByRole("list", { name: "Your tasks" });
+    const task = list.locator("> li").filter({ hasText: WRITTEN });
+    const box = task.getByRole("checkbox");
+    const words = task.getByRole("button");
     const status = dialog.getByRole("status");
-    const progress = dialog.getByRole("region", { name: PROGRESS });
-    const tab = (name: string) => dialog.getByRole("tab", { name });
+    const create = dialog.getByRole("button", { name: "Create" });
+    const panel = dialog.getByRole("dialog", { name: "New task" });
+    const editPanel = dialog.getByRole("dialog", { name: "Edit task" });
 
-    await tabTo(page, tab("Today"));
-    await page.keyboard.press("ArrowRight");
-    await expect(tab("Hero")).toBeFocused();
-    await expect(tab("Hero")).toHaveAttribute("aria-selected", "true");
-    await page.keyboard.press("Tab");
-    await expect(dialog.getByRole("tabpanel", { name: "Hero" })).toBeFocused();
-    await tabTo(page, dialog.getByRole("button", { name: /use a rest day$/ }));
+    await tabTo(page, create);
     await page.keyboard.press("Enter");
-    await expect(progress).toContainText("7 days");
+    await page.keyboard.press("Enter");
+    await expect(panel.getByRole("textbox")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(panel.getByRole("textbox")).toBeFocused();
+    await expect(panel.getByRole("textbox")).toHaveAccessibleDescription(
+      "Give the task a name first.",
+    );
+    await page.keyboard.type(WRITTEN);
+    await tabTo(page, panel.getByRole("button", { name: "More options" }));
+    await page.keyboard.press("Enter");
+    await tabTo(page, panel.getByRole("button", { name: /^Reminder/ }));
+    await page.keyboard.press("Enter");
+    await expect(
+      dialog.getByRole("button", { name: "None", exact: true }),
+    ).toBeFocused();
+    await tabTo(
+      page,
+      dialog.getByRole("button", { name: "08:00", exact: true }),
+    );
+    await page.keyboard.press("Space");
+    await expect(
+      panel.getByRole("button", { name: /^Reminder\s*08:00$/ }),
+    ).toBeFocused();
+    await tabTo(page, panel.getByRole("button", { name: "Add", exact: true }));
+    await page.keyboard.press("Enter");
+    await expect(panel).toHaveCount(0);
+    await expect(create).toBeFocused();
+    await expect(status).toHaveText(
+      "Task added to Vigor: Walk with <b>Ana</b>. Achievement earned: Your way.",
+    );
+
+    await tabTo(page, words);
+    await page.keyboard.press("Enter");
+    await expect(editPanel).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(editPanel).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await expect(words).toBeFocused();
+    await page.keyboard.press("Enter");
+    await tabTo(page, editPanel.getByRole("button", { name: /^Attribute/ }));
+    await page.keyboard.press("Enter");
+    await tabTo(
+      page,
+      dialog.getByRole("button", { name: "Focus", exact: true }),
+    );
+    await page.keyboard.press("Enter");
+    await tabTo(page, editPanel.getByRole("button", { name: "Save" }));
+    await page.keyboard.press("Enter");
+    await expect(editPanel).toHaveCount(0);
+    await expect(status).toHaveText(
+      "Walk with <b>Ana</b>: now in Focus. Achievement earned: I know myself.",
+    );
+    await expect(words).toBeFocused();
+
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Space");
+    await expect(box).toBeChecked();
+    await expect(box).toBeFocused();
+    await expect(
+      dialog.getByRole("button", { name: /^Level 4, 80 of 100 XP/ }),
+    ).toBeVisible();
+
+    await page.keyboard.press("Space");
+    await expect(box).not.toBeChecked();
+    await expect(box).toBeFocused();
+    await expect(
+      dialog.getByRole("button", { name: /^Level 4, 60 of 100 XP/ }),
+    ).toBeVisible();
+    await expect(status).toHaveText(
+      "Walk with <b>Ana</b>: open again, −20 XP in Focus. Level 4, 60 of 100 XP. Energy: 2.",
+    );
+  },
+);
+
+test(
+  "spec 004, AC-10 to AC-13: LIT, with the keyboard: a rest earns an achievement and the mode goes down, inside the profile",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.goto("/#try-lit");
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    const level = dialog.getByRole("button", { name: /Open your profile$/ });
+    const profile = dialog.getByRole("dialog", { name: "Your profile" });
+    const status = profile.getByRole("status");
+
+    await tabTo(page, level);
+    await page.keyboard.press("Enter");
+    await tabTo(page, profile.getByRole("button", { name: /use a rest day$/ }));
+    await page.keyboard.press("Enter");
+    await expect(
+      profile.getByRole("listitem").filter({ hasText: "Friday, today" }),
+    ).toContainText("rest day");
     await expect(status).toHaveText(
       "Rest day used. Streak: 7 days. Rest days kept: 0. Achievement earned: 7 days in a row.",
     );
     await expect(
-      dialog.getByRole("button", { name: "Rest day used: 7 days in a row" }),
+      profile.getByRole("button", { name: "Rest day used: 7 days in a row" }),
     ).toBeFocused();
-
-    await tab("Hero").focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(
-      dialog.getByRole("listitem").filter({ hasText: "7 days in a row" }),
-    ).toContainText("Earned");
-    await page.keyboard.press("End");
-    await expect(tab("Mode")).toBeFocused();
-    await tabTo(page, dialog.getByRole("button", { name: /^Switch now/ }));
+    await tabTo(page, profile.getByRole("button", { name: /^Mode/ }));
     await page.keyboard.press("Enter");
-    await expect(progress).toContainText("Relaxed");
-    await expect(status).toHaveText("Your mode now: Relaxed.");
+    const mode = dialog.getByRole("dialog", { name: "Mode" });
+    await tabTo(page, mode.getByRole("button", { name: /^Switch now/ }));
+    await page.keyboard.press("Enter");
+    await expect(mode.getByRole("status")).toHaveText(
+      "Your mode now: Relaxed.",
+    );
+    await tabTo(page, mode.getByRole("button", { name: "Back" }));
+    await page.keyboard.press("Enter");
+    await expect(
+      profile.getByRole("button", { name: "Mode Relaxed" }),
+    ).toBeFocused();
+    await expect(
+      profile.getByRole("button", { name: "Achievements 2 of 5" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(profile).toHaveCount(0);
+    await expect(level).toBeFocused();
   },
 );
 
-// The text of the button takes two lines before the rest in the first one, and after it in the second.
-const NARROW_PHONES = [
-  { address: "/#try-lit", width: 360, tab: "Hero" },
-  { address: "/pt#try-lit", width: 320, tab: "Herói" },
-];
+test(
+  "spec 015, AC-20a: LIT, with the keyboard: the three phrases of the assistant, and what two of them offer",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.goto("/#try-lit");
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    const find = (name: string) => dialog.getByRole("button", { name });
+    const status = dialog.getByRole("status");
+    await tabTo(page, dialog.getByRole("tab", { name: "Today" }));
+    await page.keyboard.press("End");
+
+    await tabTo(page, find("Remind me to pay the internet bill at 19:00."));
+    await page.keyboard.press("Enter");
+    await expect(dialog.locator("li p:focus")).toContainText(
+      "Pay the internet bill (Focus), with a reminder at 19:00.",
+    );
+    await expect(status).toHaveText("");
+    await page.keyboard.press("Tab");
+    await expect(find("Add it")).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(find("It is on your list")).toBeFocused();
+    await expect(status).toHaveText(
+      "Task added to Focus: Pay the internet bill.",
+    );
+    await expect(find("Reminders, 2 for today")).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    await expect(
+      find("Today I need to buy fruit and study English."),
+    ).toBeFocused();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Tab");
+    await expect(find("Add both")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(find("They are on your list")).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(dialog.locator("li p:focus")).toHaveText(
+      "Oki: Start with Pay the internet bill: its reminder is at 19:00.",
+    );
+  },
+);
+
 const REST_BUTTON = /rest day|folga/i;
 
-for (const { address, width, tab } of NARROW_PHONES)
-  test(`spec 004, AC-10: on ${address} at ${String(width)} px, a rest keeps the height of its card, so nothing under it moves`, async ({
+for (const address of ["/#try-lit", "/pt#try-lit"])
+  test(`spec 015: on ${address} at 390 px the button of the rest day fits one line`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(address);
+    const profile = await openProfile(
+      page.getByRole("dialog", { name: "LIT" }),
+    );
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    const lines = await profile
+      .getByRole("button", { name: REST_BUTTON })
+      .locator("span")
+      .evaluate((label) => {
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return range.getClientRects().length;
+      });
+
+    expect(lines).toBe(1);
+  });
+
+// The text of the button takes one line before the rest, and two after it.
+const NARROW_PHONES = [
+  { address: "/#try-lit", width: 320 },
+  { address: "/pt#try-lit", width: 320 },
+];
+
+for (const { address, width } of NARROW_PHONES)
+  test(`spec 004, AC-10: on ${address} at ${String(width)} px, a rest keeps its button in its place and as tall as it was, so nothing around it moves`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(address);
-    const dialog = page.getByRole("dialog", { name: "LIT" });
-    await dialog.getByRole("tab", { name: tab }).click();
+    const profile = await openProfile(
+      page.getByRole("dialog", { name: "LIT" }),
+    );
     await page.evaluate(async () => {
       await document.fonts.ready;
     });
-    const button = dialog.getByRole("button", { name: REST_BUTTON });
-    // The height in the layout: the button leans for a moment, and that moves nothing else.
-    const readCardHeight = () =>
-      button.evaluate((element) => {
-        const card = element.closest("section");
-        if (!card) throw new Error("No card");
-        return card.offsetHeight;
-      });
-    const before = await readCardHeight();
+    const button = profile.getByRole("button", { name: REST_BUTTON });
+    // In the layout: the button leans for a moment, and that moves nothing else.
+    const readPlace = () =>
+      button.evaluate(({ offsetTop, offsetHeight }: HTMLElement) => ({
+        offsetTop,
+        offsetHeight,
+      }));
+    const before = await readPlace();
 
     await button.click();
 
     await expect(button).toHaveAttribute("aria-disabled", "true");
-    expect(await readCardHeight()).toBe(before);
+    expect(await readPlace()).toEqual(before);
   });
 
 test("AC-10, AC-21: Tracker, with the keyboard: one word finds the book, the game and the series, and saving fills the shelf", async ({

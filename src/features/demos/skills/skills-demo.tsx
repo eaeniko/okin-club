@@ -25,6 +25,10 @@ import {
 import { SKILLS_TEXTS } from "./skills-texts";
 import { SkillsToday } from "./skills-today";
 
+// What the stage needs around the demo, in the same download (demo-registry.ts).
+export { ReactionLayer } from "@/components/ui/reaction-layer";
+export { DemoLanding } from "../demo-landing";
+
 const SCREENS = ["shelf", "tree"] as const;
 const PLATFORMS = ["all", "A", "B", "C"] as const;
 type PlatformChoice = (typeof PLATFORMS)[number];

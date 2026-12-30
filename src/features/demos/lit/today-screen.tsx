@@ -1,0 +1,143 @@
+import { useRef, type ReactNode } from "react";
+import type { Reaction } from "@/lib/effects/reaction-kinds";
+import { foldText } from "../fold-text";
+import { ProgressBar } from "../progress-bar";
+import { SearchField } from "../search-field";
+import { readEnergy } from "./lit-progress";
+import { findTasks } from "./lit-search";
+import {
+  readScore,
+  TASK_XP,
+  toggleSubtask,
+  toggleTask,
+  type LitTask,
+} from "./lit-state";
+import type { LitTabProps } from "./lit-tab-props";
+import { GIVEN_BACK, LIT_TEXTS } from "./lit-texts";
+import { ScreenTitle } from "./screen-title";
+import type { Subtask } from "./task-details";
+import { TaskList } from "./task-list";
+import { readDay } from "./today-tasks";
+import { TODAY_TEXTS } from "./today-texts";
+import { WeeklyQuest } from "./weekly-quest";
+
+const GAINED = `+${String(TASK_XP)} XP`;
+
+function useTaskActions({ locale, state, onAct }: LitTabProps) {
+  const texts = LIT_TEXTS[locale];
+  const { tasks } = state;
+
+  function changeTasks(
+    target: Element,
+    next: readonly LitTask[],
+    reaction: Reaction,
+  ) {
+    onAct(target, { ...state, tasks: next }, reaction);
+  }
+
+  function toggle(task: LitTask, row: Element) {
+    const next = toggleTask(tasks, task.id);
+    const attribute = texts.attributes[task.attribute];
+    const score = readScore(next);
+    const energy = texts.energyNow(readEnergy(next));
+    if (task.isDone) {
+      const reopened = texts.reopened(task.text, attribute);
+      changeTasks(row, next, {
+        kind: "undo",
+        gain: GIVEN_BACK,
+        message: `${reopened} ${texts.score(score)} ${energy}`,
+      });
+      return;
+    }
+    const completed = texts.completed(task.text, attribute);
+    const isLevelUp = score.level > readScore(tasks).level;
+    changeTasks(row, next, {
+      kind: isLevelUp ? "unlock" : "complete",
+      gain: isLevelUp ? `${texts.level} ${String(score.level)}` : GAINED,
+      message: `${completed} ${isLevelUp ? texts.levelUp(score.level) : texts.score(score)} ${energy}`,
+    });
+  }
+
+  function toggleStep(task: LitTask, subtask: Subtask, row: Element) {
+    const { subtaskDone, subtaskOpen, countOf } = TODAY_TEXTS[locale].row;
+    const isDone = !subtask.isDone;
+    const doneCount =
+      task.subtasks.filter((other) => other.isDone).length + (isDone ? 1 : -1);
+    const count = countOf(doneCount, task.subtasks.length);
+    const say = isDone ? subtaskDone : subtaskOpen;
+    changeTasks(row, toggleSubtask(tasks, task.id, subtask.id), {
+      kind: isDone ? "save" : "undo",
+      message: say(subtask.text, count, task.text),
+    });
+  }
+
+  return { toggle, toggleStep };
+}
+
+type TodayScreenProps = LitTabProps &
+  Readonly<{
+    // Kept by the demo, so another screen does not lose it.
+    query: string;
+    onQuery: (query: string) => void;
+    onEdit: (task: LitTask) => void;
+    create: ReactNode;
+  }>;
+
+export function TodayScreen({
+  query,
+  onQuery,
+  onEdit,
+  create,
+  ...props
+}: TodayScreenProps) {
+  const { locale, state } = props;
+  const { tasks } = state;
+  const { count, noTasks, search } = TODAY_TEXTS[locale];
+  const { toggle, toggleStep } = useTaskActions(props);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const { done, total, percent } = readDay(tasks);
+  const foundCount = findTasks(tasks, query).length;
+  const hasTasksToday = total > 0;
+  const isSearching = foldText(query) !== "";
+  const found = foundCount === 0 ? search.nothing : search.found(foundCount);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <ScreenTitle
+        title={LIT_TEXTS[locale].tabs.today}
+        note={hasTasksToday ? count(done, total) : noTasks}
+        create={create}
+      />
+      {hasTasksToday && (
+        <div className="*:h-1.5">
+          <ProgressBar percent={percent} />
+        </div>
+      )}
+      <SearchField
+        label={search.label}
+        clearText={search.clear}
+        query={query}
+        onQuery={onQuery}
+        found={isSearching ? found : ""}
+        fieldRef={fieldRef}
+      />
+      {/* Only this moves when the screen changes: the create button would float in the wrong place. */}
+      <div className="enter flex flex-col gap-6 pt-1">
+        <TaskList
+          locale={locale}
+          tasks={tasks}
+          query={query}
+          onClearQuery={() => {
+            onQuery("");
+            fieldRef.current?.focus();
+          }}
+          onToggle={toggle}
+          onToggleSubtask={toggleStep}
+          onEdit={onEdit}
+        />
+        {/* During a search only what it found shows. */}
+        {!isSearching && <WeeklyQuest locale={locale} tasks={tasks} />}
+      </div>
+    </div>
+  );
+}

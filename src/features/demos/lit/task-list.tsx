@@ -1,67 +1,89 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import { foldText } from "../fold-text";
 import type { DemoProps } from "../demo-registry";
-import { AttributePicker } from "./attribute-picker";
-import type { Attribute } from "./guess-attribute";
+import { findTasks } from "./lit-search";
 import type { LitTask } from "./lit-state";
 import { LIT_TEXTS } from "./lit-texts";
+import { NothingFound } from "./nothing-found";
+import type { Subtask } from "./task-details";
+import { TaskMarks } from "./task-marks";
 import { TaskRow } from "./task-row";
+import { TASK_TEXTS } from "./task-texts";
+import { groupTasks } from "./today-tasks";
+import { TODAY_TEXTS } from "./today-texts";
 
 type TaskListProps = DemoProps &
   Readonly<{
     tasks: readonly LitTask[];
-    onToggle: (task: LitTask, row: HTMLSpanElement) => void;
-    onSetAttribute: (
-      task: LitTask,
-      attribute: Attribute,
-      chip: HTMLButtonElement,
-    ) => void;
+    query: string;
+    onClearQuery: () => void;
+    onToggle: (task: LitTask, row: Element) => void;
+    onToggleSubtask: (task: LitTask, subtask: Subtask, row: Element) => void;
+    onEdit: (task: LitTask) => void;
   }>;
 
 export function TaskList({
   locale,
   tasks,
+  query,
+  onClearQuery,
   onToggle,
-  onSetAttribute,
+  onToggleSubtask,
+  onEdit,
 }: TaskListProps) {
-  const [openTaskId, setOpenTaskId] = useState<string | null>(null);
+  const texts = TODAY_TEXTS[locale];
   const haveRowsMoved = useRef(false);
+  const isSearching = foldText(query) !== "";
+  const shown = groupTasks(findTasks(tasks, query), texts.groups);
+  const found = shown.flatMap((group) => group.tasks);
+
+  if (found.length === 0 && isSearching)
+    return <NothingFound locale={locale} onClear={onClearQuery} />;
+
+  const groups = isSearching
+    ? [{ id: "found", title: texts.search.found(found.length), tasks: found }]
+    : shown;
+  const readRow = (task: LitTask, title?: string) => (
+    <TaskRow
+      key={task.id}
+      title={title}
+      task={task}
+      query={query}
+      editText={TASK_TEXTS[locale].edit}
+      onEdit={() => {
+        onEdit(task);
+      }}
+      onToggle={(row) => {
+        haveRowsMoved.current = true;
+        onToggle(task, row);
+      }}
+      onToggleSubtask={(subtask, row) => {
+        onToggleSubtask(task, subtask, row);
+      }}
+    >
+      <TaskMarks locale={locale} task={task} isSearching={isSearching} />
+    </TaskRow>
+  );
 
   return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <h3 className="text-xl font-semibold">{LIT_TEXTS[locale].tasksTitle}</h3>
-      <ul
-        // A group that opens or closes moves the rows: the rest of a double click would fall on another task.
-        onClickCapture={(event) => {
-          if (event.detail <= 1) haveRowsMoved.current = false;
-          if (!haveRowsMoved.current) return;
-          event.preventDefault();
-          event.stopPropagation();
-        }}
-        className="flex flex-col gap-2"
-      >
-        {tasks.map((task) => (
-          <TaskRow
-            key={task.id}
-            task={task}
-            onToggle={(row) => {
-              onToggle(task, row);
-            }}
-          >
-            <AttributePicker
-              locale={locale}
-              task={task}
-              isOpen={task.id === openTaskId}
-              onOpen={(isOpen) => {
-                haveRowsMoved.current = true;
-                setOpenTaskId(isOpen ? task.id : null);
-              }}
-              onChoose={(attribute, chip) => {
-                onSetAttribute(task, attribute, chip);
-              }}
-            />
-          </TaskRow>
-        ))}
-      </ul>
-    </section>
+    // One list for every group: a task that changes group is moved, never made again, so the focus and the drawing of its
+    // reaction go with it.
+    <ul
+      aria-label={LIT_TEXTS[locale].tasksTitle}
+      // A task done moves the rows: the rest of a double click would fall on another task.
+      onClickCapture={(event) => {
+        if (event.detail <= 1) haveRowsMoved.current = false;
+        if (!haveRowsMoved.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+      className="flex flex-col"
+    >
+      {groups.flatMap(({ title, tasks: rows }) =>
+        rows.map((task, index) =>
+          readRow(task, index === 0 ? title : undefined),
+        ),
+      )}
+    </ul>
   );
 }

@@ -171,3 +171,76 @@ describe("DemoTabs", () => {
     expect(screen.getByRole("button", { name: "Count: 1" })).toBeDefined();
   });
 });
+
+describe("DemoTabs, as the navigation of an app", () => {
+  const ICONS = {
+    first: <svg data-icon="first" />,
+    second: <svg data-icon="second" />,
+    third: <svg data-icon="third" />,
+  };
+
+  function AppDemo() {
+    const [chosen, setChosen] = useState<ExampleTab>("first");
+    return (
+      <DemoTabs
+        look="app"
+        label="Screens"
+        tabs={TABS}
+        names={NAMES}
+        icons={ICONS}
+        head={<p>LIT</p>}
+        foot={<p>Two left</p>}
+        chosen={chosen}
+        onChoose={setChosen}
+      >
+        <p>{chosen}</p>
+      </DemoTabs>
+    );
+  }
+
+  it("spec 015, AC-6: the same tab list, each tab with its icon and its name", () => {
+    render(<AppDemo />);
+
+    const list = screen.getByRole("tablist", { name: "Screens" });
+    const tabs = within(list).getAllByRole("tab");
+
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["One", "Two", "Three"]);
+    expect(
+      tabs.map((tab) =>
+        tab.querySelector("[aria-hidden=true] svg")?.getAttribute("data-icon"),
+      ),
+    ).toEqual(["first", "second", "third"]);
+    expect(screen.getByRole("tabpanel", { name: "One" })).toBeDefined();
+    // Only tabs can be in a tab list.
+    const head = screen.getByText("LIT");
+    const foot = screen.getByText("Two left");
+    expect(list.contains(head) || list.contains(foot)).toBe(false);
+    expect(head.compareDocumentPosition(list)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(list.compareDocumentPosition(foot)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it.each([
+    { key: "ArrowRight", from: "One", to: "Two" },
+    { key: "ArrowLeft", from: "One", to: "Three" },
+    { key: "ArrowDown", from: "Three", to: "One" },
+    { key: "ArrowUp", from: "Two", to: "One" },
+    { key: "Home", from: "Three", to: "One" },
+    { key: "End", from: "One", to: "Three" },
+  ])(
+    "spec 015, AC-6: $key on $from chooses $to: a bar in one view is a column in the other",
+    ({ key, from, to }) => {
+      render(<AppDemo />);
+      fireEvent.click(getTab(from));
+      getTab(from).focus();
+
+      const isLeftToBrowser = fireEvent.keyDown(getTab(from), { key });
+
+      expectChosen(to);
+      expect(isLeftToBrowser).toBe(false);
+    },
+  );
+});

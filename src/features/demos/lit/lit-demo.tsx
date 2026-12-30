@@ -1,95 +1,171 @@
 "use client";
 
-import { useState } from "react";
-import { useReaction } from "@/components/ui/reaction-layer";
-import type { Reaction } from "@/lib/effects/reaction-kinds";
-import type { Locale } from "@/lib/locales";
-import type { DemoProps } from "../demo-registry";
+import { useRef, useState, type ReactNode } from "react";
+import type { DemoRootProps } from "../demo-registry";
 import { DemoTabs } from "../demo-tabs";
-import { AchievementsTab } from "./achievements-tab";
 import { ACHIEVEMENTS_TEXTS } from "./achievements-texts";
-import { HeroTab } from "./hero-tab";
-import { LitHeader } from "./lit-header";
+import type { Talk } from "./assistant-replies";
+import { LitBrand, LitHeader } from "./lit-header";
+import { ASSISTANT_ICON, NOTES_ICON, TODAY_ICON } from "./lit-icons";
 import { START_PACE } from "./lit-mode";
-import {
-  findNewAchievements,
-  type Achievement,
-  type LitState,
-} from "./lit-progress";
+import { LitPanels, type LitPanel } from "./lit-panels";
+import type { LitState } from "./lit-progress";
+import { LitScreen } from "./lit-screens";
 import { createTasks } from "./lit-state";
-import type { Act } from "./lit-tab-props";
+import type { LitStateProps } from "./lit-tab-props";
 import { LIT_TABS, LIT_TEXTS, type LitTab } from "./lit-texts";
-import { ModeTab } from "./mode-tab";
-import { EMPTY_DRAFT } from "./task-form";
-import { TodayTab } from "./today-tab";
+import { OkiCompanion } from "./oki-companion";
+import { useNoteSaving } from "./use-note-saving";
+import { useOpenPanel } from "./use-open-panel";
+import { useOpenScreen, type LitScreenName } from "./use-open-screen";
+import { useRowReaction } from "./use-row-reaction";
+import { useTaskSaving } from "./use-task-saving";
 
-// In one place for every action: what it earned is the big news, after what it did.
-function nameAchievements(
-  locale: Locale,
-  reaction: Reaction,
-  earned: readonly Achievement[],
-): Reaction {
-  const { names, result } = ACHIEVEMENTS_TEXTS[locale];
-  // The last of the list is the biggest: a new level.
-  const biggest = earned.at(-1);
-  if (biggest === undefined) return reaction;
-  const results = earned.map((name) => result(names[name]));
-  return {
-    kind: "unlock",
-    gain: names[biggest],
-    message: [reaction.message, ...results].join(" "),
-  };
+// What the stage needs around the demo, in the same download (demo-registry.ts).
+export { ReactionLayer } from "@/components/ui/reaction-layer";
+export { DemoLanding } from "../demo-landing";
+
+const TAB_ICONS = {
+  today: TODAY_ICON,
+  notes: NOTES_ICON,
+  assistant: ASSISTANT_ICON,
+};
+
+type LitFrameProps = LitStateProps &
+  Readonly<{
+    tab: LitTab;
+    screen: LitScreenName;
+    onTab: (tab: LitTab) => void;
+    onPanel: (panel: LitPanel) => void;
+    children: ReactNode;
+  }>;
+
+// The header and the navigation, the same around every screen.
+function LitFrame({
+  locale,
+  state,
+  tab,
+  screen,
+  onTab,
+  onPanel,
+  children,
+}: LitFrameProps) {
+  const { tabsLabel, tabs } = LIT_TEXTS[locale];
+  return (
+    <>
+      <LitHeader
+        locale={locale}
+        state={state}
+        onBell={() => {
+          onPanel("bell");
+        }}
+        onProfile={() => {
+          onPanel("profile");
+        }}
+      />
+      <DemoTabs
+        look="app"
+        label={tabsLabel}
+        tabs={LIT_TABS}
+        names={tabs}
+        icons={TAB_ICONS}
+        head={<LitBrand />}
+        foot={<OkiCompanion locale={locale} state={state} />}
+        chosen={tab}
+        onChoose={onTab}
+        panelLabel={
+          screen === "achievements"
+            ? ACHIEVEMENTS_TEXTS[locale].title
+            : undefined
+        }
+      >
+        <div className="mx-auto w-full max-w-184 pt-1">{children}</div>
+      </DemoTabs>
+    </>
+  );
 }
 
-export default function LitDemo({ locale }: DemoProps) {
-  const texts = LIT_TEXTS[locale];
-  const react = useReaction();
-  const [tab, setTab] = useState<LitTab>("today");
-  const [draft, setDraft] = useState(EMPTY_DRAFT);
+export default function LitDemo({ locale, effectsTexts }: DemoRootProps) {
   const [state, setState] = useState<LitState>(() => ({
-    tasks: createTasks(texts.tasks),
+    tasks: createTasks(LIT_TEXTS[locale].tasks, LIT_TEXTS[locale].subtasks),
     pace: START_PACE,
   }));
+  const [talk, setTalk] = useState<Talk>([]);
+  const placeRef = useRef<HTMLDivElement>(null);
+  const { tab, screen, showScreen, pressTab } = useOpenScreen(placeRef);
+  const options = { locale, state, onState: setState };
+  const { panel, changePanel, endClick, dropRestOfDoubleClick } =
+    useOpenPanel<LitPanel>();
+  const answerOnRow = useRowReaction(placeRef);
 
-  const act: Act = (target, next, reaction) => {
-    setState(next);
-    react(
-      target,
-      nameAchievements(locale, reaction, findNewAchievements(state, next)),
-    );
-  };
+  function closePanel() {
+    changePanel(null);
+  }
+
+  const notes = useNoteSaving({
+    locale,
+    onSaved: () => {
+      closePanel();
+      showScreen("notes");
+    },
+    onMoved: endClick,
+    answerOnRow,
+  });
+  const tasks = useTaskSaving({
+    ...options,
+    onSaved: () => {
+      closePanel();
+      showScreen("today");
+    },
+    onNoteUsed: notes.notes.toggleArchived,
+    answerOnRow,
+  });
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <LitHeader locale={locale} state={state} />
-      <DemoTabs
-        label={texts.tabsLabel}
-        tabs={LIT_TABS}
-        names={texts.tabs}
-        chosen={tab}
-        onChoose={setTab}
+    <div
+      ref={placeRef}
+      onMouseDownCapture={dropRestOfDoubleClick}
+      onClickCapture={dropRestOfDoubleClick}
+      className="flex flex-col"
+    >
+      <LitFrame
+        locale={locale}
+        state={state}
+        tab={tab}
+        screen={screen}
+        onTab={pressTab}
+        onPanel={changePanel}
       >
-        <div key={tab} className="enter">
-          {tab === "today" && (
-            <TodayTab
-              locale={locale}
-              state={state}
-              onAct={act}
-              draft={draft}
-              onDraft={setDraft}
-            />
-          )}
-          {tab === "hero" && (
-            <HeroTab locale={locale} state={state} onAct={act} />
-          )}
-          {tab === "achievements" && (
-            <AchievementsTab locale={locale} state={state} />
-          )}
-          {tab === "mode" && (
-            <ModeTab locale={locale} state={state} onAct={act} />
-          )}
-        </div>
-      </DemoTabs>
+        <LitScreen
+          {...options}
+          screen={screen}
+          tasks={tasks}
+          notes={notes}
+          talk={talk}
+          onTalk={(next) => {
+            // Another phrase comes to the place of the one pressed.
+            endClick();
+            setTalk(next);
+          }}
+          onPanel={changePanel}
+          onProfile={() => {
+            showScreen(tab);
+            changePanel("profileFromAchievements");
+          }}
+        />
+      </LitFrame>
+      <LitPanels
+        {...options}
+        panel={panel}
+        onClose={closePanel}
+        onAchievements={() => {
+          closePanel();
+          showScreen("achievements");
+        }}
+        tasks={tasks}
+        notes={notes}
+        effectsTexts={effectsTexts}
+      />
     </div>
   );
 }

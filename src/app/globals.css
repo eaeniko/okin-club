@@ -18,6 +18,13 @@
   --color-drawing-shade: #cdc7e6;
   --color-drawing-ink: #14121f;
 
+  /* LIT: one for each attribute, always with its icon and its name, and the streak. Never on a control. */
+  --color-attribute-intelligence: #7cb8ff;
+  --color-attribute-vigor: #ff7ac0;
+  --color-attribute-strength: #ff8a7a;
+  --color-attribute-focus: #ffe066;
+  --color-streak: #ff9f43;
+
   /* Each app sets its own below; outside an app there is no product color. */
   --color-product: var(--color-foreground);
   --color-product-button: var(--color-foreground);
@@ -96,6 +103,38 @@
     forced-color-adjust: none;
     background-color: SelectedItem !important;
     color: SelectedItemText !important;
+  }
+}
+
+/* The surface of what floats over an app. It is on a layer of its own, behind the content: on the surface itself, the blur
+   would change the place of what is "fixed" inside it. The surface needs a position. Whoever asked the system for less
+   transparency or more contrast, or has a browser that does not blur, gets the solid one. */
+@utility glass {
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    /* Here and not on the surface: the blur goes under it, or what is behind would show in it, sharp. */
+    border: 1px solid
+      color-mix(in srgb, var(--color-foreground) 14%, transparent);
+    border-radius: inherit;
+    background-color: var(--color-card);
+
+    @supports (backdrop-filter: blur(1px)) or
+      (-webkit-backdrop-filter: blur(1px)) {
+      background-color: color-mix(in srgb, var(--color-card) 80%, transparent);
+      backdrop-filter: blur(16px);
+    }
+
+    @media (prefers-reduced-transparency: reduce),
+      (prefers-contrast: more),
+      (forced-colors: active) {
+      background-color: var(--color-card);
+      backdrop-filter: none;
+    }
   }
 }
 

@@ -16,6 +16,10 @@ import {
 import { FORUM_TEXTS, REPLY_AUTHORS, TOPIC_AUTHOR } from "./forum-texts";
 import { ReplyCard } from "./reply-card";
 
+// What the stage needs around the demo, in the same download (demo-registry.ts).
+export { ReactionLayer } from "@/components/ui/reaction-layer";
+export { DemoLanding } from "../demo-landing";
+
 // A vote against is something small, not something taken back.
 const VOTE_KINDS: Record<VoteDirection, ReactionKind> = {
   up: "complete",

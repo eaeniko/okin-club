@@ -1,6 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { AppId } from "../../src/lib/app-ids";
+import { openProfile } from "./effects-panel";
 import {
+  addTask,
+  findWords,
   readCanvasSize,
   waitForLanding,
   waitForPictures,
@@ -35,19 +38,22 @@ type RealControl = Readonly<{
   prepare?: (page: Page) => Promise<void>;
   // The reaction also changes what is written on it, and so its width.
   hasNewText?: boolean;
+  // A task done goes to the group of the ones done: it moves up or down, and what is written on it changes.
+  changesGroup?: boolean;
   // One of its texts may take two lines and the other one: where that happens depends on how wide the machine draws the letters.
   // What is around it stays in place all the same (demo-loops.spec.ts).
   mayTakeTwoLines?: boolean;
 }>;
 
-const TASK = "label > span";
+const TASK = ".press";
 const VOTES = "div";
 const findButton = (name: string | RegExp) => (page: Page) =>
   page.getByRole("button", { name });
-const findAdd = (page: Page) =>
-  page.getByRole("button", { name: "Add", exact: true });
-const writeTask = (text: string) => (page: Page) =>
-  page.getByRole("textbox").fill(text);
+const inProfile = async (page: Page) => {
+  await waitForEntrance(
+    await openProfile(page.getByRole("dialog", { name: "LIT" })),
+  );
+};
 
 // Until what just came in stands still.
 const waitForEntrance = (part: Locator) =>
@@ -58,22 +64,20 @@ const waitForEntrance = (part: Locator) =>
         .filter(
           (animation) =>
             animation instanceof CSSAnimation &&
-            animation.animationName === "enter",
+            ["enter", "panel-rise", "panel-grow"].includes(
+              animation.animationName,
+            ),
         )
         .map(({ finished }) => finished),
     ),
   );
-
-const openTab = (name: string) => async (page: Page) => {
-  await page.getByRole("tab", { name }).click();
-  await waitForEntrance(page.getByRole("tabpanel", { name }));
-};
 
 const SHORT_TASK: RealControl = {
   name: "a task with a short name",
   app: "lit",
   find: (page) => page.getByRole("checkbox", { name: "Go to the gym" }),
   controlSelector: TASK,
+  changesGroup: true,
 };
 const VOTE_FOR: RealControl = {
   name: "a vote for",
@@ -88,16 +92,17 @@ const NEXT_STAGE: RealControl = {
   hasNewText: true,
 };
 const CONTROLS: readonly RealControl[] = [
-  { name: "Add", app: "lit", find: findAdd, prepare: writeTask("Read") },
   SHORT_TASK,
   {
     name: "a task with a name that fills the row",
     app: "lit",
     find: (page) => page.getByRole("checkbox", { name: LONG_TASK }),
     controlSelector: TASK,
+    changesGroup: true,
     async prepare(page) {
-      await writeTask(LONG_TASK)(page);
-      await waitForReaction(page, () => findAdd(page).click());
+      await addTask(page.getByRole("dialog", { name: "LIT" }), LONG_TASK);
+      await expect(page.getByRole("status")).toContainText(LONG_TASK);
+      await waitForLanding(page);
     },
   },
   {
@@ -106,6 +111,7 @@ const CONTROLS: readonly RealControl[] = [
     find: (page) =>
       page.getByRole("checkbox", { name: "Pay the electricity bill" }),
     controlSelector: TASK,
+    changesGroup: true,
     prepare: (page) =>
       waitForReaction(page, () => SHORT_TASK.find(page).click()),
   },
@@ -113,7 +119,7 @@ const CONTROLS: readonly RealControl[] = [
     name: "a rest day",
     app: "lit",
     find: findButton(/rest day/i),
-    prepare: openTab("Hero"),
+    prepare: inProfile,
     hasNewText: true,
     mayTakeTwoLines: true,
   },
@@ -121,7 +127,36 @@ const CONTROLS: readonly RealControl[] = [
     name: "the mode that goes down",
     app: "lit",
     find: findButton(/Relaxed$/),
-    prepare: openTab("Mode"),
+    async prepare(page) {
+      await inProfile(page);
+      await page.getByRole("button", { name: /^Mode/ }).click();
+    },
+    hasNewText: true,
+  },
+  {
+    name: "a subtask",
+    app: "lit",
+    find: (page) => page.getByRole("checkbox", { name: "Weights" }),
+    controlSelector: TASK,
+  },
+  {
+    name: "a free day taken off",
+    app: "lit",
+    find: findButton("Saturday"),
+    async prepare(page) {
+      await inProfile(page);
+      await page.getByRole("button", { name: /^Free days/ }).click();
+    },
+  },
+  {
+    name: "what the assistant offers",
+    app: "lit",
+    find: findButton(/^(?:Add both|They are on your list)/),
+    async prepare(page) {
+      await page.getByRole("tab", { name: "Assistant" }).click();
+      await page.getByRole("button", { name: /buy fruit/ }).click();
+      await waitForEntrance(page.getByRole("tabpanel"));
+    },
     hasNewText: true,
   },
   VOTE_FOR,
@@ -144,9 +179,56 @@ const CONTROLS: readonly RealControl[] = [
   },
 ];
 
+// What is pressed is gone, or in a panel: the answer is somewhere else on the screen.
+const archiveFirst = (dialog: Locator) =>
+  dialog
+    .getByRole("button", { name: /^Archive / })
+    .first()
+    .click();
+const ANSWERS_ELSEWHERE: readonly Readonly<{
+  name: string;
+  prepare: (page: Page, dialog: Locator) => Promise<void>;
+  findPlace: (dialog: Locator) => Locator;
+  act: (dialog: Locator) => Promise<void>;
+}>[] = [
+  {
+    name: "a note archived",
+    // With one there already, the group is on the screen before the press.
+    prepare: (page, dialog) =>
+      waitForReaction(page, () => archiveFirst(dialog)),
+    findPlace: (dialog) => dialog.locator("[data-archived]"),
+    act: archiveFirst,
+  },
+  {
+    name: "a note corrected",
+    async prepare(_page, dialog) {
+      await findWords(dialog, "").first().click();
+      await dialog.getByRole("dialog").getByRole("textbox").fill("Buy bread");
+    },
+    findPlace: (dialog) => dialog.locator("[data-note]").first(),
+    act: (dialog) => dialog.getByRole("button", { name: "Keep" }).click(),
+  },
+  {
+    name: "a folder that exists, asked for again",
+    async prepare(_page, dialog) {
+      await dialog.getByRole("button", { name: "New folder" }).click();
+      await dialog.getByRole("dialog").getByRole("textbox").fill("ideas");
+    },
+    findPlace: (dialog) =>
+      dialog.locator("[data-folder]").filter({ hasText: "Ideas" }),
+    act: (dialog) =>
+      dialog.getByRole("dialog").getByRole("textbox").press("Enter"),
+  },
+];
+
 async function openControl(page: Page, control: RealControl) {
   await page.goto(`/#try-${control.app}`);
-  await expect(control.find(page).or(findAdd(page)).first()).toBeVisible();
+  await expect(
+    control
+      .find(page)
+      .or(page.getByRole("tab", { name: "Today" }))
+      .first(),
+  ).toBeVisible();
   await waitForLanding(page);
   // On a slow machine the first content is still coming in, and its place would be read too soon.
   await waitForEntrance(page.getByRole("dialog"));
@@ -236,35 +318,77 @@ for (const { viewport, details } of SCREENS)
             )
             .toBe("none");
           const after = await readShape(element, controlSelector);
-          if (!control.mayTakeTwoLines)
+          if (!control.mayTakeTwoLines && !control.changesGroup)
             expect(after.box.height).toBe(before.box.height);
+          if (control.changesGroup) {
+            // The first click does it, and the others do not reach the task that takes its place.
+            await expect(pressed).toBeChecked();
+            expect(after.box.x).toBe(before.box.x);
+            return;
+          }
           expect(after.box.y).toBe(before.box.y);
           if (!hasNewText) expect(after.box).toEqual(before.box);
         },
       );
     }
 
+    for (const { name, prepare, findPlace, act } of ANSWERS_ELSEWHERE)
+      test(
+        `spec 015, AC-17 to AC-19: ${name} answers in its place, no drawing covers it and nothing gets wider`,
+        details,
+        async ({ page }) => {
+          const pictures = waitForPictures(page, "lit");
+          await page.goto("/#try-lit");
+          const dialog = page.getByRole("dialog", { name: "LIT" });
+          await dialog.getByRole("tab", { name: "Notes" }).click();
+          await waitForLanding(page);
+          await pictures;
+          await prepare(page, dialog);
+          const place = findPlace(dialog);
+          await place.scrollIntoViewIfNeeded();
+
+          const { drawings, frames } = await recordReaction(place, {
+            isAfterPanel: true,
+            act: () => act(dialog),
+          });
+
+          expect(drawings.length).toBeGreaterThan(0);
+          expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
+          expect(frames.filter(({ onControl }) => onControl > 0)).toEqual([]);
+          expect(Math.max(...frames.map(({ overflow }) => overflow))).toBe(0);
+        },
+      );
+
     test(
-      "spec 004, AC-6, AC-15: the attribute chosen for a task reacts on its button, no drawing covers it and nothing gets wider",
+      "spec 015, AC-13: what was saved in a panel reacts on its row once the panel is gone, no drawing covers it and nothing gets wider",
       details,
       async ({ page }) => {
         const pictures = waitForPictures(page, "lit");
         await page.goto("/#try-lit");
-        const chip = page.getByRole("button", {
-          name: "change the attribute of Go to the gym",
-        });
-        await chip.click();
+        const dialog = page.getByRole("dialog", { name: "LIT" });
+        const words = findWords(dialog, "Go to the gym");
+        await expect(words).toBeVisible();
         await waitForLanding(page);
+        await words.click();
         await pictures;
-        const option = page
-          .getByRole("group", { name: "Not this one? Pick the right one:" })
-          .getByRole("button", { name: "Intelligence" });
+        await dialog.getByRole("button", { name: /^Attribute/ }).click();
+        await dialog
+          .getByRole("button", { name: "Intelligence", exact: true })
+          .click();
+        const save = dialog.getByRole("button", { name: "Save" });
 
-        const { drawings, frames } = await recordReaction(chip, {
-          act: () => option.click(),
+        const { drawings, frames } = await recordReaction(words, {
+          controlSelector: TASK,
+          isAfterPanel: true,
+          act: () => save.click(),
         });
 
-        await expect(chip).toContainText("Intelligence");
+        await expect(save).toHaveCount(0);
+        await expect(words).toContainText("Intelligence");
+        await expect(words).toBeFocused();
+        await expect(dialog.getByRole("status")).toHaveText(
+          "Go to the gym: now in Intelligence. Achievement earned: I know myself.",
+        );
         expect(drawings.length).toBeGreaterThan(0);
         expect(drawings.filter(({ onControl }) => onControl > 0)).toEqual([]);
         expect(frames.filter(({ onControl }) => onControl > 0)).toEqual([]);
@@ -278,7 +402,7 @@ for (const { viewport, details } of SCREENS)
       }) => {
         const { pressed, element } = await openControl(page, control);
         const before = await readShape(element, control.controlSelector);
-        const status = page.getByRole("status");
+        const status = page.getByRole("status").first();
         const saidBefore = await status.textContent();
         await pointAtCenter(page, pressed);
 

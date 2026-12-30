@@ -26,11 +26,14 @@ const OUR_FIRST_CODE = "effectsReady";
 // A text only the code of that demo has.
 const DEMO_CODE: Record<string, string> = {
   Skills: "Two on the shelf",
-  LIT: "Today's tasks",
+  LIT: "Quest of the week",
   Tracker: "Your shelf",
   Forum: "Upvote",
   Creators: "How I edit in one hour",
 };
+
+// A text only the engine of the effects has, once: a second one is a second copy of it.
+const ENGINE_CODE = "destination-out";
 
 async function readFrameworkFiles() {
   const manifest = JSON.parse(
@@ -129,7 +132,7 @@ for (const address of ["/", "/pt"])
     });
 
 for (const [app, ownText] of Object.entries(DEMO_CODE)) {
-  test(`AC-27: ${app}, with the effects, is at most 60 KB`, async ({
+  test(`AC-27: ${app}, with the effects once, is at most 60 KB`, async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "networkidle" });
@@ -143,6 +146,7 @@ for (const [app, ownText] of Object.entries(DEMO_CODE)) {
     const { code, bytes } = await weigh(responses);
 
     expect(code).toContain(ownText);
+    expect(code.split(ENGINE_CODE)).toHaveLength(2);
     expect(bytes).toBeLessThanOrEqual(DEMO_LIMIT);
     test.info().annotations.push({ type: "bytes", description: String(bytes) });
   });

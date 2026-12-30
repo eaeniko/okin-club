@@ -1,75 +1,121 @@
-import type { ReactNode } from "react";
-import { ProgressBar } from "../progress-bar";
+import { Oki } from "@/components/ui/oki";
 import { RollingNumber } from "../rolling-number";
-import { EnergyBolt, RestMoon, StreakFlame } from "./lit-icons";
+import { BELL_TEXTS } from "./bell-texts";
+import { LevelBadge } from "./level-badge";
+import { BELL_ICON, StreakFlame } from "./lit-icons";
 import { readStreak } from "./lit-mode";
-import { ENERGY_MAX, readEnergy, readToday } from "./lit-progress";
-import { LEVEL_XP, readScore } from "./lit-state";
+import { readToday } from "./lit-progress";
+import { readReminders, readScore } from "./lit-state";
 import type { LitStateProps } from "./lit-tab-props";
 import { LIT_TEXTS } from "./lit-texts";
+import { TODAY_TEXTS } from "./today-texts";
 
-const ICON = "size-4 flex-none fill-product";
+const APP_NAME = "LIT";
 
-type StatProps = Readonly<{
-  name: string;
-  icon?: ReactNode;
-  children: ReactNode;
-}>;
-
-function Stat({ name, icon, children }: StatProps) {
+// At the top of the app on a phone, and of its menu on a computer.
+export function LitBrand() {
   return (
-    <div className="flex min-w-0 flex-col">
-      <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        {icon}
-        {name}
-      </dt>
-      <dd className="text-lg font-semibold">{children}</dd>
-    </div>
+    <p className="flex items-center gap-2.5 @max-[19rem]/app:gap-1.5">
+      {/* A pace of its own: another Oki may be on the screen. */}
+      <Oki
+        costume="lit"
+        className="w-9 flex-none @max-[19rem]/app:w-7 [--oki-blink:5.3s]! [--oki-breath:2.1s]!"
+      />
+      <span
+        data-landing-mark
+        className="font-brand text-xl leading-tight font-extrabold"
+      >
+        {APP_NAME}
+      </span>
+    </p>
   );
 }
 
-// Over the tabs, on every one of them. The showcase of the landing draws it too, so its sizes follow its own width.
-export function LitHeader({ locale, state }: LitStateProps) {
+export function StreakCount({ locale, state }: LitStateProps) {
   const texts = LIT_TEXTS[locale];
-  const { mode } = state.pace;
-  const { level, xp } = readScore(state.tasks);
-  const { days, restsKept } = readStreak(readToday(state));
+  const { days } = readStreak(readToday(state));
+  return (
+    <p className="flex items-center gap-1.5 font-semibold @max-[22rem]/app:hidden">
+      <StreakFlame className="size-5 flex-none fill-streak" />
+      <span className="sr-only">{`${texts.streak}: `}</span>
+      <RollingNumber value={days} />
+      <span className="sr-only">{` ${texts.days}`}</span>
+    </p>
+  );
+}
+
+// Its place is "relative", 44 px on each side.
+export function BellDrawing({ hasDot }: Readonly<{ hasDot: boolean }>) {
+  return (
+    <>
+      <span className="size-6">{BELL_ICON}</span>
+      {hasDot && (
+        <svg
+          data-dot
+          aria-hidden="true"
+          viewBox="0 0 12 12"
+          className="absolute top-2 right-2 size-3 fill-product stroke-background stroke-2"
+        >
+          <circle cx="6" cy="6" r="5" />
+        </svg>
+      )}
+    </>
+  );
+}
+
+type BellProps = Readonly<{
+  // Says how many there are: the dot only says that there is one.
+  name: string;
+  hasDot: boolean;
+  onPress: () => void;
+}>;
+
+function Bell({ name, hasDot, onPress }: BellProps) {
+  return (
+    <button
+      type="button"
+      aria-label={name}
+      onClick={onPress}
+      className="relative grid size-11 flex-none cursor-pointer place-items-center rounded-xl transition-colors hover:bg-secondary"
+    >
+      <BellDrawing hasDot={hasDot} />
+    </button>
+  );
+}
+
+type LitHeaderProps = LitStateProps &
+  Readonly<{ onBell: () => void; onProfile: () => void }>;
+
+// Stays at the top while the screen scrolls, on a solid ground (AC-24a). The shadow is that same ground, a little wider: it hides
+// the focus line of what goes under it.
+export function LitHeader({
+  locale,
+  state,
+  onBell,
+  onProfile,
+}: LitHeaderProps) {
+  const score = readScore(state.tasks);
+  const reminders = readReminders(state.tasks).length;
 
   return (
-    <section
-      aria-label={texts.progressLabel}
-      className="@container rounded-3xl border border-border bg-card product-light"
-    >
-      <div className="flex flex-col gap-4 p-3 @sm:p-4 @3xl:gap-5 @3xl:p-6">
-        <div className="flex flex-col gap-2">
-          <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <span className="font-brand text-lg font-extrabold @3xl:text-heading">
-              {texts.level} <RollingNumber value={level} />
-            </span>
-            <span className="font-semibold">
-              <RollingNumber value={xp} />
-              {` / ${String(LEVEL_XP)} XP`}
-            </span>
-          </p>
-          <ProgressBar percent={xp} />
-        </div>
-        <dl className="grid grid-cols-1 gap-x-4 gap-y-3 @min-[13rem]:grid-cols-2 @xl:grid-cols-4">
-          <Stat name={texts.energy} icon={<EnergyBolt className={ICON} />}>
-            <RollingNumber value={readEnergy(state.tasks)} />
-            {` / ${String(ENERGY_MAX)}`}
-          </Stat>
-          <Stat name={texts.streak} icon={<StreakFlame className={ICON} />}>
-            <RollingNumber value={days} />
-            {` ${texts.days}`}
-          </Stat>
-          {mode === "challenge" && (
-            <Stat name={texts.restsKept} icon={<RestMoon className={ICON} />}>
-              <RollingNumber value={restsKept} />
-            </Stat>
-          )}
-          <Stat name={texts.mode}>{texts.modes[mode]}</Stat>
-        </dl>
+    <div className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-1 bg-background shadow-[0.5rem_0_var(--color-background),-0.5rem_0_var(--color-background)] @5xl/app:ml-57 @5xl/app:justify-end">
+      <div className="@5xl/app:hidden">
+        <LitBrand />
       </div>
-    </section>
+      <div className="flex items-center gap-2 @max-[19rem]/app:gap-0">
+        <StreakCount locale={locale} state={state} />
+        <Bell
+          name={BELL_TEXTS[locale].bell(reminders)}
+          hasDot={reminders > 0}
+          onPress={onBell}
+        />
+        <LevelBadge
+          name={`${LIT_TEXTS[locale].score(score)} ${TODAY_TEXTS[locale].openProfile}`}
+          level={score.level}
+          xp={score.xp}
+          onPress={onProfile}
+        />
+      </div>
+    </div>
   );
 }
