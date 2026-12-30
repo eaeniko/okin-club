@@ -36,7 +36,7 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-108 in `docs/pending.md` (P-085 and P-088 are resolved; P-089 was never used on `main`).
+- **The open items are written down:** P-059 to P-111 in `docs/pending.md` (P-085 and P-088 are resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).

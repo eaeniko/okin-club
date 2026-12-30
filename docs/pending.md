@@ -4,7 +4,7 @@ Everything that was left open and **not** resolved in the task where it showed u
 passing, a decision nobody made, a missing test, something that could not be checked. So nothing gets
 lost between one session and the next.
 
-Last number used: P-108
+Last number used: P-111
 
 ## Rules
 - **Last number used:** update the line above whenever a row is added; it never goes down.
@@ -116,6 +116,9 @@ Last number used: P-108
 | P-106 | In the Notes of LIT a screen reader counts the title of a search and the button "Archived" as notes of the list. In Today it was fixed; here a closed "Archived" has no note to hold its title, so it needs another structure | Flaw | no | 2026-12-29, review of spec 015 | `src/features/demos/lit/notes-screen.tsx` | with the next change to LIT |
 | P-107 | The same drawing of the X is written four times in the demos, and some helpers of the browser tests are repeated (`readBox`, opening a demo). A refactor of its own, with the tests green before and after | Work | no | 2026-12-29, review of spec 015 | `src/features/demos/` (`create-menu.tsx`, `demo-panel.tsx`, `demo-strip.tsx`, `search-field.tsx`), `tests/e2e/` | before the Forum gets its new layout |
 | P-108 | In LIT on an Android phone, with the keyboard open during a search, the bar and "+ Create" float over the results, and only one task is whole. Idea: hide both while the search has the focus and the window is low; it changes AC-6 ("always in view"), so the owner decides after trying it | Pending decision | no | 2026-12-29, review of spec 015 | `src/app/demo-frame.css`, `src/features/demos/demo-tabs.tsx` | after LIT is live |
+| P-109 | In Firefox, going back with the keyboard, the top of a task button (70 px high) can stop up to 4 px under the header of LIT: only its air, no word. The room in `scroll-padding-top` counts a control of 44 px | Flaw | no | 2026-12-29, CI of spec 015 | `src/app/demo-frame.css` | with the next change to LIT |
+| P-110 | The end-to-end tests take 22 of the 25 minutes of the check `ci`; the limit went to 40. Idea: split them over two or three machines, keeping the required check's name | Work | no | 2026-12-29, CI of spec 015 | `.github/workflows/ci.yml` | before the Forum gets its new layout |
+| P-111 | The limit of 60 KB for the code of a demo: the owner thinks it can go up, to something like 1 MB (2026-12-29). LIT uses 39.6 KB today. Not decided | Pending decision | no | 2026-12-29, session | `tests/e2e/weight.spec.ts`, `docs/system/products.md` | before the next demo that needs more |
 
 <!-- Examples (not pending items; copy the format):
 | P-000 | export route without a call limit | Security flaw | yes | YYYY-MM-DD, PR #12 | `src/server/export.ts` | 7 days |
