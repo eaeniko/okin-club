@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Oki } from "@/components/ui/oki";
 import type { Product } from "@/features/products/server/products";
 import { DRAWING_ORDERS } from "@/lib/drawing-files";
@@ -12,7 +13,11 @@ type OpeningTexts = Pick<
 >;
 type OpeningProps = Readonly<{ products: Product[]; texts: OpeningTexts }>;
 
-type DemoNote = Readonly<{ demoNote?: string }>;
+type PageOptions = Readonly<{
+  demoNote?: string;
+  // How to draw a running text: a page in a language that browsers break in the wrong place marks its words.
+  renderText?: (text: string) => ReactNode;
+}>;
 
 const TITLE_ID = "opening-title";
 const WORD_REPEATS = [1, 2, 3, 4, 5, 6];
@@ -81,7 +86,8 @@ function AppPanel({
   product: { id, name, state, sentence },
   texts,
   demoNote,
-}: Readonly<{ product: Product; texts: OpeningTexts }> & DemoNote) {
+  renderText = String,
+}: Readonly<{ product: Product; texts: OpeningTexts }> & PageOptions) {
   return (
     <div
       data-app={id}
@@ -93,7 +99,7 @@ function AppPanel({
         <span>{texts.apps.states[state]}</span>
       </p>
       <p className="max-w-110 text-lg leading-snug font-medium text-pretty scene:text-xl">
-        {sentence}
+        {renderText(sentence)}
       </p>
       <div className="flex flex-wrap items-center gap-2.5">
         <a
@@ -155,7 +161,8 @@ export function Opening({
   products,
   texts,
   demoNote,
-}: OpeningProps & DemoNote) {
+  renderText,
+}: OpeningProps & PageOptions) {
   return (
     <OpeningTurns
       holdText={texts.opening.hold}
@@ -176,6 +183,7 @@ export function Opening({
                 product={product}
                 texts={texts}
                 demoNote={demoNote}
+                renderText={renderText}
               />
             ))}
           </div>

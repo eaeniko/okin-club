@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Oki } from "@/components/ui/oki";
 import { SectionTitle } from "@/components/ui/section-title";
 import type { Product } from "@/features/products/server/products";
@@ -11,6 +12,8 @@ type AppSectionProps = Readonly<{
   locale: Locale;
   texts: Dictionary["apps"];
   demoNote?: string;
+  // As in opening.tsx.
+  renderText?: (text: string) => ReactNode;
 }>;
 
 // Side by side on a wide screen, and every second section swaps the sides.
@@ -19,6 +22,7 @@ export function AppSection({
   locale,
   texts,
   demoNote,
+  renderText = String,
 }: AppSectionProps) {
   const { id, name, state, sentence, audience, href } = product;
   const titleId = `${id}-title`;
@@ -40,9 +44,11 @@ export function AppSection({
             </p>
           </div>
         </div>
-        <p className="text-xl font-semibold text-pretty">{sentence}</p>
+        <p className="text-xl font-semibold text-pretty">
+          {renderText(sentence)}
+        </p>
         <p className="text-pretty text-muted-foreground">
-          {texts.audienceLabel}: <span>{audience}</span>
+          {texts.audienceLabel}: <span>{renderText(audience)}</span>
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
           <a

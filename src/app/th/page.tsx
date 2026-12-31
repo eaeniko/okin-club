@@ -16,6 +16,7 @@ import { SUPPORT_LINKS } from "../[lang]/links";
 import { buildPageMetadata, OPEN_GRAPH_LOCALES } from "../[lang]/page-metadata";
 import { ThaiHeader } from "./_components/thai-header";
 import { TranslationNotice } from "./_components/translation-notice";
+import { keepWords } from "./keep-words";
 import { THAI_PAGE_DISCORD_URL } from "./links";
 import { THAI_TEXTS } from "./thai-texts";
 
@@ -63,6 +64,7 @@ export default async function ThaiLandingPage() {
               products={products}
               texts={THAI_TEXTS}
               demoNote={THAI_TEXTS.demoNote}
+              renderText={keepWords}
             />
           </div>
           <div className="flex flex-col gap-6 scene:gap-10">
@@ -73,11 +75,12 @@ export default async function ThaiLandingPage() {
                 locale="en"
                 texts={THAI_TEXTS.apps}
                 demoNote={THAI_TEXTS.demoNote}
+                renderText={keepWords}
               />
             ))}
           </div>
-          <OkisTogether texts={THAI_TEXTS} />
-          <Principles texts={THAI_TEXTS.principles} />
+          <OkisTogether texts={THAI_TEXTS} renderText={keepWords} />
+          <Principles texts={THAI_TEXTS.principles} renderText={keepWords} />
           <FollowAlong
             texts={THAI_TEXTS.followAlong}
             discordUrl={THAI_PAGE_DISCORD_URL}

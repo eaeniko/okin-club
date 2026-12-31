@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
+import { KEPT_WORDS } from "../../src/app/th/keep-words";
 import { THAI_PAGE_DISCORD_URL } from "../../src/app/th/links";
 import thaiTexts from "../../src/app/th/texts.json" with { type: "json" };
 import { readTexts } from "../read-texts";
@@ -66,15 +67,20 @@ function fillPlaces(text: string) {
 }
 
 // Every text and every attribute in the HTML of the build, each one whole: a word inside a longer text is not that word.
+// A word kept on one line (keep-words.tsx) has an element of its own: it goes back into its text, which is still one.
 // Read without running it, so what is inside <noscript> counts. The scripts carry the same texts again, for React: a text
 // that is only there is not on the page.
 async function readWrittenTexts(page: Page) {
   const response = await page.request.get("/th");
   return page.evaluate(
-    (html) => {
+    ({ html, keptWords }) => {
       const written = new DOMParser().parseFromString(html, "text/html");
       for (const script of written.querySelectorAll("script, style"))
         script.remove();
+      for (const span of written.querySelectorAll("span.whitespace-nowrap"))
+        if (keptWords.includes(span.innerHTML))
+          span.replaceWith(span.innerHTML);
+      written.normalize();
       const texts: string[] = [];
       const walker = written.createTreeWalker(written, NodeFilter.SHOW_TEXT);
       while (walker.nextNode())
@@ -83,7 +89,7 @@ async function readWrittenTexts(page: Page) {
         for (const { value } of element.attributes) texts.push(value);
       return texts.map((text) => text.trim());
     },
-    await response.text(),
+    { html: await response.text(), keptWords: KEPT_WORDS },
   );
 }
 
@@ -356,7 +362,9 @@ test("AC-6: /th uses the two font files of / and brings two more", async ({
   ]);
 });
 
-// The words come from the browser that breaks the lines: one it does not know, and cuts, is not seen here.
+// The browser takes the words from the same dictionary it breaks the lines with. A word it does not know, or reads wrong
+// beside another one, it cuts, and here it is as wrong: this test does not see it. The words found cut that way, by the word
+// list of another browser, are in KEPT_WORDS, and the test after this one is theirs.
 for (const width of [195, 320, 390, 1280])
   test(`AC-8: no word is cut at ${String(width)} px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -366,6 +374,90 @@ for (const width of [195, 320, 390, 1280])
 
     expect(await readBrokenWords(page.locator("body"), "th")).toEqual([]);
   });
+
+// Every place where one of the words is drawn, and whether it is on one line, in one element or in several.
+function readKeptWords(page: Page) {
+  return page.locator("body").evaluate((body, keptWords) => {
+    const findBlock = (element: Element): Element =>
+      element.parentElement && getComputedStyle(element).display === "inline"
+        ? findBlock(element.parentElement)
+        : element;
+    const blocks = new Map<Element, Text[]>();
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const text = walker.currentNode as Text;
+      const parent = text.parentElement;
+      if (!parent?.checkVisibility({ visibilityProperty: true })) continue;
+      if (parent.closest(".sr-only")) continue;
+      const block = findBlock(parent);
+      blocks.set(block, [...(blocks.get(block) ?? []), text]);
+    }
+
+    // The place of a letter, counted from the start of the block.
+    const findLetter = (texts: Text[], order: number) => {
+      let before = 0;
+      for (const text of texts) {
+        if (order < before + text.length)
+          return { text, offset: order - before };
+        before += text.length;
+      }
+      throw new Error(`No letter ${String(order)}`);
+    };
+    const isOnOneLine = (texts: Text[], index: number, length: number) => {
+      const range = document.createRange();
+      const first = findLetter(texts, index);
+      const last = findLetter(texts, index + length - 1);
+      range.setStart(first.text, first.offset);
+      range.setEnd(last.text, last.offset + 1);
+      const lines = [...range.getClientRects()]
+        .filter(({ width }) => width > 0)
+        .map(({ top }) => Math.round(top));
+      return new Set(lines).size === 1;
+    };
+
+    const anyWord = new RegExp(keptWords.join("|"), "g");
+    const places = [];
+    for (const texts of blocks.values()) {
+      const whole = texts.map(({ data }) => data).join("");
+      for (const { index, 0: word } of whole.matchAll(anyWord))
+        places.push({
+          word,
+          whole,
+          isWhole: isOnOneLine(texts, index, word.length),
+        });
+    }
+    return places;
+  }, KEPT_WORDS);
+}
+
+for (const width of [195, 320, 360, 375, 390, 412, 768, 1280])
+  test(
+    `AC-8: the words the browsers get wrong stay whole at ${String(width)} px`,
+    EVERY_BROWSER,
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto("/th");
+      await page.evaluate(() => document.fonts.ready);
+      const found = new Set<string>();
+
+      for (const app of APPS) {
+        // In the opening one app shows at a time.
+        await page.locator(`.opening-pick[value="${app}"]`).check();
+        const places = await readKeptWords(page);
+        for (const { word } of places) found.add(word);
+        expect
+          .soft(
+            places.filter(({ isWhole }) => !isWhole),
+            app,
+          )
+          .toEqual([]);
+      }
+
+      // Proves the words were found.
+      expect(found).toEqual(new Set(KEPT_WORDS));
+    },
+  );
 
 test("AC-8: every title has room for the marks", async ({ page }) => {
   await page.goto("/th");
