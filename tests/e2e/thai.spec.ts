@@ -3,7 +3,8 @@ import { THAI_PAGE_DISCORD_URL } from "../../src/app/th/links";
 import thaiTexts from "../../src/app/th/texts.json" with { type: "json" };
 import { readTexts } from "../read-texts";
 import { demoLink } from "./app-links";
-import { chooseMode } from "./effects-panel";
+import { readBrokenWords } from "./broken-words";
+import { chooseMode, effectsButton } from "./effects-panel";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -11,6 +12,8 @@ const APPS = ["skills", "lit", "tracker", "forum", "creators"];
 const THAI_URL = "https://okin.club/th";
 const APP_NAMES = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
 const MAIN_SENTENCE = "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง";
+const TRY_SKILLS = "ลองใช้ Skills";
+const LEARN_MORE = "ดูเพิ่มเติม";
 const TRY_LIT = "ลองใช้ LIT";
 const DEMO_NOTE = "เดโมเป็นภาษาอังกฤษ";
 const DEMOS_NEED_SCRIPT =
@@ -351,6 +354,106 @@ test("AC-6: /th uses the two font files of / and brings two more", async ({
     { selector: "h1", family: "Space Grotesk", isLoaded: true },
     { selector: "h2", family: "Unbounded", isLoaded: true },
   ]);
+});
+
+// The words come from the browser that breaks the lines: one it does not know, and cuts, is not seen here.
+for (const width of [195, 320, 390, 1280])
+  test(`AC-8: no word is cut at ${String(width)} px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("/th");
+    await page.evaluate(() => document.fonts.ready);
+
+    expect(await readBrokenWords(page.locator("body"), "th")).toEqual([]);
+  });
+
+test("AC-8: every title has room for the marks", async ({ page }) => {
+  await page.goto("/th");
+
+  const rooms = await page
+    .locator(".opening [data-nosnippet], main h2")
+    .evaluateAll((titles) =>
+      titles.map((title) => {
+        const { lineHeight, fontSize } = getComputedStyle(title);
+        return {
+          title: title.textContent,
+          room: parseFloat(lineHeight) / parseFloat(fontSize),
+        };
+      }),
+    );
+
+  // The opening, the five apps, "together", the principles and "follow along".
+  expect(rooms).toHaveLength(9);
+  // 1.4, less what the browser rounds.
+  for (const { title, room } of rooms)
+    expect.soft(room, title).toBeGreaterThanOrEqual(1.39);
+});
+
+for (const screen of [
+  { width: 390, height: 664 },
+  { width: 375, height: 640 },
+])
+  test(`the first screen of a phone has the title and both buttons (${String(screen.width)}x${String(screen.height)})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(screen);
+    await page.goto("/th");
+    const opening = page.locator(".opening");
+
+    for (const part of [
+      opening.locator("[data-nosnippet]"),
+      opening.getByRole("link", { name: TRY_SKILLS, exact: true }),
+      opening.getByRole("link", { name: LEARN_MORE }),
+    ])
+      await expect(part).toBeInViewport({ ratio: 1 });
+  });
+
+async function expectSkillsUncovered(page: Page) {
+  const effects = await effectsButton(page).boundingBox();
+  const skills = await page
+    .locator(".opening label", { hasText: "Skills" })
+    .boundingBox();
+  if (!effects || !skills) throw new Error("No effects button or no Skills");
+  const isCovered =
+    skills.x < effects.x + effects.width &&
+    effects.x < skills.x + skills.width &&
+    skills.y < effects.y + effects.height &&
+    effects.y < skills.y + skills.height;
+  expect(isCovered, JSON.stringify({ effects, skills })).toBe(false);
+}
+
+for (const screen of [
+  { width: 390, height: 664 },
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+  { width: 1366, height: 650 },
+])
+  test(`the effects button covers no app of the opening (${String(screen.width)}x${String(screen.height)})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(screen);
+    await page.goto("/th");
+    await page.evaluate(() => document.fonts.ready);
+
+    await expectSkillsUncovered(page);
+  });
+
+test("a notice of more lines takes the room from the opening, not from the apps", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/th");
+  await page.evaluate(() => document.fonts.ready);
+  const notice = findNotice(page);
+  const before = await notice.boundingBox();
+
+  await notice.locator("p").evaluate((text) => {
+    text.prepend(text.textContent);
+  });
+
+  const after = await notice.boundingBox();
+  expect(after?.height).toBeGreaterThan(before?.height ?? Number.NaN);
+  await expectSkillsUncovered(page);
 });
 
 test("AC-10: with reduced motion, and in Paused, nothing moves", async ({

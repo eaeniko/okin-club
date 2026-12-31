@@ -5,3 +5,64 @@
   --font-unbounded: "Unbounded", var(--font-prompt);
   --font-space-grotesk: "Space Grotesk", var(--font-anuphan);
 }
+
+/* A Thai letter may carry a vowel and a tone mark above it, and a vowel below. On <main> and not on :root: an open demo is
+   outside it, in English. */
+main {
+  --text-heading--line-height: 1.4;
+  --opening-leading: 1.4;
+}
+
+/* The notice and the opening share the first screen, which on the other pages is all of the opening. These rules are in no
+   layer, so they win over the classes of opening.tsx. */
+.first-screen {
+  display: flex;
+  flex-direction: column;
+  /* The top margin of <main>, which the opening takes back by itself on the other pages. */
+  margin-top: -2rem;
+  /* The screen less the header, as in opening.tsx. */
+  min-height: min(calc(100svh - 3.8rem), 62rem);
+
+  @media (width >= 47.5rem) {
+    margin-top: -3rem;
+  }
+
+  .opening {
+    flex: 1;
+    margin-top: 0;
+    min-height: auto;
+  }
+
+  /* What the notice and the taller lines take comes out of the Oki: it is as tall as the room that is left, and on a phone
+     never lower than 4.5rem. */
+  .opening-stage {
+    grid-template-rows: auto minmax(4.5rem, 1fr);
+    padding-top: 0.75rem;
+
+    @media (width >= 47.5rem) {
+      grid-template-rows: minmax(0, 1fr);
+    }
+  }
+
+  .opening-figure {
+    /* Its own drawing would ask for room, and the row would grow to give it. */
+    contain: size;
+    /* The box of the Oki (oki.tsx). */
+    aspect-ratio: 112 / 110;
+    width: auto;
+    height: 100%;
+    /* The largest it gets on the other pages, near enough: there it is a width. */
+    max-height: min(53cqw, 31svh);
+
+    @media (width >= 47.5rem) {
+      max-height: min(31.4cqw, 55svh, 34.4rem);
+    }
+  }
+
+  /* Still the room of the effects button, with nothing to spare. */
+  .opening-foot {
+    @media (width < 47.5rem) {
+      padding-bottom: 4rem;
+    }
+  }
+}

@@ -57,7 +57,7 @@ function Title({ products, texts }: OpeningProps) {
       <div
         aria-hidden="true"
         data-nosnippet
-        className="font-brand text-[clamp(1.5rem,3vw,2.875rem)] leading-[1.1] font-extrabold text-balance max-[19rem]:text-xl"
+        className="font-brand text-[clamp(1.5rem,3vw,2.875rem)] leading-[var(--opening-leading,1.1)] font-extrabold text-balance max-[19rem]:text-xl"
       >
         {texts.opening.before}
         <span className="my-[0.14em] -ml-[0.16em] grid">
@@ -126,7 +126,7 @@ function DressedOki({ products }: Pick<OpeningProps, "products">) {
   return (
     <div
       aria-hidden="true"
-      className="relative isolate grid w-[clamp(6.5rem,100svh-32.75rem,min(54cqw,31svh))] justify-self-center scene:w-[min(32cqw,56svh,35rem)]"
+      className="opening-figure relative isolate grid w-[clamp(6.5rem,100svh-32.75rem,min(54cqw,31svh))] justify-self-center scene:w-[min(32cqw,56svh,35rem)]"
     >
       <div className="opening-shadow absolute -z-1 inset-x-[14%] -bottom-[1%] h-[7%] rounded-[50%] bg-background/25" />
       {products.map(({ id }) => (
@@ -163,7 +163,7 @@ export function Opening({
       className="opening full-bleed relative isolate -mt-8 flex min-h-[min(calc(100svh-3.8rem),62rem)] flex-col overflow-clip text-background scene:-mt-12"
     >
       <Backdrop products={products} texts={texts} />
-      <div className="page-width grid flex-1 content-evenly items-center gap-x-10 gap-y-3 pt-4 scene:gap-y-5 scene:pt-7 scene:grid-cols-[1.25fr_1fr] scene:content-center">
+      <div className="opening-stage page-width grid flex-1 content-evenly items-center gap-x-10 gap-y-3 pt-4 scene:gap-y-5 scene:pt-7 scene:grid-cols-[1.25fr_1fr] scene:content-center">
         <div className="flex flex-col gap-3 scene:gap-6">
           <Title products={products} texts={texts} />
           <noscript>
@@ -183,7 +183,7 @@ export function Opening({
         <DressedOki products={products} />
       </div>
       {/* The room under the buttons is for the effects button, at the corner of the screen. */}
-      <div className="page-width pt-2 pb-19 scene:pt-5">
+      <div className="opening-foot page-width pt-2 pb-19 scene:pt-5">
         <OpeningPicks products={products} legend={texts.opening.choose} />
       </div>
     </OpeningTurns>

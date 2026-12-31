@@ -53,15 +53,18 @@ export default async function ThaiLandingPage() {
   return (
     <>
       <ThaiHeader />
-      <TranslationNotice />
       <DrawingSheet />
       <div className="@container">
         <main className="page-width flex flex-col gap-20 pt-8 pb-14 scene:gap-28 scene:pt-12 scene:pb-18">
-          <Opening
-            products={products}
-            texts={THAI_TEXTS}
-            demoNote={THAI_TEXTS.demoNote}
-          />
+          {/* Together, so that a notice of more lines makes the opening lower and not the page longer (thai.css). */}
+          <div className="first-screen full-bleed">
+            <TranslationNotice />
+            <Opening
+              products={products}
+              texts={THAI_TEXTS}
+              demoNote={THAI_TEXTS.demoNote}
+            />
+          </div>
           <div className="flex flex-col gap-6 scene:gap-10">
             {products.map((product) => (
               <AppSection
