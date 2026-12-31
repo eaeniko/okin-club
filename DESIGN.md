@@ -139,6 +139,10 @@ names, 600 for buttons). A 12px (0.75rem) floor for captions only; interface at 
 (1rem). Below 19rem (a phone zoomed in) the titles go down to 1.25rem, so no word breaks in the middle.
 The main sentence, in the opening, goes from 1.5rem on a phone to 2.875rem, and only there: it shares the first screen with a large Oki.
 
+**Thai, only on `/th`** (ADR 0007). The two families have no Thai letters, so each one has a partner that draws them: **Prompt** 800 beside Unbounded, in the titles,
+and **Anuphan** beside Space Grotesk, in the texts. The Latin letters stay in the fonts of the site. The titles there have a line height of 1.4, because a Thai
+letter may carry marks above and below it.
+
 ## Layout
 One column up to 77.5rem wide, text aligned to the left, title up to 58rem. A fluid layout: it works from 320px
 wide (the WCAG reflow criterion) up to a large screen, with no horizontal scroll, and a phone zoomed to 200%

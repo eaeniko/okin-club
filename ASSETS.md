@@ -34,10 +34,13 @@ their owners and appear only as names. All of them are [CC0 1.0](https://creativ
 | `src/features/demos/tracker/covers/sherlock-series.webp` | [Berlin Wedding Müllerstraße at foggy night 20261208](https://commons.wikimedia.org/wiki/File:Berlin_Wedding_M%C3%BCllerstra%C3%9Fe_at_foggy_night_20261208.jpg) | NutzerAusBerlin | CC0 1.0 |
 
 ## Fonts
-No font file is in this repository: `next/font` downloads both when the site is built, and okin.club serves them from its own address. Both are under the
-[SIL Open Font License 1.1](https://openfontlicense.org/). License read at the source on 2026-12-28.
+No font file is in this repository: `next/font` downloads them all when the site is built, and okin.club serves them from its own address. All are under the
+[SIL Open Font License 1.1](https://openfontlicense.org/). License read at the source: the first two on 2026-12-28, Prompt and Anuphan on 2026-12-31. These two
+have the Thai letters of `/th`, the only page that downloads them (ADR 0007).
 
 | Font | Where it comes from | Author |
 |---|---|---|
 | Unbounded | [google/fonts](https://github.com/google/fonts/tree/main/ofl/unbounded) | The Unbounded Project Authors |
 | Space Grotesk | [google/fonts](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) | The Space Grotesk Project Authors |
+| Prompt | [google/fonts](https://github.com/google/fonts/tree/main/ofl/prompt) | Cadson Demak |
+| Anuphan | [google/fonts](https://github.com/google/fonts/tree/main/ofl/anuphan) | The Anuphan Project Authors |
