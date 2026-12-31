@@ -7,7 +7,9 @@ import { SHARED_KEYS, THAI_TEXTS } from "./thai-texts";
 const pathsOf = (value: unknown) => readTexts(value).map(([path]) => path);
 const pick = (texts: object) =>
   Object.fromEntries(
-    SHARED_KEYS.map((key) => [key, texts[key as keyof typeof texts]]),
+    Object.entries(texts).filter(([key]) =>
+      SHARED_KEYS.some((sharedKey) => sharedKey === key),
+    ),
   );
 
 describe("THAI_TEXTS", () => {
@@ -20,7 +22,7 @@ describe("THAI_TEXTS", () => {
   });
 
   it("AC-9: every text is there and has Thai letters", () => {
-    // The names of the modes, of X and of the apps stand inside Thai sentences: every text has some Thai.
+    // Names such as Okin, X and RPG stay in Latin letters, so this asks for some Thai in each text, not only Thai.
     for (const [path, text] of readTexts(THAI_TEXTS))
       expect(text, path).toEqual(expect.stringMatching(/[\u0E01-\u0E5B]/));
   });
