@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
 import { Oki } from "@/components/ui/oki";
 import { SectionTitle } from "@/components/ui/section-title";
 import { APP_IDS } from "@/lib/app-ids";
 import type { Dictionary } from "../dictionaries";
 import { OkiCrew } from "./oki-crew";
+import type { RenderText } from "./render-text";
 
 const TITLE_ID = "together-title";
 // The band moves by half of its length and starts again: the two halves are the same.
@@ -15,8 +15,7 @@ export function OkisTogether({
   renderText = String,
 }: Readonly<{
   texts: Pick<Dictionary, "together" | "appStrip">;
-  // As in opening.tsx.
-  renderText?: (text: string) => ReactNode;
+  renderText?: RenderText;
 }>) {
   const { title, text, callOkis } = texts.together;
 

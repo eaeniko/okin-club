@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import { SectionTitle } from "@/components/ui/section-title";
 import type { Dictionary } from "../dictionaries";
 import { PrincipleIcon } from "./principle-icons";
+import type { RenderText } from "./render-text";
 
 const TITLE_ID = "principles-title";
 
@@ -10,8 +10,7 @@ export function Principles({
   renderText = String,
 }: Readonly<{
   texts: Dictionary["principles"];
-  // As in opening.tsx.
-  renderText?: (text: string) => ReactNode;
+  renderText?: RenderText;
 }>) {
   return (
     <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4">

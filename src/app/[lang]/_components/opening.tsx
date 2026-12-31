@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Oki } from "@/components/ui/oki";
 import type { Product } from "@/features/products/server/products";
 import { DRAWING_ORDERS } from "@/lib/drawing-files";
@@ -6,6 +5,7 @@ import type { Dictionary } from "../dictionaries";
 import { AppDrawing } from "./app-drawing";
 import { OpeningPicks } from "./opening-picks";
 import { OpeningTurns } from "./opening-turns";
+import type { RenderText } from "./render-text";
 
 type OpeningTexts = Pick<
   Dictionary,
@@ -15,8 +15,7 @@ type OpeningProps = Readonly<{ products: Product[]; texts: OpeningTexts }>;
 
 type PageOptions = Readonly<{
   demoNote?: string;
-  // How to draw a running text: a page in a language that browsers break in the wrong place marks its words.
-  renderText?: (text: string) => ReactNode;
+  renderText?: RenderText;
 }>;
 
 const TITLE_ID = "opening-title";
@@ -157,6 +156,7 @@ function DressedOki({ products }: Pick<OpeningProps, "products">) {
 }
 
 // The first screen: one app at a time, in its color. opening.css reads the chosen button and shows what is of that app.
+// Its height, the screen less the header, is written again in src/app/th/thai.css: change both.
 export function Opening({
   products,
   texts,

@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
 import { Oki } from "@/components/ui/oki";
 import { SectionTitle } from "@/components/ui/section-title";
 import type { Product } from "@/features/products/server/products";
 import type { Locale } from "@/lib/locales";
 import type { Dictionary } from "../dictionaries";
+import type { RenderText } from "./render-text";
 import { Showcase } from "./showcase";
 import { SideObjects } from "./side-objects";
 
@@ -12,8 +12,7 @@ type AppSectionProps = Readonly<{
   locale: Locale;
   texts: Dictionary["apps"];
   demoNote?: string;
-  // As in opening.tsx.
-  renderText?: (text: string) => ReactNode;
+  renderText?: RenderText;
 }>;
 
 // Side by side on a wide screen, and every second section swaps the sides.
