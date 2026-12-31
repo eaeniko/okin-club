@@ -375,7 +375,8 @@ for (const width of [195, 320, 390, 1280])
     expect(await readBrokenWords(page.locator("body"), "th")).toEqual([]);
   });
 
-// Every place where one of the words is drawn, and whether it is on one line, in one element or in several.
+// Every place where one of the words is drawn, in one element or in several: whether it is on one line, and whether it is kept
+// there. One that only happens to fit at this width was forgotten by keepWords.
 function readKeptWords(page: Page) {
   return page.locator("body").evaluate((body, keptWords) => {
     const findBlock = (element: Element): Element =>
@@ -414,6 +415,15 @@ function readKeptWords(page: Page) {
         .map(({ top }) => Math.round(top));
       return new Set(lines).size === 1;
     };
+    const isKept = (texts: Text[], index: number, length: number) => {
+      const { text } = findLetter(texts, index);
+      const parent = text.parentElement;
+      return (
+        text === findLetter(texts, index + length - 1).text &&
+        parent !== null &&
+        getComputedStyle(parent).whiteSpace === "nowrap"
+      );
+    };
 
     const anyWord = new RegExp(keptWords.join("|"), "g");
     const places = [];
@@ -424,6 +434,7 @@ function readKeptWords(page: Page) {
           word,
           whole,
           isWhole: isOnOneLine(texts, index, word.length),
+          isKept: isKept(texts, index, word.length),
         });
     }
     return places;
@@ -448,7 +459,7 @@ for (const width of [195, 320, 360, 375, 390, 412, 768, 1280])
         for (const { word } of places) found.add(word);
         expect
           .soft(
-            places.filter(({ isWhole }) => !isWhole),
+            places.filter(({ isWhole, isKept }) => !isWhole || !isKept),
             app,
           )
           .toEqual([]);
@@ -490,6 +501,7 @@ for (const screen of [
   }) => {
     await page.setViewportSize(screen);
     await page.goto("/th");
+    await page.evaluate(() => document.fonts.ready);
     const opening = page.locator(".opening");
 
     for (const part of [
