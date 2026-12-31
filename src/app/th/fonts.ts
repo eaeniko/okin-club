@@ -19,8 +19,9 @@ export const prompt = Prompt({
   display: "swap",
   variable: "--font-prompt",
 });
-// Optional, not swap: the system's Thai letters are wider, and on a phone of 360 px the notice lost a line when this font came
-// late, and the page jumped. Now a visit where it does not come in time keeps the letters of the system to the end.
+// Optional, not swap: in Chromium on a computer, whose Thai letters are the ones of Loma, wider than these, the notice at 360 px
+// lost a line when this font came late, and the page jumped. No phone was measured. Now a visit where the font does not come in
+// time keeps the letters of the system to the end.
 export const anuphan = Anuphan({
   subsets: ["thai"],
   display: "optional",

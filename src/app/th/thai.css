@@ -34,9 +34,9 @@ main {
   }
 
   /* What the notice and the taller lines take comes out of the Oki: it is as tall as the room that is left, and on a phone
-     never lower than 4.5rem. */
+     never lower than 4rem: Firefox needs the last pixels, or the effects button covers the apps at 360 x 640. */
   .opening-stage {
-    grid-template-rows: auto minmax(4.5rem, 1fr);
+    grid-template-rows: auto minmax(4rem, 1fr);
     padding-top: 0.75rem;
 
     @media (width >= 47.5rem) {
