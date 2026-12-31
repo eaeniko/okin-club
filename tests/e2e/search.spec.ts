@@ -3,13 +3,18 @@ import { expect, test, type Page } from "@playwright/test";
 
 const ENGLISH_URL = "https://okin.club";
 const PORTUGUESE_URL = "https://okin.club/pt";
+const THAI_URL = "https://okin.club/th";
 const ALTERNATES = [
   { language: "en", href: ENGLISH_URL },
   { language: "pt-BR", href: PORTUGUESE_URL },
+  { language: "th", href: THAI_URL },
   { language: "x-default", href: ENGLISH_URL },
 ];
 
-const ROADMAP_ALTERNATES = ALTERNATES.map(({ language, href }) => ({
+// The Thai page is only a landing: it has no roadmap.
+const ROADMAP_ALTERNATES = ALTERNATES.filter(
+  ({ language }) => language !== "th",
+).map(({ language, href }) => ({
   language,
   href: `${href}/roadmap`,
 }));
@@ -211,21 +216,26 @@ for (const expected of PAGES) {
         expect((await readImageSize(page, path)).width).toBeGreaterThan(0);
       }
     });
-
-    test("AC-22: the cover is 1200×630 and light enough to be shown", async ({
-      page,
-      request,
-    }) => {
-      const { width, height } = COVER;
-      expect(await readImageSize(page, expected.cover)).toEqual({
-        width,
-        height,
-      });
-      const picture = await (await request.get(expected.cover)).body();
-      expect(picture.byteLength).toBeLessThan(COVER_MAX_BYTES);
-    });
   });
 }
+
+// The rest of the shared link of /th is in thai.spec.ts.
+const COVER_PAGES = [
+  ...LANDING_PAGES,
+  { address: "/th", cover: "/link-cover-th.png" },
+];
+for (const { address, cover } of COVER_PAGES)
+  test(`AC-22, spec 016 AC-7: the cover of ${address} is 1200×630 and light enough to be shown`, async ({
+    page,
+    request,
+  }) => {
+    await page.goto(address);
+
+    const { width, height } = COVER;
+    expect(await readImageSize(page, cover)).toEqual({ width, height });
+    const picture = await (await request.get(cover)).body();
+    expect(picture.byteLength).toBeLessThan(COVER_MAX_BYTES);
+  });
 
 test("AC-22: the sitemap lists every page with their alternates", async ({
   page,
@@ -266,6 +276,7 @@ test("AC-22: the sitemap lists every page with their alternates", async ({
       address: `${PORTUGUESE_URL}/roadmap`,
       alternates: ROADMAP_ALTERNATES,
     },
+    { tags, address: THAI_URL, alternates: ALTERNATES },
   ]);
 });
 

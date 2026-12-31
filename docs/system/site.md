@@ -1,12 +1,12 @@
 # Site (addresses, languages, look, headers)
-Last updated: 2026-12-24 · Specs that changed this area: specs/001-under-construction, specs/002-landing,
+Last updated: 2026-12-31 · Specs that changed this area: specs/001-under-construction, specs/002-landing,
 specs/003-landing-fidelity, specs/004-lit-demo, specs/009-landing-flow, specs/010-landing-opening,
-specs/011-landing-refinement, specs/013-policy-per-page
+specs/011-landing-refinement, specs/013-policy-per-page, specs/016-thai-landing
 
 ## What it does
 okin.club shows two pages, the landing and the roadmap, in English and in Portuguese. The landing has what Okin is, five apps that can be tried for a
 moment, the five Okis together, the principles, "At your own pace", ideas, roadmap, news, where to follow Okin, and the social links. All pages are
-prerendered at build time. The site collects nothing: no form that sends, cookie, storage, analytics or environment
+prerendered at build time. A third page, `/th`, is a short landing in Thai ("The Thai page", below). The site collects nothing: no form that sends, cookie, storage, analytics or environment
 variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, `effects.md`.
 
 ## Addresses
@@ -15,23 +15,25 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 | `/` | English page, 200 (internally `/en`, by a rewrite) |
 | `/pt` | Portuguese page, 200 |
 | `/#try-<app>`, `/pt#try-<app>` | the page with that app's demo open; an unknown name opens only the page |
+| `/th` | the short landing in Thai, 200; `/th#try-<app>` opens a demo, in English |
 | `/roadmap`, `/pt/roadmap` | the roadmap, 200 |
 | `/en`, `/en/roadmap` | 308 to `/` and `/roadmap` |
 | `/pt-br`, in any letter case | 308 to `/pt` |
 | `/sitemap.xml`, `/robots.txt` | generated at build time |
 | `/ads.txt` | the file in `public/` (P-006) |
-| `/link-cover-en.png`, `/link-cover-pt.png` | the picture of a shared link, one per language |
+| `/link-cover-en.png`, `/link-cover-pt.png`, `/link-cover-th.png` | the picture of a shared link, one per language |
 | `/drawings/<app>-0.svg`, `/drawings/<app>-1.svg` | the two drawings of an app, for the largest reaction of its demo |
-| anything else, `/PT` included | 404 in both languages (`src/app/not-found.tsx`) |
+| anything else, `/PT`, `/TH` and `/th/roadmap` included | 404 in both languages (`src/app/not-found.tsx`) |
 
 ## Rules
 - The language comes only from the address. The browser's language, cookies and earlier visits never change it.
 - `src/lib/locales.ts` is the one place with the site address, the pages (`SITE_PAGES`), the languages, their paths and
   their tags. A
-  new language is a line in each of its lists (`LANGUAGE_ALTERNATES` too: nothing warns if it is forgotten,
+  new language is a line in each of its lists (`languageAlternates` too: nothing warns if it is forgotten,
   and the page ships without its `hreflang`), a dictionary, its line in `dictionaries.ts`, `page-metadata.ts` and
   `not-found.tsx`, its texts in `content/` and in each demo's `<app>-texts.ts`, a cover, and a redirect if it has a
   common variant.
+- Thai is not one of the languages: `THAI_LANDING`, in the same file, has its address and its tag ("The Thai page", below).
 - Redirects in `next.config.ts` ignore letter case: a rule for `/PT` would redirect `/pt` to itself.
 - The page's texts live in `src/app/[lang]/dictionaries/` (the 404's in `src/app/not-found.tsx`), the social addresses
   in `src/app/[lang]/links.ts`. `SUPPORT_LINKS`, in the same file, is empty: the footer shows Ko-fi when it gets the
@@ -83,6 +85,34 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - **No code runs on a visit.** Inside `src/app/[lang]/` a Next.js image file (`opengraph-image.png`) would
   answer under any first segment and run on each request: images go in `public/` or in `src/app/`.
 
+## The Thai page
+`/th` (`src/app/th/`, spec 016) has the parts of the landing that change little: the opening, the five apps, the Okis together, the principles, "Follow along" and
+the footer. It has no rain, "At your own pace", ideas, news or roadmap.
+- **It is a page, not a language of the site.** `THAI_LANDING` stays out of `LOCALES`, so no demo, roadmap or news has to exist in Thai. For that reason it has
+  a line of its own in `languageAlternates`, `sitemap.ts`, `next.config.ts` and `scripts/built-pages.mjs`. `/`, `/pt` and `/th` name one another in
+  `hreflang`; the roadmaps do not name it. Its header leads to English and Português; the other headers have no link to it.
+- **The pieces are the ones of the landing** (`src/app/[lang]/_components/`), with Thai texts. The demos and their pictures are in English and say so (`products.md`).
+- **The notice** (`translation-notice.tsx`) says that the page was translated with AI and where to report a strange word. It has no button to close, on purpose.
+  - It shares one box with the opening, `.first-screen`, inside `<main>`. The box is as tall as the opening alone is on `/`: a notice of more lines makes the Oki smaller, and does
+    not push the apps under the effects button. On a phone the Oki stops at 3rem: at 320 x 640, the smallest size tested, the button
+    covers no app.
+  - Its link stays on one line below 356 px. Above that it is free to break: kept whole, it makes the page jump when the fonts come late (spec 016, "Decisions").
+- **Its three Discord links** use `THAI_PAGE_DISCORD_URL` (`src/app/th/links.ts`), today the invite of the site (P-112).
+- **The words** are in `src/app/th/texts.json`. `SHARED_KEYS` (`thai-texts.ts`) lists the parts of `en.json` that the page translates; the rest exist only there.
+  - Two checks together prove that none is missing. The type stops the build on a missing key. The unit test (`thai-texts.test.ts`) compares every path with `en.json`: a list, such
+    as `principles.items`, can have one item less and still fit the type.
+  - A new text inside a shared part of `en.json` needs its Thai in the same change. So does a new part added to `SHARED_KEYS`: until it is in `texts.json`, the type check
+    and the build fail. A part that is not in `SHARED_KEYS` needs no Thai.
+  - These checks compare keys, not meaning: a sentence changed in `en.json` or in `content/products.json` leaves the old Thai behind, with every test green.
+  - A browser test looks for every text of `texts.json` on the page: one that is not shown yet goes in its list of exceptions, with the reason (`NOT_ON_THE_PAGE`).
+- **Four words are kept whole by hand:** กลับ, ชีวิต, ครีเอเตอร์ and รู้สึก (`KEPT_WORDS`, in `keep-words.tsx`). Thai has no space between words, and Chromium and WebKit
+  cut these in the middle. `keepWords` puts each one in a `nowrap` span, through the `renderText` of the pieces.
+  - `Intl.Segmenter` makes the same mistake as the browser, so the test of the cut words does not see a new one. A new or changed Thai text needs the comparison with the word list of
+    Firefox again (P-114).
+- **The fonts** (`fonts.ts`, `thai.css`): each font of the site has a Thai partner, only here (ADR 0007). The CSS of the page comes before the fonts in `layout.tsx`: the other
+  way around, `/` downloads the Thai files too.
+- **The titles** have a line height of 1.4, for the marks above and below the letters. It is set on `<main>`, so an open demo, which is outside it, keeps the one of English.
+
 ## Response headers and the build in two passes
 - `src/lib/security-headers.ts` goes out on every address: Content Security Policy, `Cross-Origin-Opener-Policy`,
   `nosniff`, referrer and permissions policies. `Strict-Transport-Security` comes from Vercel.
@@ -96,10 +126,12 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - **Each address has a list of its own** (spec 013): a page allows its scripts and those of the error pages, and any other address only those of the
   error pages. They are on every list because an error can answer anywhere, and because Next.js ignores letter case when it picks the headers: `/PT` is a
   404 with the headers of `/pt`. The files under `/_next/static/` get a policy without hashes.
-- A new page needs its address in two places: `src/lib/locales.ts` and `scripts/built-pages.mjs`. The build stops if one of them misses it, and the
-  browser tests of the headers read the second.
+- A new page of `SITE_PAGES` needs its address in two places: `src/lib/locales.ts` and `scripts/built-pages.mjs`. The build stops if one of them misses it, and the
+  browser tests of the headers read the second. A page that stands alone, as `/th`, needs more: "The Thai page", above.
 - The policy of an address has a size limit in the build (8,000 characters), because it grows with the text of the page, and the build prints the size of
-  each: 3,625 for the landing in each language, 1,465 for the roadmap and 763 for any other address on 2026-12-24.
+  each: 3,679 for the landing in each language, 3,193 for `/th`, 1,465 for the roadmap and 763 for any other address on 2026-12-31.
+- After a new address, a `.site-build.json` from an older build has no list for it, and `pnpm typecheck` stops (`Invalid input`, with the address in `path`). `pnpm build`
+  writes the file again.
 - What a server component draws goes twice in the HTML: the drawing, and its data for React in inline scripts, each with a hash. With some
   thirty Okis on the landing the policy came close to the limit, so `oki.tsx` is client code.
 - An address with letters written as codes (`/%70t` for `/pt`) shows the page without its scripts: the rule of the page does not match it. No link points there.

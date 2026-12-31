@@ -3,6 +3,7 @@ import { SectionTitle } from "@/components/ui/section-title";
 import type { Product } from "@/features/products/server/products";
 import type { Locale } from "@/lib/locales";
 import type { Dictionary } from "../dictionaries";
+import type { RenderText } from "./render-text";
 import { Showcase } from "./showcase";
 import { SideObjects } from "./side-objects";
 
@@ -10,10 +11,18 @@ type AppSectionProps = Readonly<{
   product: Product;
   locale: Locale;
   texts: Dictionary["apps"];
+  demoNote?: string;
+  renderText?: RenderText;
 }>;
 
 // Side by side on a wide screen, and every second section swaps the sides.
-export function AppSection({ product, locale, texts }: AppSectionProps) {
+export function AppSection({
+  product,
+  locale,
+  texts,
+  demoNote,
+  renderText = String,
+}: AppSectionProps) {
   const { id, name, state, sentence, audience, href } = product;
   const titleId = `${id}-title`;
 
@@ -34,9 +43,11 @@ export function AppSection({ product, locale, texts }: AppSectionProps) {
             </p>
           </div>
         </div>
-        <p className="text-xl font-semibold text-pretty">{sentence}</p>
+        <p className="text-xl font-semibold text-pretty">
+          {renderText(sentence)}
+        </p>
         <p className="text-pretty text-muted-foreground">
-          {texts.audienceLabel}: <span>{audience}</span>
+          {texts.audienceLabel}: <span>{renderText(audience)}</span>
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
           <a
@@ -45,6 +56,9 @@ export function AppSection({ product, locale, texts }: AppSectionProps) {
           >
             {texts.tryApp.replace("{app}", name)}
           </a>
+          {demoNote !== undefined && (
+            <p className="text-sm text-muted-foreground">{demoNote}</p>
+          )}
           {href !== undefined && (
             <a
               href={href}

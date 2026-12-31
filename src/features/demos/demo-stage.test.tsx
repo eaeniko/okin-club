@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ReactionLayer } from "@/components/ui/reaction-layer";
 import type { AppId } from "@/lib/app-ids";
+import type { Locale } from "@/lib/locales";
 import { DemoLanding } from "./demo-landing";
 import {
   APPS_WITH_FRAME,
@@ -56,10 +57,10 @@ const asModule = (demo: DemoModule["default"]): DemoModule => ({
   DemoLanding,
 });
 
-function renderStage() {
+function renderStage(locale: Locale = "en") {
   render(
     <DemoStage
-      locale="en"
+      locale={locale}
       appNames={APP_NAMES}
       texts={TEXTS}
       effectsTexts={EFFECTS_TEXTS}
@@ -106,6 +107,24 @@ describe("DemoStage", () => {
     );
     expect(await screen.findByText(LIT_CONTENT)).toBeDefined();
   });
+
+  it.each([
+    ["en", "en"],
+    ["pt", "pt-BR"],
+  ] as const)(
+    "spec 016, AC-3: the demo says its language (%s)",
+    (locale, tag) => {
+      vi.spyOn(DEMO_LOADERS, "lit").mockReturnValue(
+        Promise.withResolvers<DemoModule>().promise,
+      );
+      renderStage(locale);
+
+      changeAddress("#try-lit");
+
+      const dialog = screen.getByRole("dialog", { name: "LIT" });
+      expect(dialog.getAttribute("lang")).toBe(tag);
+    },
+  );
 
   it("spec 014, AC-7: the effects button is there while the demo downloads; an app with a frame has the effects in a place of its own", () => {
     vi.spyOn(DEMO_LOADERS, "forum").mockReturnValue(

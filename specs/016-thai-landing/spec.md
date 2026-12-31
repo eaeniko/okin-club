@@ -1,7 +1,7 @@
 # Spec 016: a short landing in Thai
 
 - **Size:** normal
-- **Status:** approved (owner, 2026-12-29); the code waits for spec 015 to be merged
+- **Status:** done (approved by the owner on 2026-12-29, finished on 2026-12-31)
 - **Date:** 2026-12-29
 - **System areas affected:** site
 - **Branch:** `feat/016-thai-landing`, from `main`, after spec 015 is merged
@@ -30,7 +30,7 @@ It is a parallel task: it holds nothing else, and it goes live only after the ne
 - **AC-4 (e2e):** The header has English and Português, each by its own name, and they lead to `/` and `/pt`.
 - **AC-5 (e2e):** `/`, `/pt` and `/th` name one another in `hreflang`, and the sitemap has `/th`. `/roadmap` and `/pt/roadmap` name no Thai page. `/th/roadmap` is a 404.
 - **AC-6 (e2e):** `/` and `/pt` download no Thai font, and weigh the same as before: 15 KB of our JavaScript on arrival, the HTML up to 70 KB. `/th` keeps the same limits,
-  and downloads at most two Thai files more than `/`: Prompt 800 and Anuphan, about 32 KB together.
+  and downloads at most two Thai files more than `/`: Prompt 800 and Anuphan, 25.6 KB together.
 - **AC-7 (unit + looked at):** `/th` has its own picture for a shared link, `link-cover-th.png`, drawn by `scripts/link-cover.mjs`, with its words in the description for a screen reader.
 - **AC-8 (e2e + looked at):** At 195, 320, 390 and 1280 px nothing scrolls sideways, no word is cut in the middle by the browser, and no mark above or below a letter is cut, in the titles too. axe finds nothing.
 - **AC-9 (unit):** The Thai texts have the same keys as the ones they translate: one that is missing breaks the build.
@@ -61,10 +61,22 @@ Security and data: not applicable, no trigger: one more static page, with no fie
 - **It says it was translated with AI (owner, 2026-12-29).** Honest, and it invites people to answer.
 - **Shared before the order of `specs/README.md` is over (owner, 2026-12-29).** An exception for these groups only; the announcement of the landing still waits for everything.
 - **What counts as a good sign:** somebody tries a demo and joins the Discord, through an invite made only for this page. A correction of the Thai is kind, and says little about wanting the app.
-- **Two Thai fonts, one for each font of the site (owner, 2026-12-29).** Unbounded and Space Grotesk have no Thai letters. **Prompt 800** stands beside Unbounded in the titles (13.4 KB), and **Anuphan** beside
+- **Two Thai fonts, one for each font of the site (owner, 2026-12-29).** Unbounded and Space Grotesk have no Thai letters. **Prompt 800** stands beside Unbounded in the titles (6.7 KB), and **Anuphan** beside
   Space Grotesk in the texts (one file of 18.9 KB with every weight); both under OFL 1.1. The browser chooses letter by letter: the Latin letters stay in the fonts of the site, the Thai ones come from the
   partner. Only the Thai letters are downloaded. Looked at and not chosen: Bai Jamjuree in the titles (loses strength beside "Okin") or in the texts. Discarded before: Chakra Petch (reads as a racing game),
   Kanit and Mitr (heavier than our texts), IBM Plex Sans Thai (sober), K2D (thin beside our titles).
+- **From 1024 px, the note "the demo is in English" of the opening stands between "Try" and "Learn more" (owner, 2026-12-31).** After "Learn more" it could read as being about it. Below that width the three
+  do not fit in one line, and it is under the two buttons.
+- **Anuphan is `display: "optional"`, the other three stay `swap` (AI, 2026-12-31; confirmed by the owner the same day).** Measured in Chromium on a computer, whose Thai font is Loma, with letters wider than the ones of Anuphan; no phone was
+  measured. With `swap` and the fonts 1 s late, the notice went from three lines to two at 340 to 360 px wide, and the page jumped 0.11 to 0.14, over the 0.1 allowed (0.12 at 360 x 740). The reserve font of the
+  Latin ones at the end of each list was tried first: no help. With `optional` the worst of 20 screen sizes is 0.053 (0.047 at 360 x 740).
+  Lines of the notice at 360 x 740: three before any font, and two with either font alone, Space Grotesk or Anuphan. With `optional` the third line still goes, when the Latin letters come; why the jump is
+  smaller was not measured. From 340 to 355 px it has three lines without Anuphan and two with it: there `optional` keeps the third line to the end of the visit.
+  The price: when the font takes more than about 0.1 s (a slow 4G, first visit), that visit keeps the Thai font of the system in the texts; the titles still change to Prompt, and the next visit has both. At
+  340 x 640 the letters of Loma then give the notice a third line. The Oki of the opening gives way, down to 3rem, so the effects button covers no app at the sizes tested, from 320 x 640 up, with either
+  font (3 to 4 px to spare where the notice has three lines).
+- **The link of the notice is kept on one line only below 356 px (AI, 2026-12-31).** There it broke in two. From 356 to 365 px it does not break with the final letters, and a link kept whole changes line when
+  the fonts come late: the page jumped 0.29.
 - **An exception to "at most 2 families" (`docs/architecture.md`), for `/th` only (owner, 2026-12-29).** The page has four: the two of the site and their two partners. `/` and `/pt` download nothing more (AC-6).
   The pull request with the code writes the exception beside the rule, with its ADR.
 - **The titles in Thai have more room between lines** (about 1.4, against 1.1 to 1.2): the marks above and below the letters need it.

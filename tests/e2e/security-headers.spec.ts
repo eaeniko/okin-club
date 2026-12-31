@@ -20,6 +20,7 @@ const ADDRESSES = [
   { address: "/pt", status: 200 },
   { address: "/roadmap", status: 200 },
   { address: "/pt/roadmap", status: 200 },
+  { address: "/th", status: 200 },
   { address: "/xx", status: 404 },
   { address: "/ads.txt", status: 200 },
   { address: "/robots.txt", status: 200 },

@@ -37,11 +37,19 @@ export function pageUrl(locale: Locale, page: SitePage): string {
   return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
 }
 
+// A page of its own and not a language of the site (spec 016).
+export const THAI_LANDING = {
+  path: "/th",
+  url: `${SITE_URL}/th`,
+  languageTag: "th",
+} as const;
+
 // What search engines read as hreflang: each language tag and the address of its page.
-export function languageAlternates(page: SitePage) {
+export function languageAlternates(page: SitePage): Record<string, string> {
   return {
     [LANGUAGE_TAGS.en]: pageUrl("en", page),
     [LANGUAGE_TAGS.pt]: pageUrl("pt", page),
+    ...(page === "home" && { [THAI_LANDING.languageTag]: THAI_LANDING.url }),
     "x-default": pageUrl("en", page),
   };
 }

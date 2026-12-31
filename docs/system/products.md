@@ -1,6 +1,6 @@
 # Products (the five apps and their demos)
-Last updated: 2026-12-29 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo, specs/014-demo-bar,
-specs/015-lit-layout
+Last updated: 2026-12-31 · Specs that changed this area: specs/002-landing, specs/003-landing-fidelity, specs/004-lit-demo, specs/014-demo-bar,
+specs/015-lit-layout, specs/016-thai-landing
 
 ## What it does
 Shows the five Okin apps, in this order: Skills, LIT, Tracker, Forum, Creators. Each has a sentence, who it is for, its
@@ -19,6 +19,8 @@ state, a still showcase and a demo that opens over the whole screen.
   starts over. People and numbers are invented; real titles appear only by name.
 - The bar of a demo is one line: the Oki, the name with "Demo: nothing is saved" under it, and Close. It stays; the effects button, first line of
   the content, leaves with the scroll. LIT has a frame of its own instead (below).
+- The dialog of a demo and the still showcase say their own language to a screen reader (`lang`), whatever the language of the page. On `/th` both are in
+  English, and a sentence in Thai beside each "Try" button says so (`demoNote`).
 - While the code downloads the screen says so; after 15 seconds without it, an error with "Try again".
 - The Tracker types its three examples once and rests on the last one; the person's first action stops it.
 - **Skills:** the course in progress, a suggestion (the started course with fewest lessons left, a rule and not AI), the goal

@@ -3,13 +3,20 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { APP_IDS } from "@/lib/app-ids";
 import type { Dictionary } from "../dictionaries";
 import { OkiCrew } from "./oki-crew";
+import type { RenderText } from "./render-text";
 
 const TITLE_ID = "together-title";
 // The band moves by half of its length and starts again: the two halves are the same.
 const BAND_REPEATS = [1, 2, 3, 4];
 
 // The five apps of the page above, now together on one band of moving words.
-export function OkisTogether({ texts }: Readonly<{ texts: Dictionary }>) {
+export function OkisTogether({
+  texts,
+  renderText = String,
+}: Readonly<{
+  texts: Pick<Dictionary, "together" | "appStrip">;
+  renderText?: RenderText;
+}>) {
   const { title, text, callOkis } = texts.together;
 
   return (
@@ -20,7 +27,7 @@ export function OkisTogether({ texts }: Readonly<{ texts: Dictionary }>) {
           <>
             <SectionTitle id={TITLE_ID}>{title}</SectionTitle>
             <p className="max-w-165 text-lg text-pretty text-muted-foreground">
-              {text}
+              {renderText(text)}
             </p>
           </>
         }

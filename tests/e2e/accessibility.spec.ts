@@ -21,7 +21,7 @@ import {
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
 const LANDINGS = ["/", "/pt"];
-const ADDRESSES = [...LANDINGS, "/roadmap", "/pt/roadmap"];
+const ADDRESSES = [...LANDINGS, "/th", "/roadmap", "/pt/roadmap"];
 // A 390 px phone zoomed to 200%, the narrowest phone, both sides of the width where the header fits in
 // one line, and both sides of the width where a showcase stands beside its text. 640 is a computer of 1280 px zoomed
 // to 200%.
@@ -115,6 +115,25 @@ const TAB_STOPS: Record<string, string[]> = {
     "Chover de novo",
     ...FOOTER_IN_PORTUGUESE,
     "Efeitos: Anime",
+    "#top",
+  ],
+  "/th": [
+    "KINCLUB",
+    "English",
+    "Português",
+    "บอกใน Discord",
+    "หยุดสลับแอป",
+    "ลองใช้ Skills",
+    "#skills",
+    "Skills",
+    ...APPS.flatMap((app) => [`ลองใช้ ${app}`, `เปิดเดโมของ ${app}`]),
+    "เรียกเหล่า Oki",
+    "ติดตาม @okinclub บน X",
+    "เข้าร่วม Discord",
+    "@eaeniko",
+    ...SOCIAL,
+    "โค้ดเปิดให้ทุกคนดูได้",
+    "เอฟเฟกต์: อนิเมะ",
     "#top",
   ],
 };

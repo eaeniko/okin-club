@@ -9,12 +9,12 @@ import {
 import { Flag } from "./flag";
 
 type LanguageLinksProps = Readonly<{
-  current: Locale;
+  current: Locale | null;
   page: SitePage;
   className: string;
 }>;
 
-// To the same page in the other languages.
+// To the same page in the other languages. With null, for a page in none of them, to every language of the site.
 export function LanguageLinks({
   current,
   page,

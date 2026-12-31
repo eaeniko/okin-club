@@ -1,12 +1,17 @@
 import { SectionTitle } from "@/components/ui/section-title";
 import type { Dictionary } from "../dictionaries";
 import { PrincipleIcon } from "./principle-icons";
+import type { RenderText } from "./render-text";
 
 const TITLE_ID = "principles-title";
 
 export function Principles({
   texts,
-}: Readonly<{ texts: Dictionary["principles"] }>) {
+  renderText = String,
+}: Readonly<{
+  texts: Dictionary["principles"];
+  renderText?: RenderText;
+}>) {
   return (
     <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
@@ -23,10 +28,10 @@ export function Principles({
               <PrincipleIcon order={order} />
               <div className="grid min-w-0 flex-1 gap-1 scene:grid-cols-2 scene:items-center scene:gap-8">
                 <h3 className="text-xl leading-snug font-semibold text-balance scene:text-heading">
-                  {title}
+                  {renderText(title)}
                 </h3>
                 <p className="text-lg text-pretty text-muted-foreground">
-                  {text}
+                  {renderText(text)}
                 </p>
               </div>
             </div>
