@@ -9,7 +9,9 @@ const TITLE_ID = "together-title";
 const BAND_REPEATS = [1, 2, 3, 4];
 
 // The five apps of the page above, now together on one band of moving words.
-export function OkisTogether({ texts }: Readonly<{ texts: Dictionary }>) {
+export function OkisTogether({
+  texts,
+}: Readonly<{ texts: Pick<Dictionary, "together" | "appStrip"> }>) {
   const { title, text, callOkis } = texts.together;
 
   return (

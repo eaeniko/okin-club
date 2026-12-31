@@ -6,7 +6,11 @@ import { AppDrawing } from "./app-drawing";
 import { OpeningPicks } from "./opening-picks";
 import { OpeningTurns } from "./opening-turns";
 
-type OpeningProps = Readonly<{ products: Product[]; texts: Dictionary }>;
+type OpeningTexts = Pick<
+  Dictionary,
+  "mainSentence" | "opening" | "appStrip" | "apps" | "demosNeedScript"
+>;
+type OpeningProps = Readonly<{ products: Product[]; texts: OpeningTexts }>;
 
 const TITLE_ID = "opening-title";
 const WORD_REPEATS = [1, 2, 3, 4, 5, 6];
@@ -74,7 +78,7 @@ function Title({ products, texts }: OpeningProps) {
 function AppPanel({
   product: { id, name, state, sentence },
   texts,
-}: Readonly<{ product: Product; texts: Dictionary }>) {
+}: Readonly<{ product: Product; texts: OpeningTexts }>) {
   return (
     <div
       data-app={id}
