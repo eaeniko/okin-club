@@ -45,7 +45,7 @@ a permission or a rule change.
 - **The new colors, Space Grotesk and the 70 KB limit are merged** (#42, 2026-12-29). The shapes of the other demos and pages are still to come: P-100.
 - **Spec 015, the new LIT, is merged** (#43, 2026-12-30). Left: trying it on real phones (P-105). The pieces of the frame are ready for the Forum (`docs/system/products.md`).
 - **Spec 016, a short landing in Thai (`/th`), is done on `feat/016-thai-landing`** (2026-12-31): the 7 tasks, a review of each one, and two of the whole branch. Not merged. How it works: `docs/system/site.md`, "The Thai page".
-  The header changes next, on the three pages and in a branch of its own: a language selector, and maybe a menu button (P-120).
+  The header changes next, on the three pages and in a branch of its own: "Roadmap" in sight and a language selector (P-120, decided).
   **Before the post in the groups:** P-051 (privacy notice, with Thai), P-112 (the invite only for this page), P-113 (somebody who reads Thai), P-115 (a real phone, Lighthouse), and the address in Facebook's Sharing Debugger.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
 - **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari was seen only by CI;
@@ -55,8 +55,14 @@ a permission or a rule change.
 ## Next step
 0. **The landing is announced only with everything ready, the games included (owner, 2026-12-28).** The order is in `specs/README.md` and wins over the list below. Small refinements wait (P-103).
    **Now:** the owner pushes `feat/016-thai-landing`, opens the preview on a computer and on a phone, and merges. Then the check after the deploy (`docs/runbooks/deploy-and-rollback.md`), with `/th` in it.
-   Then the header (P-120), a short spec on a new branch from `main`. To resume: "Retomar a P-120: spec do seletor de idioma no topo das três páginas".
-   Then the Forum, below. To resume: "Retomar o Forum: P-101, a mudança da spec 005 com as peças do LIT, com imagens primeiro".
+   **Then two lines of work at once (owner, 2026-12-31): the Thai page must not hold the main order again.**
+   - **Main conversation: the Forum**, below: P-101, the change to spec 005 with the pieces of LIT, pictures first.
+   - **One subagent, in the background: what is left of `/th`**, first the header (P-120). It writes the short spec, the owner approves its summary in the chat, then it writes the code; after it, P-119.
+     The rest needs the owner: P-112, P-113, P-115, and the texts of P-051.
+   - It works in a worktree of its own, which the owner creates after the merge:
+     `git fetch origin && git worktree add .worktrees/017-header -b feat/017-header --no-track origin/main`.
+     First check that a commit and a build work there from the sandbox (`.git/worktrees` may be read-only): if not, tell the owner before any code.
+   - Only one of the two writes code at a time: while the subagent codes the header, the main conversation draws the Forum with the owner and changes its spec. One browser suite at a time.
    **The Forum:** the owner rejected its layout on a phone (2026-12-28), and task 4 below is paused.
    The Forum branch gets `main` before its next task (the owner merges; P-102 says what to change there).
    Then the change to spec 005 for the Forum, with the pieces of LIT and with pictures first (P-101).
@@ -196,4 +202,4 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 
 ## Resume line
 Read `docs/handoff.md`. Before the merge of spec 016: "Retomar specs/016-thai-landing: push, PR e olhada no preview, na branch feat/016-thai-landing".
-After it: "Retomar a P-120: spec do seletor de idioma no topo das três páginas". Then: "Retomar o Forum: P-101, a mudança da spec 005 com as peças do LIT, com imagens primeiro".
+After it: "Retomar o Forum: P-101, com imagens primeiro; em paralelo, um subagente faz a P-120 (topo novo) em .worktrees/017-header".
