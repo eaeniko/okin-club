@@ -66,8 +66,10 @@ Security and data: not applicable, no trigger: one more static page, with no fie
   partner. Only the Thai letters are downloaded. Looked at and not chosen: Bai Jamjuree in the titles (loses strength beside "Okin") or in the texts. Discarded before: Chakra Petch (reads as a racing game),
   Kanit and Mitr (heavier than our texts), IBM Plex Sans Thai (sober), K2D (thin beside our titles).
 - **Anuphan is `display: "optional"`, the other three stay `swap` (AI, 2026-12-31).** Measured in Chromium on a computer, whose Thai font is Loma, with letters wider than the ones of Anuphan; no phone was
-  measured. With `swap` and the fonts 1 s late, the notice went from three lines to two at 340 to 360 px wide, and the page jumped 0.11 to 0.14, over the 0.1 allowed. The reserve font of the Latin ones at the
-  end of each list was tried first: no help, because the letters that change are Thai. With `optional` the worst of 20 screen sizes is 0.053.
+  measured. With `swap` and the fonts 1 s late, the notice went from three lines to two at 340 to 360 px wide, and the page jumped 0.11 to 0.14, over the 0.1 allowed (0.12 at 360 x 740). The reserve font of the
+  Latin ones at the end of each list was tried first: no help. With `optional` the worst of 20 screen sizes is 0.053 (0.047 at 360 x 740).
+  Lines of the notice at 360 x 740: three before any font, two with only Anuphan missing, two with all. So there the line goes when the Latin letters come, with `optional` too, and the page jumps less. From 340
+  to 355 px it has three lines without Anuphan and two with it: there `optional` keeps the third line to the end of the visit.
   The price: when the font takes more than about 0.1 s (a slow 4G, first visit), that visit keeps the Thai font of the system in the texts; the titles still change to Prompt, and the next visit has both. At
   340 x 640 the letters of Loma then give the notice a third line, and the effects button covers 12 to 13 px of "Skills"; at 320 x 640 it covers as much with either font. It covers nothing at the sizes
   tested from 360 x 640 up; at 360 or 375 x 640, a phone whose letters are wider than Loma's could get the third line too.

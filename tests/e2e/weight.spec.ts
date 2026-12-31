@@ -25,8 +25,9 @@ const SCREENS = [
 ];
 // The two fonts of the site and their two Thai partners (src/app/th/fonts.ts).
 const TH_FONT_COUNT = 4;
-// 360 px, the width of many phones, is the size that fails when Anuphan is "swap" (0.12, over the limit): the notice loses a
-// line when the font comes. The other two pass with it too.
+// 360 px, the width of many phones, is the size that fails when Anuphan is "swap": 0.12, over the limit, and 0.047 with
+// "optional". Either way the notice has three lines before any font and two as soon as the Latin letters come, with Anuphan or
+// without it. The other two sizes pass with "swap" too.
 const TH_SCREENS = [{ width: 360, height: 740 }, ...SCREENS];
 const OUR_FIRST_CODE = "effectsReady";
 // A text only the code of that demo has.

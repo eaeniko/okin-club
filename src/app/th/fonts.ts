@@ -19,9 +19,10 @@ export const prompt = Prompt({
   display: "swap",
   variable: "--font-prompt",
 });
-// Optional, not swap: in Chromium on a computer, whose Thai letters are the ones of Loma, wider than these, the notice at 360 px
-// lost a line when this font came late, and the page jumped. No phone was measured. Now a visit where the font does not come in
-// time keeps the letters of the system to the end.
+// Optional, not swap: with every font one second late, the page at 360 x 740 jumped 0.12 with swap, over the limit, and 0.047
+// with optional. There the notice goes from three lines to two either way, when the Latin letters come; from 340 to 355 px only
+// this font takes the line away. Measured in Chromium on a computer, whose Thai letters are the ones of Loma, wider than these;
+// no phone was measured. Now a visit where the font does not come in time keeps the letters of the system to the end.
 export const anuphan = Anuphan({
   subsets: ["thai"],
   display: "optional",

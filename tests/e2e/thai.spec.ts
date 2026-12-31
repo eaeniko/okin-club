@@ -447,7 +447,7 @@ test("AC-8: without its fonts the page still fits on a small phone", async ({
   await expectNoSidewaysScroll(page, width);
 });
 
-// With the letters of Anuphan, accessibility.spec.ts looks at the same.
+// accessibility.spec.ts looks at the same with whichever letters came: the ones of Anuphan, unless its file was late.
 for (const width of WIDTHS)
   test(`AC-8: with the letters of the system the page still fits at ${String(width)} px`, async ({
     page,
