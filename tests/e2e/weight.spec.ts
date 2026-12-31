@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { demoLink } from "./app-links";
+import { delayFonts } from "./late-fonts";
 import { readLayoutShift, watchLayoutShift } from "./layout-shift";
 import { countFallen, goToTheEnd, readRain, SETTLED } from "./rain-floor";
 import { waitFrames } from "./wait-frames";
@@ -22,6 +23,10 @@ const SCREENS = [
   { width: 390, height: 664 },
   { width: 1366, height: 650 },
 ];
+// The two fonts of the site and their two Thai partners (src/app/th/fonts.ts).
+const TH_FONT_COUNT = 4;
+// At 360 px, the width of many phones, the notice took a line more with the letters of the system.
+const TH_SCREENS = [{ width: 360, height: 740 }, ...SCREENS];
 const OUR_FIRST_CODE = "effectsReady";
 // A text only the code of that demo has.
 const DEMO_CODE: Record<string, string> = {
@@ -65,7 +70,7 @@ async function weigh(responses: Response[]) {
   };
 }
 
-for (const address of ["/", "/pt", "/roadmap"]) {
+for (const address of ["/", "/pt", "/roadmap", "/th"]) {
   test(`AC-27: our own JavaScript in the first load of ${address} is at most 15 KB`, async ({
     page,
   }) => {
@@ -81,7 +86,7 @@ for (const address of ["/", "/pt", "/roadmap"]) {
   });
 }
 
-for (const address of ["/", "/pt"]) {
+for (const address of ["/", "/pt", "/th"]) {
   test(`spec 011, AC-17: the compressed HTML of ${address} is at most 70 KB`, async ({
     request,
   }) => {
@@ -123,6 +128,31 @@ for (const address of ["/", "/pt"])
       await expect
         .poll(async () => countFallen(await readRain(page)), SETTLED)
         .toBeGreaterThan(0);
+
+      const shift = Number(await readLayoutShift(page));
+      expect(shift).toBeLessThan(SHIFT_LIMIT);
+      test
+        .info()
+        .annotations.push({ type: "shift", description: String(shift) });
+    });
+
+// The page has no rain. With the fonts late, the first screen is drawn with the ones of the system, and the letters change
+// in front of the person.
+for (const hasLateFonts of [false, true])
+  for (const screen of TH_SCREENS)
+    test(`spec 016, AC-6: at ${String(screen.width)} px nothing jumps on /th from the top to the footer, with the fonts ${hasLateFonts ? "one second late" : "on time"}`, async ({
+      page,
+    }) => {
+      await watchLayoutShift(page);
+      await page.setViewportSize(screen);
+      const held = hasLateFonts ? await delayFonts(page) : [];
+      await page.goto("/th");
+      await page.evaluate(() => document.fonts.ready);
+      expect(held).toHaveLength(hasLateFonts ? TH_FONT_COUNT : 0);
+
+      await scrollToTheEnd(page, screen.height / 2);
+      await expect(page.getByRole("contentinfo")).toBeInViewport();
+      await waitFrames(page, 2);
 
       const shift = Number(await readLayoutShift(page));
       expect(shift).toBeLessThan(SHIFT_LIMIT);

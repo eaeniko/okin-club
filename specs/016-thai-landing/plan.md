@@ -232,6 +232,7 @@ test("without JavaScript the page is whole and says so in Thai", ...) // javaScr
 - [ ] `pnpm test:e2e --project=chromium --workers=3 weight thai` → what passes at once is seen failing once: with `subsets: ["thai", "latin"]` in `prompt`, the test of the two files must fail
 - [ ] If the jump goes over 0.1: the reserve font of the Latin ones at the end of each list in `thai.css` first, then `display: "optional"` in `anuphan`; write in the spec which one, and why
 - [ ] Note in the plan the size of the HTML of `/` before and after (`lang` on five pictures: a few bytes)
+  - Before task 2: 325,823 bytes (44,279 with gzip). After task 2: 326,013 (44,312). After task 5: 326,310 (44,461): `lang` on the pictures, then the `hreflang` of `/th` and some class names
 - [ ] Commit: `test(e2e): the thai page weighs two small fonts, and the others nothing`
 
 ### Task 6: the picture of a shared link (AC-7)

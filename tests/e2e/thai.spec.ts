@@ -6,6 +6,7 @@ import { readTexts } from "../read-texts";
 import { demoLink } from "./app-links";
 import { readBrokenWords } from "./broken-words";
 import { chooseMode, effectsButton } from "./effects-panel";
+import { delayFonts, FONT_FILES } from "./late-fonts";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -43,6 +44,12 @@ const NOT_ON_THE_PAGE = [
   "footer.support",
   "footer.supportNote",
 ];
+
+const TEXT_FAMILY = "Space Grotesk";
+const SITE_FAMILIES = [TEXT_FAMILY, "Unbounded"];
+const THAI_FAMILIES = ["Anuphan", "Prompt"];
+// About 32 KB asked for (AC-6), and a little room for a new version of the fonts.
+const THAI_FONTS_LIMIT = 35_000;
 
 const findNotice = (page: Page) =>
   page.getByRole("complementary", { name: NOTICE.label });
@@ -104,6 +111,16 @@ async function readFontFiles(page: Page, address: string) {
   await page.goto(address, { waitUntil: "networkidle" });
   page.off("request", noteFont);
   return [...files];
+}
+
+// The families with a file that came. The reserve ones of next/font are left out: they are fonts of the machine.
+function readLoadedFamilies(page: Page) {
+  return page.evaluate(() =>
+    [...document.fonts]
+      .filter(({ status }) => status === "loaded")
+      .map(({ family }) => family.replaceAll('"', ""))
+      .filter((family) => !family.endsWith(" Fallback")),
+  );
 }
 
 // Every word in Latin letters, the texts for a screen reader and the ones that wait for their turn included.
@@ -331,15 +348,52 @@ test("AC-1, AC-5, AC-7: title, description, canonical, alternates and shared lin
   ]);
 });
 
-test("AC-6: /th uses the two font files of / and brings two more", async ({
+for (const address of ["/", "/pt"])
+  test(`AC-6: ${address} downloads no Thai font`, async ({ page }) => {
+    const fonts = await readFontFiles(page, address);
+    const loaded = await readLoadedFamilies(page);
+
+    // Preloaded and never used, a file would be in the first list only.
+    expect(fonts).toHaveLength(SITE_FAMILIES.length);
+    expect(loaded).toEqual(expect.arrayContaining(SITE_FAMILIES));
+    for (const family of THAI_FAMILIES) expect(loaded).not.toContain(family);
+    // The same two files as the other page.
+    const others = await readFontFiles(page, address === "/" ? "/pt" : "/");
+    expect(new Set(others)).toEqual(new Set(fonts));
+  });
+
+for (const hasLateLatin of [false, true])
+  test(`AC-6: /th downloads the two font files of / and two small ones more, with the Latin ones ${hasLateLatin ? "one second late" : "on time"}`, async ({
+    page,
+  }) => {
+    const siteFonts = await readFontFiles(page, "/");
+    const held = hasLateLatin ? await delayFonts(page, siteFonts) : [];
+    const thaiFonts = await readFontFiles(page, "/th");
+    expect(new Set(held)).toEqual(new Set(hasLateLatin ? siteFonts : []));
+
+    expect(siteFonts).toHaveLength(SITE_FAMILIES.length);
+    expect(thaiFonts).toEqual(expect.arrayContaining(siteFonts));
+    const partners = thaiFonts.filter((file) => !siteFonts.includes(file));
+    expect(partners).toHaveLength(THAI_FAMILIES.length);
+    const sizes = await Promise.all(
+      partners.map(async (file) => {
+        const response = await page.request.get(file);
+        expect(response.ok()).toBe(true);
+        return (await response.body()).byteLength;
+      }),
+    );
+    const bytes = sizes.reduce((sum, size) => sum + size, 0);
+    expect(bytes).toBeLessThanOrEqual(THAI_FONTS_LIMIT);
+    expect(await readLoadedFamilies(page)).toEqual(
+      expect.arrayContaining([...SITE_FAMILIES, ...THAI_FAMILIES]),
+    );
+    test.info().annotations.push({ type: "bytes", description: String(bytes) });
+  });
+
+test("AC-6: each text of /th begins with the font of the site", async ({
   page,
 }) => {
-  const siteFonts = await readFontFiles(page, "/");
-  const thaiFonts = await readFontFiles(page, "/th");
-
-  expect(siteFonts).toHaveLength(2);
-  expect(thaiFonts).toEqual(expect.arrayContaining(siteFonts));
-  expect(thaiFonts).toHaveLength(siteFonts.length + 2);
+  await page.goto("/th", { waitUntil: "networkidle" });
 
   // thai.css writes two names by hand: a name that next/font changes would leave the page without that font.
   // The h1 is only for a screen reader, in the font of the texts; the h2 has the one of the titles.
@@ -356,10 +410,27 @@ test("AC-6: /th uses the two font files of / and brings two more", async ({
     });
   });
   expect(families).toEqual([
-    { selector: "body", family: "Space Grotesk", isLoaded: true },
-    { selector: "h1", family: "Space Grotesk", isLoaded: true },
+    { selector: "body", family: TEXT_FAMILY, isLoaded: true },
+    { selector: "h1", family: TEXT_FAMILY, isLoaded: true },
     { selector: "h2", family: "Unbounded", isLoaded: true },
   ]);
+});
+
+test("AC-8: without its fonts the page still fits on a small phone", async ({
+  page,
+}) => {
+  const width = 320;
+  await page.route(FONT_FILES, (route) => route.abort());
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width, height: 640 });
+  await page.goto("/th");
+  await page.evaluate(() => document.fonts.ready);
+
+  expect(await readLoadedFamilies(page)).toEqual([]);
+  const scrollWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth,
+  );
+  expect(scrollWidth).toBeLessThanOrEqual(width);
 });
 
 // The browser takes the words from the same dictionary it breaks the lines with. A word it does not know, or reads wrong
