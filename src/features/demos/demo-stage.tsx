@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Oki } from "@/components/ui/oki";
 import type { AppId } from "@/lib/app-ids";
-import type { Locale } from "@/lib/locales";
+import { LANGUAGE_TAGS, type Locale } from "@/lib/locales";
 import {
   currentDemo,
   leaveDemoAddress,
@@ -111,6 +111,7 @@ function DemoDialog({
     <dialog
       ref={dialogRef}
       data-app={app}
+      lang={LANGUAGE_TAGS[locale]}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       // Esc closes the dialog by itself: the address follows it. React also hands over the close of a dialog inside the demo.

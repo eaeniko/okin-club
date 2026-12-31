@@ -12,6 +12,8 @@ type OpeningTexts = Pick<
 >;
 type OpeningProps = Readonly<{ products: Product[]; texts: OpeningTexts }>;
 
+type DemoNote = Readonly<{ demoNote?: string }>;
+
 const TITLE_ID = "opening-title";
 const WORD_REPEATS = [1, 2, 3, 4, 5, 6];
 const BUTTON =
@@ -78,7 +80,8 @@ function Title({ products, texts }: OpeningProps) {
 function AppPanel({
   product: { id, name, state, sentence },
   texts,
-}: Readonly<{ product: Product; texts: OpeningTexts }>) {
+  demoNote,
+}: Readonly<{ product: Product; texts: OpeningTexts }> & DemoNote) {
   return (
     <div
       data-app={id}
@@ -99,6 +102,10 @@ function AppPanel({
         >
           {texts.apps.tryApp.replace("{app}", name)}
         </a>
+        {/* Drawn after the two buttons, which stay side by side; read right after the one it is about. */}
+        {demoNote !== undefined && (
+          <p className="order-last text-sm font-medium">{demoNote}</p>
+        )}
         <a
           href={`#${id}`}
           className={`${BUTTON} bg-background text-foreground`}
@@ -144,7 +151,11 @@ function DressedOki({ products }: Pick<OpeningProps, "products">) {
 }
 
 // The first screen: one app at a time, in its color. opening.css reads the chosen button and shows what is of that app.
-export function Opening({ products, texts }: OpeningProps) {
+export function Opening({
+  products,
+  texts,
+  demoNote,
+}: OpeningProps & DemoNote) {
   return (
     <OpeningTurns
       holdText={texts.opening.hold}
@@ -160,7 +171,12 @@ export function Opening({ products, texts }: OpeningProps) {
           </noscript>
           <div className="grid">
             {products.map((product) => (
-              <AppPanel key={product.id} product={product} texts={texts} />
+              <AppPanel
+                key={product.id}
+                product={product}
+                texts={texts}
+                demoNote={demoNote}
+              />
             ))}
           </div>
         </div>

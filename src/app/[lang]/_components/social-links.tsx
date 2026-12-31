@@ -1,9 +1,11 @@
-import { SOCIAL_LINKS } from "../links";
+import { socialLinks } from "../links";
 
-export function SocialLinks({ label }: Readonly<{ label: string }>) {
+type SocialLinksProps = Readonly<{ label: string; discordUrl: string }>;
+
+export function SocialLinks({ label, discordUrl }: SocialLinksProps) {
   return (
     <nav aria-label={label} className="flex flex-wrap gap-2.5">
-      {SOCIAL_LINKS.map(({ name, href }) => (
+      {socialLinks(discordUrl).map(({ name, href }) => (
         <a
           key={name}
           href={href}

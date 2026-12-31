@@ -10,10 +10,16 @@ type AppSectionProps = Readonly<{
   product: Product;
   locale: Locale;
   texts: Dictionary["apps"];
+  demoNote?: string;
 }>;
 
 // Side by side on a wide screen, and every second section swaps the sides.
-export function AppSection({ product, locale, texts }: AppSectionProps) {
+export function AppSection({
+  product,
+  locale,
+  texts,
+  demoNote,
+}: AppSectionProps) {
   const { id, name, state, sentence, audience, href } = product;
   const titleId = `${id}-title`;
 
@@ -45,6 +51,9 @@ export function AppSection({ product, locale, texts }: AppSectionProps) {
           >
             {texts.tryApp.replace("{app}", name)}
           </a>
+          {demoNote !== undefined && (
+            <p className="text-sm text-muted-foreground">{demoNote}</p>
+          )}
           {href !== undefined && (
             <a
               href={href}

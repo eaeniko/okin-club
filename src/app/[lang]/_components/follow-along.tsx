@@ -9,7 +9,8 @@ const BUTTON =
 
 export function FollowAlong({
   texts,
-}: Readonly<{ texts: Dictionary["followAlong"] }>) {
+  discordUrl = DISCORD_URL,
+}: Readonly<{ texts: Dictionary["followAlong"]; discordUrl?: string }>) {
   return (
     <section
       aria-labelledby={TITLE_ID}
@@ -29,7 +30,7 @@ export function FollowAlong({
             {texts.xLink}
           </a>
           <a
-            href={DISCORD_URL}
+            href={discordUrl}
             className={`${BUTTON} bg-secondary hover:bg-foreground hover:text-background`}
           >
             {texts.discordLink}
