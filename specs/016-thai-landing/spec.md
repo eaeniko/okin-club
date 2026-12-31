@@ -65,6 +65,9 @@ Security and data: not applicable, no trigger: one more static page, with no fie
   Space Grotesk in the texts (one file of 18.9 KB with every weight); both under OFL 1.1. The browser chooses letter by letter: the Latin letters stay in the fonts of the site, the Thai ones come from the
   partner. Only the Thai letters are downloaded. Looked at and not chosen: Bai Jamjuree in the titles (loses strength beside "Okin") or in the texts. Discarded before: Chakra Petch (reads as a racing game),
   Kanit and Mitr (heavier than our texts), IBM Plex Sans Thai (sober), K2D (thin beside our titles).
+- **Anuphan is `display: "optional"`, the other three stay `swap` (AI, 2026-12-31).** With `swap` and the fonts 1 s late, the notice went from four lines to three at 340 to 360 px wide, and the page jumped
+  0.11 to 0.14, over the 0.1 allowed. The reserve font of the Latin ones at the end of each list was tried first: no help, because the letters that change are Thai. With `optional` the worst of 20 screen
+  sizes is 0.053. The price: when the font takes more than about 0.1 s (a slow 4G, first visit), that visit keeps the Thai font of the phone in the texts; the titles still change to Prompt, and the next visit has both.
 - **An exception to "at most 2 families" (`docs/architecture.md`), for `/th` only (owner, 2026-12-29).** The page has four: the two of the site and their two partners. `/` and `/pt` download nothing more (AC-6).
   The pull request with the code writes the exception beside the rule, with its ADR.
 - **The titles in Thai have more room between lines** (about 1.4, against 1.1 to 1.2): the marks above and below the letters need it.
