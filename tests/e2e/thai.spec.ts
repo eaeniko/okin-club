@@ -1,10 +1,14 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { THAI_PAGE_DISCORD_URL } from "../../src/app/th/links";
+import thaiTexts from "../../src/app/th/texts.json" with { type: "json" };
+import { readTexts } from "../read-texts";
 import { demoLink } from "./app-links";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
 const APPS = ["skills", "lit", "tracker", "forum", "creators"];
+const THAI_URL = "https://okin.club/th";
+const APP_NAMES = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
 const MAIN_SENTENCE = "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง";
 const TRY_LIT = "ลองใช้ LIT";
 const DEMO_NOTE = "เดโมเป็นภาษาอังกฤษ";
@@ -26,6 +30,15 @@ const NAMES = [
 // What is there in another language on purpose: the pictures of the demos and the links to the other pages.
 const NOT_THAI = '[lang="en"], [lang="pt-BR"], noscript, script, style';
 
+// The texts that are not on the page today, each with its reason. One that comes in makes the test fail: take it out.
+const NOT_ON_THE_PAGE = [
+  // No app is available yet (content/products.json).
+  "apps.states.available",
+  // The footer has no support link until it gets the address (P-047).
+  "footer.support",
+  "footer.supportNote",
+];
+
 const findNotice = (page: Page) =>
   page.getByRole("complementary", { name: NOTICE.label });
 const countAnimations = (page: Page) =>
@@ -37,6 +50,37 @@ function readMeta(page: Page, property: string) {
   return page
     .locator(`meta[property="${property}"]`)
     .evaluateAll((tags) => tags.map((tag) => tag.getAttribute("content")));
+}
+
+// What a text of the dictionary becomes on the page. The year is an element of its own, so the text comes in two parts.
+function fillPlaces(text: string) {
+  const filled = text.replace("{service}", "Ko-fi");
+  const texts = filled.includes("{app}")
+    ? APP_NAMES.map((name) => filled.replace("{app}", name))
+    : filled.split("{year}");
+  return texts.map((part) => part.trim());
+}
+
+// Every text and every attribute in the HTML of the build, each one whole: a word inside a longer text is not that word.
+// Read without running it, so what is inside <noscript> counts. The scripts carry the same texts again, for React: a text
+// that is only there is not on the page.
+async function readWrittenTexts(page: Page) {
+  const response = await page.request.get("/th");
+  return page.evaluate(
+    (html) => {
+      const written = new DOMParser().parseFromString(html, "text/html");
+      for (const script of written.querySelectorAll("script, style"))
+        script.remove();
+      const texts: string[] = [];
+      const walker = written.createTreeWalker(written, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode())
+        texts.push(walker.currentNode.textContent ?? "");
+      for (const element of written.querySelectorAll("*"))
+        for (const { value } of element.attributes) texts.push(value);
+      return texts.map((text) => text.trim());
+    },
+    await response.text(),
+  );
 }
 
 // The addresses of the font files a page asks for, each one once.
@@ -77,6 +121,7 @@ test("AC-1: the parts come in the order of the spec", async ({ page }) => {
     findNotice(page),
     page.locator("section:has(#opening-title)"),
     ...APPS.map((app) => page.locator(`#${app}`)),
+    page.locator("#together-title"),
     page.locator("#principles-title"),
     page.locator("#follow-along-title"),
     page.getByRole("contentinfo"),
@@ -89,6 +134,19 @@ test("AC-1: the parts come in the order of the spec", async ({ page }) => {
   );
 
   expect(tops).toEqual([...new Set(tops)].sort((one, other) => one - other));
+});
+
+test("AC-1: every Thai text is on the page", async ({ page }) => {
+  await page.goto("/th");
+  const written = new Set(await readWrittenTexts(page));
+
+  const missing = readTexts(thaiTexts)
+    .filter(([, text]) =>
+      fillPlaces(String(text)).some((part) => !written.has(part)),
+    )
+    .map(([path]) => path);
+
+  expect(missing).toEqual(NOT_ON_THE_PAGE);
 });
 
 test("AC-1: no text of the page is in English", async ({ page }) => {
@@ -192,7 +250,7 @@ test("AC-2: the notice stands above the opening and has no button", async ({
   expect(noticeBox.y + noticeBox.height).toBeLessThanOrEqual(openingBox.y);
 });
 
-test("AC-1, AC-7: title, description, canonical and shared link", async ({
+test("AC-1, AC-5, AC-7: title, description, canonical, alternates and shared link", async ({
   page,
 }) => {
   await page.goto("/th");
@@ -204,9 +262,23 @@ test("AC-1, AC-7: title, description, canonical and shared link", async ({
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    "https://okin.club/th",
+    THAI_URL,
   );
-  expect(await readMeta(page, "og:url")).toEqual(["https://okin.club/th"]);
+  const alternates = await page
+    .locator('link[rel="alternate"]')
+    .evaluateAll((links) =>
+      links.map((link) => [
+        link.getAttribute("hreflang"),
+        link.getAttribute("href"),
+      ]),
+    );
+  expect(alternates).toEqual([
+    ["en", "https://okin.club"],
+    ["pt-BR", "https://okin.club/pt"],
+    ["th", THAI_URL],
+    ["x-default", "https://okin.club"],
+  ]);
+  expect(await readMeta(page, "og:url")).toEqual([THAI_URL]);
   expect(await readMeta(page, "og:locale")).toEqual(["th_TH"]);
   expect(await readMeta(page, "og:locale:alternate")).toEqual([
     "en_US",
