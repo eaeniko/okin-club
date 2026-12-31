@@ -216,21 +216,26 @@ for (const expected of PAGES) {
         expect((await readImageSize(page, path)).width).toBeGreaterThan(0);
       }
     });
-
-    test("AC-22: the cover is 1200×630 and light enough to be shown", async ({
-      page,
-      request,
-    }) => {
-      const { width, height } = COVER;
-      expect(await readImageSize(page, expected.cover)).toEqual({
-        width,
-        height,
-      });
-      const picture = await (await request.get(expected.cover)).body();
-      expect(picture.byteLength).toBeLessThan(COVER_MAX_BYTES);
-    });
   });
 }
+
+// The rest of the shared link of /th is in thai.spec.ts.
+const COVER_PAGES = [
+  ...LANDING_PAGES,
+  { address: "/th", cover: "/link-cover-th.png" },
+];
+for (const { address, cover } of COVER_PAGES)
+  test(`AC-22, spec 016 AC-7: the cover of ${address} is 1200×630 and light enough to be shown`, async ({
+    page,
+    request,
+  }) => {
+    await page.goto(address);
+
+    const { width, height } = COVER;
+    expect(await readImageSize(page, cover)).toEqual({ width, height });
+    const picture = await (await request.get(cover)).body();
+    expect(picture.byteLength).toBeLessThan(COVER_MAX_BYTES);
+  });
 
 test("AC-22: the sitemap lists every page with their alternates", async ({
   page,

@@ -16,6 +16,11 @@ const COVERS = [
     address: "/pt",
     title: { top: "135px", fontSize: "56px", lineHeight: "65px" },
   },
+  {
+    lang: "th",
+    address: "/th",
+    title: { top: "142px", fontSize: "64px", lineHeight: "90px" },
+  },
 ];
 
 // Runs in the page. The styles go in one by one: the security policy blocks a style attribute in the HTML.
