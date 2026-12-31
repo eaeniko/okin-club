@@ -1,8 +1,9 @@
 import { Anuphan, Prompt, Space_Grotesk, Unbounded } from "next/font/google";
 
 // The fonts of the site have no Thai letters, so each one has a partner that has them (thai.css). The first two are the
-// ones of [lang]/layout.tsx, and only the name of the variable differs: without its fallback font, the build writes a second
-// copy of the same file, and this page would download both. No CSS reads their variables, which only tie them to the layout.
+// ones of [lang]/layout.tsx, and only the name of the variable differs: these classes come after thai.css, so with the names of
+// the site they would win over its lists, and the Thai partner would be lost. No CSS reads the two new names. The reserve font
+// of next/font stays on: without it the build writes a second copy of each Latin file, and this page would download both.
 export const unbounded = Unbounded({
   subsets: ["latin"],
   display: "swap",

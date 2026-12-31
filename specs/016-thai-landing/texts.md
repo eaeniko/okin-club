@@ -3,7 +3,8 @@
 - **State:** draft of 2026-12-29, written by AI and **read by no Thai speaker yet**. The spec is in `spec.md`.
 - **Idea of the owner (2026-12-29):** a parallel task that holds nothing else. Only the main texts, the ones that will not change with specs 005 to 008 and 015. The page says that its author does not
   speak Thai, and asks for corrections.
-- **Tone:** neutral and friendly written Thai, with no ครับ or ค่ะ on the screen (they mark the gender of who speaks). The names of the apps, "RPG", "XP" and "AI" stay as they are.
+- **Tone:** neutral and friendly written Thai, with no ครับ or ค่ะ on the screen (they mark the gender of who speaks). `&nbsp;` before ๆ is on purpose: a space that does not break, so the
+  sign stays with the word it repeats. The names of the apps, "RPG", "XP" and "AI" stay as they are.
 
 ## In: stable texts
 
@@ -29,7 +30,7 @@
 | Principle 1 | Pause whenever you want. One button turns off everything that feels like a game. | หยุดพักได้ทุกเมื่อ ปุ่มเดียวปิดทุกอย่างที่เป็นเกม |
 | Principle 2 | Hide the numbers. XP, level and ranking can leave the screen, and the app keeps working. | ซ่อนตัวเลขได้ เอา XP เลเวล และอันดับออกจากหน้าจอ แอปก็ยังใช้งานได้ตามปกติ |
 | Principle 3 | Ranking only if you want. Nobody joins a competition without asking to. | จัดอันดับเฉพาะเมื่อคุณต้องการ ไม่มีใครถูกจับลงแข่งโดยไม่ได้ขอ |
-| Principle 4 | Rest without guilt. A bad day is part of the plan, and you choose how much it counts. | พักได้โดยไม่ต้องรู้สึกผิด วันแย่ ๆ เป็นเรื่องปกติ และคุณเลือกเองว่าจะให้มีผลแค่ไหน |
+| Principle 4 | Rest without guilt. A bad day is part of the plan, and you choose how much it counts. | พักได้โดยไม่ต้องรู้สึกผิด วันแย่&nbsp;ๆ เป็นเรื่องปกติ และคุณเลือกเองว่าจะให้มีผลแค่ไหน |
 | Principle 5 | The AI helps, you play. It may suggest; you decide. | AI ช่วย คุณเป็นคนเล่น AI แนะนำได้ แต่คุณเป็นคนตัดสินใจ |
 | Button | Try {app} | ลองใช้ {app} |
 | Label | Who it's for | เหมาะกับ |
@@ -76,7 +77,7 @@ Also a draft by AI, read by no Thai speaker. Most are only heard with a screen r
 | Opening, button | Stop changing the app | หยุดสลับแอป |
 | State | Available | พร้อมใช้งาน |
 | Picture of an app | Open the {app} demo | เปิดเดโมของ {app} |
-| Without JavaScript | The demos need JavaScript. Everything else on this page works without it. | เดโมต้องใช้ JavaScript ส่วนอื่น ๆ ของหน้านี้ใช้งานได้โดยไม่ต้องใช้ |
+| Without JavaScript | The demos need JavaScript. Everything else on this page works without it. | เดโมต้องใช้ JavaScript ส่วนอื่น&nbsp;ๆ ของหน้านี้ใช้งานได้โดยไม่ต้องใช้ |
 | Back to the top | Back to the top | กลับขึ้นด้านบน |
 | Effects | Effects · Anime · Simple · Paused | เอฟเฟกต์ · อนิเมะ · เรียบง่าย · หยุดชั่วคราว |
 | Footer, links | Okin links | ลิงก์ของ Okin |
@@ -93,7 +94,7 @@ The principles, cut in title and text:
 | 1 | หยุดพักได้ทุกเมื่อ | ปุ่มเดียวปิดทุกอย่างที่เป็นเกม |
 | 2 | ซ่อนตัวเลขได้ | เอา XP เลเวล และอันดับออกจากหน้าจอ แอปก็ยังใช้งานได้ตามปกติ |
 | 3 | จัดอันดับเฉพาะเมื่อคุณต้องการ | ไม่มีใครถูกจับลงแข่งโดยไม่ได้ขอ |
-| 4 | พักได้โดยไม่ต้องรู้สึกผิด | วันแย่ ๆ เป็นเรื่องปกติ และคุณเลือกเองว่าจะให้มีผลแค่ไหน |
+| 4 | พักได้โดยไม่ต้องรู้สึกผิด | วันแย่&nbsp;ๆ เป็นเรื่องปกติ และคุณเลือกเองว่าจะให้มีผลแค่ไหน |
 | 5 | AI ช่วย คุณเป็นคนเล่น | AI แนะนำได้ แต่คุณเป็นคนตัดสินใจ |
 
 ## Out, so nothing is translated twice

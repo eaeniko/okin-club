@@ -27,6 +27,16 @@ describe("THAI_TEXTS", () => {
       expect(text, path).toEqual(expect.stringMatching(/[\u0E01-\u0E5B]/));
   });
 
+  it("spec 016, AC-8: the sign that repeats a word stays with it", () => {
+    const signs = readTexts(THAI_TEXTS).flatMap(
+      ([, text]) => String(text).match(/.ๆ/gu) ?? [],
+    );
+
+    // Proves the signs were found. \u00a0 is a space that does not break.
+    expect(signs).not.toEqual([]);
+    expect(new Set(signs)).toEqual(new Set(["\u00a0ๆ"]));
+  });
+
   it("AC-9: keeps the places of the names", () => {
     const thaiTexts = new Map(readTexts(THAI_TEXTS));
 

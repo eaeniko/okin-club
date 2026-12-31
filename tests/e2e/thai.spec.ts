@@ -49,8 +49,9 @@ const TRY_SKILLS = "ลองใช้ Skills";
 const LEARN_MORE = "ดูเพิ่มเติม";
 const TRY_LIT = "ลองใช้ LIT";
 const DEMO_NOTE = "เดโมเป็นภาษาอังกฤษ";
+// \u00a0 is a space that does not break: the sign after it stays with its word, as in texts.json.
 const DEMOS_NEED_SCRIPT =
-  "เดโมต้องใช้ JavaScript ส่วนอื่น ๆ ของหน้านี้ใช้งานได้โดยไม่ต้องใช้";
+  "เดโมต้องใช้ JavaScript ส่วนอื่น\u00a0ๆ ของหน้านี้ใช้งานได้โดยไม่ต้องใช้";
 const NOTICE = {
   label: "เกี่ยวกับคำแปลของหน้านี้",
   text: "หน้านี้แปลด้วย AI และผู้สร้างพูดภาษาไทยไม่ได้ ถ้าเจอคำที่ฟังดูแปลก บอกได้เลย จะรีบแก้ให้",
@@ -343,6 +344,33 @@ test("AC-2: the notice stands above the opening and has no button", async ({
   if (!noticeBox || !openingBox) throw new Error("No notice or no opening");
   expect(noticeBox.y + noticeBox.height).toBeLessThanOrEqual(openingBox.y);
 });
+
+// A finger needs more than the height of the letters. The room comes from the notice, which does not grow.
+const NOTICE_LINK_HEIGHT = 32;
+for (const letters of THAI_LETTERS)
+  for (const width of [195, 320, 360, 390])
+    test(
+      `AC-2: the link of the notice is on one line at ${String(width)} px, with the letters of ${letters}`,
+      EVERY_BROWSER,
+      async ({ page }) => {
+        await page.setViewportSize({ width, height: 640 });
+        await openWithLetters(page, letters);
+        const notice = findNotice(page);
+        const link = notice.getByRole("link", { name: NOTICE.link });
+
+        expect(
+          await link.evaluate((element) => element.getClientRects().length),
+        ).toBe(1);
+        const linkBox = await link.boundingBox();
+        const noticeBox = await notice.boundingBox();
+        if (!linkBox || !noticeBox) throw new Error("No notice or no link");
+        expect(linkBox.height).toBeGreaterThanOrEqual(NOTICE_LINK_HEIGHT);
+        expect(linkBox.y).toBeGreaterThanOrEqual(noticeBox.y);
+        expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(
+          noticeBox.y + noticeBox.height,
+        );
+      },
+    );
 
 test("AC-1, AC-5, AC-7: title, description, canonical, alternates and shared link", async ({
   page,
@@ -643,6 +671,8 @@ async function expectSkillsUncovered(page: Page) {
 // On the smallest phones there is little to spare, and Firefox is the one that needs the most.
 for (const letters of THAI_LETTERS)
   for (const screen of [
+    { width: 320, height: 640 },
+    { width: 340, height: 640 },
     ...SMALL_PHONES,
     { width: 390, height: 844 },
     { width: 1280, height: 800 },

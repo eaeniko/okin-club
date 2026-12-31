@@ -156,7 +156,8 @@ function DressedOki({ products }: Pick<OpeningProps, "products">) {
 }
 
 // The first screen: one app at a time, in its color. opening.css reads the chosen button and shows what is of that app.
-// Its height, the screen less the header, is written again in src/app/th/thai.css: change both.
+// Its height, the screen less the header, is written again in src/app/th/thai.css: change both. The classes opening-stage,
+// opening-figure and opening-foot have their rules there too, only for /th.
 export function Opening({
   products,
   texts,
