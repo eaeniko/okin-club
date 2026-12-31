@@ -27,7 +27,7 @@
 4. **"The demo is in English" stands beside both "Try" buttons of an app:** the one of the opening and the one of its section.
 5. **The pieces stay in `[lang]/_components/`,** though two routes use them now. Moving some 40 files would clash with the Forum and Creators branches, for a page that is a test.
 6. **The order of the fonts is Unbounded, Prompt, then the reserve fonts** (the same with Space Grotesk and Anuphan). Tried on 2026-12-30 in Chromium, Firefox and WebKit: only the Thai file of the partner is downloaded
-   (13,408 and 18,924 bytes), also while the Latin one is late. The reserve font comes last because it is the Arial of the machine, which may have Thai letters.
+   (6,692 and 18,952 bytes in the build, 25.6 KB together), also while the Latin one is late. The reserve font comes last because it is the Arial of the machine, which may have Thai letters.
 7. **Four words are kept whole by hand: กลับ, ชีวิต, ครีเอเตอร์ and รู้สึก.** Thai has no spaces, and Chromium and WebKit break some words in the wrong place (seen on 2026-12-31; Firefox does not). `Intl.Segmenter("th")` makes the
    same mistake, so a test with it alone does not see the cut. Each of these words goes in a `nowrap` span, on `/th` only, and a test looks for them in the three browsers. An invisible joiner (U+2060) was tried: WebKit ignores it.
 8. **The Discord address of this page is a constant of its own.** The spec wants an invite made only for it; until the owner creates it (P-112), it is the invite of the site.
@@ -79,7 +79,7 @@ export const THAI_TEXTS: ThaiTexts; // the JSON, with this type written on it: a
 ```
 `opening.tsx` asks for `Pick<Dictionary, "mainSentence" | "opening" | "appStrip" | "apps" | "demosNeedScript">`, and `okis-together.tsx` for `Pick<Dictionary, "together" | "appStrip">`.
 
-- [ ] Write the failing tests:
+- [x] Write the failing tests:
 ```ts
 const pathsOf = (value: unknown) => readTexts(value).map(([path]) => path);
 const pick = (texts: object) => Object.fromEntries(SHARED_KEYS.map((key) => [key, texts[key as keyof typeof texts]]));
@@ -100,10 +100,10 @@ it("AC-9: keeps the places of the names", () => {
       expect(String(new Map(readTexts(THAI_TEXTS)).get(path)), path).toContain(place);
 });
 ```
-- [ ] `pnpm test src/app/th` → fails: `./thai-texts` does not exist
-- [ ] Write `texts.json` from the tables of `texts.md` (the principles, cut in title and text, are in "Short texts")
-- [ ] `pnpm test src/app` and `pnpm typecheck` → pass; delete one key by hand and see `pnpm typecheck` fail, then put it back
-- [ ] Commit: `feat(site): the texts of the thai page, checked against the english ones`
+- [x] `pnpm test src/app/th` → fails: `./thai-texts` does not exist
+- [x] Write `texts.json` from the tables of `texts.md` (the principles, cut in title and text, are in "Short texts")
+- [x] `pnpm test src/app` and `pnpm typecheck` → pass; delete one key by hand and see `pnpm typecheck` fail, then put it back
+- [x] Commit: `feat(site): the texts of the thai page, checked against the english ones`
 
 ### Task 2: the pieces of the landing accept a page in another language (AC-3, AC-4)
 **Files:** create `_components/header-frame.tsx`; modify `_components/site-header.tsx`, `language-links.tsx`, `app-section.tsx`, `opening.tsx`, `showcase.tsx`, `follow-along.tsx`, `site-footer.tsx`, `social-links.tsx`, `links.ts`, `src/features/demos/demo-stage.tsx`; tests `app-section.test.tsx`, `site-footer.test.tsx`, `demo-stage.test.tsx`
@@ -120,15 +120,15 @@ export function socialLinks(discordUrl: string): NamedLink[]; // links.ts, in pl
 ```
 The wrapper of the still picture in `showcase.tsx` and the `<dialog>` of `demo-stage.tsx` get `lang={LANGUAGE_TAGS[locale]}`, on every page. The note is a `<p>` right after the button, in `text-sm`.
 
-- [ ] Write the failing tests:
+- [x] Write the failing tests:
   - `app-section.test.tsx`: "spec 016, AC-3: says beside the button what the demo is in, only when asked" → with `demoNote="A note."` `getByText("A note.")` is there; without it, `queryByText` is null
   - `app-section.test.tsx`: "spec 016, AC-3: the still picture says its language" → `container.querySelector('a [aria-hidden="true"][lang="en"]')` is not null
   - `demo-stage.test.tsx`: "spec 016, AC-3: the demo says its language" → the dialog has `lang` `en`, and `pt-BR` with `locale="pt"`
   - `site-footer.test.tsx`: "spec 016: the Discord of the footer can be the one of the page" → link "Discord" has the given `href`; without the prop, `DISCORD_URL`
-- [ ] `pnpm test src/app src/features/demos` → the four fail for what is missing
-- [ ] Write the code; `site-header.tsx` keeps its props and looks, now over `HeaderFrame`
-- [ ] The same command → pass; `pnpm lint` and `pnpm typecheck` → clean
-- [ ] Commit: `refactor(site): the pieces of the landing accept a page in another language`
+- [x] `pnpm test src/app src/features/demos` → the four fail for what is missing
+- [x] Write the code; `site-header.tsx` keeps its props and looks, now over `HeaderFrame`
+- [x] The same command → pass; `pnpm lint` and `pnpm typecheck` → clean
+- [x] Commit: `refactor(site): the pieces of the landing accept a page in another language`
 
 ### Task 3: the page (AC-1 to AC-5, AC-10)
 **Files:** create `src/app/th/{layout,page}.tsx`, `src/app/th/fonts.ts`, `src/app/th/thai.css`, `src/app/th/_components/{thai-header,translation-notice}.tsx`, `src/app/th/links.ts`, `tests/e2e/thai.spec.ts`; modify `locales.ts`, `page-metadata.ts`, `sitemap.ts`, `next.config.ts`, `scripts/built-pages.mjs`, `src/lib/next-config.test.ts`, `src/lib/build-site.test.ts`, `tests/e2e/{search,addresses,security-headers,outside-requests}.spec.ts`
@@ -170,8 +170,8 @@ anuphan       → variable "--font-anuphan", subsets ["thai"]
 - `TranslationNotice`: an `<aside>` named by `notice.label`, above `<main>`, `bg-secondary`, `text-sm`, one paragraph with the link to the Discord inside it. No button.
 - `scripts/built-pages.mjs` gets `{ route: "/th", address: "/th", language: "th" }`; `next.config.ts` adds `THAI_LANDING.path` at the end of `PAGE_ADDRESSES`; the sitemap gets `/th` last.
 
-- [ ] Unit tests first: `/th` in the fixtures of `next-config.test.ts` (between `/pt/roadmap` and `/_next/static/:path*`) and `build-site.test.ts` (`<html lang="th">`; `sourceRoute` leaves `/th` as it is) → `pnpm test src/lib` fails
-- [ ] Write the browser tests:
+- [x] Unit tests first: `/th` in the fixtures of `next-config.test.ts` (between `/pt/roadmap` and `/_next/static/:path*`) and `build-site.test.ts` (`<html lang="th">`; `sourceRoute` leaves `/th` as it is) → `pnpm test src/lib` fails
+- [x] Write the browser tests:
   - `addresses.spec.ts`: `/th` in `PAGES` with `languageTag: "th"` and `mainSentence: "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง"`; `/th/roadmap`, `/TH` and `/th-th` in the list of 404
   - `search.spec.ts`: `th` in the alternates of the landings and not of the roadmaps; `/th` at the end of the sitemap
   - `security-headers.spec.ts` (`/th`, 200) and `outside-requests.spec.ts` (`/th`; there the fonts loaded also have "Prompt" and "Anuphan")
@@ -193,10 +193,10 @@ test("AC-1, AC-7: title, description, canonical and shared link", ...)
 test("AC-10: with reduced motion, and in Paused, nothing moves", ...) // document.getAnimations() is [] in both
 test("without JavaScript the page is whole and says so in Thai", ...) // javaScriptEnabled: false; demosNeedScript is visible
 ```
-- [ ] Write the page; `pnpm test`, `pnpm typecheck` → pass
-- [ ] `pnpm build` → passes, and prints the policy of `/th` under 8,000 characters
-- [ ] `pnpm test:e2e --project=chromium --workers=3 thai addresses search security-headers outside-requests` → pass, except the picture of the shared link (task 6)
-- [ ] Commit: `feat(site): a short landing in thai at /th (specs/016-thai-landing)`
+- [x] Write the page; `pnpm test`, `pnpm typecheck` → pass
+- [x] `pnpm build` → passes, and prints the policy of `/th` under 8,000 characters
+- [x] `pnpm test:e2e --project=chromium --workers=3 thai addresses search security-headers outside-requests` → pass, except the picture of the shared link (task 6)
+- [x] Commit: `feat(site): a short landing in thai at /th (specs/016-thai-landing)`
 
 ### Task 4: Thai letters fit (AC-8)
 **Files:** modify `src/app/th/thai.css`, `_components/opening.tsx`, `tests/e2e/broken-words.ts`, `accessibility.spec.ts`, `thai.spec.ts`
@@ -204,7 +204,7 @@ test("without JavaScript the page is whole and says so in Thai", ...) // javaScr
 - The title of the opening changes `leading-[1.1]` to `leading-[var(--opening-leading,1.1)]`: 1.1 on `/` and `/pt`, as today.
 - `thai.css`: `main { --text-heading--line-height: 1.4; --opening-leading: 1.4; }`. On `main` and not on `:root`: an open demo is outside it and keeps the line of English.
 
-- [ ] Write the failing tests:
+- [x] Write the failing tests:
   - `broken-words.ts`: `readBrokenWords(place, language?: string)`. With a language, the words come from `Intl.Segmenter(language, { granularity: "word" })`, only the `isWordLike` ones; without it, `\S+` as today
   - `accessibility.spec.ts`: `/th` in `ADDRESSES` (axe, nine widths with no sideways scroll or cut text, 44 px) and in `TAB_STOPS`: `KINCLUB`, `English`, `Português`, `บอกใน Discord`, `หยุดสลับแอป`, `ลองใช้ Skills`, `#skills`, `Skills`,
     then `ลองใช้ {app}` and `เปิดเดโมของ {app}` for each app, `เรียกเหล่า Oki`, `ติดตาม @okinclub บน X`, `เข้าร่วม Discord`, `@eaeniko`, the six social links, `โค้ดเปิดให้ทุกคนดูได้`, `เอฟเฟกต์: อนิเมะ`, `#top`
@@ -214,34 +214,34 @@ test("without JavaScript the page is whole and says so in Thai", ...) // javaScr
   - `thai.spec.ts`: "the effects button covers no app of the opening" → at the top of the page, at 390 x 664, 390 x 844, 1280 x 800 and 1366 x 650, its box and the one of the `Skills` button do not meet
     (seen on 2026-12-31: 40 px on a phone and 32 px on a computer, because the notice pushes the opening down). The height of the opening gives way on `/th` only; `/` and `/pt` stay as they are
   - `thai.spec.ts`: "AC-8: the words the browsers get wrong stay whole" (`@every-browser`) → at 195, 320, 360, 375, 390, 412, 768 and 1280 px, each place where one of the four words is drawn has it on one line
-- [ ] Run → the line height test fails (1.1 and 1.2)
-- [ ] Write the CSS; `pnpm build`; `pnpm test:e2e --project=chromium --workers=3 thai accessibility opening` → pass
-- [ ] **Look:** pictures of the whole page and of each title at the four widths, in Chromium and WebKit. Check ั ้ ์ above and ุ ู below in: the dark label of the opening, the pale word behind it, the band of the Okis, the buttons.
+- [x] Run → the line height test fails (1.1 and 1.2)
+- [x] Write the CSS; `pnpm build`; `pnpm test:e2e --project=chromium --workers=3 thai accessibility opening` → pass
+- [x] **Look:** pictures of the whole page and of each title at the four widths, in Chromium and WebKit. Check ั ้ ์ above and ุ ู below in: the dark label of the opening, the pale word behind it, the band of the Okis, the buttons.
   A mark that is cut there gets a `padding` or a line height in `thai.css`, never in the shared CSS
-- [ ] Commit: `feat(site): room for the thai letters in the titles`
+- [x] Commit: `feat(site): room for the thai letters in the titles`
 
 ### Task 5: what it weighs (AC-6)
 **Files:** modify `tests/e2e/weight.spec.ts`, `tests/e2e/thai.spec.ts`
 
-- [ ] Write the tests:
+- [x] Write the tests:
   - `weight.spec.ts`: `/th` in the lists of the 15 KB and of the 70 KB
   - "AC-6: / and /pt download no Thai font" → the `.woff2` files each one asks for are the same two, and `document.fonts` has no loaded "Prompt" or "Anuphan"
-  - "AC-6: /th downloads two Thai files more, about 32 KB" → `/th` minus `/` is 2 files, at most 35,000 bytes together; also with the Latin files held back for 1 s (`page.route`)
+  - "AC-6: /th downloads two Thai files more, 25.6 KB together" → `/th` minus `/` is 2 files, at most 35,000 bytes together; also with the Latin files held back for 1 s (`page.route`)
   - "nothing jumps on /th" → `readLayoutShift` < 0.1 from the top to the footer, at 390 x 664 and 1366 x 650, with the fonts on time and with every `.woff2` held back for 1 s
   - "without its fonts the page still fits" → every `.woff2` aborted, at 320 px: `scrollWidth` ≤ 320
-- [ ] `pnpm test:e2e --project=chromium --workers=3 weight thai` → what passes at once is seen failing once: with `subsets: ["thai", "latin"]` in `prompt`, the test of the two files must fail
-- [ ] If the jump goes over 0.1: the reserve font of the Latin ones at the end of each list in `thai.css` first, then `display: "optional"` in `anuphan`; write in the spec which one, and why
-- [ ] Note in the plan the size of the HTML of `/` before and after (`lang` on five pictures: a few bytes)
+- [x] `pnpm test:e2e --project=chromium --workers=3 weight thai` → what passes at once is seen failing once: with `subsets: ["thai", "latin"]` in `prompt`, the test of the two files must fail
+- [x] If the jump goes over 0.1: the reserve font of the Latin ones at the end of each list in `thai.css` first, then `display: "optional"` in `anuphan`; write in the spec which one, and why
+- [x] Note in the plan the size of the HTML of `/` before and after (`lang` on five pictures: a few bytes)
   - Before task 2: 325,823 bytes (44,279 with gzip). After task 2: 326,013 (44,312). After task 5: 326,310 (44,461): `lang` on the pictures, then the `hreflang` of `/th` and some class names
-- [ ] Commit: `test(e2e): the thai page weighs two small fonts, and the others nothing`
+- [x] Commit: `test(e2e): the thai page weighs two small fonts, and the others nothing`
 
 ### Task 6: the picture of a shared link (AC-7)
 **Files:** modify `scripts/link-cover.mjs`, `tests/e2e/search.spec.ts`; create `public/link-cover-th.png`
 
-- [ ] In `search.spec.ts`, the size (1200 x 630) and the weight (under 300,000 bytes) of `/link-cover-th.png` → fails, 404
-- [ ] `COVERS` gets `{ lang: "th", address: "/th", title: { top: "135px", fontSize: "56px", lineHeight: "80px" } }`, a start to adjust by looking: two lines, no mark cut, nothing over the cards
-- [ ] Run the script with the built site open; look at the picture. The `en` and `pt` ones must come out the same: if not, `git restore` them
-- [ ] The test passes. Commit: `feat(site): the picture of a shared link in thai`
+- [x] In `search.spec.ts`, the size (1200 x 630) and the weight (under 300,000 bytes) of `/link-cover-th.png` → fails, 404
+- [x] `COVERS` gets `{ lang: "th", address: "/th", title: { top: "135px", fontSize: "56px", lineHeight: "80px" } }`, a start to adjust by looking: two lines, no mark cut, nothing over the cards
+- [x] Run the script with the built site open; look at the picture. The `en` and `pt` ones must come out the same: if not, `git restore` them
+- [x] The test passes. Commit: `feat(site): the picture of a shared link in thai`
 
 ### Task 7: the documents and the reviews
 - [ ] `docs/adr/0007-four-fonts-on-the-thai-page.md` (the exception of the owner, 2026-12-29), and the exception beside the rule in `docs/architecture.md`, "Performance"; its line about languages and the folder tree get `src/app/th/`
