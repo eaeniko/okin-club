@@ -28,7 +28,8 @@
 5. **The pieces stay in `[lang]/_components/`,** though two routes use them now. Moving some 40 files would clash with the Forum and Creators branches, for a page that is a test.
 6. **The order of the fonts is Unbounded, Prompt, then the reserve fonts** (the same with Space Grotesk and Anuphan). Tried on 2026-12-30 in Chromium, Firefox and WebKit: only the Thai file of the partner is downloaded
    (13,408 and 18,924 bytes), also while the Latin one is late. The reserve font comes last because it is the Arial of the machine, which may have Thai letters.
-7. **Words cut in the middle are found with `Intl.Segmenter("th")`**, because Thai has no spaces. Tried with the 40 drafts of `texts.md`, in five widths and the three browsers: none is cut.
+7. **Four words are kept whole by hand: กลับ, ชีวิต, ครีเอเตอร์ and รู้สึก.** Thai has no spaces, and Chromium and WebKit break some words in the wrong place (seen on 2026-12-31; Firefox does not). `Intl.Segmenter("th")` makes the
+   same mistake, so a test with it alone does not see the cut. Each of these words goes in a `nowrap` span, on `/th` only, and a test looks for them in the three browsers. An invisible joiner (U+2060) was tried: WebKit ignores it.
 8. **The Discord address of this page is a constant of its own.** The spec wants an invite made only for it; until the owner creates it (P-112), it is the invite of the site.
 
 ## Review focus
@@ -212,6 +213,7 @@ test("without JavaScript the page is whole and says so in Thai", ...) // javaScr
   - `thai.spec.ts`: "the first screen of a phone has the title and both buttons" → at 390 x 664, the visible title, `ลองใช้ Skills` and `ดูเพิ่มเติม` have `toBeInViewport({ ratio: 1 })`; the same at 375 x 640
   - `thai.spec.ts`: "the effects button covers no app of the opening" → at the top of the page, at 390 x 664, 390 x 844, 1280 x 800 and 1366 x 650, its box and the one of the `Skills` button do not meet
     (seen on 2026-12-31: 40 px on a phone and 32 px on a computer, because the notice pushes the opening down). The height of the opening gives way on `/th` only; `/` and `/pt` stay as they are
+  - `thai.spec.ts`: "AC-8: the words the browsers get wrong stay whole" (`@every-browser`) → at 195, 320, 360, 375, 390, 412, 768 and 1280 px, each place where one of the four words is drawn has it on one line
 - [ ] Run → the line height test fails (1.1 and 1.2)
 - [ ] Write the CSS; `pnpm build`; `pnpm test:e2e --project=chromium --workers=3 thai accessibility opening` → pass
 - [ ] **Look:** pictures of the whole page and of each title at the four widths, in Chromium and WebKit. Check ั ้ ์ above and ุ ู below in: the dark label of the opening, the pale word behind it, the band of the Okis, the buttons.
