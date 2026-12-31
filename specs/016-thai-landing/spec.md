@@ -65,7 +65,9 @@ Security and data: not applicable, no trigger: one more static page, with no fie
   Space Grotesk in the texts (one file of 18.9 KB with every weight); both under OFL 1.1. The browser chooses letter by letter: the Latin letters stay in the fonts of the site, the Thai ones come from the
   partner. Only the Thai letters are downloaded. Looked at and not chosen: Bai Jamjuree in the titles (loses strength beside "Okin") or in the texts. Discarded before: Chakra Petch (reads as a racing game),
   Kanit and Mitr (heavier than our texts), IBM Plex Sans Thai (sober), K2D (thin beside our titles).
-- **Anuphan is `display: "optional"`, the other three stay `swap` (AI, 2026-12-31).** Measured in Chromium on a computer, whose Thai font is Loma, with letters wider than the ones of Anuphan; no phone was
+- **From 1024 px, the note "the demo is in English" of the opening stands between "Try" and "Learn more" (owner, 2026-12-31).** After "Learn more" it could read as being about it. Below that width the three
+  do not fit in one line, and it is under the two buttons.
+- **Anuphan is `display: "optional"`, the other three stay `swap` (AI, 2026-12-31; confirmed by the owner the same day).** Measured in Chromium on a computer, whose Thai font is Loma, with letters wider than the ones of Anuphan; no phone was
   measured. With `swap` and the fonts 1 s late, the notice went from three lines to two at 340 to 360 px wide, and the page jumped 0.11 to 0.14, over the 0.1 allowed (0.12 at 360 x 740). The reserve font of the
   Latin ones at the end of each list was tried first: no help. With `optional` the worst of 20 screen sizes is 0.053 (0.047 at 360 x 740).
   Lines of the notice at 360 x 740: three before any font, and two with either font alone, Space Grotesk or Anuphan. With `optional` the third line still goes, when the Latin letters come; why the jump is

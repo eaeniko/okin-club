@@ -263,6 +263,60 @@ test(
   },
 );
 
+async function openingButtons(page: Page, app: string) {
+  const panel = page.locator(`.opening-panel[data-app="${app.toLowerCase()}"]`);
+  await page.locator(".opening label", { hasText: app }).click();
+  const note = panel.getByText(DEMO_NOTE, { exact: true });
+  await expect(note).toBeVisible();
+  const [tryBox, noteBox, moreBox] = await Promise.all(
+    [panel.getByRole("link").first(), note, panel.getByRole("link").last()].map(
+      (part) => part.boundingBox(),
+    ),
+  );
+  if (!tryBox || !noteBox || !moreBox) throw new Error("A part is missing");
+  return { tryBox, noteBox, moreBox };
+}
+
+// Creators has the longest name, so the widest button.
+for (const app of ["Skills", "Creators"]) {
+  for (const viewport of [
+    { width: 1024, height: 768 },
+    { width: 1366, height: 650 },
+  ])
+    test(
+      `AC-3: at ${String(viewport.width)} px the note of ${app} stands between its two buttons`,
+      EVERY_BROWSER,
+      async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto("/th");
+
+        const { tryBox, noteBox, moreBox } = await openingButtons(page, app);
+
+        expect(noteBox.x).toBeGreaterThanOrEqual(tryBox.x + tryBox.width);
+        expect(noteBox.x + noteBox.width).toBeLessThanOrEqual(moreBox.x);
+        expect(moreBox.y).toBeCloseTo(tryBox.y, 0);
+      },
+    );
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 760, height: 1024 },
+  ])
+    test(
+      `AC-3: at ${String(viewport.width)} px the note of ${app} stands under its two buttons, side by side`,
+      EVERY_BROWSER,
+      async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto("/th");
+
+        const { tryBox, noteBox, moreBox } = await openingButtons(page, app);
+
+        expect(moreBox.y).toBeCloseTo(tryBox.y, 0);
+        expect(noteBox.y).toBeGreaterThanOrEqual(tryBox.y + tryBox.height);
+      },
+    );
+}
+
 test("AC-3: each app says twice that its demo is in English", async ({
   page,
 }) => {
@@ -348,7 +402,7 @@ test("AC-2: the notice stands above the opening and has no button", async ({
 // A finger needs more than the height of the letters. The room comes from the notice, which does not grow.
 const NOTICE_LINK_HEIGHT = 32;
 for (const letters of THAI_LETTERS)
-  for (const width of [195, 320, 360, 390])
+  for (const width of [195, 320, 355, 360, 390])
     test(
       `AC-2: the link of the notice is on one line at ${String(width)} px, with the letters of ${letters}`,
       EVERY_BROWSER,

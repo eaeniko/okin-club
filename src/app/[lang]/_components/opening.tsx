@@ -107,9 +107,12 @@ function AppPanel({
         >
           {texts.apps.tryApp.replace("{app}", name)}
         </a>
-        {/* Drawn after the two buttons, which stay side by side; read right after the one it is about. */}
+        {/* Read right after the button it is about, and drawn there too from 64rem. Below that the three do not fit in
+            one line, and it goes under the two buttons. */}
         {demoNote !== undefined && (
-          <p className="order-last text-sm font-medium">{demoNote}</p>
+          <p className="order-last w-full text-sm font-medium lg:order-none lg:w-auto">
+            {demoNote}
+          </p>
         )}
         <a
           href={`#${id}`}
