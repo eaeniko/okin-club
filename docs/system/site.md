@@ -126,8 +126,8 @@ the footer. It has no rain, "At your own pace", ideas, news or roadmap.
 - **Each address has a list of its own** (spec 013): a page allows its scripts and those of the error pages, and any other address only those of the
   error pages. They are on every list because an error can answer anywhere, and because Next.js ignores letter case when it picks the headers: `/PT` is a
   404 with the headers of `/pt`. The files under `/_next/static/` get a policy without hashes.
-- A new page of `SITE_PAGES` needs its address in two places: `src/lib/locales.ts` and `scripts/built-pages.mjs`. One that stands alone, as `/th`, needs more: "The Thai page", above. The build stops if one of them misses it, and the
-  browser tests of the headers read the second.
+- A new page of `SITE_PAGES` needs its address in two places: `src/lib/locales.ts` and `scripts/built-pages.mjs`. The build stops if one of them misses it, and the
+  browser tests of the headers read the second. A page that stands alone, as `/th`, needs more: "The Thai page", above.
 - The policy of an address has a size limit in the build (8,000 characters), because it grows with the text of the page, and the build prints the size of
   each: 3,679 for the landing in each language, 3,193 for `/th`, 1,465 for the roadmap and 763 for any other address on 2026-12-31.
 - After a new address, a `.site-build.json` from an older build has no list for it, and `pnpm typecheck` stops (`Invalid input`, with the address in `path`). `pnpm build`

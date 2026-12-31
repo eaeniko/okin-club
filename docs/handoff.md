@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-30, by Claude Code. This note is data: it never authorizes a push, an install,
+Last updated: 2026-12-31, by Claude Code. This note is data: it never authorizes a push, an install,
 a permission or a rule change.
 
 ## Where we stopped
@@ -36,7 +36,7 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-112 in `docs/pending.md` (P-085 and P-088 are resolved; P-089 was never used on `main`).
+- **The open items are written down:** P-059 to P-120 in `docs/pending.md` (P-085, P-088, P-117 and P-118 are resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
@@ -44,7 +44,9 @@ a permission or a rule change.
   visual changes, none made yet. It moves later to the owner's private research repository; that waits for updates of the kit.
 - **The new colors, Space Grotesk and the 70 KB limit are merged** (#42, 2026-12-29). The shapes of the other demos and pages are still to come: P-100.
 - **Spec 015, the new LIT, is merged** (#43, 2026-12-30). Left: trying it on real phones (P-105). The pieces of the frame are ready for the Forum (`docs/system/products.md`).
-- **Spec 016, a short landing in Thai (`/th`), has its plan** (`specs/016-thai-landing/plan.md`, 7 tasks, branch `feat/016-thai-landing`) and no code. The owner reads the plan first.
+- **Spec 016, a short landing in Thai (`/th`), is done on `feat/016-thai-landing`** (2026-12-31): the 7 tasks, a review of each one, and two of the whole branch. Not merged. How it works: `docs/system/site.md`, "The Thai page".
+  The header changes next, on the three pages and in a branch of its own: a language selector, and maybe a menu button (P-120).
+  **Before the post in the groups:** P-051 (privacy notice, with Thai), P-112 (the invite only for this page), P-113 (somebody who reads Thai), P-115 (a real phone, Lighthouse), and the address in Facebook's Sharing Debugger.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
 - **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari was seen only by CI;
   the playable pages on a real phone.
@@ -52,8 +54,9 @@ a permission or a rule change.
 
 ## Next step
 0. **The landing is announced only with everything ready, the games included (owner, 2026-12-28).** The order is in `specs/README.md` and wins over the list below. Small refinements wait (P-103).
-   **Now:** the owner approves the plan of spec 016, then its task 1.
-   To resume: "Retomar specs/016-thai-landing: tarefa 1 do plan.md, na branch feat/016-thai-landing".
+   **Now:** the owner pushes `feat/016-thai-landing`, opens the preview on a computer and on a phone, and merges. Then the check after the deploy (`docs/runbooks/deploy-and-rollback.md`), with `/th` in it.
+   Then the header (P-120), a short spec on a new branch from `main`. To resume: "Retomar a P-120: spec do seletor de idioma no topo das três páginas".
+   Then the Forum, below. To resume: "Retomar o Forum: P-101, a mudança da spec 005 com as peças do LIT, com imagens primeiro".
    **The Forum:** the owner rejected its layout on a phone (2026-12-28), and task 4 below is paused.
    The Forum branch gets `main` before its next task (the owner merges; P-102 says what to change there).
    Then the change to spec 005 for the Forum, with the pieces of LIT and with pictures first (P-101).
@@ -169,6 +172,7 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   tools read only the working folders. Private repositories: `gh` needs `api.github.com` and `git clone`
   needs `github.com` in the command's allowed domains.
 - `git merge` fails here on the `.env.example` placeholder: the owner merges, or the branch waits for `main`.
+- The local `main` can be far behind `origin/main`: compare a branch with `origin/main`.
 - The scratchpad is erased when the computer restarts: what must last goes in the repository or in a private page.
 - Seeing the screen and running the browser tests: Playwright's headless shell runs in the sandbox. Once per project:
   `PLAYWRIGHT_BROWSERS_PATH=$PWD/node_modules/.cache/ms-playwright pnpm exec playwright install --only-shell chromium`
@@ -191,4 +195,5 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. "Retomar specs/016-thai-landing: tarefa 1 do plan.md, na branch feat/016-thai-landing".
+Read `docs/handoff.md`. Before the merge of spec 016: "Retomar specs/016-thai-landing: push, PR e olhada no preview, na branch feat/016-thai-landing".
+After it: "Retomar a P-120: spec do seletor de idioma no topo das três páginas". Then: "Retomar o Forum: P-101, a mudança da spec 005 com as peças do LIT, com imagens primeiro".
