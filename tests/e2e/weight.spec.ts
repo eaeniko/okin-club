@@ -26,7 +26,7 @@ const SCREENS = [
 // The two fonts of the site and their two Thai partners (src/app/th/fonts.ts).
 const TH_FONT_COUNT = 4;
 // 360 px, the width of many phones, is the size that fails when Anuphan is "swap": 0.12, over the limit. The other two sizes
-// pass with "swap" too.
+// pass with "swap" too. It is also the size that fails when the link of the notice is kept whole at every width: 0.26.
 const TH_SCREENS = [{ width: 360, height: 740 }, ...SCREENS];
 const OUR_FIRST_CODE = "effectsReady";
 // A text only the code of that demo has.
