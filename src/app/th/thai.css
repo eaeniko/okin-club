@@ -1,6 +1,7 @@
 /* globals.css reads these two names, so every piece of the landing follows. The browser chooses letter by letter: the
-   Latin ones from the font of the site, the Thai ones from its partner (fonts.ts). */
+   Latin ones from the font of the site, the Thai ones from its partner (fonts.ts). The names of the site's fonts are written
+   by hand because the variable next/font makes also has a fallback font, which would come before the partner. */
 :root {
-  --font-unbounded: var(--font-unbounded-latin), var(--font-prompt);
-  --font-space-grotesk: var(--font-space-grotesk-latin), var(--font-anuphan);
+  --font-unbounded: "Unbounded", var(--font-prompt);
+  --font-space-grotesk: "Space Grotesk", var(--font-anuphan);
 }

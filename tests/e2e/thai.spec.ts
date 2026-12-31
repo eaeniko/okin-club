@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 import { THAI_PAGE_DISCORD_URL } from "../../src/app/th/links";
 import { demoLink } from "./app-links";
 
@@ -37,6 +37,19 @@ function readMeta(page: Page, property: string) {
   return page
     .locator(`meta[property="${property}"]`)
     .evaluateAll((tags) => tags.map((tag) => tag.getAttribute("content")));
+}
+
+// The addresses of the font files a page asks for, each one once.
+async function readFontFiles(page: Page, address: string) {
+  const files = new Set<string>();
+  const noteFont = (request: Request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.endsWith(".woff2")) files.add(pathname);
+  };
+  page.on("request", noteFont);
+  await page.goto(address, { waitUntil: "networkidle" });
+  page.off("request", noteFont);
+  return [...files];
 }
 
 // Every word in Latin letters, the texts for a screen reader and the ones that wait for their turn included.
@@ -204,6 +217,37 @@ test("AC-1, AC-7: title, description, canonical and shared link", async ({
   ]);
   expect(await readMeta(page, "og:image:alt")).toEqual([
     "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง Oki สีขาวห้าตัว แต่ละตัวแต่งตัวตามแอปของตัวเอง",
+  ]);
+});
+
+test("AC-6: /th uses the two font files of / and brings two more", async ({
+  page,
+}) => {
+  const siteFonts = await readFontFiles(page, "/");
+  const thaiFonts = await readFontFiles(page, "/th");
+
+  expect(siteFonts).toHaveLength(2);
+  expect(thaiFonts).toEqual(expect.arrayContaining(siteFonts));
+  expect(thaiFonts).toHaveLength(siteFonts.length + 2);
+
+  // thai.css writes two names by hand: a name that next/font changes would leave the page without that font.
+  // The h1 is only for a screen reader, in the font of the texts; the h2 has the one of the titles.
+  const families = await page.evaluate(() => {
+    const loaded = [...document.fonts]
+      .filter(({ status }) => status === "loaded")
+      .map(({ family }) => family.replaceAll('"', ""));
+    return ["body", "h1", "h2"].map((selector) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`No ${selector}`);
+      const [first = ""] = getComputedStyle(element).fontFamily.split(",");
+      const family = first.replaceAll('"', "");
+      return { selector, family, isLoaded: loaded.includes(family) };
+    });
+  });
+  expect(families).toEqual([
+    { selector: "body", family: "Space Grotesk", isLoaded: true },
+    { selector: "h1", family: "Space Grotesk", isLoaded: true },
+    { selector: "h2", family: "Unbounded", isLoaded: true },
   ]);
 });
 
