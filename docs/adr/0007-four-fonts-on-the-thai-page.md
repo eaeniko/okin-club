@@ -28,7 +28,7 @@ site, the Thai ones come from the partner, and only the Thai part of the two par
 
 **How they load.** Prompt and the two fonts of the site are `display: "swap"`. Anuphan is `display: "optional"`: when it comes late, that
 visit keeps the Thai letters of the system in the texts. This part is a choice of the AI (2026-12-31), under the plan the owner
-approved. The owner was told and has not confirmed it yet.
+approved.
 
 ### Rejected alternatives (don't reopen without a new fact)
 - Bai Jamjuree: in the titles it loses strength beside "Okin"; in the texts it was looked at and not chosen.

@@ -165,9 +165,9 @@ anuphan       → variable "--font-anuphan", subsets ["thai"]
 }
 ```
 - `layout.tsx`: `lang="th"`, the six CSS files in the order of `[lang]/layout.tsx`, then `thai.css`; the same `viewport`.
-- `page.tsx`, in this order: `ThaiHeader`, `TranslationNotice`, `DrawingSheet`, `main` with `Opening`, five `AppSection` (`locale="en"`), `OkisTogether`, `Principles`, `FollowAlong`; then `SiteFooter`, `FloatingEffects`,
+- `page.tsx`, in this order: `ThaiHeader`, `DrawingSheet`, `main` with one box for `TranslationNotice` and `Opening`, five `AppSection` (`locale="en"`), `OkisTogether`, `Principles`, `FollowAlong`; then `SiteFooter`, `FloatingEffects`,
   `BackToTop`, and `DemoStage` with `locale="en"` and the `demo` and `effects` texts of `getDictionary("en")`. The products are `getProducts("en")` with the sentence and the audience of `THAI_TEXTS.products`, so their state always comes from `products.json`.
-- `TranslationNotice`: an `<aside>` named by `notice.label`, above `<main>`, `bg-secondary`, `text-sm`, one paragraph with the link to the Discord inside it. No button.
+- `TranslationNotice`: an `<aside>` named by `notice.label`, inside `<main>`, in one box with the opening and above it, `bg-secondary`, `text-sm`, one paragraph with the link to the Discord inside it. No button.
 - `scripts/built-pages.mjs` gets `{ route: "/th", address: "/th", language: "th" }`; `next.config.ts` adds `THAI_LANDING.path` at the end of `PAGE_ADDRESSES`; the sitemap gets `/th` last.
 
 - [x] Unit tests first: `/th` in the fixtures of `next-config.test.ts` (between `/pt/roadmap` and `/_next/static/:path*`) and `build-site.test.ts` (`<html lang="th">`; `sourceRoute` leaves `/th` as it is) → `pnpm test src/lib` fails

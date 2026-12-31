@@ -1,7 +1,7 @@
 # Spec 016: a short landing in Thai
 
 - **Size:** normal
-- **Status:** approved (owner, 2026-12-29); the code waits for spec 015 to be merged
+- **Status:** done (approved by the owner on 2026-12-29, finished on 2026-12-31)
 - **Date:** 2026-12-29
 - **System areas affected:** site
 - **Branch:** `feat/016-thai-landing`, from `main`, after spec 015 is merged
@@ -71,8 +71,10 @@ Security and data: not applicable, no trigger: one more static page, with no fie
   Lines of the notice at 360 x 740: three before any font, and two with either font alone, Space Grotesk or Anuphan. With `optional` the third line still goes, when the Latin letters come; why the jump is
   smaller was not measured. From 340 to 355 px it has three lines without Anuphan and two with it: there `optional` keeps the third line to the end of the visit.
   The price: when the font takes more than about 0.1 s (a slow 4G, first visit), that visit keeps the Thai font of the system in the texts; the titles still change to Prompt, and the next visit has both. At
-  340 x 640 the letters of Loma then give the notice a third line, and the effects button covers 12 to 13 px of "Skills"; at 320 x 640 it covers as much with either font. It covers nothing at the sizes
-  tested from 360 x 640 up; at 360 or 375 x 640, a phone whose letters are wider than Loma's could get the third line too.
+  340 x 640 the letters of Loma then give the notice a third line. The Oki of the opening gives way, down to 3rem, so the effects button covers no app at the sizes tested, from 320 x 640 up, with either
+  font (3 to 4 px to spare where the notice has three lines).
+- **The link of the notice is kept on one line only below 356 px (AI, 2026-12-31).** There it broke in two. From 356 to 365 px it does not break with the final letters, and a link kept whole changes line when
+  the fonts come late: the page jumped 0.29.
 - **An exception to "at most 2 families" (`docs/architecture.md`), for `/th` only (owner, 2026-12-29).** The page has four: the two of the site and their two partners. `/` and `/pt` download nothing more (AC-6).
   The pull request with the code writes the exception beside the rule, with its ADR.
 - **The titles in Thai have more room between lines** (about 1.4, against 1.1 to 1.2): the marks above and below the letters need it.

@@ -99,7 +99,8 @@ okin-club/
 └─ src/
    ├─ app/               routes only: globals.css, icons, metadata files, the 404;
    │                     [lang]/ layout and pages, one tree for both languages (spec 001);
-   │                     th/ the landing in Thai, with its own layout, fonts and texts (spec 016);
+   │                     th/ the landing in Thai, with its own layout, fonts and texts, and
+   │                     pieces of [lang]/_components/ (spec 016);
    │                     _components/ for a component only one route uses
    ├─ features/<area>/   products, demos, roadmap, news; waitlist from MVP step 3:
    │                     components/, server/ (import 'server-only'), schemas.ts (Zod)

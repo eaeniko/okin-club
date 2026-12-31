@@ -94,13 +94,16 @@ the footer. It has no rain, "At your own pace", ideas, news or roadmap.
 - **The pieces are the ones of the landing** (`src/app/[lang]/_components/`), with Thai texts. The demos and their pictures are in English and say so (`products.md`).
 - **The notice** (`translation-notice.tsx`) says that the page was translated with AI and where to report a strange word. It has no button to close, on purpose.
   - It shares one box with the opening, `.first-screen`, inside `<main>`. The box is as tall as the opening alone is on `/`: a notice of more lines makes the Oki smaller, and does
-    not push the apps under the effects button. On the smallest phones the Oki stops at 4rem, so at 320 x 640 the button still covers part of "Skills" (P-115).
+    not push the apps under the effects button. On a phone the Oki stops at 3rem: at 320 x 640, the smallest size tested, the button
+    covers no app.
+  - Its link stays on one line below 356 px. Above that it is free to break: kept whole, it makes the page jump when the fonts come late (spec 016, "Decisions").
 - **Its three Discord links** use `THAI_PAGE_DISCORD_URL` (`src/app/th/links.ts`), today the invite of the site (P-112).
 - **The words** are in `src/app/th/texts.json`. `SHARED_KEYS` (`thai-texts.ts`) lists the parts of `en.json` that the page translates; the rest exist only there.
   - Two checks together prove that none is missing. The type stops the build on a missing key. The unit test (`thai-texts.test.ts`) compares every path with `en.json`: a list, such
     as `principles.items`, can have one item less and still fit the type.
   - A new text inside a shared part of `en.json` needs its Thai in the same change. So does a new part added to `SHARED_KEYS`: until it is in `texts.json`, the type check
     and the build fail. A part that is not in `SHARED_KEYS` needs no Thai.
+  - These checks compare keys, not meaning: a sentence changed in `en.json` or in `content/products.json` leaves the old Thai behind, with every test green.
   - A browser test looks for every text of `texts.json` on the page: one that is not shown yet goes in its list of exceptions, with the reason (`NOT_ON_THE_PAGE`).
 - **Four words are kept whole by hand:** กลับ, ชีวิต, ครีเอเตอร์ and รู้สึก (`KEPT_WORDS`, in `keep-words.tsx`). Thai has no space between words, and Chromium and WebKit
   cut these in the middle. `keepWords` puts each one in a `nowrap` span, through the `renderText` of the pieces.
@@ -123,7 +126,7 @@ the footer. It has no rain, "At your own pace", ideas, news or roadmap.
 - **Each address has a list of its own** (spec 013): a page allows its scripts and those of the error pages, and any other address only those of the
   error pages. They are on every list because an error can answer anywhere, and because Next.js ignores letter case when it picks the headers: `/PT` is a
   404 with the headers of `/pt`. The files under `/_next/static/` get a policy without hashes.
-- A new page needs its address in two places: `src/lib/locales.ts` and `scripts/built-pages.mjs`. The build stops if one of them misses it, and the
+- A new page of `SITE_PAGES` needs its address in two places: `src/lib/locales.ts` and `scripts/built-pages.mjs`. One that stands alone, as `/th`, needs more: "The Thai page", above. The build stops if one of them misses it, and the
   browser tests of the headers read the second.
 - The policy of an address has a size limit in the build (8,000 characters), because it grows with the text of the page, and the build prints the size of
   each: 3,679 for the landing in each language, 3,193 for `/th`, 1,465 for the roadmap and 763 for any other address on 2026-12-31.
