@@ -3,6 +3,7 @@ import { THAI_PAGE_DISCORD_URL } from "../../src/app/th/links";
 import thaiTexts from "../../src/app/th/texts.json" with { type: "json" };
 import { readTexts } from "../read-texts";
 import { demoLink } from "./app-links";
+import { chooseMode } from "./effects-panel";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -28,7 +29,7 @@ const NAMES = [
   ...["Discord", "GitHub", "YouTube", "Instagram", "LinkedIn"],
 ];
 // What is there in another language on purpose: the pictures of the demos and the links to the other pages.
-const NOT_THAI = '[lang="en"], [lang="pt-BR"], noscript, script, style';
+const NOT_THAI = '[lang="en"], a[lang="pt-BR"], noscript, script, style';
 
 // The texts that are not on the page today, each with its reason. One that comes in makes the test fail: take it out.
 const NOT_ON_THE_PAGE = [
@@ -214,6 +215,35 @@ test("AC-3: each app says twice that its demo is in English", async ({
   await expect(inOpening.filter({ visible: true })).toHaveCount(1);
 });
 
+test("AC-3: the still picture of each app says it is in English", async ({
+  page,
+}) => {
+  await page.goto("/th");
+
+  for (const app of APPS)
+    await expect(
+      page.locator(`#${app} [aria-hidden="true"][lang="en"]`),
+    ).toHaveCount(1);
+});
+
+test("AC-2: every link to Discord is the one of this page", async ({
+  page,
+}) => {
+  await page.goto("/th");
+
+  // The notice, "follow along" and the footer.
+  const links = page.getByRole("link", { name: /Discord/ });
+  const addresses = await links.evaluateAll((all) =>
+    all.map((link) => link.getAttribute("href")),
+  );
+
+  expect(addresses).toEqual([
+    THAI_PAGE_DISCORD_URL,
+    THAI_PAGE_DISCORD_URL,
+    THAI_PAGE_DISCORD_URL,
+  ]);
+});
+
 test("AC-4: the header leads to the two languages", async ({ page }) => {
   await page.goto("/th");
 
@@ -331,11 +361,7 @@ test("AC-10: with reduced motion, and in Paused, nothing moves", async ({
   // In Anime something moves, or the rest would pass for nothing.
   expect(await countAnimations(page)).toBeGreaterThan(0);
 
-  await page.getByRole("button", { name: /^เอฟเฟกต์: / }).click();
-  await page
-    .locator("#effects-panel")
-    .getByText("หยุดชั่วคราว", { exact: true })
-    .click();
+  await chooseMode(page, "หยุดชั่วคราว");
   await expect(pausedMode(page)).toBeChecked();
   expect(await countAnimations(page)).toBe(0);
 

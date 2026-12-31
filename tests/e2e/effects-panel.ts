@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 // The button of the page, or the one of an open demo: closed until somebody opens it.
 export function effectsButton(place: Page | Locator) {
-  return place.getByRole("button", { name: /^(?:Effects|Efeitos): / });
+  return place.getByRole("button", { name: /^(?:Effects|Efeitos|เอฟเฟกต์): / });
 }
 
 // The control of the page itself, not the one inside an open demo.
