@@ -1,0 +1,248 @@
+import { expect, test, type Page } from "@playwright/test";
+import { THAI_PAGE_DISCORD_URL } from "../../src/app/th/links";
+import { demoLink } from "./app-links";
+
+// Runs in the three engines (playwright.config.ts).
+const EVERY_BROWSER = { tag: "@every-browser" };
+const APPS = ["skills", "lit", "tracker", "forum", "creators"];
+const MAIN_SENTENCE = "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง";
+const TRY_LIT = "ลองใช้ LIT";
+const DEMO_NOTE = "เดโมเป็นภาษาอังกฤษ";
+const DEMOS_NEED_SCRIPT =
+  "เดโมต้องใช้ JavaScript ส่วนอื่น ๆ ของหน้านี้ใช้งานได้โดยไม่ต้องใช้";
+const NOTICE = {
+  label: "เกี่ยวกับคำแปลของหน้านี้",
+  text: "หน้านี้แปลด้วย AI และผู้สร้างพูดภาษาไทยไม่ได้ ถ้าเจอคำที่ฟังดูแปลก บอกได้เลย จะรีบแก้ให้",
+  link: "บอกใน Discord",
+};
+// A text only the demo of LIT has, in English.
+const LIT_TEXT = "Quest of the week";
+// Names stay in Latin letters, in every language.
+const NAMES = [
+  ...["Okin", "Oki", "KIN", "CLUB", "Club", "okinclub", "eaeniko"],
+  ...["Skills", "LIT", "Tracker", "Forum", "Creators", "RPG", "XP", "AI"],
+  ...["Discord", "GitHub", "YouTube", "Instagram", "LinkedIn"],
+];
+// What is there in another language on purpose: the pictures of the demos and the links to the other pages.
+const NOT_THAI = '[lang="en"], [lang="pt-BR"], noscript, script, style';
+
+const findNotice = (page: Page) =>
+  page.getByRole("complementary", { name: NOTICE.label });
+const countAnimations = (page: Page) =>
+  page.evaluate(() => document.getAnimations().length);
+const pausedMode = (page: Page) =>
+  page.locator("#effects-panel .effects-paused");
+
+function readMeta(page: Page, property: string) {
+  return page
+    .locator(`meta[property="${property}"]`)
+    .evaluateAll((tags) => tags.map((tag) => tag.getAttribute("content")));
+}
+
+// Every word in Latin letters, the texts for a screen reader and the ones that wait for their turn included.
+function readLatinWords(page: Page) {
+  return page.locator("body").evaluate((body, notThai) => {
+    const texts: (string | null)[] = [];
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode())
+      if (!walker.currentNode.parentElement?.closest(notThai))
+        texts.push(walker.currentNode.textContent);
+    for (const element of body.querySelectorAll("[aria-label], [data-word]"))
+      if (!element.closest(notThai))
+        texts.push(
+          element.getAttribute("aria-label"),
+          element.getAttribute("data-word"),
+        );
+    return texts.flatMap((text) => text?.match(/[A-Za-z]{2,}/g) ?? []);
+  }, NOT_THAI);
+}
+
+test("AC-1: the parts come in the order of the spec", async ({ page }) => {
+  await page.goto("/th");
+  const parts = [
+    page.getByRole("banner"),
+    findNotice(page),
+    page.locator("section:has(#opening-title)"),
+    ...APPS.map((app) => page.locator(`#${app}`)),
+    page.locator("#principles-title"),
+    page.locator("#follow-along-title"),
+    page.getByRole("contentinfo"),
+  ];
+
+  const tops = await Promise.all(
+    parts.map((part) =>
+      part.evaluate((element) => element.getBoundingClientRect().top),
+    ),
+  );
+
+  expect(tops).toEqual([...new Set(tops)].sort((one, other) => one - other));
+});
+
+test("AC-1: no text of the page is in English", async ({ page }) => {
+  await page.goto("/th");
+  await expect(page.locator("html")).toHaveAttribute("lang", "th");
+
+  const words = await readLatinWords(page);
+
+  // Proves the words were read.
+  expect(words).toEqual(expect.arrayContaining(["Okin", "LIT", "RPG"]));
+  expect(words.filter((word) => !NAMES.includes(word))).toEqual([]);
+});
+
+test(
+  "AC-3: a demo opens in English over /th and closing it comes back",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.goto("/th");
+    const link = demoLink(page, "LIT", TRY_LIT);
+    await link.click();
+
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    await expect(dialog).toHaveAttribute("lang", "en");
+    await expect(dialog.getByText(LIT_TEXT, { exact: true })).toBeVisible();
+    await dialog.getByRole("button", { name: "Close" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL("/th");
+    await expect(link).toBeFocused();
+  },
+);
+
+test(
+  "AC-3: /th#try-lit opens LIT, and closing it stays on /th",
+  EVERY_BROWSER,
+  async ({ page }) => {
+    await page.goto("/th#try-lit");
+    const dialog = page.getByRole("dialog", { name: "LIT" });
+    await expect(dialog.getByText(LIT_TEXT, { exact: true })).toBeVisible();
+
+    await dialog.getByRole("button", { name: "Close" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL("/th");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      MAIN_SENTENCE,
+    );
+  },
+);
+
+test("AC-3: each app says twice that its demo is in English", async ({
+  page,
+}) => {
+  await page.goto("/th");
+
+  for (const app of APPS)
+    await expect(
+      page.locator(`#${app}`).getByText(DEMO_NOTE, { exact: true }),
+    ).toBeVisible();
+  // In the opening one app shows at a time.
+  const inOpening = page
+    .locator(".opening")
+    .getByText(DEMO_NOTE, { exact: true });
+  await expect(inOpening).toHaveCount(APPS.length);
+  await expect(inOpening.filter({ visible: true })).toHaveCount(1);
+});
+
+test("AC-4: the header leads to the two languages", async ({ page }) => {
+  await page.goto("/th");
+
+  const links = await page
+    .getByRole("banner")
+    .getByRole("link")
+    .evaluateAll((all) =>
+      all.map((link) => [link.textContent, link.getAttribute("href")]),
+    );
+
+  expect(links).toEqual([
+    ["KINCLUB", "/th"],
+    ["English", "/"],
+    ["Português", "/pt"],
+  ]);
+});
+
+test("AC-2: the notice stands above the opening and has no button", async ({
+  page,
+}) => {
+  await page.goto("/th");
+  const notice = findNotice(page);
+
+  await expect(notice).toHaveText(`${NOTICE.text} ${NOTICE.link}`);
+  await expect(
+    notice.getByRole("link", { name: NOTICE.link, exact: true }),
+  ).toHaveAttribute("href", THAI_PAGE_DISCORD_URL);
+  await expect(notice.getByRole("button")).toHaveCount(0);
+  // The "secondary" of DESIGN.md: a surface of the site, not a warning.
+  await expect(notice).toHaveCSS("background-color", "rgb(33, 30, 51)");
+  const noticeBox = await notice.boundingBox();
+  const openingBox = await page.locator(".opening").boundingBox();
+  if (!noticeBox || !openingBox) throw new Error("No notice or no opening");
+  expect(noticeBox.y + noticeBox.height).toBeLessThanOrEqual(openingBox.y);
+});
+
+test("AC-1, AC-7: title, description, canonical and shared link", async ({
+  page,
+}) => {
+  await page.goto("/th");
+
+  await expect(page).toHaveTitle("Okin: ชีวิตประจำวันในแบบเกมที่คุณควบคุมเอง");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง ห้าแอปที่กำลังสร้าง ลองเดโมของแต่ละแอปได้เลย",
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://okin.club/th",
+  );
+  expect(await readMeta(page, "og:url")).toEqual(["https://okin.club/th"]);
+  expect(await readMeta(page, "og:locale")).toEqual(["th_TH"]);
+  expect(await readMeta(page, "og:locale:alternate")).toEqual([
+    "en_US",
+    "pt_BR",
+  ]);
+  expect(await readMeta(page, "og:image")).toEqual([
+    "https://okin.club/link-cover-th.png",
+  ]);
+  expect(await readMeta(page, "og:image:alt")).toEqual([
+    "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง Oki สีขาวห้าตัว แต่ละตัวแต่งตัวตามแอปของตัวเอง",
+  ]);
+});
+
+test("AC-10: with reduced motion, and in Paused, nothing moves", async ({
+  page,
+}) => {
+  await page.goto("/th");
+  await expect(page.locator("html")).toHaveAttribute("data-effects-ready", "");
+  // In Anime something moves, or the rest would pass for nothing.
+  expect(await countAnimations(page)).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: /^เอฟเฟกต์: / }).click();
+  await page
+    .locator("#effects-panel")
+    .getByText("หยุดชั่วคราว", { exact: true })
+    .click();
+  await expect(pausedMode(page)).toBeChecked();
+  expect(await countAnimations(page)).toBe(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(pausedMode(page)).toBeChecked();
+  expect(await countAnimations(page)).toBe(0);
+});
+
+test.describe("with JavaScript off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("without JavaScript the page is whole and says so in Thai", async ({
+    page,
+  }) => {
+    await page.goto("/th");
+
+    // A search by text does not look inside <noscript>.
+    const needsScript = page.locator("noscript p");
+    await expect(needsScript).toHaveText(DEMOS_NEED_SCRIPT);
+    await expect(needsScript).toBeVisible();
+    await expect(findNotice(page)).toBeVisible();
+    for (const app of APPS) await expect(page.locator(`#${app}`)).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+  });
+});

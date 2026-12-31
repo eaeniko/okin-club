@@ -9,6 +9,7 @@ const HASHES_BY_PAGE = {
   "/pt": [hashOf("c")],
   "/roadmap": [hashOf("d")],
   "/pt/roadmap": [hashOf("e")],
+  "/th": [hashOf("f")],
 };
 const SCRIPT_HASHES = { anyAddress: [HASH], byPage: HASHES_BY_PAGE };
 const { existsSync, readFileSync } = vi.hoisted(() => ({
@@ -57,6 +58,7 @@ describe("next.config.ts", () => {
       "/pt",
       "/roadmap",
       "/pt/roadmap",
+      "/th",
       "/_next/static/:path*",
     ]);
   });

@@ -2,14 +2,23 @@ import { existsSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { z } from "zod";
-import { LOCALE_PATHS, LOCALES, pagePath, SITE_PAGES } from "./src/lib/locales";
+import {
+  LOCALE_PATHS,
+  LOCALES,
+  pagePath,
+  SITE_PAGES,
+  THAI_LANDING,
+} from "./src/lib/locales";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const SITE_BUILD_FILE = ".site-build.json";
 const SCRIPT_HASH = /^'sha256-[A-Za-z0-9+/]{43}='$/;
-const PAGE_ADDRESSES = SITE_PAGES.flatMap((page) =>
-  LOCALES.map((locale) => pagePath(locale, page)),
-);
+const PAGE_ADDRESSES = [
+  ...SITE_PAGES.flatMap((page) =>
+    LOCALES.map((locale) => pagePath(locale, page)),
+  ),
+  THAI_LANDING.path,
+];
 // Anything else in a list, such as 'unsafe-inline', would open the policy.
 const hashListSchema = z.array(z.string().regex(SCRIPT_HASH));
 const siteBuildSchema = z.strictObject({

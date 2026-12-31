@@ -19,6 +19,7 @@ const PAGES = {
   "/pt": '<html lang="pt-BR">',
   "/en/roadmap": '<html lang="en">',
   "/pt/roadmap": '<html lang="pt-BR">',
+  "/th": '<html lang="th">',
   "/_not-found": "<html>",
 };
 // 17 characters of "script-src 'self'", and 54 for each hash and the space before it.
@@ -28,7 +29,7 @@ const [ERROR_SCRIPTS, PAGE_SCRIPTS] = [4, 5];
 // Where `next build` writes a page: by itself, and when the host sets NEXT_ADAPTER_PATH (Vercel).
 const LAYOUTS = { plain: "app", adapter: "route-cache/APP_PAGE/0a1b/$" };
 
-// The folder in src/app that writes a page: one for both languages.
+// The folder in src/app that writes a page: one for both languages. The Thai page has its own.
 function sourceRoute(route: string) {
   return route.replace(/^\/(?:en|pt)(?=\/|$)/, "/[lang]");
 }
@@ -277,6 +278,7 @@ describe("build-site.mjs", () => {
       lineOf("/pt", PAGE_SCRIPTS),
       lineOf("/roadmap", PAGE_SCRIPTS),
       lineOf("/pt/roadmap", PAGE_SCRIPTS),
+      lineOf("/th", PAGE_SCRIPTS),
       lineOf("any other address", ERROR_SCRIPTS),
     ]);
   });

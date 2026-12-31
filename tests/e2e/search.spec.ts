@@ -3,13 +3,18 @@ import { expect, test, type Page } from "@playwright/test";
 
 const ENGLISH_URL = "https://okin.club";
 const PORTUGUESE_URL = "https://okin.club/pt";
+const THAI_URL = "https://okin.club/th";
 const ALTERNATES = [
   { language: "en", href: ENGLISH_URL },
   { language: "pt-BR", href: PORTUGUESE_URL },
+  { language: "th", href: THAI_URL },
   { language: "x-default", href: ENGLISH_URL },
 ];
 
-const ROADMAP_ALTERNATES = ALTERNATES.map(({ language, href }) => ({
+// The Thai page is only a landing: it has no roadmap.
+const ROADMAP_ALTERNATES = ALTERNATES.filter(
+  ({ language }) => language !== "th",
+).map(({ language, href }) => ({
   language,
   href: `${href}/roadmap`,
 }));
@@ -266,6 +271,7 @@ test("AC-22: the sitemap lists every page with their alternates", async ({
       address: `${PORTUGUESE_URL}/roadmap`,
       alternates: ROADMAP_ALTERNATES,
     },
+    { tags, address: THAI_URL, alternates: ALTERNATES },
   ]);
 });
 

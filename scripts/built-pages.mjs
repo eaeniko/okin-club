@@ -10,6 +10,7 @@ const SITE_PAGES = [
   { route: "/pt", address: "/pt", language: "pt-BR" },
   { route: "/en/roadmap", address: "/roadmap", language: "en" },
   { route: "/pt/roadmap", address: "/pt/roadmap", language: "pt-BR" },
+  { route: "/th", address: "/th", language: "th" },
 ];
 // The 404 is written without a language: it speaks both.
 const REQUIRED_PAGES = [...SITE_PAGES, { route: "/_not-found", language: undefined }];

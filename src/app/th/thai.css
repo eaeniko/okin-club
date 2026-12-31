@@ -1,0 +1,6 @@
+/* globals.css reads these two names, so every piece of the landing follows. The browser chooses letter by letter: the
+   Latin ones from the font of the site, the Thai ones from its partner (fonts.ts). */
+:root {
+  --font-unbounded: var(--font-unbounded-latin), var(--font-prompt);
+  --font-space-grotesk: var(--font-space-grotesk-latin), var(--font-anuphan);
+}

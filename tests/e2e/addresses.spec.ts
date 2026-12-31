@@ -15,6 +15,11 @@ const PAGES = [
   },
   { address: "/roadmap", languageTag: "en", mainSentence: "Roadmap" },
   { address: "/pt/roadmap", languageTag: "pt-BR", mainSentence: "Roadmap" },
+  {
+    address: "/th",
+    languageTag: "th",
+    mainSentence: "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง",
+  },
 ];
 
 const REDIRECTS = [
@@ -79,7 +84,15 @@ for (const address of ["/", "/pt"]) {
   });
 }
 
-for (const address of ["/xx", "/pt/xx", "/PT", "/xx/opengraph-image.png"]) {
+for (const address of [
+  "/xx",
+  "/pt/xx",
+  "/PT",
+  "/xx/opengraph-image.png",
+  "/th/roadmap",
+  "/TH",
+  "/th-th",
+]) {
   test(`AC-22: ${address} answers 404`, async ({ request }) => {
     const response = await request.get(address);
 
