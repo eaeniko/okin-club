@@ -148,17 +148,19 @@ export function buildPageMetadata(
 // th/links.ts
 export const THAI_PAGE_DISCORD_URL = DISCORD_URL; // P-112: becomes the invite made only for this page
 
-// th/fonts.ts: adjustFontFallback stays on for the two Thai ones and is off for the two Latin ones
+// th/fonts.ts: adjustFontFallback stays on for the four. Turned off for the Latin two, the build gives /th second copies
+// of files that globals.css already brings (seen on 2026-12-31: 73 KB more)
 unbounded     → variable "--font-unbounded-latin", subsets ["latin"]
 spaceGrotesk  → variable "--font-space-grotesk-latin", subsets ["latin"]
 prompt        → variable "--font-prompt", subsets ["thai"], weight "800"
 anuphan       → variable "--font-anuphan", subsets ["thai"]
 ```
 ```css
-/* thai.css: globals.css reads these two names, so every piece of the landing follows. */
+/* thai.css: globals.css reads these two names, so every piece of the landing follows. The Latin names are written by hand:
+   the variables of next/font would put the reserve font before the Thai partner. */
 :root {
-  --font-unbounded: var(--font-unbounded-latin), var(--font-prompt);
-  --font-space-grotesk: var(--font-space-grotesk-latin), var(--font-anuphan);
+  --font-unbounded: "Unbounded", var(--font-prompt);
+  --font-space-grotesk: "Space Grotesk", var(--font-anuphan);
 }
 ```
 - `layout.tsx`: `lang="th"`, the six CSS files in the order of `[lang]/layout.tsx`, then `thai.css`; the same `viewport`.
@@ -207,7 +209,9 @@ test("without JavaScript the page is whole and says so in Thai", ...) // javaScr
     then `ลองใช้ {app}` and `เปิดเดโมของ {app}` for each app, `เรียกเหล่า Oki`, `ติดตาม @okinclub บน X`, `เข้าร่วม Discord`, `@eaeniko`, the six social links, `โค้ดเปิดให้ทุกคนดูได้`, `เอฟเฟกต์: อนิเมะ`, `#top`
   - `thai.spec.ts`: "AC-8: no word is cut at {195, 320, 390, 1280} px" → `readBrokenWords(page.locator("body"), "th")` is `[]`
   - `thai.spec.ts`: "AC-8: every title has room for the marks" → line height ÷ font size ≥ 1.39 in the title of the opening and each `main h2`
-  - `thai.spec.ts`: "the first screen of a phone has the title and both buttons" → at 390 x 664, the visible title, `ลองใช้ Skills` and `ดูเพิ่มเติม` have `toBeInViewport({ ratio: 1 })`
+  - `thai.spec.ts`: "the first screen of a phone has the title and both buttons" → at 390 x 664, the visible title, `ลองใช้ Skills` and `ดูเพิ่มเติม` have `toBeInViewport({ ratio: 1 })`; the same at 375 x 640
+  - `thai.spec.ts`: "the effects button covers no app of the opening" → at the top of the page, at 390 x 664, 390 x 844, 1280 x 800 and 1366 x 650, its box and the one of the `Skills` button do not meet
+    (seen on 2026-12-31: 40 px on a phone and 32 px on a computer, because the notice pushes the opening down). The height of the opening gives way on `/th` only; `/` and `/pt` stay as they are
 - [ ] Run → the line height test fails (1.1 and 1.2)
 - [ ] Write the CSS; `pnpm build`; `pnpm test:e2e --project=chromium --workers=3 thai accessibility opening` → pass
 - [ ] **Look:** pictures of the whole page and of each title at the four widths, in Chromium and WebKit. Check ั ้ ์ above and ุ ู below in: the dark label of the opening, the pale word behind it, the band of the Okis, the buttons.
@@ -224,7 +228,7 @@ test("without JavaScript the page is whole and says so in Thai", ...) // javaScr
   - "nothing jumps on /th" → `readLayoutShift` < 0.1 from the top to the footer, at 390 x 664 and 1366 x 650, with the fonts on time and with every `.woff2` held back for 1 s
   - "without its fonts the page still fits" → every `.woff2` aborted, at 320 px: `scrollWidth` ≤ 320
 - [ ] `pnpm test:e2e --project=chromium --workers=3 weight thai` → what passes at once is seen failing once: with `subsets: ["thai", "latin"]` in `prompt`, the test of the two files must fail
-- [ ] If the jump goes over 0.1: `adjustFontFallback` of the Latin fonts first, then `display: "optional"` in `anuphan`; write in the spec which one, and why
+- [ ] If the jump goes over 0.1: the reserve font of the Latin ones at the end of each list in `thai.css` first, then `display: "optional"` in `anuphan`; write in the spec which one, and why
 - [ ] Note in the plan the size of the HTML of `/` before and after (`lang` on five pictures: a few bytes)
 - [ ] Commit: `test(e2e): the thai page weighs two small fonts, and the others nothing`
 
