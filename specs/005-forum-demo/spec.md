@@ -143,6 +143,28 @@ Asked by the owner on 2026-12-25 and 2026-12-26, seen in a drawing:
 - **AC-22:** the closed picture on the landing (AC-18) shows the Forum working by itself, in a short loop: a vote, a topic being written with its `#`, a cell of
   the hive. It moves only while it is on the screen, stops in Paused and with reduced motion, and then is the still picture of AC-18. The other four apps: P-097.
 
+Approved by the owner on 2026-12-31, from pictures (`pictures/`; the first post started at 657 px of 844 on a phone, P-101). The pieces come from the new LIT (spec 015):
+- **The frame:** the line of the site, then a header with the Oki, "Forum", the purse and the level, the same on a phone and on a computer. The effects are in the profile, which opens from the level.
+- **AC-23 (e2e):** at 390 × 844 px the first post starts at 270 px or less with the square open, and at 225 px or less with it folded. No sideways scroll at 320 px.
+- **AC-2, AC-3:** no open rows of buttons. The community is the title of the screen and opens a list; the order is a button beside it that opens another. A sheet from below on a phone, a list under
+  the button on a computer. Each says which one is chosen. The empty state stays.
+- **AC-5b:** the purse, with the number of points, is in the header. The profile says what a down vote costs; the reason on a blocked post stays.
+- **AC-24, the level:** the header shows level 2, fixed, as an example. The profile says that it is one, and that XP comes from helping others. Nothing in the demo gives XP: the sample people cannot thank
+  anybody. How much helping gives, and whether XP is one for all of Okin, belongs to the real Forum (P-095).
+- **AC-25, the square is a lasting part of the Forum**, not a drawing of the example: it is where the Oki says what is happening. It never changes by itself. In the demo it has the mission, first, and the
+  post that waits for a first reply, which opens on a tap and leaves when it gets one. The person changes from one to the other with a swipe, or with a button (WCAG 2.5.7), and sees that there is more
+  than one. The event of the month and other news come with the real Forum. (The swipe is an idea of the owner; its drawing still has to be seen.)
+- **AC-26, the square folds:** an arrow with a name for a screen reader folds it into one line that still shows the mission ("46 of 50"), and a tap on the line opens it again. The control says whether it is
+  open, and the focus stays on the control that takes its place. The demo keeps nothing, so it comes back open (AC-19); the real Forum remembers it.
+- **AC-6:** on a computer the right column has two cards: the square with the hive, and the community with its description and rules. On a phone the mission and the rules are in a sheet, opened from the hive or
+  from the list of communities, in place of the closed `<details>`.
+- **AC-7, AC-11:** on a post the reply field stays at the bottom of the screen, and "Create" is not there. The two examples are at the end of the replies.
+- **AC-9:** the mission reached shows in the square too. The count is the same in the square, the line, the sheet and the column.
+- **AC-10:** "Create" opens the sheet at once, with no menu between: there is only one thing to create. It floats on a phone and stands above the feed on a computer. Closing the sheet keeps the draft.
+- **AC-16:** folding, opening and changing the message of the square have their sentence too.
+- **AC-17:** the line of the site says that posts and people are made up, and is always in sight. On a computer it also says that the Forum is not open yet; on a phone, the profile says it.
+- **"Out of scope", "a profile":** a small one comes in, with the points, the level, the example notice and the effects. No name, photo or edit.
+
 ## Open questions
 None. Asked on 2026-12-22 and not answered, so the AI's recommendation stands until the preview: the phone's Back closes
 the whole demo, like the other demos. The sample texts join P-049, item 9.
