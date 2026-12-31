@@ -7,6 +7,8 @@ import { demoLink } from "./app-links";
 import { readBrokenWords } from "./broken-words";
 import { chooseMode, effectsButton } from "./effects-panel";
 import { delayFonts, FONT_FILES } from "./late-fonts";
+import { readCutTexts } from "./screen-checks";
+import { openWithLetters, THAI_LETTERS } from "./thai-letters";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -45,10 +47,16 @@ const NOT_ON_THE_PAGE = [
   "footer.supportNote",
 ];
 
+const WIDTHS = [195, 320, 390, 1280];
+const SMALL_PHONES = [
+  { width: 360, height: 640 },
+  { width: 375, height: 640 },
+  { width: 390, height: 664 },
+];
 const TEXT_FAMILY = "Space Grotesk";
 const SITE_FAMILIES = [TEXT_FAMILY, "Unbounded"];
 const THAI_FAMILIES = ["Anuphan", "Prompt"];
-// About 32 KB asked for (AC-6), and a little room for a new version of the fonts.
+// They weigh 25.6 KB together (AC-6): there is room for a new version of the fonts.
 const THAI_FONTS_LIMIT = 35_000;
 
 const findNotice = (page: Page) =>
@@ -362,6 +370,8 @@ for (const address of ["/", "/pt"])
     expect(new Set(others)).toEqual(new Set(fonts));
   });
 
+// With the Latin files late, a browser could look for those letters in the next font of the list, and download one more file.
+// None of the defects tried failed only there: it guards the order of the fonts in thai.css against a change of the browsers.
 for (const hasLateLatin of [false, true])
   test(`AC-6: /th downloads the two font files of / and two small ones more, with the Latin ones ${hasLateLatin ? "one second late" : "on time"}`, async ({
     page,
@@ -416,6 +426,13 @@ test("AC-6: each text of /th begins with the font of the site", async ({
   ]);
 });
 
+async function expectNoSidewaysScroll(page: Page, width: number) {
+  const scrollWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth,
+  );
+  expect(scrollWidth).toBeLessThanOrEqual(width);
+}
+
 test("AC-8: without its fonts the page still fits on a small phone", async ({
   page,
 }) => {
@@ -427,24 +444,36 @@ test("AC-8: without its fonts the page still fits on a small phone", async ({
   await page.evaluate(() => document.fonts.ready);
 
   expect(await readLoadedFamilies(page)).toEqual([]);
-  const scrollWidth = await page.evaluate(
-    () => document.documentElement.scrollWidth,
-  );
-  expect(scrollWidth).toBeLessThanOrEqual(width);
+  await expectNoSidewaysScroll(page, width);
 });
+
+// With the letters of Anuphan, accessibility.spec.ts looks at the same.
+for (const width of WIDTHS)
+  test(`AC-8: with the letters of the system the page still fits at ${String(width)} px`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 640 });
+    await openWithLetters(page, "system");
+
+    await expectNoSidewaysScroll(page, width);
+    expect(await readCutTexts(page.locator("body *"))).toEqual([]);
+  });
 
 // The browser takes the words from the same dictionary it breaks the lines with. A word it does not know, or reads wrong
 // beside another one, it cuts, and here it is as wrong: this test does not see it. The words found cut that way, by the word
 // list of another browser, are in KEPT_WORDS, and the test after this one is theirs.
-for (const width of [195, 320, 390, 1280])
-  test(`AC-8: no word is cut at ${String(width)} px`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width, height: 640 });
-    await page.goto("/th");
-    await page.evaluate(() => document.fonts.ready);
+for (const letters of THAI_LETTERS)
+  for (const width of WIDTHS)
+    test(`AC-8: no word is cut at ${String(width)} px, with the letters of ${letters}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 640 });
+      await openWithLetters(page, letters);
 
-    expect(await readBrokenWords(page.locator("body"), "th")).toEqual([]);
-  });
+      expect(await readBrokenWords(page.locator("body"), "th")).toEqual([]);
+    });
 
 // Every place where one of the words is drawn, in one element or in several: whether it is on one line, and whether it is kept
 // there. One that only happens to fit at this width was forgotten by keepWords.
@@ -512,35 +541,36 @@ function readKeptWords(page: Page) {
   }, KEPT_WORDS);
 }
 
-for (const width of [195, 320, 360, 375, 390, 412, 768, 1280])
-  test(
-    `AC-8: the words the browsers get wrong stay whole at ${String(width)} px`,
-    EVERY_BROWSER,
-    async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.setViewportSize({ width, height: 640 });
-      await page.goto("/th");
-      await page.evaluate(() => document.fonts.ready);
-      const found = new Set<string>();
+for (const letters of THAI_LETTERS)
+  for (const width of [195, 320, 360, 375, 390, 412, 768, 1280])
+    test(
+      `AC-8: the words the browsers get wrong stay whole at ${String(width)} px, with the letters of ${letters}`,
+      EVERY_BROWSER,
+      async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize({ width, height: 640 });
+        await openWithLetters(page, letters);
+        const found = new Set<string>();
 
-      for (const app of APPS) {
-        // In the opening one app shows at a time.
-        await page.locator(`.opening-pick[value="${app}"]`).check();
-        const places = await readKeptWords(page);
-        for (const { word } of places) found.add(word);
-        expect
-          .soft(
-            places.filter(({ isWhole, isKept }) => !isWhole || !isKept),
-            app,
-          )
-          .toEqual([]);
-      }
+        for (const app of APPS) {
+          // In the opening one app shows at a time.
+          await page.locator(`.opening-pick[value="${app}"]`).check();
+          const places = await readKeptWords(page);
+          for (const { word } of places) found.add(word);
+          expect
+            .soft(
+              places.filter(({ isWhole, isKept }) => !isWhole || !isKept),
+              app,
+            )
+            .toEqual([]);
+        }
 
-      // Proves the words were found.
-      expect(found).toEqual(new Set(KEPT_WORDS));
-    },
-  );
+        // Proves the words were found.
+        expect(found).toEqual(new Set(KEPT_WORDS));
+      },
+    );
 
+// The room is a number of the CSS, the same with any letters.
 test("AC-8: every title has room for the marks", async ({ page }) => {
   await page.goto("/th");
 
@@ -563,25 +593,22 @@ test("AC-8: every title has room for the marks", async ({ page }) => {
     expect.soft(room, title).toBeGreaterThanOrEqual(1.39);
 });
 
-for (const screen of [
-  { width: 390, height: 664 },
-  { width: 375, height: 640 },
-])
-  test(`the first screen of a phone has the title and both buttons (${String(screen.width)}x${String(screen.height)})`, async ({
-    page,
-  }) => {
-    await page.setViewportSize(screen);
-    await page.goto("/th");
-    await page.evaluate(() => document.fonts.ready);
-    const opening = page.locator(".opening");
+for (const letters of THAI_LETTERS)
+  for (const screen of SMALL_PHONES)
+    test(`the first screen of a phone has the title and both buttons (${String(screen.width)}x${String(screen.height)}, letters of ${letters})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(screen);
+      await openWithLetters(page, letters);
+      const opening = page.locator(".opening");
 
-    for (const part of [
-      opening.locator("[data-nosnippet]"),
-      opening.getByRole("link", { name: TRY_SKILLS, exact: true }),
-      opening.getByRole("link", { name: LEARN_MORE }),
-    ])
-      await expect(part).toBeInViewport({ ratio: 1 });
-  });
+      for (const part of [
+        opening.locator("[data-nosnippet]"),
+        opening.getByRole("link", { name: TRY_SKILLS, exact: true }),
+        opening.getByRole("link", { name: LEARN_MORE }),
+      ])
+        await expect(part).toBeInViewport({ ratio: 1 });
+    });
 
 async function expectSkillsUncovered(page: Page) {
   const effects = await effectsButton(page).boundingBox();
@@ -589,47 +616,49 @@ async function expectSkillsUncovered(page: Page) {
     .locator(".opening label", { hasText: "Skills" })
     .boundingBox();
   if (!effects || !skills) throw new Error("No effects button or no Skills");
-  const isCovered =
-    skills.x < effects.x + effects.width &&
-    effects.x < skills.x + skills.width &&
-    skills.y < effects.y + effects.height &&
-    effects.y < skills.y + skills.height;
-  expect(isCovered, JSON.stringify({ effects, skills })).toBe(false);
+  // Above it, and not only apart: pushed further down, Skills would be off the screen.
+  expect(
+    skills.y + skills.height,
+    "the bottom of Skills, against the top of the effects button",
+  ).toBeLessThanOrEqual(effects.y);
 }
 
-for (const screen of [
-  { width: 390, height: 664 },
-  { width: 390, height: 844 },
-  { width: 1280, height: 800 },
-  { width: 1366, height: 650 },
-])
-  test(`the effects button covers no app of the opening (${String(screen.width)}x${String(screen.height)})`, async ({
+// On the smallest phones there is little to spare, and Firefox is the one that needs the most.
+for (const letters of THAI_LETTERS)
+  for (const screen of [
+    ...SMALL_PHONES,
+    { width: 390, height: 844 },
+    { width: 1280, height: 800 },
+    { width: 1366, height: 650 },
+  ])
+    test(
+      `the effects button covers no app of the opening (${String(screen.width)}x${String(screen.height)}, letters of ${letters})`,
+      EVERY_BROWSER,
+      async ({ page }) => {
+        await page.setViewportSize(screen);
+        await openWithLetters(page, letters);
+
+        await expectSkillsUncovered(page);
+      },
+    );
+
+for (const letters of THAI_LETTERS)
+  test(`a notice of more lines takes the room from the opening, not from the apps (letters of ${letters})`, async ({
     page,
   }) => {
-    await page.setViewportSize(screen);
-    await page.goto("/th");
-    await page.evaluate(() => document.fonts.ready);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openWithLetters(page, letters);
+    const notice = findNotice(page);
+    const before = await notice.boundingBox();
 
+    await notice.locator("p").evaluate((text) => {
+      text.prepend(text.textContent);
+    });
+
+    const after = await notice.boundingBox();
+    expect(after?.height).toBeGreaterThan(before?.height ?? Number.NaN);
     await expectSkillsUncovered(page);
   });
-
-test("a notice of more lines takes the room from the opening, not from the apps", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/th");
-  await page.evaluate(() => document.fonts.ready);
-  const notice = findNotice(page);
-  const before = await notice.boundingBox();
-
-  await notice.locator("p").evaluate((text) => {
-    text.prepend(text.textContent);
-  });
-
-  const after = await notice.boundingBox();
-  expect(after?.height).toBeGreaterThan(before?.height ?? Number.NaN);
-  await expectSkillsUncovered(page);
-});
 
 test("AC-10: with reduced motion, and in Paused, nothing moves", async ({
   page,
