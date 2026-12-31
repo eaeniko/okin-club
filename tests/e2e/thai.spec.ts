@@ -14,6 +14,35 @@ import { openWithLetters, THAI_LETTERS } from "./thai-letters";
 const EVERY_BROWSER = { tag: "@every-browser" };
 const APPS = ["skills", "lit", "tracker", "forum", "creators"];
 const THAI_URL = "https://okin.club/th";
+const PAGE_TITLE = "Okin: ชีวิตประจำวันในแบบเกมที่คุณควบคุมเอง";
+const PAGE_DESCRIPTION =
+  "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง ห้าแอปที่กำลังสร้าง ลองเดโมของแต่ละแอปได้เลย";
+const COVER_URL = "https://okin.club/link-cover-th.png";
+const COVER_ALT =
+  "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง Oki สีขาวห้าตัว แต่ละตัวแต่งตัวตามแอปของตัวเอง";
+// What a shared link shows: every tag, with each value it has.
+const SHARED_LINK = {
+  "og:type": ["website"],
+  "og:site_name": ["Okin Club"],
+  "og:title": [PAGE_TITLE],
+  "og:description": [PAGE_DESCRIPTION],
+  "og:url": [THAI_URL],
+  "og:locale": ["th_TH"],
+  "og:locale:alternate": ["en_US", "pt_BR"],
+  "og:image": [COVER_URL],
+  "og:image:alt": [COVER_ALT],
+  "og:image:type": ["image/png"],
+  "og:image:width": ["1200"],
+  "og:image:height": ["630"],
+  "twitter:card": ["summary_large_image"],
+  "twitter:title": [PAGE_TITLE],
+  "twitter:description": [PAGE_DESCRIPTION],
+  "twitter:image": [COVER_URL],
+  "twitter:image:alt": [COVER_ALT],
+  "twitter:image:type": ["image/png"],
+  "twitter:image:width": ["1200"],
+  "twitter:image:height": ["630"],
+};
 const APP_NAMES = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
 const MAIN_SENTENCE = "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง";
 const TRY_SKILLS = "ลองใช้ Skills";
@@ -66,9 +95,10 @@ const countAnimations = (page: Page) =>
 const pausedMode = (page: Page) =>
   page.locator("#effects-panel .effects-paused");
 
-function readMeta(page: Page, property: string) {
+// Open Graph writes the name of a tag in "property", and the card of X in "name".
+function readMeta(page: Page, name: string) {
   return page
-    .locator(`meta[property="${property}"]`)
+    .locator(`meta[property="${name}"], meta[name="${name}"]`)
     .evaluateAll((tags) => tags.map((tag) => tag.getAttribute("content")));
 }
 
@@ -319,11 +349,8 @@ test("AC-1, AC-5, AC-7: title, description, canonical, alternates and shared lin
 }) => {
   await page.goto("/th");
 
-  await expect(page).toHaveTitle("Okin: ชีวิตประจำวันในแบบเกมที่คุณควบคุมเอง");
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-    "content",
-    "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง ห้าแอปที่กำลังสร้าง ลองเดโมของแต่ละแอปได้เลย",
-  );
+  await expect(page).toHaveTitle(PAGE_TITLE);
+  expect(await readMeta(page, "description")).toEqual([PAGE_DESCRIPTION]);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     THAI_URL,
@@ -342,18 +369,8 @@ test("AC-1, AC-5, AC-7: title, description, canonical, alternates and shared lin
     ["th", THAI_URL],
     ["x-default", "https://okin.club"],
   ]);
-  expect(await readMeta(page, "og:url")).toEqual([THAI_URL]);
-  expect(await readMeta(page, "og:locale")).toEqual(["th_TH"]);
-  expect(await readMeta(page, "og:locale:alternate")).toEqual([
-    "en_US",
-    "pt_BR",
-  ]);
-  expect(await readMeta(page, "og:image")).toEqual([
-    "https://okin.club/link-cover-th.png",
-  ]);
-  expect(await readMeta(page, "og:image:alt")).toEqual([
-    "Okin เปลี่ยนชีวิตประจำวันให้เป็นเกมที่คุณควบคุมเอง Oki สีขาวห้าตัว แต่ละตัวแต่งตัวตามแอปของตัวเอง",
-  ]);
+  for (const [name, values] of Object.entries(SHARED_LINK))
+    expect.soft(await readMeta(page, name), name).toEqual(values);
 });
 
 for (const address of ["/", "/pt"])
