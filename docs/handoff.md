@@ -56,12 +56,12 @@ a permission or a rule change.
 0. **The landing is announced only with everything ready, the games included (owner, 2026-12-28).** The order is in `specs/README.md` and wins over the list below. Small refinements wait (P-103).
    **Two lines of work at once (owner, 2026-12-31): the Thai page must not hold the main order again.**
    - **Main conversation: the Forum**, below: P-101, the change to spec 005 with the pieces of LIT, pictures first.
-   - **One subagent, in the background: what is left of `/th`**, first the header (P-120). Its spec 017 is approved (2026-12-31) and its plan is written, not committed, in `.worktrees/017-header`; no code yet. After it, P-119.
+   - **One subagent, in the background: what is left of `/th`**, first the header (P-120). Its spec 017 is approved (2026-12-31) and its plan is written, and task 1 is being coded (since 2027-01-01), all not committed, in `.worktrees/017-header`. After it, P-119.
      The rest needs the owner: P-112, P-113, P-115, and the texts of P-051.
    - The worktree exists, on `feat/017-header`. `.git/worktrees` is read-only in the sandbox: the owner commits there.
    - Only one of the two writes code at a time: while the subagent codes the header, the main conversation draws the Forum with the owner and changes its spec. One browser suite at a time.
    **The Forum:** the owner rejected its layout on a phone (2026-12-28), and task 4 below is paused.
-   The new one is approved from pictures and written in spec 005 (AC-23 to AC-26, 2026-12-31); the drawing of the swipe (AC-25) waits for the owner's ok.
+   The new one is approved from pictures and written in spec 005 (AC-23 to AC-26, 2026-12-31), the swipe of the square too (AC-25, 2027-01-01).
    Next: the new layout in `plan.md` of spec 005, then its code (P-101).
    After the new layout: **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
    5 and 7, write in the plan the files and the tests of AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves).

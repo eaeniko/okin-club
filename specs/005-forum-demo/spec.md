@@ -153,7 +153,13 @@ Approved by the owner on 2026-12-31, from pictures (`pictures/`; the first post 
   anybody. How much helping gives, and whether XP is one for all of Okin, belongs to the real Forum (P-095).
 - **AC-25, the square is a lasting part of the Forum**, not a drawing of the example: it is where the Oki says what is happening. It never changes by itself. In the demo it has the mission, first, and the
   post that waits for a first reply, which opens on a tap and leaves when it gets one. The person changes from one to the other with a swipe, or with a button (WCAG 2.5.7), and sees that there is more
-  than one. The event of the month and other news come with the real Forum. (The swipe is an idea of the owner; its drawing still has to be seen.)
+  than one. The event of the month and other news come with the real Forum.
+  The swipe is an idea of the owner, approved from its pictures on 2027-01-01 (`swipe-1-mission.png` to `swipe-3-waiting.png`, `computer-swipe-waiting.png`; with one message left, `square-b-open.png`):
+  - Only the bubble moves, and the square keeps its height (88 px), so AC-23 stays. A piece of the next message shows at the edge.
+  - The button is the Oki, at the left end, with two marks and an arrow under it. The arrow that folds (AC-26) is at the right end. With one message left, the marks and the arrow leave and the Oki is only a drawing.
+  - A swipe never counts as a tap on the message, and the page still scrolls up and down from the square. With reduced motion or in Paused the message changes with no sliding.
+  - Each change has its sentence for a screen reader (AC-16), and the message out of sight is not read nor reached with Tab.
+  - Folded and opened again, it starts at the mission (AI). At 50 of 50 the mission stays, with the words of AC-9 (AI).
 - **AC-26, the square folds:** an arrow with a name for a screen reader folds it into one line that still shows the mission ("46 of 50"), and a tap on the line opens it again. The control says whether it is
   open, and the focus stays on the control that takes its place. The demo keeps nothing, so it comes back open (AC-19); the real Forum remembers it.
 - **AC-6:** on a computer the right column has two cards: the square with the hive, and the community with its description and rules. On a phone the mission and the rules are in a sheet, opened from the hive or
