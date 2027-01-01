@@ -141,14 +141,13 @@ The main sentence, in the opening, goes from 1.5rem on a phone to 2.875rem, and 
 
 **Thai, only on `/th`** (ADR 0007). The two families have no Thai letters, so each one has a partner that draws them: **Prompt** 800 beside Unbounded, in the titles,
 and **Anuphan** beside Space Grotesk, in the texts. The Latin letters stay in the fonts of the site. The titles there have a line height of 1.4, because a Thai
-letter may carry marks above and below it. The header of `/th` has the two languages of the site, English and Português, and no "Roadmap".
+letter may carry marks above and below it. The header of `/th` is the one of every page, with "Roadmap" in English.
 
 ## Layout
 One column up to 77.5rem wide, text aligned to the left, title up to 58rem. A fluid layout: it works from 320px
 wide (the WCAG reflow criterion) up to a large screen, with no horizontal scroll, and a phone zoomed to 200%
-(195px) still shows everything. The header has only the logo, "Roadmap",
-a line and the other language, with its flag beside its name (never the flag alone: a flag is a country, not a language). Below 22rem (352px) only the name fits. One line at any
-width, always at the top. From 47.5rem (760px, the `scene` breakpoint) cards
+(195px) still shows everything. The header of every page has only the logo, "Roadmap" and, apart, the language selector (spec 017). One line, always at the top; below 19rem
+(304px) it has two and scrolls away. From 47.5rem (760px, the `scene` breakpoint) cards
 stand side by side.
 
 From 90rem (1440px) the page has room to spare on both sides. Beside each app, one large drawing of its world on each side, half out of the
@@ -180,6 +179,9 @@ corners (spec 015, AC-25); the rest of the site follows later (P-100).
   (Tracker) is 56px high, with text of 18px, the magnifying glass inside and a `product` border. Text is never
   smaller than 16px: below it, an iPhone zooms in. Focus: the 3px `ring` outline of every control, with the border as
   it is.
+- **Language selector** (`language-selector.tsx`, spec 017): one button that opens a list. Closed, only the globe on a phone; from 40rem (640px), the globe, the name of the language and an arrow. If the
+  header gets more items, the globe alone at every width. A screen reader always hears the name. Open: the three languages, each by its own name with its flag beside it (never the flag alone: a flag is a
+  country, not a language), and a check mark on the current one.
 - **Effects control:** three radio buttons in a `secondary` pill, 44px high; the chosen one is `foreground`
   with dark text. On a page it opens from one small button at the bottom left corner, which names the current mode;
   the footer leaves room for it. In a demo the same button is the first line of the content, at the right, and leaves with the scroll; in LIT the three modes are in the profile.

@@ -85,12 +85,20 @@ variable. The other files of this area: `products.md`, `roadmap.md`, `news.md`, 
 - **No code runs on a visit.** Inside `src/app/[lang]/` a Next.js image file (`opengraph-image.png`) would
   answer under any first segment and run on each request: images go in `public/` or in `src/app/`.
 
+## The language selector
+`language-selector.tsx` (spec 017), in the header of every page, lists English, Português and ไทย.
+- `languageChoices(page)`, in `src/lib/locales.ts`, gives the three and where each one leads: to the same page in that language. Thai has only its landing, so on a roadmap it leads to `/th`
+  and says so, in Thai.
+- The list is the browser's own `popover`: it opens, and closes with Esc or a click outside, with no JavaScript. Our script only closes it when the focus leaves, so it never covers what has the focus.
+- The list is placed from the window, under the header (`LIST_PLACE`): a header of another height needs another number there.
+- A browser without `popover` (Safari before 17) shows the three links in a second line (`globals.css`).
+
 ## The Thai page
 `/th` (`src/app/th/`, spec 016) has the parts of the landing that change little: the opening, the five apps, the Okis together, the principles, "Follow along" and
 the footer. It has no rain, "At your own pace", ideas, news or roadmap.
 - **It is a page, not a language of the site.** `THAI_LANDING` stays out of `LOCALES`, so no demo, roadmap or news has to exist in Thai. For that reason it has
   a line of its own in `languageAlternates`, `sitemap.ts`, `next.config.ts` and `scripts/built-pages.mjs`. `/`, `/pt` and `/th` name one another in
-  `hreflang`; the roadmaps do not name it. Its header leads to English and Português; the other headers have no link to it.
+  `hreflang`; the roadmaps do not name it. The header of every page leads to it ("The language selector", below).
 - **The pieces are the ones of the landing** (`src/app/[lang]/_components/`), with Thai texts. The demos and their pictures are in English and say so (`products.md`).
 - **The notice** (`translation-notice.tsx`) says that the page was translated with AI and where to report a strange word. It has no button to close, on purpose.
   - It shares one box with the opening, `.first-screen`, inside `<main>`. The box is as tall as the opening alone is on `/`: a notice of more lines makes the Oki smaller, and does
