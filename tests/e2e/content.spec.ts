@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { openLanguages } from "./language-list";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
@@ -24,6 +25,7 @@ const PAGES = [
       demoLink: "Try the LIT demo",
     },
     pause: "One button turns off everything that feels like a game.",
+    languageButton: "Language: English",
     languageLink: { name: "Português", href: "/pt", lang: "pt-BR" },
     headings: [
       "Okin turns everyday life into a game you control.",
@@ -98,6 +100,7 @@ const PAGES = [
       demoLink: "Testar a demonstração do LIT",
     },
     pause: "Um botão desliga tudo o que é jogo.",
+    languageButton: "Idioma: Português",
     languageLink: { name: "English", href: "/", lang: "en" },
     headings: [
       "O Okin transforma o dia a dia em um jogo que você controla.",
@@ -260,7 +263,8 @@ for (const expected of PAGES) {
       page,
     }) => {
       const { name, href, lang } = expected.languageLink;
-      const languageLink = page.getByRole("link", { name, exact: true });
+      const languages = await openLanguages(page);
+      const languageLink = languages.getByRole("link", { name, exact: true });
 
       await expect(languageLink).toHaveAttribute("lang", lang);
       await languageLink.click();
@@ -428,6 +432,7 @@ for (const expected of PAGES) {
 
       await expect(buttons).toHaveText(
         [
+          expected.languageButton,
           expected.holdApps,
           expected.callOkis,
           expected.rainAgain,
@@ -500,7 +505,8 @@ for (const { roadmapPath, roadmapGroups, address, languageLink } of PAGES) {
       page.getByRole("link", { name: "Roadmap", exact: true }),
     ).toHaveAttribute("aria-current", "page");
 
-    await page
+    const languages = await openLanguages(page);
+    await languages
       .getByRole("link", { name: languageLink.name, exact: true })
       .click();
     await expect(page).toHaveURL(address === "/" ? "/pt/roadmap" : "/roadmap");

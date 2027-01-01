@@ -6,6 +6,7 @@ import { readTexts } from "../read-texts";
 import { demoLink } from "./app-links";
 import { readBrokenWords } from "./broken-words";
 import { chooseMode, effectsButton } from "./effects-panel";
+import { openLanguages } from "./language-list";
 import { delayFonts, FONT_FILES } from "./late-fonts";
 import { readCutTexts } from "./screen-checks";
 import { openWithLetters, THAI_LETTERS } from "./thai-letters";
@@ -363,8 +364,11 @@ test("AC-2: every link to Discord is the one of this page", async ({
   ]);
 });
 
-test("AC-4: the header leads to the two languages", async ({ page }) => {
+test("AC-4: the header leads to the roadmap and to the three languages", async ({
+  page,
+}) => {
   await page.goto("/th");
+  await openLanguages(page);
 
   const links = await page
     .getByRole("banner")
@@ -375,8 +379,10 @@ test("AC-4: the header leads to the two languages", async ({ page }) => {
 
   expect(links).toEqual([
     ["KINCLUB", "/th"],
+    ["Roadmap", "/roadmap"],
     ["English", "/"],
     ["Português", "/pt"],
+    ["ไทย", "/th"],
   ]);
 });
 

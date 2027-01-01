@@ -57,7 +57,7 @@ const TAB_STOPS: Record<string, string[]> = {
   "/roadmap": [
     "KINCLUB",
     "Roadmap",
-    "Português",
+    "Language: English",
     ...ROADMAP_APPS.map((app) => `Try the demo: ${app}`),
     ...FOOTER,
     "Effects: Anime",
@@ -66,7 +66,7 @@ const TAB_STOPS: Record<string, string[]> = {
   "/pt/roadmap": [
     "KINCLUB",
     "Roadmap",
-    "English",
+    "Idioma: Português",
     ...ROADMAP_APPS.map((app) => `Testar a demonstração: ${app}`),
     ...FOOTER_IN_PORTUGUESE,
     "Efeitos: Anime",
@@ -75,7 +75,7 @@ const TAB_STOPS: Record<string, string[]> = {
   "/": [
     "KINCLUB",
     "Roadmap",
-    "Português",
+    "Language: English",
     "Stop changing the app",
     "Try Skills",
     "#skills",
@@ -96,7 +96,7 @@ const TAB_STOPS: Record<string, string[]> = {
   "/pt": [
     "KINCLUB",
     "Roadmap",
-    "English",
+    "Idioma: Português",
     "Parar a troca de apps",
     "Testar o Skills",
     "#skills",
@@ -119,8 +119,8 @@ const TAB_STOPS: Record<string, string[]> = {
   ],
   "/th": [
     "KINCLUB",
-    "English",
-    "Português",
+    "Roadmap",
+    "ภาษา: ไทย",
     "บอกใน Discord",
     "หยุดสลับแอป",
     "ลองใช้ Skills",
@@ -178,9 +178,7 @@ function readFocusedName(focused: Locator) {
 function isCovered(focused: Locator) {
   return focused.evaluate((element) => {
     const header = document.querySelector("header");
-    const buttons = [
-      ...document.querySelectorAll("[popovertarget], .back-to-top"),
-    ];
+    const buttons = [...document.querySelectorAll(".corner-button")];
     if (!header || buttons.length !== 2)
       throw new Error("No header or no button at a corner");
     if (header.contains(element) || buttons.includes(element)) return false;
@@ -285,7 +283,10 @@ for (const address of ADDRESSES) {
 
     expect(
       await readLowTargets(
-        page.locator("button:not(.sr-only), label, a:not(p a)"),
+        // The links of the closed list have no size: language-selector.spec.ts opens it.
+        page.locator(
+          "button:not(.sr-only), label, a:not(p a, #language-list a)",
+        ),
       ),
     ).toEqual([]);
   });

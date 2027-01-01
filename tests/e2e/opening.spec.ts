@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { demoLink } from "./app-links";
 import { chooseMode, effectsButton } from "./effects-panel";
+import { languageButton } from "./language-list";
 import { readLayoutShift, watchLayoutShift } from "./layout-shift";
 import { waitFrames } from "./wait-frames";
 
@@ -332,7 +333,7 @@ test("spec 010, AC-11: the first Tab after the header stops the turns, and start
   const hold = opening(page).getByRole("button", {
     name: "Stop changing the app",
   });
-  await page.getByRole("link", { name: "Português", exact: true }).focus();
+  await languageButton(page).focus();
   await page.keyboard.press("Tab");
   await expect(hold).toBeFocused();
   await expect(hold).toBeInViewport({ ratio: 1 });
