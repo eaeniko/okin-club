@@ -84,8 +84,8 @@ export async function addTask(dialog: Locator, text: string) {
 }
 
 // The words of a task open it.
-export function findWords(dialog: Locator, name: string) {
-  return dialog.getByRole("button", {
+export function findWords(place: Page | Locator, name: string) {
+  return place.getByRole("button", {
     name: new RegExp(`^(?:Edit|Editar)\\s*${name}`),
   });
 }

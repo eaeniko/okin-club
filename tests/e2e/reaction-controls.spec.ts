@@ -454,6 +454,20 @@ for (const control of WITH_THE_KEYBOARD)
     },
   );
 
+// The colors of the control at the start of each of its animations, read at once: the flash lasts 90 ms, and a slow machine may
+// draw its first frame after that.
+const watchStarts = (control: Locator) =>
+  control.evaluateHandle((element) => {
+    const looks: { color: string; background: string }[] = [];
+    element.animate = (...options) => {
+      const animation = Element.prototype.animate.apply(element, options);
+      const { color, backgroundColor } = getComputedStyle(element);
+      looks.push({ color, background: backgroundColor });
+      return animation;
+    };
+    return looks;
+  });
+
 const FLASHING: readonly RealControl[] = [
   {
     name: "complete",
@@ -485,10 +499,10 @@ for (const control of FLASHING)
           )
           .toBe(hasMouse);
 
+        const starts = await watchStarts(pressed);
         const { drawings, frames } = await recordReaction(pressed);
 
-        // The flash lasts 90 ms: on a slow machine only the first drawing may see it.
-        const looks = [...drawings, ...frames];
+        const looks = [...(await starts.jsonValue()), ...drawings, ...frames];
         expect(
           looks.filter(({ color, background }) => color === background),
         ).toEqual([]);
