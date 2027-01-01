@@ -4,7 +4,8 @@ import { Logo } from "./logo";
 type HeaderFrameProps = Readonly<{
   homePath: string;
   navigationLabel: string;
-  children: ReactNode;
+  roadmap: ReactNode;
+  languages: ReactNode;
 }>;
 
 export const HEADER_LINK =
@@ -14,13 +15,14 @@ export const HEADER_LINK =
 export function HeaderFrame({
   homePath,
   navigationLabel,
-  children,
+  roadmap,
+  languages,
 }: HeaderFrameProps) {
   return (
     <>
       {/* Where "back to the top" takes the focus too, and not only the page. */}
       <span id="top" tabIndex={-1} className="absolute top-0 outline-none" />
-      <header className="sticky top-0 z-10 border-b border-border bg-background max-[19rem]:static">
+      <header className="site-header sticky top-0 z-10 border-b border-border bg-background max-[19rem]:static">
         <div className="page-width flex items-center justify-between gap-x-3 py-2 max-[19rem]:flex-wrap">
           <a
             href={homePath}
@@ -28,12 +30,10 @@ export function HeaderFrame({
           >
             <Logo />
           </a>
-          <nav
-            aria-label={navigationLabel}
-            className="flex items-center gap-x-1 min-[24rem]:gap-x-3 scene:gap-x-6"
-          >
-            {children}
-          </nav>
+          <div className="flex items-center gap-x-2 max-[19rem]:w-full max-[19rem]:justify-between scene:gap-x-5">
+            <nav aria-label={navigationLabel}>{roadmap}</nav>
+            {languages}
+          </div>
         </div>
       </header>
     </>

@@ -79,7 +79,7 @@
   --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
 }
 
-/* One width and one side margin for the header, the page and the footer. */
+/* One width and one side margin for the header, the page and the footer. LIST_PLACE, in language-selector.tsx, repeats them. */
 @utility page-width {
   width: 100%;
   max-width: 77.5rem;
@@ -154,6 +154,43 @@
     color: var(--color-background);
     paint-order: stroke fill;
     -webkit-text-stroke: 4px var(--color-product);
+  }
+}
+
+/* A browser without popover (Safari before 17): the button of the languages would do nothing, so the three links take a
+   second line of the header. It scrolls away then: two lines are taller than the scroll-padding-top below. */
+@supports not selector(:popover-open) {
+  .language-button {
+    display: none;
+  }
+
+  .site-header {
+    position: static;
+
+    > .page-width {
+      flex-wrap: wrap;
+    }
+
+    /* The roadmap stays beside the logo, and the languages go below. */
+    > .page-width > div {
+      display: contents;
+    }
+  }
+
+  .language-selector {
+    flex-basis: 100%;
+  }
+
+  .language-list {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: none;
   }
 }
 

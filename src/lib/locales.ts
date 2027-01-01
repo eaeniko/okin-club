@@ -15,7 +15,7 @@ export const LOCALE_PATHS: Record<Locale, string> = {
 };
 
 // Each language by its own name, whatever the language of the page.
-export const LANGUAGE_NAMES: Record<Locale, string> = {
+const LANGUAGE_NAMES: Record<Locale, string> = {
   en: "English",
   pt: "Português",
 };
@@ -42,7 +42,38 @@ export const THAI_LANDING = {
   path: "/th",
   url: `${SITE_URL}/th`,
   languageTag: "th",
+  name: "ไทย",
 } as const;
+
+// What the header offers: the languages of the site, and Thai, which has only its landing.
+export type SiteLanguage = Locale | "th";
+
+type LanguageChoice = Readonly<{
+  language: SiteLanguage;
+  name: string;
+  tag: string;
+  path: string;
+  isOnlyHome: boolean;
+}>;
+
+export function languageChoices(page: SitePage): readonly LanguageChoice[] {
+  return [
+    ...LOCALES.map((locale) => ({
+      language: locale,
+      name: LANGUAGE_NAMES[locale],
+      tag: LANGUAGE_TAGS[locale],
+      path: pagePath(locale, page),
+      isOnlyHome: false,
+    })),
+    {
+      language: "th",
+      name: THAI_LANDING.name,
+      tag: THAI_LANDING.languageTag,
+      path: THAI_LANDING.path,
+      isOnlyHome: page !== "home",
+    },
+  ];
+}
 
 // What search engines read as hreflang: each language tag and the address of its page.
 export function languageAlternates(page: SitePage): Record<string, string> {
