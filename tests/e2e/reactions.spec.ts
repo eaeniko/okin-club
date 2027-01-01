@@ -18,6 +18,8 @@ import { GONE_BY_MS, recordReaction } from "./protected-area";
 const EVERY_BROWSER = { tag: "@every-browser" };
 // Until here there is a lot to see. A small reaction is over sooner: its end, when it gets smaller, does not count.
 const FULL_UNTIL_MS = 700;
+// A drawing grows from nothing: in the first frames, how much is there depends only on when the frame came.
+const FULL_FROM_MS = 50;
 const LEAVE_MS = 200;
 // What it takes to reach the reaction and the control it comes from.
 type DemoAction = Readonly<{
@@ -120,7 +122,9 @@ for (const demo of DEMOS) {
       FULL_UNTIL_MS,
       REACTION_LIVES_MS[demo.kind] - LEAVE_MS,
     );
-    const early = drawings.filter(({ ageMs }) => ageMs < fullUntilMs);
+    const early = drawings.filter(
+      ({ ageMs }) => ageMs >= FULL_FROM_MS && ageMs < fullUntilMs,
+    );
     expect(early.length).toBeGreaterThan(0);
     expect(Math.min(...early.map(({ all }) => all))).toBeGreaterThan(500);
     expect(lifeMs).toBeLessThan(GONE_BY_MS);
