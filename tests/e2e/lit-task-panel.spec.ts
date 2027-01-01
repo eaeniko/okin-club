@@ -232,7 +232,12 @@ test("spec 015: on a phone a new row does not push the first task down", async (
     (await readBox(findWords(dialog, name))).y;
   const before = await readTop(BILL);
 
+  // The row answers with a movement once the panel is gone: where it stands is only known after that.
   await addTask(dialog, DENTIST);
+  await expect(dialog.getByRole("status")).toContainText(/^Task added to /);
+  await waitForMotion(
+    dialog.locator(".press", { has: findWords(page, DENTIST) }),
+  );
 
   expect(await readTop(DENTIST)).toBe(before);
 });

@@ -23,6 +23,7 @@ Every change with logic starts from a spec you approved. This file is the **inde
 | 015 | [LIT as a real app on a phone, a livelier one on a computer, and notes](015-lit-layout/spec.md) | normal | done | 2026-12-28 |
 | 016 | [A short landing in Thai](016-thai-landing/spec.md) | normal | done | 2026-12-29 |
 | 017 | ["Roadmap" and a language selector in the header](017-header/spec.md) | normal | done | 2026-12-31 |
+| 018 | [A CI in parts, and two tests that do not depend on the speed](018-faster-ci/spec.md) | normal | done | 2027-01-01 |
 
 Status: **draft** (being written) → **approved** (you approved it, it can be planned) → **in progress**
 (plan and code) → **done** (merged, `docs/system/` updated). Or **abandoned** (say why in the spec).

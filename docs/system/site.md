@@ -152,4 +152,5 @@ the footer. It has no rain, "At your own pace", ideas, news or roadmap.
 ## Tests
 - `pnpm test`: content, headers, demo rules and reactions. `pnpm build && pnpm test:e2e`: everything in Chromium, and the
   tests tagged `@every-browser` in Firefox and WebKit too, also in CI.
+  The CI splits them over four machines (`.github/workflows/ci.yml`, spec 018).
 - Not covered: a real iPhone and a real screen reader (P-036).
