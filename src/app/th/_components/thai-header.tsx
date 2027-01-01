@@ -1,18 +1,37 @@
-import { THAI_LANDING } from "@/lib/locales";
+import { LANGUAGE_TAGS, pagePath, THAI_LANDING } from "@/lib/locales";
 import {
   HEADER_LINK,
   HeaderFrame,
 } from "../../[lang]/_components/header-frame";
-import { LanguageLinks } from "../../[lang]/_components/language-links";
+import { LanguageSelector } from "../../[lang]/_components/language-selector";
+import { getDictionary } from "../../[lang]/dictionaries";
 import { THAI_TEXTS } from "../thai-texts";
 
-export function ThaiHeader() {
+export async function ThaiHeader() {
+  // The roadmap has no Thai, so the link to it is in English too.
+  const { header } = await getDictionary("en");
+
   return (
     <HeaderFrame
       homePath={THAI_LANDING.path}
       navigationLabel={THAI_TEXTS.headerNavigation}
-    >
-      <LanguageLinks current={null} page="home" className={HEADER_LINK} />
-    </HeaderFrame>
+      roadmap={
+        <a
+          href={pagePath("en", "roadmap")}
+          lang={LANGUAGE_TAGS.en}
+          hrefLang={LANGUAGE_TAGS.en}
+          className={HEADER_LINK}
+        >
+          {header.roadmap}
+        </a>
+      }
+      languages={
+        <LanguageSelector
+          current="th"
+          page="home"
+          label={THAI_TEXTS.headerLanguage}
+        />
+      }
+    />
   );
 }

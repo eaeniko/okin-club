@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { chooseMode, effectsButton } from "./effects-panel";
 
 const PAGES = [
-  { address: "/", backToTop: "Back to the top", other: "Português" },
-  { address: "/pt", backToTop: "Voltar ao topo", other: "English" },
+  { address: "/", backToTop: "Back to the top" },
+  { address: "/pt", backToTop: "Voltar ao topo" },
 ];
 const MODES = [
   { en: "Anime", pt: "Anime" },
@@ -16,7 +16,7 @@ const COPYRIGHT = {
   "/pt": "Okin. Nome, logo, textos e desenhos: todos os direitos reservados.",
 } as Record<string, string>;
 
-for (const { address, backToTop, other } of PAGES) {
+for (const { address, backToTop } of PAGES) {
   test(
     `spec 010, AC-5: ${address} goes back to the top from the right corner`,
     { tag: "@every-browser" },
@@ -63,22 +63,6 @@ for (const { address, backToTop, other } of PAGES) {
       });
       await expect(link).toBeInViewport({ ratio: 1 });
     });
-
-  test(`spec 010, AC-1: ${address} has the flag beside the name of the language, after a line`, async ({
-    page,
-  }) => {
-    await page.goto(address);
-    const language = page.getByRole("link", { name: other, exact: true });
-
-    await expect(language).toHaveText(other);
-    await expect(language.locator("svg")).toBeVisible();
-    expect(
-      await language.evaluate((link) => {
-        const line = link.previousElementSibling;
-        return line?.tagName === "SPAN" && line.clientHeight > line.clientWidth;
-      }),
-    ).toBe(true);
-  });
 
   test(`spec 010, AC-2 and AC-3: the footer of ${address} says who made it, the year and what is reserved`, async ({
     page,
@@ -171,23 +155,6 @@ test("spec 010, AC-7: in Anime the drawings on the sides move with the scroll, a
 
   await expect.poll(readPlace).not.toBe(before);
 });
-
-for (const width of [360, 375, 390])
-  test(`spec 010, AC-1: at ${String(width)} px the flag fits beside the name`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 700 });
-    for (const { address, other } of PAGES) {
-      await page.goto(address);
-      const language = page.getByRole("link", { name: other, exact: true });
-      await expect(language.locator("svg")).toBeVisible();
-      const header = await page.getByRole("banner").boundingBox();
-      expect(header?.height).toBeLessThan(70);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBe(width);
-    }
-  });
 
 test("at 195 px, a phone zoomed in, the two corner buttons do not touch", async ({
   page,

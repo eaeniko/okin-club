@@ -28,7 +28,8 @@
   "backToTop": "Voltar ao topo",
   "header": {
     "navigation": "Site",
-    "roadmap": "Roadmap"
+    "roadmap": "Roadmap",
+    "language": "Idioma"
   },
   "effects": {
     "label": "Efeitos",

@@ -81,6 +81,11 @@ Security and data: not applicable, no trigger: one more static page, with no fie
   The pull request with the code writes the exception beside the rule, with its ADR.
 - **The titles in Thai have more room between lines** (about 1.4, against 1.1 to 1.2): the marks above and below the letters need it.
 
+## Changes after approval
+Spec 017 (owner, 2026-12-31) changes the header of every page:
+- **AC-4:** the header of `/th` has "Roadmap", in English, and a selector with the three languages.
+- **"Out of scope", a link to Thai in the other headers:** every page lists Thai now.
+
 ## Open questions
 1. Somebody who speaks Thai reads `texts.md` before the page goes live? The page works without it, and the notice says so; four sentences matter most, listed in `texts.md`.
 

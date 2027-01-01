@@ -23,6 +23,7 @@ export const SHARED_KEYS = [
 type ThaiTexts = Pick<Dictionary, (typeof SHARED_KEYS)[number]> &
   Readonly<{
     headerNavigation: string;
+    headerLanguage: string;
     notice: Readonly<{ label: string; text: string; link: string }>;
     demoNote: string;
     products: Record<AppId, Readonly<{ sentence: string; audience: string }>>;

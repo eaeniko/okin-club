@@ -25,7 +25,7 @@ does. On a wide screen the sides are empty all the way down. The reactions to a 
 ## Acceptance criteria (testable)
 **Part 1**
 - **AC-1:** In the header, a line separates the pages from the language. The language has its flag beside its name, and never the flag alone.
-  Below 22rem (352 px) only the name fits.
+  Below 22rem (352 px) only the name fits. *(Replaced by spec 017, 2026-12-31.)*
 - **AC-2:** "Made by @eaeniko", in the footer, is a link to the profile on X.
 - **AC-3:** The footer has the copyright with the current year, which changes by itself, without a new deploy. It says what is reserved (name, logo, texts,
   drawings) and that the code is open, as ADR 0001 decided.

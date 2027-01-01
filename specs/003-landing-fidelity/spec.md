@@ -33,6 +33,7 @@ prototype's motion and the richer Skills and Tracker, puts pictures on the cards
 - **AC-4:** The control floats at the bottom right corner, closed: one button with the current mode. Open, it shows the
   three modes. It works with the keyboard and without JavaScript, and covers no focused element and no footer link.
 - **AC-5:** The header has the logo, "Roadmap" and the other language, on one line from 320 px, and stays at the top.
+  *(The language changed with spec 017, 2026-12-31.)*
 - **AC-6:** Inside a demo the control stays in the demo's top bar. *(Replaced by spec 014, 2026-12-25.)*
 
 **Roadmap page**
