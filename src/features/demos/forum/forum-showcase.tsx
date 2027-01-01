@@ -21,9 +21,9 @@ export function ForumShowcase({ locale }: Readonly<{ locale: Locale }>) {
         return (
           <div
             key={post.id}
-            className="flex gap-3 rounded-2xl border border-border bg-card p-3"
+            className="flex gap-3 rounded-2xl border border-border bg-card p-3 max-[19rem]:flex-col max-[19rem]:gap-1 max-[19rem]:p-2"
           >
-            <span className="flex flex-none flex-col items-center gap-1 self-start font-semibold">
+            <span className="flex flex-none flex-col items-center gap-1 self-start font-semibold max-[19rem]:flex-row">
               <VoteArrow direction="up" isOn={false} className={ARROW} />
               {countVotes(post)}
               <VoteArrow direction="down" isOn={false} className={ARROW} />
