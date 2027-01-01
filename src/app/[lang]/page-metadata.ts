@@ -9,7 +9,7 @@ import {
 } from "@/lib/locales";
 
 // Open Graph writes language and country with an underscore and always asks for the country.
-const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
+export const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
   en: "en_US",
   pt: "pt_BR",
 };
@@ -25,13 +25,20 @@ type PageTexts = Readonly<{
   coverAlt: string;
 }>;
 
-export function pageMetadata(
-  locale: Locale,
-  page: SitePage,
+type PageAddress = Readonly<{
+  url: string;
+  languages: Record<string, string>;
+  cover: string;
+  openGraphLocale: string;
+  alternateLocale: string[];
+}>;
+
+export function buildPageMetadata(
+  { url, languages, cover, openGraphLocale, alternateLocale }: PageAddress,
   { title, description, coverAlt }: PageTexts,
 ): Metadata {
-  const cover = {
-    url: `/link-cover-${locale}.png`,
+  const picture = {
+    url: cover,
     type: "image/png",
     ...COVER_SIZE,
     alt: coverAlt,
@@ -41,27 +48,41 @@ export function pageMetadata(
     metadataBase: new URL(SITE_URL),
     title,
     description,
-    alternates: {
-      canonical: pageUrl(locale, page),
-      languages: languageAlternates(page),
-    },
+    alternates: { canonical: url, languages },
     openGraph: {
       type: "website",
       siteName: "Okin Club",
       title,
       description,
-      url: pageUrl(locale, page),
-      locale: OPEN_GRAPH_LOCALES[locale],
-      alternateLocale: LOCALES.filter((other) => other !== locale).map(
-        (other) => OPEN_GRAPH_LOCALES[other],
-      ),
-      images: [cover],
+      url,
+      locale: openGraphLocale,
+      alternateLocale,
+      images: [picture],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [cover],
+      images: [picture],
     },
   };
+}
+
+export function pageMetadata(
+  locale: Locale,
+  page: SitePage,
+  texts: PageTexts,
+): Metadata {
+  return buildPageMetadata(
+    {
+      url: pageUrl(locale, page),
+      languages: languageAlternates(page),
+      cover: `/link-cover-${locale}.png`,
+      openGraphLocale: OPEN_GRAPH_LOCALES[locale],
+      alternateLocale: LOCALES.filter((other) => other !== locale).map(
+        (other) => OPEN_GRAPH_LOCALES[other],
+      ),
+    },
+    texts,
+  );
 }

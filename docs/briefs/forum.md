@@ -1,6 +1,6 @@
 # Brief: Forum
 
-Updated 2026-12-23 · from specs 002 and 005 and the second prototype. Color `#7c5cff`; the Oki carries a speech bubble.
+Updated 2026-12-23 · from specs 002 and 005 and the second prototype. Color `#ffe815` (since 2026-12-28); the Oki carries a speech bubble.
 
 **In one sentence:** the Okin community's forum, where helping someone counts more than being loud.
 **For whom:** people who want to talk with others who gamify their lives. Aged 13 and over, so moderation is not optional.

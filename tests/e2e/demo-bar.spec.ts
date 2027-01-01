@@ -3,7 +3,8 @@ import { effectsButton, expectModeOnButton } from "./effects-panel";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
-const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
+// LIT has the strip of the site instead: demo-frame.spec.ts.
+const APPS = ["Skills", "Tracker", "Forum", "Creators"];
 const PAGES = [
   { address: "/", notice: "Demo: nothing is saved", close: "Close" },
   { address: "/pt", notice: "Demonstração: nada é salvo", close: "Fechar" },
@@ -114,7 +115,7 @@ for (const { address, group, names } of MODES)
       EVERY_BROWSER,
       async ({ page }) => {
         await page.setViewportSize({ width, height: 640 });
-        const dialog = await openDemo(page, address, "LIT");
+        const dialog = await openDemo(page, address, "Skills");
         await effectsButton(dialog).click();
         const modes = dialog.getByRole("group", { name: group });
         for (const mode of names)
@@ -143,7 +144,7 @@ test(
   "AC-6: Esc closes the modes and leaves the demo open; the next Esc closes the demo",
   EVERY_BROWSER,
   async ({ page }) => {
-    const dialog = await openDemo(page, "/", "LIT");
+    const dialog = await openDemo(page, "/", "Skills");
     const panel = dialog.locator("[popover]");
     await effectsButton(dialog).click();
     await expect(panel).toBeVisible();
@@ -165,7 +166,7 @@ test(
   "AC-6, AC-8: from Close, Tab goes to the effects button and then to the demo, and the modes close behind it",
   EVERY_BROWSER,
   async ({ page }) => {
-    const dialog = await openDemo(page, "/", "LIT");
+    const dialog = await openDemo(page, "/", "Skills");
     const panel = dialog.locator("[popover]");
     await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
 
@@ -177,7 +178,9 @@ test(
     await expect(panel.getByRole("radio", { name: "Anime" })).toBeFocused();
     await page.keyboard.press("Tab");
 
-    await expect(dialog.getByRole("tab", { name: "Today" })).toBeFocused();
+    await expect(
+      dialog.getByRole("button", { name: "Courses", exact: true }),
+    ).toBeFocused();
     await expect(panel).toBeHidden();
   },
 );
@@ -203,12 +206,12 @@ test(
   EVERY_BROWSER,
   async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 640 });
-    const dialog = await openDemo(page, "/", "LIT");
+    const dialog = await openDemo(page, "/", "Skills");
     await effectsButton(dialog).click();
     await expect(dialog.locator("[popover]")).toBeVisible();
 
     await dialog
-      .getByRole("group", { name: "LIT", exact: true })
+      .getByRole("group", { name: "Skills", exact: true })
       .evaluate((element) => {
         element.scrollTop = 80;
       });
@@ -221,7 +224,7 @@ test(
 test("AC-6: on Safari, where a tap does not focus a button, the button still closes the modes after a choice", async ({
   page,
 }) => {
-  const dialog = await openDemo(page, "/", "LIT");
+  const dialog = await openDemo(page, "/", "Skills");
   const button = effectsButton(dialog);
   const panel = dialog.locator("[popover]");
   // What Safari does with the focus: it goes to the nearest parent that can have it.

@@ -1,3 +1,4 @@
+import { cleanText } from "../written-text";
 import {
   SAMPLE_POSTS,
   type CommunityId,
@@ -6,7 +7,6 @@ import {
   type TagId,
   type VoteDirection,
 } from "./forum-posts";
-import { BODY_MAX, cleanText, REPLY_MAX, TITLE_MAX } from "./written-text";
 
 // The points and the mission are not here: they are counted from the votes and
 // the marks, so they can never disagree with them.
@@ -14,6 +14,10 @@ export type ForumState = Readonly<{ posts: readonly Post[] }>;
 
 export const INITIAL_FORUM: ForumState = { posts: SAMPLE_POSTS };
 export const MISSION_GOAL = 50;
+
+const TITLE_MAX = 80;
+const BODY_MAX = 500;
+const REPLY_MAX = 300;
 
 // Fewer than the sample posts: or nobody would ever see what happens with none left.
 const FIRST_POINTS = 3;

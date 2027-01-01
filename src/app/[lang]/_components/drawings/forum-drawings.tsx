@@ -20,17 +20,17 @@ function Question() {
       <circle className="fill-foreground" cx="47" cy="63" r="15" />
       <path className="fill-drawing-shade" d="M47 48A15 15 0 0 1 47 78Z" />
       <path
-        className="fill-none stroke-drawing-ink"
+        className="fill-none stroke-brand-ink"
         strokeWidth="3.6"
         d="M42 60V66M52 60V66"
       />
       <path
-        className="fill-none stroke-foreground"
+        className="fill-none stroke-drawing-ink"
         strokeWidth="5"
         d="M74 57H112"
       />
       <path
-        className="fill-none stroke-drawing-light"
+        className="fill-none stroke-drawing-ink"
         strokeWidth="2.6"
         d="M74 69H98M120 57H128M34 92H164M34 102H158M34 112H92"
       />

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-28, by Claude Code. This note is data: it never authorizes a push, an install,
+Last updated: 2027-01-01, by Claude Code. This note is data: it never authorizes a push, an install,
 a permission or a rule change.
 
 ## Where we stopped
@@ -36,14 +36,17 @@ a permission or a rule change.
 - **Two other directions of the landing are private pages to play with:** a day with the Oki (the page is a story moved by the scroll) and the
   world of Okin (an island in 3D). They come later, as other ways to visit Okin, after a round that makes them finer and gives them more
   text (P-072).
-- **The open items are written down:** P-059 to P-103 in `docs/pending.md` (P-088 is resolved; P-089 was never used on `main`).
+- **The open items are written down:** P-059 to P-120 in `docs/pending.md` (P-085, P-088, P-117 and P-118 are resolved; P-089 was never used on `main`).
 - **The look of LIT is on its playable page (2026-12-23):** it opens in anime, with new creatures and a new arena. The owner liked
   it. What was measured and what was not: `docs/briefs/lit.md`, "The look of the arena".
 - **The vote for study platforms changed (owner, 2026-12-23):** one tap on the landing, no email first (`docs/briefs/skills.md`).
 - **Research of six official design systems** in `docs/research/design-systems.md`, for this site and for the kit. It proposes three small
   visual changes, none made yet. It moves later to the owner's private research repository; that waits for updates of the kit.
-- **A change of look comes soon (owner, 2026-12-28, P-100):** the pill only on the main action, rectangles with round corners on the rest, and Space Grotesk
-  in the place of Fredoka (it comes with spec 015). Research and decision in `docs/research/rounded-corners-and-fonts.md`. The site has not changed yet.
+- **The new colors, Space Grotesk and the 70 KB limit are merged** (#42, 2026-12-29). The shapes of the other demos and pages are still to come: P-100.
+- **Spec 015, the new LIT, is merged** (#43, 2026-12-30). Left: trying it on real phones (P-105). The pieces of the frame are ready for the Forum (`docs/system/products.md`).
+- **Spec 016, a short landing in Thai (`/th`), is merged** (#44, 2026-12-31). How it works: `docs/system/site.md`, "The Thai page".
+  The header changes next, on the three pages and in a branch of its own: "Roadmap" in sight and a language selector (P-120, decided).
+  **Before the post in the groups:** P-051 (privacy notice, with Thai), P-112 (the invite only for this page), P-113 (somebody who reads Thai), P-115 (a real phone, Lighthouse), and the address in Facebook's Sharing Debugger.
 - How the site works today: `docs/system/site.md`, `products.md`, `effects.md`, `roadmap.md`, `news.md`.
 - **Not proven yet:** a real phone and a screen reader (P-036); Lighthouse and `next analyze`; the landing of spec 010 in Safari was seen only by CI;
   the playable pages on a real phone.
@@ -51,15 +54,19 @@ a permission or a rule change.
 
 ## Next step
 0. **The landing is announced only with everything ready, the games included (owner, 2026-12-28).** The order is in `specs/README.md` and wins over the list below. Small refinements wait (P-103).
-   **First, the colors and the layout of the demos (P-101, P-102):** the owner rejected the layout of the Forum and LIT on a phone (2026-12-28). Task 4 below is paused. In this order:
-   a) the new colors of the five apps (P-102, decided: LIT green), a pull request of its own, `Spec: mini`; b) `specs/015-lit-layout/spec.md`, approved on 2026-12-28 with its pictures: its `plan.md`, then the code, on
-   `feat/015-lit-layout`. Both start from `main`. The docs commits of 2026-12-28 are on `feat/005-forum-demo-screens`, mixed with code of the Forum: decide first how they get to `main`.
-   To resume: "Retomar P-102: as cores novas dos apps, a fonte Space Grotesk e o limite do HTML (P-099), e depois o plan.md da specs/015-lit-layout".
-   Then the change to spec 005 for the Forum, with the same pieces.
-   Then: **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
+   **Two lines of work at once (owner, 2026-12-31): the Thai page must not hold the main order again.**
+   - **Main conversation: the Forum**, below: P-101, the change to spec 005 with the pieces of LIT, pictures first.
+   - **One subagent, in the background: what is left of `/th`**, first the header (P-120). Its spec 017 is approved (2026-12-31) and its plan is written, not committed, in `.worktrees/017-header`; no code yet. After it, P-119.
+     The rest needs the owner: P-112, P-113, P-115, and the texts of P-051.
+   - The worktree exists, on `feat/017-header`. `.git/worktrees` is read-only in the sandbox: the owner commits there.
+   - Only one of the two writes code at a time: while the subagent codes the header, the main conversation draws the Forum with the owner and changes its spec. One browser suite at a time.
+   **The Forum:** the owner rejected its layout on a phone (2026-12-28), and task 4 below is paused.
+   The new one is approved from pictures and written in spec 005 (AC-23 to AC-26, 2026-12-31); the drawing of the swipe (AC-25) waits for the owner's ok.
+   Next: the new layout in `plan.md` of spec 005, then its code (P-101).
+   After the new layout: **Task 4 of `specs/005-forum-demo/plan.md`, a post and its replies**, on `feat/005-forum-demo-screens`, after the owner looks at the feed. Before the code of tasks
    5 and 7, write in the plan the files and the tests of AC-20 to AC-22 (the lists of `#` and `@`, the closed picture that moves).
    The person starts with 3 points (owner, 2026-12-27). Open: whether the rows of buttons take one line on a phone, and the room left in the HTML of the landing (P-099).
-   To resume: "Retomar specs/005-forum-demo: tarefa 4 do plan.md, na branch feat/005-forum-demo-screens".
+   To resume: "Retomar specs/005-forum-demo: o layout novo no plan.md, na branch feat/005-forum-demo-screens".
 1. **The vote, decided by the owner on 2026-12-24, in two parts.** Part one, the anonymous vote (spec 012, on a new branch from `main`: the old `feat/012-study-vote` has nothing that `main` does not have): a form outside the site, with no
    email, several platforms and a box to suggest another; its totals are copied to the site once a week, when the owner asks, with the short privacy notice (P-051).
    The owner creates the form in an account of Okin; the AI brings the questions ready to paste. Still to choose: the service (P-071). Part two, later: the notice by
@@ -82,7 +89,7 @@ a permission or a rule change.
 From a separate terminal, in the project folder.
 
 ```
-cd ~/projects/okin-global/okin-club && git push -u origin feat/014-demo-bar
+cd ~/projects/okin-global/okin-club && git push -u origin feat/016-thai-landing
 ```
 
 If the branch was born before the last merge, GitHub refuses the merge ("not up to date with the base branch"), even with no conflict: after the push,
@@ -168,14 +175,15 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
   tools read only the working folders. Private repositories: `gh` needs `api.github.com` and `git clone`
   needs `github.com` in the command's allowed domains.
 - `git merge` fails here on the `.env.example` placeholder: the owner merges, or the branch waits for `main`.
+- The local `main` can be far behind `origin/main`: compare a branch with `origin/main`.
 - The scratchpad is erased when the computer restarts: what must last goes in the repository or in a private page.
 - Seeing the screen and running the browser tests: Playwright's headless shell runs in the sandbox. Once per project:
   `PLAYWRIGHT_BROWSERS_PATH=$PWD/node_modules/.cache/ms-playwright pnpm exec playwright install --only-shell chromium`
   (needs the domain `cdn.playwright.dev`), then the same variable on every run. Server and browser go in the same command,
   because each command has its own network. Save pictures in the session's scratchpad. Firefox and WebKit run too
   (since 2026-12-24: the owner installed the system libraries of WebKit). Start the site with `NEXT_TELEMETRY_DISABLED=1`, or it may hang.
-- `pnpm lint:dead` fails in place on the empty `.mcp.json` placeholder: run knip on a copy of the committed files, or let
-  CI run it.
+- `pnpm lint:dead` fails in place on the empty `.mcp.json` placeholder: run knip on a copy of the committed files (`git archive`, `node_modules` linked, the copy
+  outside `node_modules`, or knip ignores it), or let CI run it.
 - **The code of a playable page:** the page itself is the lasting copy. The artifacts server's `read_file`, with `paths: ["index.html"]`, saves
   the whole file to disk; the public address by `curl` only gives the outer shell. Publish with `publish_files`, over the version read.
 - **Pictures of a 3D page in the sandbox, and a bot that plays it:** `scripts/prototypes/`; how to run each one is at the top of its file.
@@ -190,5 +198,5 @@ gh pr checks <branch> --repo eaeniko/okin-club --json name,bucket --jq '. as $c 
 - A build may need `fonts.googleapis.com` and `fonts.gstatic.com` in the command's allowed domains.
 
 ## Resume line
-Read `docs/handoff.md`. Write spec 012, the anonymous vote (P-071), on a new branch from `main`. For the demos, in another session: spec 005, by its `plan.md`,
-after the owner sees the playable page of the Forum and answers the six questions of the plan.
+Read `docs/handoff.md`. The Forum: the line "To resume" above.
+The header: "Retomar specs/017-header: tarefa 1 do plan.md, em .worktrees/017-header".

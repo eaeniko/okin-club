@@ -18,7 +18,7 @@ export function VoteArrow({ direction, isOn, className }: VoteArrowProps) {
       viewBox="0 0 20 20"
       className={`fill-none transition-colors ${className} ${
         isOn
-          ? "bg-product stroke-on-product"
+          ? "bg-product-button stroke-on-product"
           : "bg-secondary stroke-foreground group-hover/vote:bg-border group-aria-disabled/vote:bg-secondary group-aria-disabled/vote:stroke-brand-outline"
       }`}
       strokeWidth="2.4"

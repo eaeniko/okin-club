@@ -44,7 +44,7 @@ All six are answered: the screens can start. (R) was the recommendation.
 | `reply-votes.ts` | the rules of the demo of today, renamed from `forum-state.ts`; it leaves in task 3 |
 | `forum-state.ts` | posts, replies, votes, points, marks, mission: pure functions |
 | `forum-feed.ts` | filter and order: pure functions |
-| `written-text.ts` | limits, trimming, blank lines, the cut by whole graphemes |
+| `../written-text.ts` (shared with LIT since 2027-01-01; the limits are in `forum-state.ts`) | trimming, blank lines, the cut by whole graphemes |
 | `forum-texts.ts`, `forum-post-texts.ts` | the words of the screens; the words of the sample posts |
 | `forum-demo.tsx` | the state, which screen is open, and where the focus goes |
 | `feed-screen.tsx`, `post-card.tsx`, `vote-control.tsx` | the feed |

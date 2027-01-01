@@ -9,4 +9,7 @@ afterEach(() => {
 
 // jsdom draws nothing, so it has no animations: a demo opens there without its fall.
 if (typeof Element !== "undefined" && !("getAnimations" in Element.prototype))
-  Object.assign(Element.prototype, { getAnimations: () => [] });
+  Object.assign(Element.prototype, {
+    getAnimations: () => [],
+    animate: () => ({ cancel: () => undefined }),
+  });

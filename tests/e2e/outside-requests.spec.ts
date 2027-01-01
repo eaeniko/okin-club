@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-for (const address of ["/", "/pt"]) {
+const SITE_FONTS = ["Unbounded", "Space Grotesk"];
+const PAGES = [
+  { address: "/", fonts: SITE_FONTS },
+  { address: "/pt", fonts: SITE_FONTS },
+  { address: "/th", fonts: [...SITE_FONTS, "Prompt", "Anuphan"] },
+];
+
+for (const { address, fonts } of PAGES) {
   test(`AC-25: ${address} asks nothing of another origin and breaks no policy`, async ({
     page,
     baseURL,
@@ -34,8 +41,6 @@ for (const address of ["/", "/pt"]) {
         .filter(({ status }) => status === "loaded")
         .map(({ family }) => family),
     );
-    expect(loadedFonts).toEqual(
-      expect.arrayContaining(["Unbounded", "Fredoka"]),
-    );
+    expect(loadedFonts).toEqual(expect.arrayContaining(fonts));
   });
 }

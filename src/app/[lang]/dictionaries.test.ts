@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/lib/locales";
+import { readTexts } from "../../../tests/read-texts";
 import { getDictionary, hasLocale } from "./dictionaries";
-
-// Every text with the path to it ("effects.label"), so a list with one entry less is a difference too.
-function readTexts(value: unknown, path = ""): [string, unknown][] {
-  if (typeof value !== "object" || value === null) return [[path, value]];
-  return Object.entries(value).flatMap(([key, child]) =>
-    readTexts(child, path === "" ? key : `${path}.${key}`),
-  );
-}
 
 describe("dictionaries", () => {
   it.each(LOCALES)(

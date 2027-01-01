@@ -1,10 +1,11 @@
 import type { Viewport } from "next";
-import { Fredoka, Unbounded } from "next/font/google";
+import { Space_Grotesk, Unbounded } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { LANGUAGE_TAGS, LOCALES } from "@/lib/locales";
 import "../globals.css";
 import "../motion.css";
+import "../demo-frame.css";
 import "../scroll-motion.css";
 import "../opening.css";
 import "../together.css";
@@ -22,10 +23,10 @@ const unbounded = Unbounded({
   display: "swap",
   variable: "--font-unbounded",
 });
-const fredoka = Fredoka({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-fredoka",
+  variable: "--font-space-grotesk",
 });
 
 // Only the languages below exist: any other first segment is a 404, with no page rendered on demand.
@@ -49,7 +50,7 @@ export default async function RootLayout({
   return (
     <html
       lang={LANGUAGE_TAGS[lang]}
-      className={`${unbounded.variable} ${fredoka.variable} font-sans antialiased`}
+      className={`${unbounded.variable} ${spaceGrotesk.variable} font-sans antialiased`}
     >
       <body className="relative">{children}</body>
     </html>

@@ -1,6 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { effectsButton, openEffects } from "./effects-panel";
+import { expect, test, type Locator } from "@playwright/test";
+import { effectsButton, openEffects, openProfile } from "./effects-panel";
 import { waitForLanding, waitForReaction } from "./open-demo";
 import {
   countFallen,
@@ -9,23 +8,29 @@ import {
   SETTLED,
   THING_COUNT,
 } from "./rain-floor";
+import {
+  checkAxe,
+  checkFit,
+  DEMO_WIDTHS,
+  MIN_TARGET_HEIGHT,
+  openDemo,
+  readCutTexts,
+  readLowTargets,
+} from "./screen-checks";
 
 // Runs in the three engines (playwright.config.ts).
 const EVERY_BROWSER = { tag: "@every-browser" };
 const LANDINGS = ["/", "/pt"];
-const ADDRESSES = [...LANDINGS, "/roadmap", "/pt/roadmap"];
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const ADDRESSES = [...LANDINGS, "/th", "/roadmap", "/pt/roadmap"];
 // A 390 px phone zoomed to 200%, the narrowest phone, both sides of the width where the header fits in
 // one line, and both sides of the width where a showcase stands beside its text. 640 is a computer of 1280 px zoomed
 // to 200%.
-const WIDTHS = [195, 320, 640, 759, 760, 1023, 1024];
+const WIDTHS = [195, 320, 390, 640, 759, 760, 1023, 1024, 1280];
 const SCREEN_HEIGHT = 640;
-const MIN_TARGET_HEIGHT = 44;
 const PHONE = { width: 390, height: SCREEN_HEIGHT };
 const DESKTOP = { width: 1280, height: SCREEN_HEIGHT };
 
 const APPS = ["Skills", "LIT", "Tracker", "Forum", "Creators"];
-const DEMO_WIDTHS = [195, 320];
 const MOST_TAB_STOPS = 40;
 const IDEAS = [
   "Okin Walk",
@@ -112,6 +117,25 @@ const TAB_STOPS: Record<string, string[]> = {
     "Efeitos: Anime",
     "#top",
   ],
+  "/th": [
+    "KINCLUB",
+    "English",
+    "Português",
+    "บอกใน Discord",
+    "หยุดสลับแอป",
+    "ลองใช้ Skills",
+    "#skills",
+    "Skills",
+    ...APPS.flatMap((app) => [`ลองใช้ ${app}`, `เปิดเดโมของ ${app}`]),
+    "เรียกเหล่า Oki",
+    "ติดตาม @okinclub บน X",
+    "เข้าร่วม Discord",
+    "@eaeniko",
+    ...SOCIAL,
+    "โค้ดเปิดให้ทุกคนดูได้",
+    "เอฟเฟกต์: อนิเมะ",
+    "#top",
+  ],
 };
 
 // The two tasks that take LIT to the next level, in this order.
@@ -125,27 +149,6 @@ const LEVEL_UPS = [
     address: "/pt",
     tasks: ["Ir à academia", "Pagar a conta de luz"],
     result: "Você chegou ao nível 5!",
-  },
-];
-
-// A task of 60 letters with no space, the most that one can have, and what opens in LIT.
-const LONGEST_TASK = "a".repeat(60);
-const LIT_OPENED = [
-  {
-    address: "/",
-    task: LONGEST_TASK,
-    chip: `change the attribute of ${LONGEST_TASK}`,
-    today: "Not this one? Pick the right one:",
-    mode: "Mode",
-    badDay: "What if today goes wrong?",
-  },
-  {
-    address: "/pt",
-    task: LONGEST_TASK,
-    chip: `trocar o atributo de ${LONGEST_TASK}`,
-    today: "Não é esse? Escolha o certo:",
-    mode: "Modo",
-    badDay: "E se hoje der tudo errado?",
   },
 ];
 
@@ -186,7 +189,10 @@ function isCovered(focused: Locator) {
     const corners = buttons.map((button) => button.getBoundingClientRect());
     const cornersTop = Math.min(...corners.map(({ top }) => top));
     const headerBottom = header.getBoundingClientRect().bottom;
-    const hasRoom = own.height <= cornersTop - headerBottom;
+    // The height at rest: a showcase that is still coming in is smaller.
+    const height =
+      element instanceof HTMLElement ? element.offsetHeight : own.height;
+    const hasRoom = height <= cornersTop - headerBottom;
     if (!hasRoom) return own.bottom < headerBottom;
     return (
       own.top < headerBottom ||
@@ -198,45 +204,6 @@ function isCovered(focused: Locator) {
       )
     );
   });
-}
-
-// A box that hides what does not fit would pass the check of the sideways scroll with its text cut. The words
-// that cross the page are only a drawing, cut by the edges of the screen on purpose.
-function readCutTexts(elements: Locator) {
-  return elements.evaluateAll((all) =>
-    all
-      .filter(
-        (element) =>
-          element instanceof HTMLElement &&
-          !element.closest("noscript") &&
-          !element.matches(
-            ".sr-only, legend, input, :has(> .scroll-strip), .opening-color, .together, .together-band",
-          ) &&
-          element.textContent !== "" &&
-          // One pixel wide: a text only for a screen reader.
-          element.clientWidth > 1 &&
-          element.scrollWidth > element.clientWidth + 1,
-      )
-      .map((element) => `${element.tagName}: ${element.textContent}`),
-  );
-}
-
-function readLowTargets(targets: Locator) {
-  return targets.evaluateAll(
-    (all, minHeight) =>
-      all
-        .filter((target) => target.getBoundingClientRect().height < minHeight)
-        .map((target) => `${target.tagName}: ${target.textContent}`),
-    MIN_TARGET_HEIGHT,
-  );
-}
-
-async function openDemo(page: Page, address: string, app: string) {
-  await page.goto(`${address}#try-${app.toLowerCase()}`);
-  const dialog = page.getByRole("dialog", { name: app });
-  // Only a demo that is already there has titles of its own.
-  await expect(dialog.getByRole("heading", { level: 3 }).first()).toBeVisible();
-  return dialog;
 }
 
 // Runs the check on the first screen of a demo and on each of the others, if it has them.
@@ -257,52 +224,11 @@ async function checkEachScreen(dialog: Locator, check: () => Promise<void>) {
   }
 }
 
-async function checkAxe(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(WCAG_TAGS)
-    .analyze();
-
-  expect(violations).toEqual([]);
-}
-
-async function checkFit(dialog: Locator, width: number) {
-  const rightmost = await dialog.locator("*").evaluateAll((elements) =>
-    Math.max(
-      ...elements
-        // What is only said has no line to break.
-        .filter(
-          (element) =>
-            !element.closest("[role=status], [popovertarget] > span"),
-        )
-        // Nor does a drawing that its own edge cuts: only that edge counts.
-        .filter((element) => {
-          const drawing =
-            element instanceof SVGElement ? element.ownerSVGElement : null;
-          return !drawing || getComputedStyle(drawing).overflow === "visible";
-        })
-        .map((element) => element.getBoundingClientRect().right),
-    ),
-  );
-  expect(rightmost).toBeLessThanOrEqual(width);
-  expect(await readCutTexts(dialog.locator("*"))).toEqual([]);
-  expect(
-    await readLowTargets(
-      dialog.locator(
-        "button:visible, label:has(input):visible, input[type=text]:visible",
-      ),
-    ),
-  ).toEqual([]);
-}
-
 for (const address of ADDRESSES) {
   test(`AC-20: axe finds no violation on ${address}`, async ({ page }) => {
     await page.goto(address);
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(WCAG_TAGS)
-      .analyze();
-
-    expect(violations).toEqual([]);
+    await checkAxe(page);
   });
 
   for (const width of WIDTHS) {
@@ -375,11 +301,7 @@ for (const address of LANDINGS)
       .poll(async () => countFallen(await readRain(page)), SETTLED)
       .toBe(THING_COUNT);
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(WCAG_TAGS)
-      .analyze();
-
-    expect(violations).toEqual([]);
+    await checkAxe(page);
   });
 
 // A new level, the largest reaction: what it leaves on the screen, in Anime.
@@ -395,11 +317,7 @@ for (const { address, tasks, result } of LEVEL_UPS)
       );
     await expect(dialog.getByRole("status")).toContainText(result);
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(WCAG_TAGS)
-      .analyze();
-
-    expect(violations).toEqual([]);
+    await checkAxe(page);
   });
 
 test("AC-21: the keyboard of a phone makes the page smaller instead of covering it, and the zoom stays free", async ({
@@ -460,6 +378,8 @@ test.describe("with a demo open", () => {
         const dialog = await openDemo(page, address, app);
 
         await checkEachScreen(dialog, () => checkAxe(page));
+        // In LIT the effects are in the profile: see below.
+        if (app === "LIT") return;
         // Spec 014, AC-9.
         await effectsButton(dialog).click();
         await expect(dialog.locator("[popover]")).toBeVisible();
@@ -480,49 +400,19 @@ test.describe("with a demo open", () => {
       });
     }
 
-  for (const { address, task, chip, today, mode, badDay } of LIT_OPENED)
-    test(`spec 004, AC-3, AC-6, AC-12: LIT on ${address} with all it can open: axe, and it fits a narrow phone`, async ({
-      page,
-    }) => {
-      for (const width of DEMO_WIDTHS) {
-        await page.setViewportSize({ width, height: SCREEN_HEIGHT });
-        const dialog = await openDemo(page, address, "LIT");
-        await page.evaluate(() => document.fonts.ready);
-        await dialog.getByRole("textbox").fill(task);
-        await dialog.getByRole("textbox").press("Enter");
-        await dialog.getByRole("button", { name: chip }).click();
-        await expect(dialog.getByRole("group", { name: today })).toBeVisible();
-        await checkFit(dialog, width);
-        await checkAxe(page);
-
-        await dialog.getByRole("tab", { name: mode }).click();
-        await dialog.getByRole("button", { name: badDay }).click();
-        await checkFit(dialog, width);
-        await checkAxe(page);
-
-        await effectsButton(dialog).click();
-        await expect(dialog.locator("[popover]")).toBeVisible();
-        await checkFit(dialog, width);
-        await checkAxe(page);
-        await page.goto("about:blank");
-      }
-    });
-
-  test("AC-21: with the colors of the system, the chosen effect and attribute still stand out", async ({
+  test("AC-21: with the colors of the system, the chosen effect still stands out", async ({
     page,
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
-    const dialog = await openDemo(page, "/", "LIT");
-    await dialog.getByRole("button", { name: "Drink water" }).click();
-    // The color is on the text in the effects control, and on the input behind it in the attributes.
+    // In LIT the effects are choices like the others of its profile (below).
+    const dialog = await openDemo(page, "/", "Skills");
     const readBackground = (option: string) =>
-      dialog.getByRole("radio", { name: option }).evaluate((input) => {
-        const text = input.nextElementSibling ?? input;
-        const [own, behind] = [text, input].map(
-          (element) => getComputedStyle(element).backgroundColor,
+      dialog
+        .getByRole("radio", { name: option })
+        .evaluate(
+          (input) =>
+            getComputedStyle(input.nextElementSibling ?? input).backgroundColor,
         );
-        return own === "rgba(0, 0, 0, 0)" ? behind : own;
-      });
 
     const chosenColor = await page.evaluate(() => {
       const sample = document.createElement("i");
@@ -531,8 +421,6 @@ test.describe("with a demo open", () => {
       return getComputedStyle(sample).backgroundColor;
     });
 
-    expect(await readBackground("Vigor")).toBe(chosenColor);
-    expect(await readBackground("Focus")).not.toBe(chosenColor);
     await effectsButton(dialog).click();
     expect(await readBackground("Paused")).toBe(chosenColor);
     expect(await readBackground("Simple")).not.toBe(chosenColor);
@@ -545,13 +433,15 @@ test.describe("with a demo open", () => {
     const dialog = await openDemo(page, "/", "LIT");
     const readBackground = (control: Locator) =>
       control.evaluate((element) => getComputedStyle(element).backgroundColor);
-    const mode = dialog.getByRole("tab", { name: "Mode" });
+    const notes = dialog.getByRole("tab", { name: "Notes" });
 
-    await mode.click();
-    expect(await readBackground(mode)).not.toBe(
-      await readBackground(dialog.getByRole("tab", { name: "Hero" })),
+    await notes.click();
+    expect(await readBackground(notes)).not.toBe(
+      await readBackground(dialog.getByRole("tab", { name: "Today" })),
     );
 
+    await openProfile(dialog);
+    await dialog.getByRole("button", { name: /^Mode/ }).click();
     const badDay = dialog.getByRole("button", {
       name: "What if today goes wrong?",
     });

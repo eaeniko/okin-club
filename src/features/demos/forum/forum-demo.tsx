@@ -23,6 +23,10 @@ import {
 } from "./forum-state";
 import { FORUM_TEXTS } from "./forum-texts";
 
+// What the stage needs around the demo, in the same download (demo-registry.ts).
+export { ReactionLayer } from "@/components/ui/reaction-layer";
+export { DemoLanding } from "../demo-landing";
+
 // A vote down is something small, not something taken back.
 const VOTE_KINDS: Record<VoteDirection, ReactionKind> = {
   up: "complete",

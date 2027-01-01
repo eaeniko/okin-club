@@ -9,14 +9,16 @@ export const AUTHOR_ON_X: NamedLink = {
 };
 export const SOURCE_CODE_URL = "https://github.com/eaeniko/okin-club";
 
-export const SOCIAL_LINKS: NamedLink[] = [
-  { name: "Discord", href: DISCORD_URL },
-  { name: "GitHub", href: "https://github.com/eaeniko" },
-  { name: "YouTube", href: "https://www.youtube.com/@eaeniko" },
-  { name: "X", href: AUTHOR_ON_X.href },
-  { name: "Instagram", href: "https://www.instagram.com/eaeniko/" },
-  { name: "LinkedIn", href: "https://www.linkedin.com/in/eaeniko/" },
-];
+export function socialLinks(discordUrl: string): NamedLink[] {
+  return [
+    { name: "Discord", href: discordUrl },
+    { name: "GitHub", href: "https://github.com/eaeniko" },
+    { name: "YouTube", href: "https://www.youtube.com/@eaeniko" },
+    { name: "X", href: AUTHOR_ON_X.href },
+    { name: "Instagram", href: "https://www.instagram.com/eaeniko/" },
+    { name: "LinkedIn", href: "https://www.linkedin.com/in/eaeniko/" },
+  ];
+}
 
 // Empty until the owner gives the address of the Ko-fi page (P-047).
 export const SUPPORT_LINKS: NamedLink[] = [];

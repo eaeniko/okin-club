@@ -1,0 +1,130 @@
+/* A demo with the strip of the site over it (src/features/demos/demo-strip.tsx) and the frame its app lives in. */
+.framed-demo {
+  --strip-height: 2.75rem;
+
+  /* The breakpoint "lg": from here the strip has the switch, 44 px high. */
+  @media (width >= 64rem) {
+    --strip-height: 3.25rem;
+  }
+}
+
+.demo-strip {
+  height: var(--strip-height);
+  /* The line under it. A border would take 1 px of the height, and Close needs all of it. */
+  box-shadow: inset 0 -1px var(--color-border);
+}
+
+/* The distances from the app to the window. A panel is a dialog of its own, which the browser places over the whole window:
+   it inherits these four, and so it stays inside the app in both views. */
+.demo-app {
+  --app-left: 0px;
+  --app-width: 100%;
+  --app-top: var(--strip-height);
+  --app-bottom: 0px;
+  --app-radius: 0px;
+  --app-bar-height: 4rem;
+
+  position: absolute;
+  top: var(--app-top);
+  bottom: var(--app-bottom);
+  left: var(--app-left);
+  width: var(--app-width);
+  /* The layout of the app follows its own width and not the one of the window. */
+  container: app / inline-size;
+  /* What is "fixed" inside the app has its place in the app, in every browser: the bar and the create button float at its
+     bottom while the content scrolls. */
+  contain: layout;
+}
+
+/* What gets the focus never stops under the header of the app, which stays at the top, nor under the bar or the create
+   button, which float over the end of the scroll. Each distance has a control of 44 px more than what it is kept clear of:
+   Firefox and Safari do not scroll while a part of the control shows. */
+.demo-app:has(.app-menu) > * {
+  scroll-padding-top: 6.5rem;
+  scroll-padding-bottom: calc(var(--app-bar-height) + 7.5rem);
+}
+
+/* The room under the tabs, in the menu of a computer. Four lines of small text and some air: with less, nothing is there,
+   because it would be cut or cover a tab. */
+.app-menu-foot {
+  container: app-menu-foot / size;
+}
+
+@container app-menu-foot (height < 6.5rem) {
+  .app-menu-foot > * {
+    display: none;
+  }
+}
+
+/* As page-width (globals.css), measured on the app. */
+.demo-app .page-width {
+  padding-inline: clamp(0.75rem, 4cqi, 3rem);
+}
+
+/* "See it on a phone". A window that got too narrow for the switch is a phone already. */
+@media (width >= 64rem) {
+  .demo-app[data-view="phone"] {
+    --phone-width: 390px;
+    --phone-room: calc(100dvh - var(--strip-height));
+    --phone-height: min(844px, var(--phone-room) - 2rem);
+    --app-left: calc(50vw - var(--phone-width) / 2);
+    --app-width: var(--phone-width);
+    --app-bottom: calc((var(--phone-room) - var(--phone-height)) / 2);
+    --app-top: calc(var(--strip-height) + var(--app-bottom));
+
+    --app-radius: 2.5rem;
+
+    overflow: clip;
+    border-radius: var(--app-radius);
+    /* Around the shape and not inside it: the app keeps the whole 390 px. */
+    outline: 1px solid var(--color-brand-outline);
+    outline-offset: 0.5rem;
+  }
+}
+
+/* A panel over the app (src/features/demos/demo-panel.tsx). The dialog itself is as large as the app and shows nothing: its
+   surface stands inside it. */
+.demo-panel {
+  position: fixed;
+  top: var(--app-top);
+  right: auto;
+  /* Over the keyboard of a phone that only covers the page (use-keyboard-lift.ts). */
+  bottom: calc(var(--app-bottom) + var(--panel-lift, 0px));
+  left: var(--app-left);
+  width: var(--app-width);
+  height: auto;
+  max-width: none;
+  max-height: none;
+  /* A tall panel never touches the strip. */
+  padding-top: 0.5rem;
+  overflow: clip;
+  border-radius: var(--app-radius);
+  background: transparent;
+  color: var(--color-foreground);
+}
+
+.demo-panel[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@container app (width >= 64rem) {
+  .demo-app:has(.app-menu) > * {
+    scroll-padding-bottom: 1rem;
+  }
+
+  .demo-panel[open] {
+    padding-bottom: 0.5rem;
+    justify-content: center;
+  }
+}
+
+/* The dark starts below the strip, which still shows. The box covers it too: so a press there is a press outside the panel. */
+.demo-panel::backdrop {
+  background: linear-gradient(
+    transparent var(--strip-height, 2.75rem),
+    rgb(5 4 10 / 70%) 0
+  );
+}

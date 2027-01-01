@@ -23,29 +23,38 @@ colors:
   drawing-line: "#A39BC8"      # the lines of a text in a drawing; the gray of what is taken back
   drawing-ink: "#14121F"       # what is dark in a drawing: a hole, a lens, a question mark
   # product: the color of the app around it, read from data-app. Outside an app: foreground.
-  product-skills: "#FF9A3D"
-  product-lit: "#3D8BFF"
-  product-tracker: "#1FC28A"
-  product-forum: "#7C5CFF"
-  product-creators: "#FF4FA3"
-  on-product: "#0A0910"        # text on any product color: always the dark ink
+  product-skills: "#EA8700"    # the energy to learn
+  product-lit: "#3DD694"       # calm and growth, one day at a time
+  product-tracker: "#3489DD"   # calm and memory: what you lived
+  product-forum: "#FFE815"     # joy: the talk
+  product-creators: "#EC22A1"  # love and joy: the audience
+  # product-button: the product color behind a text. The same as product, but a darker tone in the two apps with white text.
+  product-button-tracker: "#1F6FBF"
+  product-button-creators: "#CF1689"
+  on-product: "#0A0910"        # text on product-button; foreground in Tracker and Creators
   # product-text: 60% product, 40% foreground. The product color as text on a dark background.
+  # LIT only, on dark: one for each attribute, always with its icon and its name, and the streak. Never on a control.
+  attribute-intelligence: "#7CB8FF"
+  attribute-vigor: "#FF7AC0"
+  attribute-strength: "#FF8A7A"
+  attribute-focus: "#FFE066"
+  streak: "#FF9F43"
   # drawing-light, drawing-deep: the light and the dark tone of the product color inside a drawing ("Colors").
   # primary: to decide with the landing (its main action)
   # success, warning, danger: to decide with the first form
 typography:
   caption:
     fontSize: 0.75rem   # the kit's floor: 12px, captions only
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
   ui:
     fontSize: 0.875rem  # 14px: the effects control
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
   body:
     fontSize: 1rem      # 16px: app names, buttons, language link
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
   lead:
     fontSize: 1.125rem  # 18px: the sentence under the title
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
   heading-1:
     fontSize: clamp(1.6875rem, 3.5vw, 2.75rem)
     fontFamily: Unbounded
@@ -53,7 +62,7 @@ typography:
     lineHeight: 1.17
   title:
     fontSize: 1.25rem   # 20px: the sentence of an app
-    fontFamily: Fredoka
+    fontFamily: Space Grotesk
     fontWeight: 600
   heading-2:
     fontSize: clamp(1.5rem, 2.6vw, 2rem)
@@ -74,7 +83,7 @@ spacing:
   base: 0.25rem         # the Tailwind scale (1 = 0.25rem)
 components:
   button-secondary: { backgroundColor: "{colors.secondary}", textColor: "{colors.foreground}", typography: "{typography.body}", rounded: "{rounded.pill}" }
-  button-product: { backgroundColor: "{colors.product-skills}", textColor: "{colors.on-product}", typography: "{typography.body}", rounded: "{rounded.pill}" }
+  button-product: { backgroundColor: "{colors.product-button}", textColor: "{colors.on-product}", typography: "{typography.body}", rounded: "{rounded.pill}" }
   input: { backgroundColor: "{colors.card}", textColor: "{colors.foreground}", typography: "{typography.body}", rounded: "{rounded.input}", height: 3rem }
   input-search: { backgroundColor: "{colors.card}", textColor: "{colors.foreground}", typography: "{typography.lead}", rounded: "{rounded.input}", height: 3.5rem }
 ---
@@ -94,10 +103,18 @@ only on its button, its costume, its light and its two drawings, on what is draw
 across the page, on its reactions, on its dots in the rain and on the picture of the bad day (LIT). `ring`
 is the brand's own strong color and marks the keyboard focus.
 
+- **The exception of LIT** (spec 015, AC-24b): each of its four attributes has its own color (`attribute-*`), always beside its icon and its name, and
+  the streak is orange (`streak`). `product` stays only for what acts or advances: buttons, a task done, bars, the level.
 - `product` comes from the closest `data-app` attribute (`skills`, `lit`, `tracker`, `forum`, `creators`): a
   component never names an app's color.
-- Text on `product` is always `on-product`: white on the Forum purple is only 3.9:1.
-- Colored text on a dark background is `product-text`, never `product`: the Forum purple on a card is only 4.2:1.
+- **Why these five** (2026-12-28, `docs/research/color-of-each-app.md`): each one has a reason that fits its app, in the file header above, and any two of them
+  can be told apart by people with the three kinds of color blindness.
+- **Text on the color of an app** is `on-product` over `product-button`, always the two together. It is dark in Skills, LIT and Forum, and white in Tracker and
+  Creators, whose button is a darker tone: on their own blue and pink neither dark nor white reads well. With the mouse on it the button turns
+  `foreground`, and its text `background`.
+- The opening writes with `background` straight on `product`: large letters, on the color itself.
+- White never goes over `product` in a drawing or a costume of the Forum: on its yellow it is 1.1:1. What is written there is dark.
+- Colored text on a dark background is `product-text`, never `product`: the Creators pink on a card is only 4.7:1.
 - **The tones of a drawing.** The one color of the app has a light and a dark tone, in flat areas, never a gradient. They are made from
   `product`, so a drawing never names a color. They are for drawings only, and are not the light behind a section (`product-light`).
 
@@ -117,10 +134,14 @@ Minimum WCAG AA contrast: 4.5:1 for normal text, 3:1 for large text, icons and o
 
 ## Typography
 Two families, self-hosted with `next/font`: **Unbounded** for the logo (800, and 300 for "CLUB"), the titles of
-the page and of its sections and the names of the apps; **Fredoka** for everything else (400 for text, 500 for
+the page and of its sections and the names of the apps; **Space Grotesk** for everything else (400 for text, 500 for
 names, 600 for buttons). A 12px (0.75rem) floor for captions only; interface at 14px (0.875rem); reading at 16px
 (1rem). Below 19rem (a phone zoomed in) the titles go down to 1.25rem, so no word breaks in the middle.
 The main sentence, in the opening, goes from 1.5rem on a phone to 2.875rem, and only there: it shares the first screen with a large Oki.
+
+**Thai, only on `/th`** (ADR 0007). The two families have no Thai letters, so each one has a partner that draws them: **Prompt** 800 beside Unbounded, in the titles,
+and **Anuphan** beside Space Grotesk, in the texts. The Latin letters stay in the fonts of the site. The titles there have a line height of 1.4, because a Thai
+letter may carry marks above and below it. The header of `/th` has the two languages of the site, English and Português, and no "Roadmap".
 
 ## Layout
 One column up to 77.5rem wide, text aligned to the left, title up to 58rem. A fluid layout: it works from 320px
@@ -141,28 +162,44 @@ The brand is flat: no gradient and no shadow on the logo, the Oki or a button. T
 page and not from the brand: a soft light in the app's color behind its own card or section, and a shadow under
 a demo that is open over the page.
 
+**Glass** (`glass` in `globals.css`): a see-through blurred `card`, only on what floats over an app: the bottom bar, the side menu, the create menu and the
+panels. Never on a task, a note or anything else of the content. It turns solid when the system asks for less transparency or more contrast, and in a
+browser without blur. The text over it keeps 4.5:1 with any content behind.
+
 ## Shapes
 The hexagon with soft corners is the character; a dashed, empty hexagon is something that does not exist yet
-(an idea). Buttons are pills.
+(an idea). Buttons are pills. In LIT the pill is only on the main action of each screen or panel, and every other control is a rectangle with round
+corners (spec 015, AC-25); the rest of the site follows later (P-100).
 
 ## Components
 - **Button (secondary):** 48px high, pill, `secondary` background, the site's name as text. Hover: lighter
   text or background; focus: a 3px `ring` outline.
-- **Button (product):** the same, with `product` behind and `on-product` as text.
-- **Input:** two sizes, both with the `card` background and round corners of 1rem. A field inside a form (LIT) is
-  48px high, with text of 16px and a `brand-outline` border. The search that is the main action of its screen
+- **Button (product):** the same, with `product-button` behind and `on-product` as text.
+- **Input:** two sizes, both with the `card` background and round corners of 1rem. The field of a panel (LIT) is
+  56px high, with text of 18px and a `brand-outline` border; the search over a list, 44px and 16px. The search that is the main action of its screen
   (Tracker) is 56px high, with text of 18px, the magnifying glass inside and a `product` border. Text is never
   smaller than 16px: below it, an iPhone zooms in. Focus: the 3px `ring` outline of every control, with the border as
   it is.
 - **Effects control:** three radio buttons in a `secondary` pill, 44px high; the chosen one is `foreground`
   with dark text. On a page it opens from one small button at the bottom left corner, which names the current mode;
-  the footer leaves room for it. In a demo the same button is the first line of the content, at the right, and leaves with the scroll.
+  the footer leaves room for it. In a demo the same button is the first line of the content, at the right, and leaves with the scroll; in LIT the three modes are in the profile.
 - **Back to the top:** a round link of 44px at the bottom right corner, there only after the first screen.
 - **The two corner buttons** float over any color: their focus is the yellow line with a dark one on each side. Below 19rem the effects button
   shows only its icon, so the two never touch.
 - **Picture:** a photo of the theme of a course or a title, never an official cover, poster or logo. CC0 only, with a line
   in `ASSETS.md`. Text over it is white on black at 75%.
-- **Choice buttons:** the screens of a demo, or a filter: pills with a `brand-outline` border, the chosen one
+- **An app inside a demo** (LIT, spec 015; the Forum comes next). What each piece looks like:
+  - **Strip:** the site's own line, 44px high (52px from 64rem), with a notice and Close. Always in view, over the app and its panels. From 64rem it has the
+    switch "Computer" and "See it on a phone".
+  - **Header:** the Oki and the name at the left; the streak, the bell and the level at the right. The level is a hexagon whose outline fills with the XP.
+  - **Navigation:** a bar of glass that floats at the bottom, only with screens and never with an action; from 64rem, a menu at the left, with a small Oki
+    at its foot. Below 19rem the bar shows only its icons.
+  - **Create button:** the one pill of the screen. It floats over the bar at the right, and from 64rem it stands beside the title.
+  - **Panel:** glass over a dark page, from the bottom on a phone, a window in the middle from 64rem. A title, Close and, on an inner page, Back. One at a
+    time: what it offers opens as a page of the same panel.
+  - **Badge:** a hexagon with an icon; the rarer the achievement, the more lines around it. One not earned has only the outline. The rarity is always written, and
+    says how hard it is, never how many people have it.
+- **Choice buttons:** the screens of a demo without a frame of its own, or a filter: pills with a `brand-outline` border, the chosen one
   `foreground` with dark text.
 - **Oki in costume:** the same white body for every app; only the costume and the eyes change. Skills: graduation
   cap; LIT: a bolt and focused eyes; Tracker: cinema glasses; Forum: speech bubble; Creators: headphones and
@@ -178,8 +215,8 @@ The hexagon with soft corners is the character; a dashed, empty hexagon is somet
   to the middle of the screen. The trail goes down the side on a phone and across the row on a larger screen.
 - **Opening:** one app at a time, on the app's own color, which is the ground of the whole first screen. One large Oki in costume,
   two things of its world, the main sentence with the part of life the app takes care of in a dark label, and the word of the app
-  crossing behind, pale. Text on the color is `on-product`; what has the app's color in a drawing becomes dark there, so it shows.
-  Focus there is dark too: yellow does not show on orange. Five buttons choose the app, always with its name. In Anime a line goes around the
+  crossing behind, pale. Text on the color is `background`; what has the app's color in a drawing becomes dark there, so it shows.
+  Focus there is dark too: yellow does not show on orange, and even less on the yellow of the Forum. Five buttons choose the app, always with its name. In Anime a line goes around the
   chosen one. Everything fits in the first screen of a phone, with the bars of the browser there: the Oki takes the height that is left.
 - **The Okis together:** the five of them, behind one tilted band with a word per app, each on the color of its app.
 - **Rain:** the end of the page. The five Okis stand on the footer, in every mode. In Anime their things fall on them and pile up, once the
@@ -243,7 +280,7 @@ Okin") and the reader is "você".
 
 ## What it inherits from the brand
 From the owner's brand kit, kept outside this repository: the logo, the Oki and its expressions, the colors
-above and both fonts. The name, the logo and the drawings are all rights reserved (ADR 0001). The token
+above and both fonts (the kit still has the old colors of the apps: P-102). The name, the logo and the drawings are all rights reserved (ADR 0001). The token
 names are this site's; one vocabulary for every Okin product is still open (P-004).
 
 ## CSS mapping (Tailwind 4)
@@ -254,7 +291,11 @@ value.
 |---|---|---|
 | `colors.<name>` | `--color-<name>` | `bg-<name>`, `text-<name>`, `stroke-<name>`, `fill-<name>` |
 | `colors.product-<app>` | `--color-product`, set by `[data-app="<app>"]` | `bg-product`, `stroke-product`, `fill-product` |
+| `colors.product-button` | `--color-product-button`: `product`, unless the app sets its own | `bg-product-button` |
+| `colors.on-product` | `--color-on-product`, set again by Tracker and Creators | `text-on-product` |
 | `colors.product-text` | `--color-product-text`, mixed under each `[data-app]` | `text-product-text` |
+| `colors.attribute-<name>`, `colors.streak` | `--color-attribute-<name>`, `--color-streak` | `text-attribute-<name>`, `fill-streak` |
+| glass | utility `glass`; the surface needs a position | `glass` |
 | `drawing-light`, `drawing-deep` | `--color-drawing-light`, `--color-drawing-deep`, mixed under each `[data-app]`; `opening.css` has its own | `fill-drawing-light`, `fill-drawing-deep`, `stroke-drawing-deep` |
 | `colors.drawing-shade`, `colors.drawing-line`, `colors.drawing-ink` | `--color-drawing-shade`, `--color-drawing-line`, `--color-drawing-ink` | `fill-drawing-shade`, `stroke-drawing-line`, `fill-drawing-ink`, `stroke-drawing-ink` |
 | `typography.caption` | `--text-xs` (0.75rem) | `text-xs` |
@@ -268,7 +309,7 @@ value.
 | `scene` breakpoint | `--breakpoint-scene` (47.5rem) | `scene:` |
 | `rounded.link` | Tailwind's own | `rounded-lg` |
 | `fontFamily: Unbounded` | `--font-brand` | `font-brand` |
-| `fontFamily: Fredoka` | `--font-sans` | `font-sans` |
+| `fontFamily: Space Grotesk` | `--font-sans` | `font-sans` |
 | `rounded.input` | Tailwind's own | `rounded-2xl` |
 | `rounded.card`, `rounded.section` | Tailwind's own | `rounded-3xl`, `rounded-4xl` |
 | the light of an app | utility `product-light` | `product-light`; `--light-x` moves it to the other side |
@@ -285,7 +326,12 @@ does not repeat. E.g. "A secondary button without a border disappears on a light
 - A bar floating over the page covered the cards on a phone (2026-12-21). What floats is one small button at the corner,
   closed until someone asks: the header stays free for the pages (2026-12-22, replaces "controls stay in the header").
 - A bar full of controls on top of an app confuses (2026-12-25, spec 014): a demo has one line, with its name and Close. What floats never goes
-  over the controls of an app, so in a demo the effects button is part of the content.
+  over the controls of an app, so in a demo the effects button is part of the content. **One exception** (owner, 2026-12-28, spec 015): the bar and the create
+  button of LIT, because a phone app is used with the thumb. The condition: the content ends with free room, so every row scrolls clear of both, and
+  neither covers what has the keyboard focus.
+- A chat without a place to write looks unfinished (2026-12-29, spec 015): the planned assistant shows the place, clearly off ("Coming soon"), and ready
+  phrases that do answer.
+- Prizes need room (2026-12-29, spec 015): the achievements have a whole screen, with badges, and are not a list inside a panel.
 - Motion that takes its time looks slow, not calm: 12 drawings a second and 1.5 s reactions were too much (2026-12-22).
 - Cards with only text and color look like a prototype: a course or a title has a picture (2026-12-22).
 - One card after another makes a page look blocked, even when each card is good (2026-12-23, spec 009): the five apps keep

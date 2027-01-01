@@ -35,8 +35,8 @@ item F1.3.
 The site is the first impression of Okin, mostly on phones (ADR 0005, owner's priority).
 - Every page prerendered at build time; Server Components by default; `"use client"` only in the
   smallest interactive component.
-- No third-party script, font CDN or embed; fonts with `next/font` (at most 2 families); images with
-  `next/image`, width and height set; the logo as an optimized SVG.
+- No third-party script, font CDN or embed; fonts with `next/font` (at most 2 families; only `/th`
+  has four, ADR 0007); images with `next/image`, width and height set; the logo as an optimized SVG.
 - Targets on every page, on mobile: Lighthouse Performance ≥ 95, LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1.
 - `next analyze` reviewed before every production deploy.
 
@@ -54,7 +54,8 @@ A modular monolith.
   the rest of the code imports from it and never reads `process.env` directly.
 - **Language:** all code in English: identifiers, files, folders, routes (URL segments), tables and
   columns, comments and test names. Specs, docs, commits and PR titles in English too. Product UI in
-  English first, pt-BR through i18n from day one. A slug that comes from content (a post title) is
+  English first, pt-BR through i18n from day one. Thai is on one page of its own, `/th`, and is not a
+  language of the site (spec 016). A slug that comes from content (a post title) is
   data, not code, and stays in the language of the text. The term → name pairs are in the "Glossary"
   section below.
 - **Names:** they say the intent and can be searched (`calculateShippingFee`, never `calc`, `data`,
@@ -86,9 +87,11 @@ okin-club/
 ├─ specs/                NNN-<slug>/spec.md + plan.md; _template/, _modules/
 ├─ content/              products.json, roadmap.json, news.json, checked with Zod in the build
 ├─ scripts/              repository checks (constitution, commit message, push guard) and the build in two
-│                        passes (build-site.mjs, docs/system/site.md); prototypes/ tools for the playable pages
-├─ tests/                setup-dom.ts (Vitest setup for components); e2e/ Playwright
-│                        tests; e2e/plans/ the test plans
+│                        passes (build-site.mjs, docs/system/site.md); link-cover.mjs draws the picture
+│                        of a shared link; prototypes/ tools for the playable pages
+├─ tests/                setup-dom.ts (Vitest setup for components), starts-with.ts, read-texts.ts
+│                        (every text of a dictionary, with its path); e2e/ Playwright tests; e2e/plans/ the
+│                        test plans
 ├─ ASSETS.md             every file somebody else made: where it came from and its license
 ├─ public/               files served as they are: ads.txt (AdSense authorization of the domain),
 │                        link-cover-<lang>.png (the picture of a shared link), drawings/ (the drawings
@@ -96,6 +99,8 @@ okin-club/
 └─ src/
    ├─ app/               routes only: globals.css, icons, metadata files, the 404;
    │                     [lang]/ layout and pages, one tree for both languages (spec 001);
+   │                     th/ the landing in Thai, with its own layout, fonts and texts, and
+   │                     pieces of [lang]/_components/ (spec 016);
    │                     _components/ for a component only one route uses
    ├─ features/<area>/   products, demos, roadmap, news; waitlist from MVP step 3:
    │                     components/, server/ (import 'server-only'), schemas.ts (Zod)
@@ -209,6 +214,7 @@ for the ok. `scripts/check-constitution.mjs` reads the **first column** of this 
 | Desafio | `challenge` | the mode where a missed day has a cost, unless a rest covers it | `features/demos/lit/` | `docs/system/products.md` |
 | Anotação | `note` | an idea kept in LIT that is not a task; it can become one | `features/demos/lit/` | `docs/system/products.md` |
 | Pasta | `folder` | a group of notes in LIT; a note is in one or in none | `features/demos/lit/` | `docs/system/products.md` |
+| Raridade | `rarity` | how hard an achievement of LIT is: common, rare or epic; never how many people have it | `features/demos/lit/` | `docs/system/products.md` |
 
 "Roadmap" has no row on purpose: the word is the same in both languages, and the check would read the
 English folder `features/roadmap/` as a Portuguese term. It means what comes next for each product, read

@@ -43,7 +43,7 @@ export function TitleResults({
               }}
               className={`relative min-h-11 cursor-pointer rounded-full border px-5 font-semibold transition-colors ${
                 isSaved
-                  ? "border-product bg-product text-on-product"
+                  ? "border-product-button bg-product-button text-on-product"
                   : "border-brand-outline hover:border-foreground"
               }`}
             >

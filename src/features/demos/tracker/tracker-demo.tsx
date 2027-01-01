@@ -23,6 +23,10 @@ import { SearchScreen } from "./search-screen";
 import { findTitle, INITIAL_SHELF } from "./tracker-state";
 import { YearScreen } from "./year-screen";
 
+// What the stage needs around the demo, in the same download (demo-registry.ts).
+export { ReactionLayer } from "@/components/ui/reaction-layer";
+export { DemoLanding } from "../demo-landing";
+
 const SCREENS: readonly TrackerScreen[] = [
   "search",
   "diary",

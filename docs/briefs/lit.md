@@ -1,6 +1,6 @@
 # Brief: LIT
 
-Updated 2026-12-23 · from specs 002 and 004, two playable prototypes and two rounds of research. Color `#3d8bff`; the Oki has a bolt
+Updated 2026-12-23 · from specs 002 and 004, two playable prototypes and two rounds of research. Color `#3dd694` (since 2026-12-28); the Oki has a bolt
 and focused eyes. The game's own design document is private and stays in the LIT repository.
 
 **In one sentence:** your real life becomes an RPG, and the game forgives.

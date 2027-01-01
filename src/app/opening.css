@@ -12,7 +12,7 @@
 
 /* Yellow, the color of the focus everywhere else, does not show on the orange. */
 .opening :focus-visible {
-  outline-color: var(--color-on-product);
+  outline-color: var(--color-background);
 }
 
 /* On the color of the app, what has that color in a drawing would not show: it takes the dark one, and the other way round. */

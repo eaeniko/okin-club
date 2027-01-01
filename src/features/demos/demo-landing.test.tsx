@@ -55,6 +55,55 @@ describe("DemoLanding", () => {
     });
   });
 
+  it("spec 015: the word comes at the name in the header of the app, if it has one", () => {
+    vi.spyOn(Element.prototype, "getAnimations").mockReturnValue([
+      new FallingAnimation() as unknown as Animation,
+    ]);
+    const { getByText } = render(
+      <dialog open>
+        <h2>LIT, for a screen reader</h2>
+        <p data-landing-mark="">LIT</p>
+        <DemoLanding />
+      </dialog>,
+    );
+
+    vi.advanceTimersByTime(IMPACT_MS);
+
+    expect(react).toHaveBeenCalledExactlyOnceWith(getByText("LIT"), {
+      kind: "land",
+      message: "",
+    });
+  });
+
+  it("spec 015: with the name in two places, the word comes at the one that shows", () => {
+    vi.spyOn(Element.prototype, "getAnimations").mockReturnValue([
+      new FallingAnimation() as unknown as Animation,
+    ]);
+    vi.spyOn(Element.prototype, "getClientRects").mockImplementation(
+      function getClientRects(this: Element) {
+        return (this.id === "menu"
+          ? [new DOMRect()]
+          : []) as unknown as DOMRectList;
+      },
+    );
+    const { getByText } = render(
+      <dialog open>
+        <p data-landing-mark="">LIT of the header</p>
+        <p data-landing-mark="" id="menu">
+          LIT of the menu
+        </p>
+        <DemoLanding />
+      </dialog>,
+    );
+
+    vi.advanceTimersByTime(IMPACT_MS);
+
+    expect(react).toHaveBeenCalledExactlyOnceWith(
+      getByText("LIT of the menu"),
+      { kind: "land", message: "" },
+    );
+  });
+
   it("P-058: on a busy phone, a demo that already landed gets no late word", () => {
     const fall = new FallingAnimation();
     fall.startTime = performance.now() - 300;
