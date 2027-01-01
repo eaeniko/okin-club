@@ -352,26 +352,33 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe.each(LANGUAGES)("the words of LIT in $locale", (language) => {
-  it("spec 004, AC-14: no price, shop, date, ranking or other person, and AI only where it says there is none", () => {
-    react.mockClear();
-    const { container } = render(<LitShowcase locale={language.locale} />);
-    const words = [
-      readTexts(container),
-      ...collectWords(language),
-      ...collectOkiLines(language.locale),
-    ];
-    // All of them were pressed: the words after them were read too.
-    expect(react.mock.calls.length).toBeGreaterThan(language.press.length);
+// It opens every screen and panel of LIT: with the whole suite on a busy machine, more than the 5 seconds a test has.
+const WHOLE_DEMO_TIMEOUT = 30_000;
 
-    for (const text of new Set(words)) {
-      expect(findForbidden(text)).toEqual([]);
-      expect(text.replaceAll(language.noAi, "")).not.toMatch(language.ai);
-    }
-    const all = words.join(" ");
-    for (const text of [language.noAi, ...language.seen])
-      expect(all).toContain(text);
-  });
+describe.each(LANGUAGES)("the words of LIT in $locale", (language) => {
+  it(
+    "spec 004, AC-14: no price, shop, date, ranking or other person, and AI only where it says there is none",
+    { timeout: WHOLE_DEMO_TIMEOUT },
+    () => {
+      react.mockClear();
+      const { container } = render(<LitShowcase locale={language.locale} />);
+      const words = [
+        readTexts(container),
+        ...collectWords(language),
+        ...collectOkiLines(language.locale),
+      ];
+      // All of them were pressed: the words after them were read too.
+      expect(react.mock.calls.length).toBeGreaterThan(language.press.length);
+
+      for (const text of new Set(words)) {
+        expect(findForbidden(text)).toEqual([]);
+        expect(text.replaceAll(language.noAi, "")).not.toMatch(language.ai);
+      }
+      const all = words.join(" ");
+      for (const text of [language.noAi, ...language.seen])
+        expect(all).toContain(text);
+    },
+  );
 });
 
 it("the search for forbidden words finds them", () => {
